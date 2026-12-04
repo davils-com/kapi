@@ -25,7 +25,7 @@ import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.violation.Severity
@@ -163,7 +163,7 @@ public class XmlCodec internal constructor(builder: XmlCodecBuilder) : Codec, Va
     private fun <T> read(deserializer: DeserializationStrategy<T>, source: XmlSource): Decoding<T> {
         val parsed = reader.parse(source)
         if (parsed !is XmlParseResult.Parsed) return Decoding.Failed(reasonOf(parsed.diagnostics))
-        val decoding = contained { format.decodeOrFailure(deserializer, parsed.document.root) }
+        val decoding = isolated { format.decodeOrFailure(deserializer, parsed.document.root) }
         return decoding.fold(
             onSuccess = { found -> decoded(found) },
             onFailure = { _ -> Decoding.Failed(UNREADABLE) },

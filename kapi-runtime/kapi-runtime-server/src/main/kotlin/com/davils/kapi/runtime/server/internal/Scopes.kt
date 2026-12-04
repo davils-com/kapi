@@ -17,7 +17,7 @@
 package com.davils.kapi.runtime.server.internal
 
 import com.davils.kapi.runtime.server.security.Authorization
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.principal.Principal
 import com.davils.kore.core.principal.principal
 
@@ -32,7 +32,7 @@ internal object Scopes {
 
     fun decide(granted: Set<String>, demanded: Set<String>, principal: () -> Principal?): Authorization {
         if (!granted.containsAll(demanded)) return Authorization.Forbidden(demanded)
-        val caller = contained(principal).getOrNull()
+        val caller = isolated(principal).getOrNull()
         return caller?.let(Authorization::Granted) ?: Authorization.InvalidToken
     }
 

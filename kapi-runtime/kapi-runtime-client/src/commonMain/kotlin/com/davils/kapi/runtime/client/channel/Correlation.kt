@@ -28,7 +28,7 @@ import kotlinx.serialization.json.JsonElement
  * its limits of size and depth, so it works for JSON and CBOR messages alike; a message the codec cannot read as JSON
  * has no id.
  *
- * The functions are foreign code: they run inside `contained` of Kore, and one that fails counts as one that found no
+ * The functions are foreign code: they run inside `isolated` of Kore, and one that fails counts as one that found no
  * id. They must be safe to call from several coroutines at once.
  *
  * @param S the type of the messages the client sends.

@@ -16,7 +16,7 @@
 
 package com.davils.kapi.runtime.server.internal
 
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.io.bytestring.ByteString
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -34,7 +34,7 @@ internal enum class ContentCoding {
     ;
 
     fun inflate(compressed: ByteArray, limit: Long): BodyRead<ByteString> {
-        val inflated = contained { streamOf(compressed).use { input -> readBounded(input, limit) } }
+        val inflated = isolated { streamOf(compressed).use { input -> readBounded(input, limit) } }
         val bytes = inflated.getOrNull() ?: return BodyRead.Refused(BodyRefusal.MalformedEncoding)
         return bytes.takeIf { content -> content.size <= limit }?.let { content -> BodyRead.Read(ByteString(content)) }
             ?: BodyRead.Refused(BodyRefusal.TooLarge)

@@ -26,7 +26,7 @@ import com.davils.kapi.runtime.server.channel.ChannelSession
 import com.davils.kapi.runtime.server.channel.Correlation
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.DefaultWebSocketSession
 import io.ktor.websocket.Frame
@@ -68,7 +68,7 @@ internal class TypedSession<Receive : Any, Send : Any>(
 
     override suspend fun request(message: Send, timeout: Duration): ChannelReply<Receive> {
         val correlation = endpoint.correlation
-        val id = correlation?.let { found -> contained { found.sent(message) }.getOrNull() }
+        val id = correlation?.let { found -> isolated { found.sent(message) }.getOrNull() }
         if (correlation == null || id == null) return ChannelReply.Refused
         return awaited(message = message, id = id, correlation = correlation, timeout = timeout)
     }
@@ -89,7 +89,7 @@ internal class TypedSession<Receive : Any, Send : Any>(
         var message = read()
         while (message != null && reply == null) {
             val found = message
-            val isReply = contained { correlation.received(found) }.getOrNull() == id
+            val isReply = isolated { correlation.received(found) }.getOrNull() == id
             if (isReply) reply = ChannelReply.Received(found)
             if (!isReply) message = held(found)
         }

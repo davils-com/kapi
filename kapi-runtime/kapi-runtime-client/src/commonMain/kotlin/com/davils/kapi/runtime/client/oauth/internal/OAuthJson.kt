@@ -17,7 +17,7 @@
 package com.davils.kapi.runtime.client.oauth.internal
 
 import com.davils.kapi.runtime.client.internal.Texts
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.krypt.primitive.Crypto
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -40,7 +40,7 @@ private const val CLOSERS: String = "]}"
 internal object OAuthJson {
     fun objectOf(text: String): JsonObject? {
         if (!isShallow(text)) return null
-        return contained { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject
+        return isolated { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject
     }
 
     fun text(json: JsonObject, name: String): String? = (json[name] as? JsonPrimitive)

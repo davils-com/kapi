@@ -26,7 +26,7 @@ import com.davils.kapi.runtime.core.security.Secret
 import com.davils.kapi.runtime.server.operation.CredentialSource
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kapi.runtime.server.security.PresentedCredential
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlin.io.encoding.Base64
 
 private const val AUTHORIZATION: String = "authorization"
@@ -90,7 +90,7 @@ internal object CredentialReader {
     }
 
     private fun basicOf(text: String): PresentedCredential? {
-        val decoded = contained { Base64.Default.decode(text).decodeToString(throwOnInvalidSequence = true) }
+        val decoded = isolated { Base64.Default.decode(text).decodeToString(throwOnInvalidSequence = true) }
         val pair = decoded.getOrNull()?.takeIf { found -> COLON in found && HeaderChecks.isValue(found) }
         return pair?.let { found ->
             PresentedCredential.Basic(

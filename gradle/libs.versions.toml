@@ -1,13 +1,13 @@
 [versions]
 kotlin = "2.4.21"
 kreate = "5.5.2"
-kore = "2.5.0"
-konfetti = "1.1.0"
-kollect = "1.1.0"
-kaml = "1.0.1"
-kxml = "1.0.1"
+kore = "3.1.0"
+konfetti = "1.2.1"
+kollect = "1.3.0"
+kaml = "1.1.2"
+kxml = "1.0.3"
 krypt = "1.2.0"
-kontinuity = "1.2.0"
+kontinuity = "1.4.0"
 konnect = "1.2.0"
 ktor = "3.6.1"
 kotlinpoet = "2.4.0"
@@ -42,6 +42,7 @@ kontinuity-circuit-breaker = { module = "com.davils:kontinuity-circuit-breaker",
 kontinuity-cache = { module = "com.davils:kontinuity-cache", version.ref = "kontinuity" }
 kontinuity-bulkhead = { module = "com.davils:kontinuity-bulkhead", version.ref = "kontinuity" }
 kontinuity-rate-limiter = { module = "com.davils:kontinuity-rate-limiter", version.ref = "kontinuity" }
+kontinuity-adaptive = { module = "com.davils:kontinuity-adaptive", version.ref = "kontinuity" }
 konnect-core = { module = "com.davils:konnect-core", version.ref = "konnect" }
 konnect-internet-protocol = { module = "com.davils:konnect-internet-protocol", version.ref = "konnect" }
 konnect-ipc-server = { module = "com.davils:konnect-ipc-server", version.ref = "konnect" }

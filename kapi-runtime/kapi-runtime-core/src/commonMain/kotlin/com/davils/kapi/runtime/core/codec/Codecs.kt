@@ -27,7 +27,7 @@ import com.davils.kapi.runtime.core.codec.internal.OctetStreamCodec
 import com.davils.kapi.runtime.core.codec.internal.TextCodec
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import kotlinx.io.bytestring.ByteString
@@ -142,7 +142,7 @@ public class Codecs internal constructor(builder: CodecsBuilder) : Validatable {
      * @param content the content, which may come from an attacker.
      * @param mediaType the media type of [content]; its parameters, such as `charset`, reach the codec.
      * @return the value, or why the content holds none: it is larger than [maxContentBytes], no codec covers its type,
-     * or the codec refused it. A codec of the caller is foreign code and runs inside `contained` of Kore: what it
+     * or the codec refused it. A codec of the caller is foreign code and runs inside `isolated` of Kore: what it
      * throws is a failed decoding, never an exception of this call.
      * @since 1.0.0
      */
@@ -154,7 +154,7 @@ public class Codecs internal constructor(builder: CodecsBuilder) : Validatable {
         val codec = codecFor(mediaType)
         val isTooLarge = content.size > maxContentBytes
         if (isTooLarge || codec == null) return Decoding.Failed(refusalOf(content, mediaType))
-        val decoding = contained { codec.decode(deserializer, content, mediaType) }
+        val decoding = isolated { codec.decode(deserializer, content, mediaType) }
         return decoding.getOrElse { Decoding.Failed(THROWN) }
     }
 

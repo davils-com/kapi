@@ -24,7 +24,7 @@ import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.schema.Schema
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.decodeToString
 import kotlinx.serialization.json.Json
@@ -108,5 +108,5 @@ internal class ContentCheck(
         }
     }
 
-    private fun parsed(text: String): JsonElement? = contained { Json.parseToJsonElement(text) }.getOrNull()
+    private fun parsed(text: String): JsonElement? = isolated { Json.parseToJsonElement(text) }.getOrNull()
 }

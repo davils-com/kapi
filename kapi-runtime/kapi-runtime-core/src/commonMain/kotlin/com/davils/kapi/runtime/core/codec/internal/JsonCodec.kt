@@ -20,7 +20,7 @@ import com.davils.kapi.runtime.core.codec.Codec
 import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kapi.runtime.core.internal.Utf8
 import com.davils.kapi.runtime.core.negotiation.MediaRange
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.DeserializationStrategy
@@ -60,7 +60,7 @@ internal class JsonCodec(private val json: Json, private val maxDepth: Int) : Co
 
         fun tooDeep(maxDepth: Int): String = "The content nests deeper than $maxDepth levels"
 
-        fun <T> attempt(read: () -> T): Decoding<T> = contained(read).fold(
+        fun <T> attempt(read: () -> T): Decoding<T> = isolated(read).fold(
             onSuccess = { value -> Decoding.Decoded(value) },
             onFailure = { failure -> Decoding.Failed(reasonOf(failure)) },
         )

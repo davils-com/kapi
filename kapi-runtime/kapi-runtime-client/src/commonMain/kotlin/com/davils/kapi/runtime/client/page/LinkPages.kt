@@ -25,7 +25,7 @@ import com.davils.kapi.runtime.client.internal.PageStep
 import com.davils.kapi.runtime.client.internal.References
 import com.davils.kapi.runtime.core.header.Links
 import com.davils.kapi.runtime.core.response.isSuccess
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import kotlinx.coroutines.flow.Flow
@@ -80,7 +80,7 @@ internal fun ApiClient.nextOf(call: Call, exchange: Exchange): PageStep {
 internal fun ApiClient.urlOf(call: Call): String? {
     val base = settings.baseUrl.takeIf(String::isNotEmpty)?.let { found -> found + call.path }
     val raw = call.destination ?: base ?: return null
-    return contained {
+    return isolated {
         val builder = URLBuilder(raw)
         call.query.forEach { entry -> builder.parameters.append(name = entry.name, value = entry.value) }
         builder.buildString()
@@ -89,7 +89,7 @@ internal fun ApiClient.urlOf(call: Call): String? {
 
 private fun ApiClient.stepOf(call: Call, target: String): PageStep {
     val base = urlOf(call) ?: return PageStep()
-    return contained { resolvedOf(base = base, target = target) }.fold(
+    return isolated { resolvedOf(base = base, target = target) }.fold(
         onSuccess = { resolved -> followed(call = call, base = base, resolved = resolved) },
         onFailure = { _ -> PageStep() },
     )

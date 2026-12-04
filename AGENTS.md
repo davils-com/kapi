@@ -142,7 +142,7 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
 - **Escape untrusted text exactly once, at the sink.** Every `toString`, problem detail and exception message that
   shows text from a caller writes it through `SafeText` of Kore. Sensitive headers and fields are masked.
 - **Foreign code is contained.** Handlers, resolvers, interceptors and authenticators of the caller run inside
-  `contained` or `attempted` of Kore.
+  `isolated` of Kore when they cannot suspend and `attempted` when they can; `contained` is gone since Kore 3.0.0.
 - **Hide what Java must not reach.** The runtime lives in `internal` packages that `module-info.java` never exports.
 - **Every reader and decoder has hostile tests**: truncated, overlong, malformed and nested input, every limit at the
   limit and one past it, and the examples and test suites of the standards.

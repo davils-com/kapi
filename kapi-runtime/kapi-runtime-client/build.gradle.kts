@@ -32,6 +32,7 @@ dependencies {
     commonMainApi(libs.kontinuity.policy)
     commonMainApi(libs.kontinuity.circuit.breaker)
     commonMainApi(libs.kontinuity.cache)
+    commonMainApi(libs.kontinuity.adaptive)
     commonMainApi(libs.kollect.core)
     commonMainApi(libs.konfetti.core)
     commonMainApi(libs.krypt.jose)

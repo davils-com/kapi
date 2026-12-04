@@ -21,7 +21,7 @@ import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.schema.Schema
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.violation.ViolationCode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -61,7 +61,7 @@ internal class ValueCheck(
 
     private fun valueOf(text: String, isJson: Boolean): JsonElement? {
         if (!isJson) return JsonPrimitive(text)
-        return contained { Json.parseToJsonElement(text) }.getOrNull()
+        return isolated { Json.parseToJsonElement(text) }.getOrNull()
     }
 
     private suspend fun schemaCheck(

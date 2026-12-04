@@ -26,7 +26,7 @@ import com.davils.kapi.runtime.client.oauth.OAuthTokens
 import com.davils.kapi.runtime.client.oauth.oauthTokens
 import com.davils.kapi.runtime.core.security.Secret
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -333,7 +333,7 @@ public class FakeAuthorizationServer internal constructor(builder: Authorization
     private fun basicOf(authorization: String?): Pair<String, String>? {
         val isBasic = authorization?.startsWith(BASIC, ignoreCase = true) == true
         val encoded = authorization?.takeIf { isBasic }?.substring(startIndex = BASIC.length)
-        val bytes = encoded?.let { text -> contained { Base64.Default.decode(text.trim()) }.getOrNull() }
+        val bytes = encoded?.let { text -> isolated { Base64.Default.decode(text.trim()) }.getOrNull() }
         val text = bytes?.decodeToString()
         val pair = text?.takeIf { found -> ':' in found } ?: return null
         val id = decoded(pair.substringBefore(':'))
@@ -341,5 +341,5 @@ public class FakeAuthorizationServer internal constructor(builder: Authorization
     }
 
     private fun decoded(text: String): String =
-        contained { text.decodeURLQueryComponent(plusIsSpace = true) }.getOrNull() ?: text
+        isolated { text.decodeURLQueryComponent(plusIsSpace = true) }.getOrNull() ?: text
 }

@@ -25,7 +25,7 @@ import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedMap
 import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.DefaultWebSocketSession
 import io.ktor.websocket.Frame
@@ -102,7 +102,7 @@ internal class ChannelEngine<S, R : Any>(
     suspend fun closed(): ChannelClose = closing.await()
 
     suspend fun send(message: S): Boolean {
-        val encoded = contained { codec.encode(spec.sendSerializer, message) }.getOrNull() ?: return false
+        val encoded = isolated { codec.encode(spec.sendSerializer, message) }.getOrNull() ?: return false
         return sent(encoded)
     }
 
@@ -116,7 +116,7 @@ internal class ChannelEngine<S, R : Any>(
     }
 
     suspend fun request(message: S, timeout: Duration): ChannelReply<R> {
-        val encoded = contained { codec.encode(spec.sendSerializer, message) }.getOrNull()
+        val encoded = isolated { codec.encode(spec.sendSerializer, message) }.getOrNull()
         val id = sentId(message, encoded)
         val waiter = id?.let { found -> registered(found) } ?: return ChannelReply.Refused
         val isSent = encoded != null && sent(encoded)
@@ -185,7 +185,7 @@ internal class ChannelEngine<S, R : Any>(
     private fun sentId(message: S, encoded: ByteString?): String? {
         val correlation = spec.correlation ?: return null
         val sentJson = correlation.json?.sent
-        val found = contained { correlation.sent(message) }.getOrNull()
+        val found = isolated { correlation.sent(message) }.getOrNull()
         val typed = found.takeIf { sentJson == null }
         return typed ?: encoded?.let { bytes -> jsonId(bytes, sentJson) }
     }
@@ -193,7 +193,7 @@ internal class ChannelEngine<S, R : Any>(
     private fun receivedId(message: R, bytes: ByteString): String? {
         val correlation = spec.correlation ?: return null
         val receivedJson = correlation.json?.received
-        val found = contained { correlation.received(message) }.getOrNull()
+        val found = isolated { correlation.received(message) }.getOrNull()
         val typed = found.takeIf { receivedJson == null }
         return typed ?: jsonId(bytes, receivedJson)
     }
@@ -201,11 +201,11 @@ internal class ChannelEngine<S, R : Any>(
     private fun jsonId(bytes: ByteString, id: ((JsonElement) -> String?)?): String? {
         val decoded = (decodedOf(JsonElement.serializer(), bytes) as? Decoding.Decoded)?.value
         val element = decoded?.takeIf { id != null } ?: return null
-        return contained { id?.invoke(element) }.getOrNull()
+        return isolated { id?.invoke(element) }.getOrNull()
     }
 
     private fun <T> decodedOf(deserializer: DeserializationStrategy<T>, bytes: ByteString): Decoding<T> {
-        val decoding = contained { codec.decode(deserializer, bytes) }
+        val decoding = isolated { codec.decode(deserializer, bytes) }
         return decoding.getOrElse { Decoding.Failed(THROWN) }
     }
 

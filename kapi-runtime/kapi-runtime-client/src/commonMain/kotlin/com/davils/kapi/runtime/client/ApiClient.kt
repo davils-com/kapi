@@ -35,7 +35,7 @@ import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kontinuity.core.rejectionOrNull
 import com.davils.kontinuity.policy.Policy
 import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import io.ktor.client.HttpClient
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
@@ -136,7 +136,7 @@ public class ApiClient internal constructor(
         mediaType: MediaType = MediaType.Json,
     ): Body? {
         val codec = settings.codecs.codecFor(mediaType) ?: return null
-        val content = contained { codec.encode(serializer, value) }.getOrNull()
+        val content = isolated { codec.encode(serializer, value) }.getOrNull()
         return content?.let { found -> Body(mediaType, found) }
     }
 

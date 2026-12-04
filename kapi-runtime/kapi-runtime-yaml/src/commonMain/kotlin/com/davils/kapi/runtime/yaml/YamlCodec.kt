@@ -34,7 +34,7 @@ import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.violation.Severity
@@ -145,7 +145,7 @@ public class YamlCodec internal constructor(builder: YamlCodecBuilder) : Codec, 
         }
 
     private fun <T> decoded(deserializer: DeserializationStrategy<T>, element: JsonElement): Decoding<T> =
-        contained { json.decodeFromJsonElement(deserializer, element) }.fold(
+        isolated { json.decodeFromJsonElement(deserializer, element) }.fold(
             onSuccess = { value -> Decoding.Decoded(value) },
             onFailure = { failure -> Decoding.Failed(failure.message ?: UNREADABLE) },
         )

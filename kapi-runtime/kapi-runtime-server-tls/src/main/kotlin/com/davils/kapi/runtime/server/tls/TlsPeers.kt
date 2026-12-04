@@ -17,7 +17,7 @@
 package com.davils.kapi.runtime.server.tls
 
 import com.davils.kapi.runtime.server.PeerAttributes
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.krypt.tls.peer.PeerIdentity
 import com.davils.krypt.x509.Certificate
 import io.ktor.server.application.ApplicationCall
@@ -31,7 +31,7 @@ private const val UNCONFIGURED: String =
     "TlsPeers needs to know the TLS session of a call; configure it with session { call -> ... }"
 
 private fun verifiedPathOf(call: ApplicationCall, read: (ApplicationCall) -> SSLSession?): List<Certificate> {
-    val identity = contained { read(call)?.let(PeerIdentity::of) }.getOrNull()
+    val identity = isolated { read(call)?.let(PeerIdentity::of) }.getOrNull()
     return identity?.path.orEmpty()
 }
 

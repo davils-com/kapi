@@ -22,7 +22,7 @@ import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.client.internal.ChannelEngine
 import com.davils.kapi.runtime.client.internal.ChannelOpening
 import com.davils.kapi.runtime.core.codec.Codec
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import io.ktor.websocket.WebSocketSession
 import kotlinx.coroutines.cancel
@@ -87,6 +87,6 @@ internal suspend fun <S, R : Any, T> ran(
         ChannelOutcome.Completed(value, engine.closed())
     } finally {
         reader.cancel()
-        contained { session.cancel() }
+        isolated { session.cancel() }
     }
 }

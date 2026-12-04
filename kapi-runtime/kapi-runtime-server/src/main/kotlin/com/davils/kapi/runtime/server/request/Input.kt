@@ -37,7 +37,7 @@ import com.davils.kapi.runtime.server.internal.MultipartRefusals
 import com.davils.kapi.runtime.server.internal.ParameterReader
 import com.davils.kapi.runtime.server.problem.ServerCodes
 import com.davils.kapi.runtime.server.reply.Reply
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -181,7 +181,7 @@ public class Input internal constructor(private val request: Request) {
         val reading = reader.read(place = place, format = format, shape = ParameterShape.Fields, fields = fields)
         val found = present(reading, path, isRequired) as? ParameterValue.Fields ?: return null
         val element = JsonObject(found.values.mapValues { (_, text) -> JsonPrimitive(text) })
-        val value = contained { context.codecs.json.decodeFromJsonElement(deserializer, element) }.getOrNull()
+        val value = isolated { context.codecs.json.decodeFromJsonElement(deserializer, element) }.getOrNull()
         val checked = value?.let { found -> findings.ruled(findings.checked(found, path), path, rule) }
         return checked ?: findings.violated(path)
     }
@@ -481,7 +481,7 @@ public class Input internal constructor(private val request: Request) {
         val quoted = JsonPrimitive(text).toString()
         val source = quoted.takeIf { type.isQuoted } ?: text
         val json = context.codecs.json
-        val value = contained { json.decodeFromString(type.deserializer, source) }.getOrNull()
+        val value = isolated { json.decodeFromString(type.deserializer, source) }.getOrNull()
         return value?.takeUnless { isStructured }
     }
 

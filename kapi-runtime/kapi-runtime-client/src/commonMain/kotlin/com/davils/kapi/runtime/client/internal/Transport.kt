@@ -28,7 +28,7 @@ import com.davils.kapi.runtime.core.destination.Destination
 import com.davils.kapi.runtime.core.response.Headers
 import com.davils.kapi.runtime.core.response.headersOf
 import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -149,7 +149,7 @@ internal class Transport(
     }
 
     private fun resolvedOrNull(base: String, location: String): Pair<String, Destination>? =
-        contained { resolvedOf(base = base, location = location) }.getOrNull()
+        isolated { resolvedOf(base = base, location = location) }.getOrNull()
 
     private fun resolvedOf(base: String, location: String): Pair<String, Destination> {
         val url = References.resolve(base = base, reference = location)

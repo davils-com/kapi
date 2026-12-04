@@ -22,7 +22,7 @@ import com.davils.kapi.runtime.core.codec.multipart.MultipartPart
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.wire.FilePart
 import com.davils.kore.core.annotation.DavilsDsl
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.io.bytestring.ByteString
 
 private const val CONTENT_TYPE: String = "Content-Type"
@@ -110,7 +110,7 @@ public class MultipartBuilder internal constructor() {
     }
 
     internal fun build(boundary: Boundary): Body {
-        val encoded = contained { MultipartFormData.encode(parts.toList(), boundary) }.getOrNull()
+        val encoded = isolated { MultipartFormData.encode(parts.toList(), boundary) }.getOrNull()
         if (encoded == null) refusal = refusal ?: CallFailure.ParameterRefused(MULTIPART)
         return Body(MultipartFormData.contentType(boundary), encoded ?: ByteString())
     }

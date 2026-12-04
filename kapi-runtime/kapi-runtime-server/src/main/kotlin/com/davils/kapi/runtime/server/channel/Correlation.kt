@@ -20,7 +20,7 @@ package com.davils.kapi.runtime.server.channel
  * Pairs a request the server sends on a channel with the reply of the client by a correlation id, such as the
  * `correlationId` an AsyncAPI document declares, which the generated code extracts.
  *
- * Both functions are foreign code: they run inside `contained` of Kore, and one that fails counts as one that found
+ * Both functions are foreign code: they run inside `isolated` of Kore, and one that fails counts as one that found
  * no id. They must be safe to call from several coroutines at once.
  *
  * @param S the type of the messages the server sends.

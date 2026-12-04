@@ -25,7 +25,7 @@ import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.policy.ReadLimits
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.diagnostic.Findings
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 
 private val deepestFirst: Comparator<JsonPathMatch> = compareBy<JsonPathMatch>(
     { match -> match.location.tokens.size },
@@ -37,7 +37,7 @@ internal class OverlayApplication(private val findings: Findings, private val li
         actions.fold(root) { current, action -> bounded(current, action) }
 
     private fun bounded(root: YamlNode, action: OverlayAction): YamlNode {
-        val result = contained { applied(root, action) }
+        val result = isolated { applied(root, action) }
         val changed = result.getOrNull()
         if (changed == null) {
             refuse(action, "The action of '${action.target}' goes past the limits of an overlay and is left out")

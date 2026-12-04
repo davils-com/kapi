@@ -16,7 +16,7 @@
 
 package com.davils.kapi.runtime.testing.internal
 
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import io.ktor.http.decodeURLPart
 
 internal object PathTemplates {
@@ -94,7 +94,7 @@ internal object PathTemplates {
         return parts.filterNot(Part::isName).sumOf { part -> part.text.length }
     }
 
-    private fun decoded(text: String): String = contained { text.decodeURLPart() }.getOrNull() ?: text
+    private fun decoded(text: String): String = isolated { text.decodeURLPart() }.getOrNull() ?: text
 
     private data class Part(val isName: Boolean, val text: String, val length: Int)
 }
