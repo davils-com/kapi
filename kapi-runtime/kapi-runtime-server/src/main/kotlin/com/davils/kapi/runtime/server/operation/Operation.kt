@@ -20,6 +20,7 @@ import com.davils.kapi.runtime.server.internal.PathTemplates
 import com.davils.kapi.runtime.server.reply.Reply
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.concurrency.Criticality
 import com.davils.kore.core.text.SafeText
 
 /**
@@ -45,6 +46,12 @@ import com.davils.kore.core.text.SafeText
  * @property isDelivery whether the operation receives a webhook or a callback.
  * @property rateLimit the rate limit of the operation, which applies in addition to the rate limit of the server, or
  * `null` for none; since 1.2.0.
+ * @property criticality how important the requests of the operation are when the server cannot serve all of them, as
+ * the document declares it with `x-kapi-criticality`, or `null` when it declares none; an
+ * [com.davils.kapi.runtime.server.admission.OperationAdmission] reads it, and a caller cannot change it; since 1.3.0.
+ * @property isStreaming whether a reply of the operation holds the connection open beyond the handler, such as
+ * server-sent events, a stream of records or bytes, or a switch to another protocol, so that an admission can keep
+ * such requests apart from short ones; since 1.3.0.
  * @property handler answers a request that passed the checks of the server.
  * @throws IllegalArgumentException if [name] is blank, [method] is no token, or [path] is no path
  * template.
@@ -57,6 +64,8 @@ public class Operation(
     security: List<List<SchemeUse>> = emptyList(),
     public val isDelivery: Boolean = false,
     public val rateLimit: OperationRateLimit? = null,
+    public val criticality: Criticality? = null,
+    public val isStreaming: Boolean = false,
     public val handler: suspend (Request) -> Reply,
 ) {
     /**
@@ -73,6 +82,46 @@ public class Operation(
     }
 
     /**
+     * Creates an operation without a criticality and not streaming; kept for code compiled against kapi 1.2.
+     *
+     * @param name the `operationId`.
+     * @param method the method.
+     * @param path the path template.
+     * @param security the alternatives of security requirements, in order.
+     * @param isDelivery whether the operation receives a webhook or a callback.
+     * @param rateLimit the rate limit of the operation, or `null` for none.
+     * @param handler answers a request that passed the checks of the server.
+     * @throws IllegalArgumentException if [name] is blank, [method] is no token, or [path] is no path template.
+     * @since 1.2.0
+     */
+    @Deprecated(
+        message = "Kept for binary compatibility; use the constructor with a criticality",
+        replaceWith = ReplaceWith(
+            "Operation(name, method, path, security, isDelivery, rateLimit, null, false, handler)",
+        ),
+        level = DeprecationLevel.HIDDEN,
+    )
+    public constructor(
+        name: String,
+        method: String,
+        path: String,
+        security: List<List<SchemeUse>> = emptyList(),
+        isDelivery: Boolean = false,
+        rateLimit: OperationRateLimit? = null,
+        handler: suspend (Request) -> Reply,
+    ) : this(
+        name = name,
+        method = method,
+        path = path,
+        security = security,
+        isDelivery = isDelivery,
+        rateLimit = rateLimit,
+        criticality = null,
+        isStreaming = false,
+        handler = handler,
+    )
+
+    /**
      * Creates an operation without a rate limit of its own; kept for code compiled against kapi 1.1.
      *
      * @param name the `operationId`.
@@ -86,7 +135,7 @@ public class Operation(
      */
     @Deprecated(
         message = "Kept for binary compatibility; use the constructor with a rate limit",
-        replaceWith = ReplaceWith("Operation(name, method, path, security, isDelivery, null, handler)"),
+        replaceWith = ReplaceWith("Operation(name, method, path, security, isDelivery, null, null, false, handler)"),
         level = DeprecationLevel.HIDDEN,
     )
     public constructor(
@@ -103,6 +152,8 @@ public class Operation(
         security = security,
         isDelivery = isDelivery,
         rateLimit = null,
+        criticality = null,
+        isStreaming = false,
         handler = handler,
     )
 

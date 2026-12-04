@@ -32,12 +32,16 @@ import com.davils.kontinuity.ratelimiter.RateLimiterConfig
 import com.davils.kontinuity.ratelimiter.keyedRateLimiter
 import com.davils.kontinuity.ratelimiter.rateLimiterConfig
 import com.davils.kontinuity.ratelimiter.tokenBucket
+import com.davils.kore.core.failure.isolated
+import com.davils.kore.core.random.Entropy
 import kotlin.time.Duration
 
 private const val BULKHEAD: String = "kapi-server-operations"
 private const val LIMITER: String = "kapi-server-callers"
 private const val OPERATION_LIMITER: String = "kapi-server-operation-callers"
 private const val RETRY_AFTER: String = "Retry-After"
+private const val SHORTEST_WAIT: Int = 1
+private const val WAITS: Int = 3
 
 internal class OperationGuard(
     settings: ServerSettings,
@@ -45,6 +49,8 @@ internal class OperationGuard(
     private val problems: ProblemReplies,
 ) {
     private val environment: Environment = environmentOf(settings)
+
+    private val entropy: Entropy = settings.entropy
 
     private val bulkhead: Bulkhead = bulkhead(name = BULKHEAD, environment = environment) {
         maxConcurrentCalls = settings.limits.maxConcurrentRequests
@@ -86,8 +92,11 @@ internal class OperationGuard(
         headers = listOf(RETRY_AFTER to retryAfter),
     )
 
-    private fun overloaded(): Reply =
-        problems.problem(status = HttpStatus.SERVICE_UNAVAILABLE, code = ServerCodes.OVERLOADED)
+    private fun overloaded(): Reply = problems.problem(
+        status = HttpStatus.SERVICE_UNAVAILABLE,
+        code = ServerCodes.OVERLOADED,
+        headers = listOf(RETRY_AFTER to waitOf(entropy).toString()),
+    )
 
     private fun limiterOf(name: String, config: RateLimiterConfig): KeyedRateLimiter<String> = keyedRateLimiter(
         name = name,
@@ -101,6 +110,12 @@ internal class OperationGuard(
     }
 
     private companion object {
+        fun waitOf(entropy: Entropy): Int {
+            val drawn = isolated { entropy.nextInt(WAITS) }
+            val offset = drawn.getOrDefault(0).coerceIn(minimumValue = 0, maximumValue = WAITS - 1)
+            return SHORTEST_WAIT + offset
+        }
+
         fun environmentOf(settings: ServerSettings): Environment = environment {
             val telemetry = settings.telemetry
             tracer = telemetry.tracer

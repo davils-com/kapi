@@ -20,12 +20,14 @@ package com.davils.kapi.runtime.server
 
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.header.FieldSyntax
+import com.davils.kapi.runtime.server.admission.OperationAdmission
 import com.davils.kapi.runtime.server.problem.ProblemSettings
 import com.davils.kapi.runtime.server.security.Authorizer
 import com.davils.kapi.runtime.server.telemetry.TelemetrySettings
 import com.davils.kapi.runtime.server.webhook.DeliveryVerifier
 import com.davils.kontinuity.ratelimiter.RateLimiterConfig
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.random.Entropy
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -113,6 +115,24 @@ public class ServerSettings internal constructor(builder: ServerSettingsBuilder)
      */
     public val rateLimit: RateLimiterConfig? = builder.rateLimit
 
+    /**
+     * The admission every request of an operation passes before its body is read, or `null` to admit every request;
+     * set by [ServerSettingsBuilder.admission].
+     *
+     * @since 1.3.0
+     */
+    public val admission: OperationAdmission? = builder.admission
+
+    /**
+     * The source of the random waits the server asks refused callers for, such as the `Retry-After` of
+     * [com.davils.kapi.runtime.server.problem.ServerCodes.OVERLOADED]; the secure randomness of the platform by
+     * default. A test may pass a predictable source; a source that fails is contained and the shortest wait is asked
+     * for instead.
+     *
+     * @since 1.3.0
+     */
+    public val entropy: Entropy = builder.entropy
+
     override fun ValidationScope.validate() {
         val isRealm = realm.length in 1..MOST_REALM_LENGTH && realm.all { char -> char in ' '..'~' && char != '"' }
         if (!isRealm) {
@@ -125,5 +145,6 @@ public class ServerSettings internal constructor(builder: ServerSettingsBuilder)
 
     @OptIn(DavilsInternal::class)
     override fun toString(): String = "ServerSettings(realm=${SafeText.text(realm)}, $limits, " +
-        "schemes=${authorizers.keys.map(SafeText::text)}, verifier=${verifier != null}, $telemetry)"
+        "schemes=${authorizers.keys.map(SafeText::text)}, verifier=${verifier != null}, " +
+        "admission=${admission != null}, $telemetry)"
 }

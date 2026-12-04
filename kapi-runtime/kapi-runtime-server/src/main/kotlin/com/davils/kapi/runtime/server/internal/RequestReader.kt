@@ -56,10 +56,15 @@ private val defaultPorts: Map<String, String> = mapOf("http" to ":80", "https" t
 internal class RequestReader(private val context: ServerContext, private val sensitive: Set<String>) {
     private val limits: ServerLimits = context.limits
 
+    fun refusalOf(call: ApplicationCall): Reply? = headersRefusal(call) ?: lengthRefusal(rawQueryOf(call))
+
+    fun fieldsOf(call: ApplicationCall): com.davils.kapi.runtime.core.response.Headers =
+        headersOf(entriesOf(call), sensitive)
+
     fun read(call: ApplicationCall, operation: String, template: String): RequestRead {
         val uri = call.request.uri
-        val rawQuery = uri.substringAfter('?', missingDelimiterValue = "").takeIf { '?' in uri }
-        val refusal = headersRefusal(call) ?: lengthRefusal(rawQuery)
+        val rawQuery = rawQueryOf(call)
+        val refusal = refusalOf(call)
         if (refusal != null) return RequestRead.Refused(refusal)
         return when (val decoded = FormUrlEncoding.decode(rawQuery.orEmpty(), queryLimits())) {
             is Outcome.Failure -> RequestRead.Refused(context.problems.invalid(listOf(violationOf(decoded.failure))))
@@ -76,7 +81,7 @@ internal class RequestReader(private val context: ServerContext, private val sen
                     ),
                     pathParameters = parametersOf(call, template),
                     query = decoded.value,
-                    headers = headersOf(entriesOf(call), sensitive),
+                    headers = fieldsOf(call),
                     peer = peerOf(call),
                     principal = null,
                     body = bodyOf(call),
@@ -85,6 +90,11 @@ internal class RequestReader(private val context: ServerContext, private val sen
                 ),
             )
         }
+    }
+
+    private fun rawQueryOf(call: ApplicationCall): String? {
+        val uri = call.request.uri
+        return uri.substringAfter('?', missingDelimiterValue = "").takeIf { '?' in uri }
     }
 
     private fun headersRefusal(call: ApplicationCall): Reply? {
@@ -143,7 +153,7 @@ internal class RequestReader(private val context: ServerContext, private val sen
         return host.removeSuffix(defaultPorts[scheme].orEmpty())
     }
 
-    private fun peerOf(call: ApplicationCall): Peer = Peer(
+    fun peerOf(call: ApplicationCall): Peer = Peer(
         address = IpAddress.parseOrNull(call.request.local.remoteAddress),
         certificates = call.attributes.getOrNull(PeerAttributes.certificates).orEmpty(),
         identity = call.attributes.getOrNull(PeerAttributes.identity),

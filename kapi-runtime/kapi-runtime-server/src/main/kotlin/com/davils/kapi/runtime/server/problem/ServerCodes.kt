@@ -139,7 +139,9 @@ public object ServerCodes {
 
     /**
      * The operation serves as many requests at once as [com.davils.kapi.runtime.server.ServerLimits.maxConcurrentRequests]
-     * allows; status 503.
+     * allows; status 503, with a `Retry-After` of one to three seconds drawn from
+     * [com.davils.kapi.runtime.server.ServerSettings.entropy] since 1.3.0, so that refused callers do not return all
+     * at once.
      *
      * @since 1.1.0
      */
@@ -151,4 +153,13 @@ public object ServerCodes {
      * @since 1.1.0
      */
     public const val RATE_LIMITED: String = "kapi.server.rate-limited"
+
+    /**
+     * The [com.davils.kapi.runtime.server.admission.OperationAdmission] of the server did not admit the request; the
+     * status and the header fields are those of its
+     * [com.davils.kapi.runtime.server.admission.AdmissionDecision.Rejected].
+     *
+     * @since 1.3.0
+     */
+    public const val NOT_ADMITTED: String = "kapi.server.not-admitted"
 }

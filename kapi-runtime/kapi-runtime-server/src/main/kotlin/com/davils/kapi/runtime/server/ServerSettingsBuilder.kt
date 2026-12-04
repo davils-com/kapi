@@ -17,6 +17,7 @@
 package com.davils.kapi.runtime.server
 
 import com.davils.kapi.runtime.core.codec.Codecs
+import com.davils.kapi.runtime.server.admission.OperationAdmission
 import com.davils.kapi.runtime.server.problem.ProblemSettings
 import com.davils.kapi.runtime.server.problem.ProblemSettingsBuilder
 import com.davils.kapi.runtime.server.security.Authorizer
@@ -28,6 +29,8 @@ import com.davils.kontinuity.ratelimiter.rateLimiterConfig
 import com.davils.kontinuity.ratelimiter.tokenBucket
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import com.davils.kore.core.random.Entropy
+import com.davils.kore.core.random.SecureEntropy
 import kotlin.time.Clock
 import kotlin.time.Duration
 
@@ -97,6 +100,20 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
             field = value
         }
 
+    /**
+     * See [ServerSettings.entropy]; the secure randomness of the platform by default.
+     *
+     * @since 1.3.0
+     */
+    public var entropy: Entropy = SecureEntropy
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    internal var admission: OperationAdmission? = null
+        private set
+
     internal var limits: ServerLimits = ServerLimits.Default
         private set
 
@@ -147,6 +164,18 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
             timeout = Duration.ZERO
             algorithm = tokenBucket(burst = requests)
         }
+    }
+
+    /**
+     * Lets [admission] decide about every request of an operation before its body is read; see
+     * [ServerSettings.admission] and [OperationAdmission]. A later call replaces the admission.
+     *
+     * @param admission the admission, such as an adaptive concurrency limit of the application.
+     * @since 1.3.0
+     */
+    public fun admission(admission: OperationAdmission) {
+        checkOpen()
+        this.admission = admission
     }
 
     /**

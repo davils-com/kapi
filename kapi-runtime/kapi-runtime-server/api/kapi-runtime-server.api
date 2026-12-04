@@ -89,9 +89,11 @@ public final class com/davils/kapi/runtime/server/ServerLimitsBuilder : com/davi
 }
 
 public final class com/davils/kapi/runtime/server/ServerSettings : com/davils/kore/core/validation/Validatable {
+	public final fun getAdmission ()Lcom/davils/kapi/runtime/server/admission/OperationAdmission;
 	public final fun getAuthorizers ()Ljava/util/Map;
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
 	public final fun getLimits ()Lcom/davils/kapi/runtime/server/ServerLimits;
 	public final fun getProblems ()Lcom/davils/kapi/runtime/server/problem/ProblemSettings;
 	public final fun getRateLimit ()Lcom/davils/kontinuity/ratelimiter/RateLimiterConfig;
@@ -105,11 +107,13 @@ public final class com/davils/kapi/runtime/server/ServerSettings : com/davils/ko
 
 public final class com/davils/kapi/runtime/server/ServerSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public static final field DEFAULT_REALM Ljava/lang/String;
+	public final fun admission (Lcom/davils/kapi/runtime/server/admission/OperationAdmission;)V
 	protected fun assemble ()Lcom/davils/kapi/runtime/server/ServerSettings;
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun authorizer (Ljava/lang/String;Lcom/davils/kapi/runtime/server/security/Authorizer;)V
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
 	public final fun getRealm ()Ljava/lang/String;
 	public final fun getSensitiveHeaders ()Ljava/util/Set;
 	protected fun getSubject ()Ljava/lang/String;
@@ -119,6 +123,7 @@ public final class com/davils/kapi/runtime/server/ServerSettingsBuilder : com/da
 	public final fun rateLimit-HG0u8IE (IJ)V
 	public final fun setClock (Lkotlin/time/Clock;)V
 	public final fun setCodecs (Lcom/davils/kapi/runtime/core/codec/Codecs;)V
+	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
 	public final fun setRealm (Ljava/lang/String;)V
 	public final fun setSensitiveHeaders (Ljava/util/Set;)V
 	public final fun setVerifier (Lcom/davils/kapi/runtime/server/webhook/DeliveryVerifier;)V
@@ -133,6 +138,41 @@ public final class com/davils/kapi/runtime/server/ServerViolationCodes {
 	public final fun getSCHEME_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTELEMETRY_ATTRIBUTE_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_BASE_INVALID-J_S2PC0 ()Ljava/lang/String;
+}
+
+public abstract interface com/davils/kapi/runtime/server/admission/AdmissionDecision {
+}
+
+public final class com/davils/kapi/runtime/server/admission/AdmissionDecision$Admitted : com/davils/kapi/runtime/server/admission/AdmissionDecision {
+	public fun <init> (Lcom/davils/kapi/runtime/server/admission/AdmissionPermit;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPermit ()Lcom/davils/kapi/runtime/server/admission/AdmissionPermit;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/server/admission/AdmissionDecision$Rejected : com/davils/kapi/runtime/server/admission/AdmissionDecision {
+	public static final field Companion Lcom/davils/kapi/runtime/server/admission/AdmissionDecision$Rejected$Companion;
+	public static final field MAX_HEADERS I
+	public fun <init> (ILjava/util/List;)V
+	public synthetic fun <init> (ILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeaders ()Ljava/util/List;
+	public final fun getStatus ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/server/admission/AdmissionDecision$Rejected$Companion {
+}
+
+public abstract interface com/davils/kapi/runtime/server/admission/AdmissionPermit {
+	public abstract fun complete-VtjQ1oo (JI)V
+	public abstract fun release ()V
+}
+
+public abstract interface com/davils/kapi/runtime/server/admission/OperationAdmission {
+	public abstract fun admit (Lcom/davils/kapi/runtime/server/operation/Operation;Lcom/davils/kapi/runtime/core/response/Headers;Lcom/davils/kapi/runtime/server/request/Peer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kapi/runtime/server/channel/ChannelEndpoint {
@@ -309,10 +349,13 @@ public final class com/davils/kapi/runtime/server/operation/CredentialSource$Que
 }
 
 public final class com/davils/kapi/runtime/server/operation/Operation {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/davils/kapi/runtime/server/operation/OperationRateLimit;Lkotlin/jvm/functions/Function2;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/davils/kapi/runtime/server/operation/OperationRateLimit;Lcom/davils/kore/core/concurrency/Criticality;ZLkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/davils/kapi/runtime/server/operation/OperationRateLimit;Lcom/davils/kore/core/concurrency/Criticality;ZLkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/davils/kapi/runtime/server/operation/OperationRateLimit;Lkotlin/jvm/functions/Function2;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLcom/davils/kapi/runtime/server/operation/OperationRateLimit;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLkotlin/jvm/functions/Function2;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;ZLkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
 	public final fun getHandler ()Lkotlin/jvm/functions/Function2;
 	public final fun getMethod ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
@@ -320,6 +363,7 @@ public final class com/davils/kapi/runtime/server/operation/Operation {
 	public final fun getRateLimit ()Lcom/davils/kapi/runtime/server/operation/OperationRateLimit;
 	public final fun getSecurity ()Ljava/util/List;
 	public final fun isDelivery ()Z
+	public final fun isStreaming ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -392,6 +436,7 @@ public final class com/davils/kapi/runtime/server/problem/ServerCodes {
 	public static final field INVALID Ljava/lang/String;
 	public static final field MALFORMED Ljava/lang/String;
 	public static final field NOT_ACCEPTABLE Ljava/lang/String;
+	public static final field NOT_ADMITTED Ljava/lang/String;
 	public static final field OVERLOADED Ljava/lang/String;
 	public static final field PRECONDITION_FAILED Ljava/lang/String;
 	public static final field RANGE_NOT_SATISFIABLE Ljava/lang/String;

@@ -44,6 +44,7 @@ module com.davils.kapi.runtime.server {
     requires transitive io.ktor.websockets;
 
     exports com.davils.kapi.runtime.server;
+    exports com.davils.kapi.runtime.server.admission;
     exports com.davils.kapi.runtime.server.channel;
     exports com.davils.kapi.runtime.server.operation;
     exports com.davils.kapi.runtime.server.problem;
