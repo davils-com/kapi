@@ -157,6 +157,17 @@ outlives the deadline of its call. `CallProtection.throttle` adds the adaptive t
 reliability engineering to the protection of a client: once a server answers `429` or `503` to more calls than it
 accepts, the client rejects calls locally, except those of `critical-plus`.
 
+A client sends a call that is neither idempotent nor keyed once, unless `unserved` marks the answers that prove the
+server did no work, such as a rejection by its admission: then the retry may send it again after such an answer, and
+every other answer or failure ends its attempts.
+
+```kotlin
+val api = apiClient(httpClient) {
+    baseUrl = "https://api.example.com/v1"
+    unserved = { answered -> answered.headers["x-rejection"] == "overload" }
+}
+```
+
 ## Serving an API
 
 A generated server is a service interface the application implements and routes it mounts in its Ktor server. The
