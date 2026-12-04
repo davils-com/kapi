@@ -52,6 +52,7 @@ internal class Exchange(private val server: ApiServer, private val operation: Op
         val reply = telemetry.tracer.traced(SPAN, SpanKind.Server) { span ->
             span.attribute(key = "kapi.operation", value = operation.name)
             span.attribute(key = "http.request.method", value = operation.method)
+            telemetry.attributes.forEach { (key, value) -> span.attribute(key = key, value = value) }
             val answer = answer(call)
             span.attribute(key = "http.response.status_code", value = answer.status.toString())
             answer

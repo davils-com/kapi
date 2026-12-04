@@ -17,6 +17,7 @@
 package com.davils.kapi.runtime.server.telemetry
 
 import com.davils.kollect.core.MeterRegistry
+import com.davils.kollect.core.meter.ExplicitBounds
 import com.davils.kollect.core.trace.Tracer
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.core.annotation.DavilsDsl
@@ -50,6 +51,11 @@ public class TelemetrySettingsBuilder internal constructor() : ValidatingBuilder
     internal var bus: EventBus? = null
         private set
 
+    internal val constants: MutableList<Pair<String, String>> = mutableListOf()
+
+    internal var bounds: ExplicitBounds? = null
+        private set
+
     /**
      * Records the meters of the server in [registry]; see [TelemetrySettings.meters].
      *
@@ -70,6 +76,40 @@ public class TelemetrySettingsBuilder internal constructor() : ValidatingBuilder
     public fun events(bus: EventBus) {
         checkOpen()
         this.bus = bus
+    }
+
+    /**
+     * Adds the constant attribute [name] with [value] to every span and every series of the meters of the server,
+     * such as `attribute("exposure", "mesh")`; see [TelemetrySettings.attributes].
+     *
+     * The attributes are part of the identity of every series, so they hold only values an installation knows when it
+     * starts, never anything from a request.
+     *
+     * @param name the label key, such as `exposure`; not a key of kollect or of the server: `operation`, `outcome` and
+     * `channel`.
+     * @param value the value, 1 to [TelemetrySettings.MAX_ATTRIBUTE_LENGTH] characters of printable ASCII.
+     * @throws com.davils.kore.core.validation.report.ValidationException when the settings are built, if [name] is no
+     * valid or a repeated label key, [value] is invalid, or more than [TelemetrySettings.MAX_ATTRIBUTES] attributes
+     * are set.
+     * @since 1.3.0
+     */
+    public fun attribute(name: String, value: String) {
+        checkOpen()
+        constants += name to value
+    }
+
+    /**
+     * Fixes the bounds in seconds of the buckets of `kapi.server.request.duration`, such as
+     * `durationBounds(ExplicitBounds.of(0.005, 0.01, 0.05, 0.1, 0.5, 1.0))`; see [TelemetrySettings.durationBounds].
+     *
+     * @param bounds the bounds, 1 to [TelemetrySettings.MAX_DURATION_BOUNDS] of them.
+     * @throws com.davils.kore.core.validation.report.ValidationException when the settings are built, if there are
+     * more than [TelemetrySettings.MAX_DURATION_BOUNDS] bounds or none.
+     * @since 1.3.0
+     */
+    public fun durationBounds(bounds: ExplicitBounds) {
+        checkOpen()
+        this.bounds = bounds
     }
 
     override fun assemble(): TelemetrySettings = TelemetrySettings(this)

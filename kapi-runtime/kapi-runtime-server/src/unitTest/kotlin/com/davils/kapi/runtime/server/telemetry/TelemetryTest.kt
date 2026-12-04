@@ -163,10 +163,10 @@ class TelemetryTest : FunSpec({
 
     context("the settings of telemetry") {
         test("show what they report to") {
-            TelemetrySettings.None.toString() shouldBe "TelemetrySettings(meters=false, events=false)"
+            TelemetrySettings.None.toString() shouldBe "TelemetrySettings(meters=false, events=false, attributes=0)"
             val configured = TelemetrySettingsBuilder().apply { meters(meterRegistry()) }
 
-            configured.build().toString() shouldBe "TelemetrySettings(meters=true, events=false)"
+            configured.build().toString() shouldBe "TelemetrySettings(meters=true, events=false, attributes=0)"
             ServerTopics.EVENTS.name.toString() shouldContain "kapi.server"
             val opened = ServerEvent.ChannelOpened(channel = "c", protocol = "p")
 

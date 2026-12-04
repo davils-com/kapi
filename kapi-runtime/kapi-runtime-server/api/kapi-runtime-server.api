@@ -127,9 +127,11 @@ public final class com/davils/kapi/runtime/server/ServerSettingsBuilder : com/da
 
 public final class com/davils/kapi/runtime/server/ServerViolationCodes {
 	public static final field INSTANCE Lcom/davils/kapi/runtime/server/ServerViolationCodes;
+	public final fun getDURATION_BOUNDS_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDURATION_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREALM_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSCHEME_INVALID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTELEMETRY_ATTRIBUTE_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_BASE_INVALID-J_S2PC0 ()Ljava/lang/String;
 }
 
@@ -844,6 +846,11 @@ public final class com/davils/kapi/runtime/server/telemetry/ServerTopics {
 
 public final class com/davils/kapi/runtime/server/telemetry/TelemetrySettings : com/davils/kore/core/validation/Validatable {
 	public static final field Companion Lcom/davils/kapi/runtime/server/telemetry/TelemetrySettings$Companion;
+	public static final field MAX_ATTRIBUTES I
+	public static final field MAX_ATTRIBUTE_LENGTH I
+	public static final field MAX_DURATION_BOUNDS I
+	public final fun getAttributes ()Ljava/util/Map;
+	public final fun getDurationBounds ()Lcom/davils/kollect/core/meter/ExplicitBounds;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
@@ -858,6 +865,8 @@ public final class com/davils/kapi/runtime/server/telemetry/TelemetrySettings$Co
 public final class com/davils/kapi/runtime/server/telemetry/TelemetrySettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	protected fun assemble ()Lcom/davils/kapi/runtime/server/telemetry/TelemetrySettings;
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun attribute (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun durationBounds (Lcom/davils/kollect/core/meter/ExplicitBounds;)V
 	public final fun events (Lcom/davils/konfetti/core/EventBus;)V
 	protected fun getSubject ()Ljava/lang/String;
 	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;

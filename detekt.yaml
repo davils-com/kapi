@@ -436,6 +436,13 @@ complexity:
       - 'with'
       - 'configure'
 
+performance:
+  # kollect takes label keys and label values only as varargs, and the constant attributes of the server telemetry vary
+  # in number, so their arrays are spread; each holds at most six short texts.
+  SpreadOperator:
+    excludes:
+      - '**/runtime/server/internal/ServerTelemetry.kt'
+
 exceptions:
   TooGenericExceptionCaught:
     active: true

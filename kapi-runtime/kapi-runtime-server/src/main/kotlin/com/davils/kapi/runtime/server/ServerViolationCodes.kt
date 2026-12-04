@@ -53,4 +53,21 @@ public object ServerViolationCodes {
      * @since 1.0.0
      */
     public val DURATION_INVALID: ViolationCode = ViolationCode("kapi.server.duration-invalid")
+
+    /**
+     * A constant attribute of the telemetry has no valid label key, repeats one, takes a key of the server, has a
+     * value that is empty, too long or not printable ASCII, or there are more than
+     * [com.davils.kapi.runtime.server.telemetry.TelemetrySettings.MAX_ATTRIBUTES] of them.
+     *
+     * @since 1.3.0
+     */
+    public val TELEMETRY_ATTRIBUTE_INVALID: ViolationCode = ViolationCode("kapi.server.telemetry-attribute-invalid")
+
+    /**
+     * The bounds of the request durations are empty or more than
+     * [com.davils.kapi.runtime.server.telemetry.TelemetrySettings.MAX_DURATION_BOUNDS].
+     *
+     * @since 1.3.0
+     */
+    public val DURATION_BOUNDS_INVALID: ViolationCode = ViolationCode("kapi.server.duration-bounds-invalid")
 }

@@ -23,6 +23,7 @@ import com.davils.kapi.runtime.server.telemetry.TelemetrySettings
 import com.davils.kollect.core.Family
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.meter.Counter
+import com.davils.kollect.core.meter.ExplicitBounds
 import com.davils.kollect.core.meter.Timer
 import com.davils.kollect.core.trace.Tracer
 import com.davils.konfetti.core.publish.Emitter
@@ -38,19 +39,27 @@ private const val CHANNEL: String = "channel"
 internal class ServerTelemetry(settings: TelemetrySettings) {
     val tracer: Tracer = settings.tracer
 
+    val attributes: Map<String, String> = settings.attributes
+
+    private val keys: List<String> = attributes.keys.toList()
+
+    private val values: Array<String> = attributes.values.toTypedArray()
+
     val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic
 
-    private val requests: Family<Counter>? = settings.meters?.let(::requestsOf)
+    private val requests: Family<Counter>? = settings.meters?.let { registry -> requestsOf(registry, keys) }
 
-    private val durations: Family<Timer>? = settings.meters?.let(::durationsOf)
+    private val durations: Family<Timer>? = settings.meters?.let { registry ->
+        durationsOf(registry, keys, settings.durationBounds)
+    }
 
-    private val sessions: Family<Counter>? = settings.meters?.let(::sessionsOf)
+    private val sessions: Family<Counter>? = settings.meters?.let { registry -> sessionsOf(registry, keys) }
 
     private val events: Emitter<ServerEvent> = Emitter(settings.events, ServerTopics.EVENTS)
 
     fun served(operation: String, method: String, status: Int, duration: Duration) {
-        requests?.run { with(operation, outcomeOf(status)).increment() }
-        durations?.run { with(operation).record(duration) }
+        requests?.run { labelled(operation, outcomeOf(status)).increment() }
+        durations?.run { labelled(operation).record(duration) }
         emit { ServerEvent.Served(operation = operation, method = method, status = status, duration = duration) }
     }
 
@@ -59,13 +68,15 @@ internal class ServerTelemetry(settings: TelemetrySettings) {
     }
 
     fun opened(channel: String, protocol: String?) {
-        sessions?.run { with(channel).increment() }
+        sessions?.run { labelled(channel).increment() }
         emit { ServerEvent.ChannelOpened(channel, protocol) }
     }
 
     fun closed(channel: String, code: Int, duration: Duration) {
         emit { ServerEvent.ChannelClosed(channel = channel, code = code, duration = duration) }
     }
+
+    private fun <M> Family<M>.labelled(vararg own: String): M = with(*own, *values)
 
     private fun emit(event: () -> ServerEvent) {
         events.emit(event)
@@ -77,26 +88,27 @@ internal class ServerTelemetry(settings: TelemetrySettings) {
         const val SESSIONS: String = "kapi.server.channel.sessions"
         const val UNNAMED: String = "Throwable"
 
-        fun requestsOf(registry: MeterRegistry): Family<Counter> {
+        fun requestsOf(registry: MeterRegistry, keys: List<String>): Family<Counter> {
             val registration = registry.counter(REQUESTS) {
                 description = "The requests of an operation by how they ended."
-                labelKeys(OPERATION, OUTCOME)
+                labelKeys(OPERATION, OUTCOME, *keys.toTypedArray())
             }
             return registration.family
         }
 
-        fun sessionsOf(registry: MeterRegistry): Family<Counter> {
+        fun sessionsOf(registry: MeterRegistry, keys: List<String>): Family<Counter> {
             val registration = registry.counter(SESSIONS) {
                 description = "The sessions of a WebSocket channel."
-                labelKeys(CHANNEL)
+                labelKeys(CHANNEL, *keys.toTypedArray())
             }
             return registration.family
         }
 
-        fun durationsOf(registry: MeterRegistry): Family<Timer> {
+        fun durationsOf(registry: MeterRegistry, keys: List<String>, fixed: ExplicitBounds?): Family<Timer> {
             val registration = registry.timer(DURATION) {
                 description = "How long the requests of an operation took until their reply was handed to Ktor."
-                labelKeys(OPERATION)
+                labelKeys(OPERATION, *keys.toTypedArray())
+                fixed?.let { found -> bounds = found }
             }
             return registration.family
         }
