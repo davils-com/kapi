@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.4.0 - 2026-12-04
+
+### Added
+
+- **`ClientSettingsBuilder.unserved` retries a call that is not idempotent when the server proves it did no work.** The
+  predicate marks the answers that prove a call reached no handler, such as a rejection by the admission of a server
+  before its body was read. With it, a replayable call that is neither idempotent nor keyed runs under `resilience` as
+  well, and its retry may send it again only after an answer the predicate accepts; every other answer and every
+  failure, even one that could not reach the server, ends its attempts, so nothing that may have reached a handler is
+  repeated. Such a call is never in flight twice at once, even under a hedge, and an attempt a stage cancels, such as a
+  time limiter, ends its attempts as `CallFailure.TimedOut`. The predicate runs isolated, and one that throws accepts
+  nothing. Without it, a call that is not retryable
+  is sent once, as before.
+- **`Attempt.isUnserved` and `Attempt.isRepeatable`** tell the filter of a retry whether the server proved it did no
+  work for an attempt and whether the call may be sent again at all. `CallRetry.isTransient` and `CallRetry.results`
+  retry a transient attempt that is repeatable, so a client with the default retry repeats an unserved `429` or `503`
+  of a call that is not idempotent. A filter of its own that asks for another attempt after an outcome that ends the
+  attempts is answered with that outcome again, without a request.
+
 ## 1.3.0 - 2026-12-04
 
 ### Added
