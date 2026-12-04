@@ -93,6 +93,14 @@ public object CompatibilityCodes {
     public val OPERATION_DEPRECATED: ViolationCode = code("operation-deprecated")
 
     /**
+     * The `x-kapi-criticality` of an operation is declared, removed, raised or lowered; it changes how the operation
+     * is shed under load, not what goes over the wire, so it informs both sides.
+     *
+     * @since 1.3.0
+     */
+    public val OPERATION_CRITICALITY: ViolationCode = code("operation-criticality")
+
+    /**
      * A parameter of an operation is removed; breaking for clients that still send it.
      *
      * @since 1.0.0
@@ -535,6 +543,7 @@ public object CompatibilityCodes {
         OPERATION_ADDED,
         OPERATION_ID_CHANGED,
         OPERATION_DEPRECATED,
+        OPERATION_CRITICALITY,
         PARAMETER_REMOVED,
         PARAMETER_ADDED,
         PARAMETER_REQUIRED_ADDED,

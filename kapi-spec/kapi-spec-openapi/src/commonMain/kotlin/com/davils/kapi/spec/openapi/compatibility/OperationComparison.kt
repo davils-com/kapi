@@ -16,7 +16,14 @@
 
 package com.davils.kapi.spec.openapi.compatibility
 
+import com.davils.kapi.spec.core.value.ExtensionName
+import com.davils.kapi.spec.core.value.ExtensionReading
 import com.davils.kapi.spec.openapi.model.path.Operation
+import com.davils.kore.core.concurrency.Criticality
+
+private val criticalityKeyword: ExtensionName = ExtensionName("x-kapi-criticality")
+
+private const val UNDECLARED: String = "undeclared"
 
 internal class OperationComparison(private val context: Context) {
     private val parameters: ParameterComparison = ParameterComparison(context)
@@ -46,6 +53,7 @@ internal class OperationComparison(private val context: Context) {
     fun compare(name: String, paths: Both<DocumentComparison.Path>, operations: Both<Operation>) {
         deprecated(name, operations)
         identity(name, operations)
+        criticality(name, operations)
         parameters.compare(name = name, paths = paths, operations = operations)
         contents.request(name, operations)
         contents.responses(name, operations)
@@ -75,5 +83,25 @@ internal class OperationComparison(private val context: Context) {
             before = operations.before,
             after = operations.after,
         )
+    }
+
+    private fun criticality(name: String, operations: Both<Operation>) {
+        val before = criticalityOf(operations.before)
+        val after = criticalityOf(operations.after)
+        if (before == after) return
+        val shown = "${before?.token ?: UNDECLARED} to ${after?.token ?: UNDECLARED}"
+        context.report(
+            rule = "operation-criticality",
+            impacts = informing,
+            message = "The criticality of $name changes from $shown",
+            before = operations.before,
+            after = operations.after,
+        )
+    }
+
+    private fun criticalityOf(operation: Operation): Criticality? {
+        val reading = operation.extensions.text(criticalityKeyword)
+        val text = (reading as? ExtensionReading.Present<String>)?.value
+        return text?.let(Criticality::parseOrNull)
     }
 }

@@ -28,6 +28,7 @@ public final class com/davils/kapi/spec/openapi/CompatibilityCodes {
 	public final fun getONE_OF-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOPAQUE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOPERATION_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getOPERATION_CRITICALITY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOPERATION_DEPRECATED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOPERATION_ID_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOPERATION_REMOVED-J_S2PC0 ()Ljava/lang/String;

@@ -94,7 +94,35 @@ class OperationRulesTest : FunSpec({
             (before to after).rules32() shouldBe listOf("operation-removed", "operation-added")
         }
     }
+
+    context("the criticality of an operation") {
+        test("is reported when it is declared, raised, lowered or removed, informing both sides") {
+            val critical = marked(CRITICAL)
+            val sheddable = marked("sheddable")
+            val changes = listOf(listing to critical, critical to sheddable, sheddable to critical, critical to listing)
+
+            changes.forEach { pair -> pair.rules() shouldBe listOf("operation-criticality") }
+            changes.flatMap { pair -> pair.changes() }.forEach { change ->
+                (change.client to change.provider) shouldBe (Impact.Info to Impact.Info)
+            }
+            (critical to sheddable).changes().single().message shouldContain "from critical to sheddable"
+            (listing to critical).changes().single().message shouldContain "from undeclared to critical"
+        }
+
+        test("is the same when it is unchanged or when neither side declares a criticality it knows") {
+            (marked(CRITICAL) to marked(CRITICAL)).rules().shouldBeEmpty()
+            (marked("Critical") to marked("bogus")).rules().shouldBeEmpty()
+            (listing to marked("critical-plus-")).rules().shouldBeEmpty()
+        }
+    }
 })
+
+private const val CRITICAL: String = "critical"
+
+private fun marked(token: String): String = listing.replace(
+    oldValue = "operationId: listPets",
+    newValue = "operationId: listPets\n      x-kapi-criticality: $token",
+)
 
 private val PATH_ITEMS: String = """
     |components:

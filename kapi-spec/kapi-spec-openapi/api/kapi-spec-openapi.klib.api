@@ -1554,6 +1554,8 @@ final object com.davils.kapi.spec.openapi/CompatibilityCodes { // com.davils.kap
         final fun <get-OPAQUE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.OPAQUE.<get-OPAQUE>|<get-OPAQUE>(){}[0]
     final val OPERATION_ADDED // com.davils.kapi.spec.openapi/CompatibilityCodes.OPERATION_ADDED|{}OPERATION_ADDED[0]
         final fun <get-OPERATION_ADDED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.OPERATION_ADDED.<get-OPERATION_ADDED>|<get-OPERATION_ADDED>(){}[0]
+    final val OPERATION_CRITICALITY // com.davils.kapi.spec.openapi/CompatibilityCodes.OPERATION_CRITICALITY|{}OPERATION_CRITICALITY[0]
+        final fun <get-OPERATION_CRITICALITY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.OPERATION_CRITICALITY.<get-OPERATION_CRITICALITY>|<get-OPERATION_CRITICALITY>(){}[0]
     final val OPERATION_DEPRECATED // com.davils.kapi.spec.openapi/CompatibilityCodes.OPERATION_DEPRECATED|{}OPERATION_DEPRECATED[0]
         final fun <get-OPERATION_DEPRECATED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.OPERATION_DEPRECATED.<get-OPERATION_DEPRECATED>|<get-OPERATION_DEPRECATED>(){}[0]
     final val OPERATION_ID_CHANGED // com.davils.kapi.spec.openapi/CompatibilityCodes.OPERATION_ID_CHANGED|{}OPERATION_ID_CHANGED[0]
