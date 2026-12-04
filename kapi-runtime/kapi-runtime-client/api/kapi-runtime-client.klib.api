@@ -840,6 +840,8 @@ final class com.davils.kapi.runtime.client.call/Call { // com.davils.kapi.runtim
         final fun <get-body>(): com.davils.kapi.runtime.client.call/Body? // com.davils.kapi.runtime.client.call/Call.body.<get-body>|<get-body>(){}[0]
     final val cookies // com.davils.kapi.runtime.client.call/Call.cookies|{}cookies[0]
         final fun <get-cookies>(): kotlin.collections/List<com.davils.kapi.runtime.core.parameter/ParameterEntry> // com.davils.kapi.runtime.client.call/Call.cookies.<get-cookies>|<get-cookies>(){}[0]
+    final val criticality // com.davils.kapi.runtime.client.call/Call.criticality|{}criticality[0]
+        final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality? // com.davils.kapi.runtime.client.call/Call.criticality.<get-criticality>|<get-criticality>(){}[0]
     final val destination // com.davils.kapi.runtime.client.call/Call.destination|{}destination[0]
         final fun <get-destination>(): kotlin/String? // com.davils.kapi.runtime.client.call/Call.destination.<get-destination>|<get-destination>(){}[0]
     final val headers // com.davils.kapi.runtime.client.call/Call.headers|{}headers[0]
@@ -880,6 +882,10 @@ final class com.davils.kapi.runtime.client.call/Call { // com.davils.kapi.runtim
 }
 
 final class com.davils.kapi.runtime.client.call/CallBuilder { // com.davils.kapi.runtime.client.call/CallBuilder|null[0]
+    final var criticality // com.davils.kapi.runtime.client.call/CallBuilder.criticality|{}criticality[0]
+        final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality? // com.davils.kapi.runtime.client.call/CallBuilder.criticality.<get-criticality>|<get-criticality>(){}[0]
+        final fun <set-criticality>(com.davils.kore.core.concurrency/Criticality?) // com.davils.kapi.runtime.client.call/CallBuilder.criticality.<set-criticality>|<set-criticality>(com.davils.kore.core.concurrency.Criticality?){}[0]
+
     final fun accept(com.davils.kapi.runtime.core.negotiation/MediaRange) // com.davils.kapi.runtime.client.call/CallBuilder.accept|accept(com.davils.kapi.runtime.core.negotiation.MediaRange){}[0]
     final fun body(com.davils.kapi.runtime.client.call/Body) // com.davils.kapi.runtime.client.call/CallBuilder.body|body(com.davils.kapi.runtime.client.call.Body){}[0]
     final fun body(com.davils.kapi.runtime.core.negotiation/MediaType, kotlinx.io.bytestring/ByteString) // com.davils.kapi.runtime.client.call/CallBuilder.body|body(com.davils.kapi.runtime.core.negotiation.MediaType;kotlinx.io.bytestring.ByteString){}[0]
@@ -1329,6 +1335,18 @@ final class com.davils.kapi.runtime.client.retry/Attempt { // com.davils.kapi.ru
     final fun toString(): kotlin/String // com.davils.kapi.runtime.client.retry/Attempt.toString|toString(){}[0]
 }
 
+final class com.davils.kapi.runtime.client.retry/CallThrottle : com.davils.kontinuity.core/Stage { // com.davils.kapi.runtime.client.retry/CallThrottle|null[0]
+    final val kind // com.davils.kapi.runtime.client.retry/CallThrottle.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kontinuity.core/ResilienceKind // com.davils.kapi.runtime.client.retry/CallThrottle.kind.<get-kind>|<get-kind>(){}[0]
+    final val name // com.davils.kapi.runtime.client.retry/CallThrottle.name|{}name[0]
+        final fun <get-name>(): com.davils.kontinuity.core/InstanceName // com.davils.kapi.runtime.client.retry/CallThrottle.name.<get-name>|<get-name>(){}[0]
+    final val throttle // com.davils.kapi.runtime.client.retry/CallThrottle.throttle|{}throttle[0]
+        final fun <get-throttle>(): com.davils.kontinuity.adaptive/AdaptiveThrottle // com.davils.kapi.runtime.client.retry/CallThrottle.throttle.<get-throttle>|<get-throttle>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.client.retry/CallThrottle.toString|toString(){}[0]
+    final suspend fun <#A1: kotlin/Any?> execute(kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.davils.kapi.runtime.client.retry/CallThrottle.execute|execute(kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
+}
+
 final class com.davils.kapi.runtime.client.stream/Reconnection : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.client.stream/Reconnection|null[0]
     final val delay // com.davils.kapi.runtime.client.stream/Reconnection.delay|{}delay[0]
         final fun <get-delay>(): kotlin.time/Duration // com.davils.kapi.runtime.client.stream/Reconnection.delay.<get-delay>|<get-delay>(){}[0]
@@ -1527,6 +1545,8 @@ final object com.davils.kapi.runtime.client.retry/CallProtection { // com.davils
 
     final fun circuitBreaker(kotlin/String, com.davils.kontinuity.core/Environment = ...): com.davils.kontinuity.circuitbreaker/CircuitBreaker // com.davils.kapi.runtime.client.retry/CallProtection.circuitBreaker|circuitBreaker(kotlin.String;com.davils.kontinuity.core.Environment){}[0]
     final fun isFailure(com.davils.kapi.runtime.client.retry/Attempt): kotlin/Boolean // com.davils.kapi.runtime.client.retry/CallProtection.isFailure|isFailure(com.davils.kapi.runtime.client.retry.Attempt){}[0]
+    final fun isOverloaded(com.davils.kapi.runtime.client.call/Exchange.Answered): kotlin/Boolean // com.davils.kapi.runtime.client.retry/CallProtection.isOverloaded|isOverloaded(com.davils.kapi.runtime.client.call.Exchange.Answered){}[0]
+    final fun throttle(kotlin/String, kotlin/Double = ..., kotlin.time/Duration = ..., kotlin/Function1<com.davils.kapi.runtime.client.call/Exchange.Answered, kotlin/Boolean> = ..., com.davils.kontinuity.core/Environment = ...): com.davils.kapi.runtime.client.retry/CallThrottle // com.davils.kapi.runtime.client.retry/CallProtection.throttle|throttle(kotlin.String;kotlin.Double;kotlin.time.Duration;kotlin.Function1<com.davils.kapi.runtime.client.call.Exchange.Answered,kotlin.Boolean>;com.davils.kontinuity.core.Environment){}[0]
 }
 
 final object com.davils.kapi.runtime.client.retry/CallRetry { // com.davils.kapi.runtime.client.retry/CallRetry|null[0]
@@ -1538,6 +1558,7 @@ final object com.davils.kapi.runtime.client.retry/CallRetry { // com.davils.kapi
     final fun interval(kotlin.time/Duration = ..., kotlin.time/Clock = ...): com.davils.kontinuity.retry/RetryInterval // com.davils.kapi.runtime.client.retry/CallRetry.interval|interval(kotlin.time.Duration;kotlin.time.Clock){}[0]
     final fun isTransient(com.davils.kapi.runtime.client.retry/Attempt): kotlin/Boolean // com.davils.kapi.runtime.client.retry/CallRetry.isTransient|isTransient(com.davils.kapi.runtime.client.retry.Attempt){}[0]
     final fun retry(kotlin/String, kotlin/Int = ..., com.davils.kontinuity.core.backoff/Backoff = ..., kotlin.time/Duration = ..., com.davils.kontinuity.core/Environment = ...): com.davils.kontinuity.retry/Retry // com.davils.kapi.runtime.client.retry/CallRetry.retry|retry(kotlin.String;kotlin.Int;com.davils.kontinuity.core.backoff.Backoff;kotlin.time.Duration;com.davils.kontinuity.core.Environment){}[0]
+    final fun retry(kotlin/String, kotlin/Int = ..., com.davils.kontinuity.core.backoff/Backoff = ..., kotlin.time/Duration = ..., com.davils.kontinuity.core/Environment = ..., com.davils.kontinuity.retry/RetryBudget? = ..., kotlin.coroutines/SuspendFunction0<kotlin.time/Duration?>? = ...): com.davils.kontinuity.retry/Retry // com.davils.kapi.runtime.client.retry/CallRetry.retry|retry(kotlin.String;kotlin.Int;com.davils.kontinuity.core.backoff.Backoff;kotlin.time.Duration;com.davils.kontinuity.core.Environment;com.davils.kontinuity.retry.RetryBudget?;kotlin.coroutines.SuspendFunction0<kotlin.time.Duration?>?){}[0]
 }
 
 final object com.davils.kapi.runtime.client/ClientContract { // com.davils.kapi.runtime.client/ClientContract|null[0]

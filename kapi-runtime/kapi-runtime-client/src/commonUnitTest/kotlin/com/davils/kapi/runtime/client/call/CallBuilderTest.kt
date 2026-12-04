@@ -28,6 +28,7 @@ import com.davils.kapi.runtime.core.parameter.ParameterFormat
 import com.davils.kapi.runtime.core.parameter.ParameterStyle
 import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kore.core.concurrency.Criticality
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -247,6 +248,20 @@ class CallBuilderTest : FunSpec({
             call.hashCode() shouldBe call.change { }.hashCode()
             changed shouldNotBe call
             call.equals(GET_PET) shouldBe false
+        }
+    }
+
+    context("the criticality of a call") {
+        test("is none unless the call declares one, and is kept by a change and part of its equality") {
+            val plain = apiCall(operation = GET_PET, method = "GET") { path(PETS) }
+            val marked = plain.change { criticality = Criticality.Sheddable }
+
+            plain.criticality shouldBe null
+            marked.criticality shouldBe Criticality.Sheddable
+            marked.change { }.criticality shouldBe Criticality.Sheddable
+            marked.change { criticality = Criticality.CriticalPlus }.criticality shouldBe Criticality.CriticalPlus
+            marked shouldNotBe plain
+            marked.toString() shouldNotContain "sheddable"
         }
     }
 

@@ -23,10 +23,12 @@ import com.davils.kapi.runtime.client.call.apiCall
 import com.davils.kapi.runtime.client.fixture.pets
 import com.davils.kapi.runtime.core.conditional.HttpDate
 import com.davils.kapi.runtime.core.response.headersOf
+import com.davils.kontinuity.retry.retryBudget
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.io.bytestring.ByteString
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -129,6 +131,17 @@ class CallRetryTest : FunSpec({
             delayOf(answered(UNAVAILABLE, RETRY_AFTER to "soon")) shouldBe null
             delayOf(Exchange.Failed(CallFailure.TimedOut)) shouldBe null
             CallRetry.interval().delayBefore(ATTEMPT, IllegalStateException("no"), null) shouldBe null
+        }
+
+        test("may share a budget and stop before the time the call has left") {
+            val budget = retryBudget { ratio = 0.0 }
+            val remaining: suspend () -> Duration? = { 1.seconds }
+            val retry = CallRetry.retry(name = "pets", budget = budget, remaining = remaining)
+
+            retry.config.budget shouldBe budget
+            retry.config.remaining shouldBe remaining
+            CallRetry.retry(name = "pets").config.budget shouldBe null
+            CallRetry.retry(name = "pets").config.remaining shouldBe null
         }
 
         test("may be built into a retry of kontinuity") {

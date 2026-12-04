@@ -23,6 +23,7 @@ import com.davils.kapi.runtime.client.call.Call
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.client.call.Exchange
 import com.davils.kapi.runtime.client.internal.Authorization
+import com.davils.kapi.runtime.client.internal.CallCriticality
 import com.davils.kapi.runtime.client.internal.ClientTelemetry
 import com.davils.kapi.runtime.client.internal.Pipeline
 import com.davils.kapi.runtime.client.internal.Transport
@@ -37,6 +38,7 @@ import com.davils.kontinuity.policy.Policy
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.withContext
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.DeserializationStrategy
@@ -203,11 +205,16 @@ public class ApiClient internal constructor(
 
     private suspend fun shielded(call: Call): Exchange {
         val protection = settings.protection ?: return attempt(call)
-        val outcome = attempted { protection.execute { Attempt(call, attempt(call)) } }
+        val outcome = attempted { protected(protection, call) }
         return outcome.fold(
             onSuccess = { attempt -> attempt.exchange },
             onFailure = { failure -> refusedOf(failure, Exchange.Failed(CallFailure.TimedOut)) },
         )
+    }
+
+    private suspend fun protected(protection: Policy, call: Call): Attempt {
+        val criticality = call.criticality ?: return protection.execute { Attempt(call, attempt(call)) }
+        return withContext(CallCriticality(criticality)) { protection.execute { Attempt(call, attempt(call)) } }
     }
 
     private suspend fun guarded(policy: Policy, call: Call): Exchange {

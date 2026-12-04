@@ -18,13 +18,24 @@ package com.davils.kapi.runtime.client.retry
 
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.client.internal.RefusedAnswer
+import com.davils.kontinuity.adaptive.AdaptiveThrottleConfig
+import com.davils.kontinuity.adaptive.adaptiveThrottle
 import com.davils.kontinuity.circuitbreaker.CircuitBreaker
 import com.davils.kontinuity.circuitbreaker.circuitBreaker
 import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.filter.ResultFilter
 import com.davils.kontinuity.core.filter.results
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 private val serverErrors: IntRange = 500..599
+
+private val overloads: Set<Int> = setOf(429, 503)
+
+private const val DEFAULT_MULTIPLIER: Double = 2.0
+
+private val defaultWindow: Duration = 2.minutes
 
 /**
  * Protects a server from calls of a client that keep failing, with a circuit breaker of kontinuity.
@@ -68,4 +79,50 @@ public object CallProtection {
      */
     public fun circuitBreaker(name: String, environment: Environment = Environment.Default): CircuitBreaker =
         circuitBreaker(name, environment) { results = CallProtection.results }
+
+    /**
+     * Returns whether [answered] tells that the server refused the call for overload: `429 Too Many Requests` or
+     * `503 Service Unavailable`.
+     *
+     * @param answered the answer.
+     * @return `true` if the server refused the call.
+     * @since 1.3.0
+     */
+    public fun isOverloaded(answered: Exchange.Answered): Boolean = answered.status in overloads
+
+    /**
+     * Builds an adaptive throttle of kontinuity for calls that learns from the answers of the server; see
+     * [CallThrottle].
+     *
+     * Once the server refuses more calls than it accepts, the throttle rejects calls locally with the probability
+     * `max(0, (requests - multiplier × accepts) / (requests + 1))` over the last [window], so that a fleet of clients
+     * does not keep an overloaded server busy with calls it would refuse anyway.
+     *
+     * @param name the name of the throttle.
+     * @param multiplier how many requests per accepted one the throttle lets through before it rejects any, `K` of
+     * the book: 2 by default, within the bounds of [AdaptiveThrottleConfig].
+     * @param window how far back the throttle counts: two minutes by default, within the bounds of
+     * [AdaptiveThrottleConfig].
+     * @param isRejection tells an answer that refused the call for overload; [isOverloaded] by default.
+     * @param environment the environment of kontinuity, with its events, meters, time and entropy.
+     * @return the throttle, to add to a policy with `stage(...)`.
+     * @throws com.davils.kore.core.validation.report.ValidationException if [multiplier] or [window] are out of the
+     * bounds of kontinuity.
+     * @throws IllegalArgumentException if [name] is no valid name of kontinuity.
+     * @since 1.3.0
+     */
+    public fun throttle(
+        name: String,
+        multiplier: Double = DEFAULT_MULTIPLIER,
+        window: Duration = defaultWindow,
+        isRejection: (Exchange.Answered) -> Boolean = ::isOverloaded,
+        environment: Environment = Environment.Default,
+    ): CallThrottle {
+        val throttle = adaptiveThrottle(name, environment) {
+            this.multiplier = multiplier
+            this.window = window
+            rejections { record<RefusedAnswer>() }
+        }
+        return CallThrottle(throttle, isRejection)
+    }
 }

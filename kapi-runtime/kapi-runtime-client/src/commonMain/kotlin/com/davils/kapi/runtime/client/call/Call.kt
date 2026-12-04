@@ -23,6 +23,7 @@ import com.davils.kapi.runtime.core.header.IdempotencyKey
 import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.parameter.ParameterEntry
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.concurrency.Criticality
 import com.davils.kore.core.text.SafeText
 
 private val idempotentMethods: Set<String> = setOf("GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE")
@@ -159,6 +160,14 @@ public class Call internal constructor(builder: CallBuilder) {
     public val upgrade: Upgrade? = builder.switched
 
     /**
+     * How important the call is when the server or the client cannot serve every call, or `null` when the document
+     * declares no `x-kapi-criticality` for the operation.
+     *
+     * @since 1.3.0
+     */
+    public val criticality: Criticality? = builder.criticality
+
+    /**
      * Whether the call can be sent again: it carries neither an [upload] nor an [upgrade].
      *
      * @since 1.0.0
@@ -192,6 +201,7 @@ public class Call internal constructor(builder: CallBuilder) {
             destination,
             upload,
             upgrade,
+            criticality,
         )
 
     /**

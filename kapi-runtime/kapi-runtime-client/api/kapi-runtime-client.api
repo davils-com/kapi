@@ -165,6 +165,7 @@ public final class com/davils/kapi/runtime/client/call/Call {
 	public final fun getAccept ()Ljava/util/List;
 	public final fun getBody ()Lcom/davils/kapi/runtime/client/call/Body;
 	public final fun getCookies ()Ljava/util/List;
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
 	public final fun getDestination ()Ljava/lang/String;
 	public final fun getHeaders ()Ljava/util/List;
 	public final fun getIdempotencyKey-EgogdGU ()Ljava/lang/String;
@@ -193,6 +194,7 @@ public final class com/davils/kapi/runtime/client/call/CallBuilder {
 	public final fun destination (Ljava/lang/String;)V
 	public final fun encoded (Lcom/davils/kapi/runtime/client/call/Body;)V
 	public final fun form (Lkotlin/jvm/functions/Function1;)V
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
 	public final fun header (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/core/parameter/ParameterValue;)V
 	public final fun header (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun idempotencyKey-iL36o_k (Ljava/lang/String;)V
@@ -206,6 +208,7 @@ public final class com/davils/kapi/runtime/client/call/CallBuilder {
 	public final fun query (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun queryString (Ljava/lang/String;)V
 	public final fun security (Ljava/util/List;)V
+	public final fun setCriticality (Lcom/davils/kore/core/concurrency/Criticality;)V
 	public final fun timeout-NIICwX4 (Lkotlin/time/Duration;Lkotlin/time/Duration;Lkotlin/time/Duration;)V
 	public static synthetic fun timeout-NIICwX4$default (Lcom/davils/kapi/runtime/client/call/CallBuilder;Lkotlin/time/Duration;Lkotlin/time/Duration;Lkotlin/time/Duration;ILjava/lang/Object;)V
 	public final fun upgrade (Ljava/lang/String;Lkotlinx/coroutines/flow/Flow;)V
@@ -1149,6 +1152,9 @@ public final class com/davils/kapi/runtime/client/retry/CallProtection {
 	public static synthetic fun circuitBreaker$default (Lcom/davils/kapi/runtime/client/retry/CallProtection;Ljava/lang/String;Lcom/davils/kontinuity/core/Environment;ILjava/lang/Object;)Lcom/davils/kontinuity/circuitbreaker/CircuitBreaker;
 	public final fun getResults ()Lcom/davils/kontinuity/core/filter/ResultFilter;
 	public final fun isFailure (Lcom/davils/kapi/runtime/client/retry/Attempt;)Z
+	public final fun isOverloaded (Lcom/davils/kapi/runtime/client/call/Exchange$Answered;)Z
+	public final fun throttle-1Y68eR8 (Ljava/lang/String;DJLkotlin/jvm/functions/Function1;Lcom/davils/kontinuity/core/Environment;)Lcom/davils/kapi/runtime/client/retry/CallThrottle;
+	public static synthetic fun throttle-1Y68eR8$default (Lcom/davils/kapi/runtime/client/retry/CallProtection;Ljava/lang/String;DJLkotlin/jvm/functions/Function1;Lcom/davils/kontinuity/core/Environment;ILjava/lang/Object;)Lcom/davils/kapi/runtime/client/retry/CallThrottle;
 }
 
 public final class com/davils/kapi/runtime/client/retry/CallRetry {
@@ -1158,8 +1164,18 @@ public final class com/davils/kapi/runtime/client/retry/CallRetry {
 	public final fun interval-VtjQ1oo (JLkotlin/time/Clock;)Lcom/davils/kontinuity/retry/RetryInterval;
 	public static synthetic fun interval-VtjQ1oo$default (Lcom/davils/kapi/runtime/client/retry/CallRetry;JLkotlin/time/Clock;ILjava/lang/Object;)Lcom/davils/kontinuity/retry/RetryInterval;
 	public final fun isTransient (Lcom/davils/kapi/runtime/client/retry/Attempt;)Z
-	public final fun retry-zkXUZaI (Ljava/lang/String;ILcom/davils/kontinuity/core/backoff/Backoff;JLcom/davils/kontinuity/core/Environment;)Lcom/davils/kontinuity/retry/Retry;
+	public final fun retry-45ZY6uE (Ljava/lang/String;ILcom/davils/kontinuity/core/backoff/Backoff;JLcom/davils/kontinuity/core/Environment;Lcom/davils/kontinuity/retry/RetryBudget;Lkotlin/jvm/functions/Function1;)Lcom/davils/kontinuity/retry/Retry;
+	public static synthetic fun retry-45ZY6uE$default (Lcom/davils/kapi/runtime/client/retry/CallRetry;Ljava/lang/String;ILcom/davils/kontinuity/core/backoff/Backoff;JLcom/davils/kontinuity/core/Environment;Lcom/davils/kontinuity/retry/RetryBudget;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kontinuity/retry/Retry;
+	public final synthetic fun retry-zkXUZaI (Ljava/lang/String;ILcom/davils/kontinuity/core/backoff/Backoff;JLcom/davils/kontinuity/core/Environment;)Lcom/davils/kontinuity/retry/Retry;
 	public static synthetic fun retry-zkXUZaI$default (Lcom/davils/kapi/runtime/client/retry/CallRetry;Ljava/lang/String;ILcom/davils/kontinuity/core/backoff/Backoff;JLcom/davils/kontinuity/core/Environment;ILjava/lang/Object;)Lcom/davils/kontinuity/retry/Retry;
+}
+
+public final class com/davils/kapi/runtime/client/retry/CallThrottle : com/davils/kontinuity/core/Stage {
+	public fun execute (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getKind ()Lcom/davils/kontinuity/core/ResilienceKind;
+	public fun getName-KZg1Yg0 ()Ljava/lang/String;
+	public final fun getThrottle ()Lcom/davils/kontinuity/adaptive/AdaptiveThrottle;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kapi/runtime/client/stream/Reconnection : com/davils/kore/core/validation/Validatable {

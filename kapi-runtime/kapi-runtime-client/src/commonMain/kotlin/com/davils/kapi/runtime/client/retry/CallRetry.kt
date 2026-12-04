@@ -27,6 +27,7 @@ import com.davils.kontinuity.core.backoff.exponential
 import com.davils.kontinuity.core.filter.ResultFilter
 import com.davils.kontinuity.core.filter.results
 import com.davils.kontinuity.retry.Retry
+import com.davils.kontinuity.retry.RetryBudget
 import com.davils.kontinuity.retry.RetryInterval
 import com.davils.kontinuity.retry.retry
 import kotlin.time.Clock
@@ -101,11 +102,19 @@ public object CallRetry {
     /**
      * Builds a retry of kontinuity for calls: [results] decides, [interval] waits for the server, else [backoff].
      *
+     * With a [budget], the retries of every client that shares it are bounded to a share of their calls, so that a
+     * fleet of clients does not multiply the load of a struggling server by its attempts; a retry the budget denies
+     * ends the call with its last answer. With [remaining], no retry is made whose wait reaches the time the call has
+     * left, such as the time until its deadline; the supplier is code of the application and runs contained, and one
+     * that answers `null` or fails knows no time and lets the retry go on.
+     *
      * @param name the name of the retry.
      * @param maxAttempts the most attempts, the first included.
      * @param backoff the wait when the server asks for none.
      * @param maximumServerDelay the longest wait a server may ask for.
      * @param environment the environment of kontinuity, with its events, meters and time.
+     * @param budget the budget of retries shared with other retries, or `null` for none; since 1.3.0.
+     * @param remaining supplies the time the whole call has left, or `null` for no such bound; since 1.3.0.
      * @return the retry, to add to a policy with `retry(...)`.
      * @throws com.davils.kore.core.validation.report.ValidationException if [maxAttempts] or [backoff] are out of the
      * bounds of kontinuity.
@@ -117,12 +126,51 @@ public object CallRetry {
         backoff: Backoff = defaultBackoff,
         maximumServerDelay: Duration = 1.minutes,
         environment: Environment = Environment.Default,
+        budget: RetryBudget? = null,
+        remaining: (suspend () -> Duration?)? = null,
     ): Retry = retry(name, environment) {
         this.maxAttempts = maxAttempts
         this.backoff = backoff
+        this.budget = budget
+        this.remaining = remaining
         results = CallRetry.results
         interval = CallRetry.interval(maximumServerDelay)
     }
+
+    /**
+     * Builds a retry of kontinuity for calls without a budget or a remaining time; kept for code compiled against
+     * kapi 1.2.
+     *
+     * @param name the name of the retry.
+     * @param maxAttempts the most attempts, the first included.
+     * @param backoff the wait when the server asks for none.
+     * @param maximumServerDelay the longest wait a server may ask for.
+     * @param environment the environment of kontinuity, with its events, meters and time.
+     * @return the retry.
+     * @throws com.davils.kore.core.validation.report.ValidationException if [maxAttempts] or [backoff] are out of the
+     * bounds of kontinuity.
+     * @since 1.0.0
+     */
+    @Deprecated(
+        message = "Kept for binary compatibility; use the retry with a budget",
+        replaceWith = ReplaceWith("retry(name, maxAttempts, backoff, maximumServerDelay, environment, null, null)"),
+        level = DeprecationLevel.HIDDEN,
+    )
+    public fun retry(
+        name: String,
+        maxAttempts: Int = DEFAULT_ATTEMPTS,
+        backoff: Backoff = defaultBackoff,
+        maximumServerDelay: Duration = 1.minutes,
+        environment: Environment = Environment.Default,
+    ): Retry = retry(
+        name = name,
+        maxAttempts = maxAttempts,
+        backoff = backoff,
+        maximumServerDelay = maximumServerDelay,
+        environment = environment,
+        budget = null,
+        remaining = null,
+    )
 
     private fun isTransient(exchange: Exchange): Boolean = when (exchange) {
         is Exchange.Answered -> exchange.status in transientStatuses

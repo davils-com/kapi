@@ -29,6 +29,7 @@ import com.davils.kapi.runtime.core.parameter.entries
 import com.davils.kapi.runtime.core.parameter.headerTextOrNull
 import com.davils.kapi.runtime.core.parameter.pathSegmentOrNull
 import com.davils.kore.core.annotation.DavilsDsl
+import com.davils.kore.core.concurrency.Criticality
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.flow.Flow
@@ -84,6 +85,16 @@ public class CallBuilder internal constructor(internal val operation: String, in
     internal var streamed: Upload? = null
 
     internal var switched: Upgrade? = null
+
+    /**
+     * How important the call is when the server or the client cannot serve every call, as the document declares it
+     * with `x-kapi-criticality`, or `null` for none; generated clients set it. A
+     * [com.davils.kapi.runtime.client.retry.CallThrottle] reads it, and an interceptor may send it to the server, which
+     * must not trust it to raise what the caller may do.
+     *
+     * @since 1.3.0
+     */
+    public var criticality: Criticality? = null
 
     internal val pathText: String get() = path.toString()
 
@@ -404,6 +415,7 @@ public class CallBuilder internal constructor(internal val operation: String, in
             builder.target = call.destination
             builder.streamed = call.upload
             builder.switched = call.upgrade
+            builder.criticality = call.criticality
             return builder
         }
     }

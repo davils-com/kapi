@@ -31,6 +31,7 @@ import com.davils.kontinuity.core.backoff.fixed
 import com.davils.kontinuity.policy.Policy
 import com.davils.kontinuity.policy.resilience
 import com.davils.kontinuity.retry.retry
+import com.davils.kontinuity.retry.retryBudget
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -115,6 +116,31 @@ class ApiClientResilienceTest : FunSpec({
                 retries.first().toString() shouldBe "Retrying(api, addPet, attempt=2)"
                 bus.close()
             }
+        }
+    }
+
+    context("a retryable call under a retry of calls") {
+        test("is not retried once the budget it shares is spent, nor when its wait reaches the time it has left") {
+            val spent = retryBudget {
+                ratio = 0.0
+                minRetriesPerSecond = 0.0
+            }
+            val budgeted = CallRetry.retry(name = "budgeted", backoff = fixed(1.milliseconds), budget = spent)
+            val hurried = CallRetry.retry(
+                name = "hurried",
+                backoff = fixed(1.milliseconds),
+                remaining = { Duration.ZERO },
+            )
+            val unbounded = CallRetry.retry(name = "unbounded", backoff = fixed(1.milliseconds), remaining = { null })
+            val counts = listOf(budgeted, hurried, unbounded).map { retry ->
+                val exchanges = Exchanges(configure = { resilience = resilience("pets") { retry(retry) } }) {
+                    respond(content = "", status = HttpStatusCode.ServiceUnavailable)
+                }
+                exchanges.execute(pets).shouldBeInstanceOf<Exchange.Answered>().status shouldBe UNAVAILABLE
+                exchanges.requests.size
+            }
+
+            counts shouldBe listOf(1, 1, ATTEMPTS)
         }
     }
 
