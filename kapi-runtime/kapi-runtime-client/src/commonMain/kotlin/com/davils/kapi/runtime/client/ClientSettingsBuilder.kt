@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.client
 
+import com.davils.kapi.runtime.client.call.Exchange
 import com.davils.kapi.runtime.client.call.Timeout
 import com.davils.kapi.runtime.client.dpop.DpopProofs
 import com.davils.kapi.runtime.client.pipeline.CallPhase
@@ -160,7 +161,8 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
     /**
      * The resilience policy of kontinuity a retryable call runs under, such as a retry built with
      * [com.davils.kapi.runtime.client.retry.CallRetry]; `null` by default, which gives every client the default policy
-     * of [ClientSettings.resilience] unless [isDefaultResilience] is `false`.
+     * of [ClientSettings.resilience] unless [isDefaultResilience] is `false`. With [unserved], a call that is
+     * replayable but not idempotent runs under it as well, and is sent again only after an answer [unserved] accepts.
      *
      * @since 1.0.0
      */
@@ -185,11 +187,40 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
         }
 
     /**
+     * Marks the answers that prove the server did no work for a call, such as a rejection by its admission before the
+     * handler ran; `null` by default, which never sends a call that is not retryable twice, as kapi 1.3 did.
+     *
+     * With a predicate, a call that is replayable, so it streams no upload and opens no upgrade, but neither idempotent
+     * nor keyed runs under [resilience] as well. Its retry may send it again only after an answer the predicate
+     * accepts; every other answer and every failure, even one that could not reach the server, ends its attempts at
+     * once, so nothing that may have reached a handler is repeated. Such a call is never in flight twice at once, even
+     * under a hedge, and an attempt that a stage of the policy cancels, such as a time limiter, ends its attempts as
+     * [com.davils.kapi.runtime.client.call.CallFailure.TimedOut], because it may have reached the server. The retry
+     * decides whether an accepted answer is worth another attempt:
+     * [com.davils.kapi.runtime.client.retry.CallRetry.results] retries those with a transient status, and a filter of
+     * its own reads [com.davils.kapi.runtime.client.retry.Attempt.isRepeatable]. A filter that asks for another attempt
+     * after an outcome that ends the attempts is answered with that outcome again without a request.
+     *
+     * The predicate is code of the application: it sees every answer of a call under [resilience], from every
+     * coroutine and thread, must be fast and must not suspend. It runs isolated; one that throws accepts nothing, so
+     * the call is not sent again. It reads only what a server sent, so it must trust only answers of a server the
+     * client trusts, such as a header that the edge in front of the server strips from every response of a handler.
+     *
+     * @since 1.4.0
+     */
+    public var unserved: ((Exchange.Answered) -> Boolean)? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * The policy of kontinuity every call runs under, idempotent or not, such as a circuit breaker built with
      * [com.davils.kapi.runtime.client.retry.CallProtection], a bulkhead or a rate limiter; `null` by default, which
      * gives every client the default protection of [ClientSettings.protection] unless [isDefaultProtection] is
      * `false`. A non-idempotent call runs under it as well, so it must never hold a retry: retries belong in
-     * [resilience], which only retryable calls run under. Every attempt of a retried call passes the protection again.
+     * [resilience], which only retryable calls and, with [unserved], replayable ones run under. Every attempt of a
+     * retried call passes the protection again.
      *
      * @since 1.2.0
      */

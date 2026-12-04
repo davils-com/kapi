@@ -111,6 +111,18 @@ class CallRetryTest : FunSpec({
             CallRetry.isTransient(Attempt(post.change { idempotencyKey() }, answered(UNAVAILABLE))) shouldBe true
             CallRetry.results.isFailure("text") shouldBe false
         }
+
+        test("is tried again only after an unserved answer with a transient status") {
+            val unserved = Attempt(call = post, exchange = answered(UNAVAILABLE), isUnserved = true)
+            val lastingUnserved = Attempt(call = post, exchange = answered(BAD_REQUEST), isUnserved = true)
+
+            unserved.isRepeatable shouldBe true
+            CallRetry.isTransient(unserved) shouldBe true
+            CallRetry.results.isFailure(unserved) shouldBe true
+            CallRetry.isTransient(lastingUnserved) shouldBe false
+            Attempt(post, answered(UNAVAILABLE)).isRepeatable shouldBe false
+            unserved.toString() shouldBe "Attempt(${unserved.call}, ${unserved.exchange}, isUnserved=true)"
+        }
     }
 
     context("the wait before the next attempt") {

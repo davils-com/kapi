@@ -1324,11 +1324,16 @@ final class com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder : com.
 
 final class com.davils.kapi.runtime.client.retry/Attempt { // com.davils.kapi.runtime.client.retry/Attempt|null[0]
     constructor <init>(com.davils.kapi.runtime.client.call/Call, com.davils.kapi.runtime.client.call/Exchange) // com.davils.kapi.runtime.client.retry/Attempt.<init>|<init>(com.davils.kapi.runtime.client.call.Call;com.davils.kapi.runtime.client.call.Exchange){}[0]
+    constructor <init>(com.davils.kapi.runtime.client.call/Call, com.davils.kapi.runtime.client.call/Exchange, kotlin/Boolean) // com.davils.kapi.runtime.client.retry/Attempt.<init>|<init>(com.davils.kapi.runtime.client.call.Call;com.davils.kapi.runtime.client.call.Exchange;kotlin.Boolean){}[0]
 
     final val call // com.davils.kapi.runtime.client.retry/Attempt.call|{}call[0]
         final fun <get-call>(): com.davils.kapi.runtime.client.call/Call // com.davils.kapi.runtime.client.retry/Attempt.call.<get-call>|<get-call>(){}[0]
     final val exchange // com.davils.kapi.runtime.client.retry/Attempt.exchange|{}exchange[0]
         final fun <get-exchange>(): com.davils.kapi.runtime.client.call/Exchange // com.davils.kapi.runtime.client.retry/Attempt.exchange.<get-exchange>|<get-exchange>(){}[0]
+    final val isRepeatable // com.davils.kapi.runtime.client.retry/Attempt.isRepeatable|{}isRepeatable[0]
+        final fun <get-isRepeatable>(): kotlin/Boolean // com.davils.kapi.runtime.client.retry/Attempt.isRepeatable.<get-isRepeatable>|<get-isRepeatable>(){}[0]
+    final val isUnserved // com.davils.kapi.runtime.client.retry/Attempt.isUnserved|{}isUnserved[0]
+        final fun <get-isUnserved>(): kotlin/Boolean // com.davils.kapi.runtime.client.retry/Attempt.isUnserved.<get-isUnserved>|<get-isUnserved>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.client.retry/Attempt.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.client.retry/Attempt.hashCode|hashCode(){}[0]
@@ -1429,6 +1434,8 @@ final class com.davils.kapi.runtime.client/ClientSettings : com.davils.kore.core
         final fun <get-timeout>(): com.davils.kapi.runtime.client.call/Timeout // com.davils.kapi.runtime.client/ClientSettings.timeout.<get-timeout>|<get-timeout>(){}[0]
     final val tracer // com.davils.kapi.runtime.client/ClientSettings.tracer|{}tracer[0]
         final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kapi.runtime.client/ClientSettings.tracer.<get-tracer>|<get-tracer>(){}[0]
+    final val unserved // com.davils.kapi.runtime.client/ClientSettings.unserved|{}unserved[0]
+        final fun <get-unserved>(): kotlin/Function1<com.davils.kapi.runtime.client.call/Exchange.Answered, kotlin/Boolean>? // com.davils.kapi.runtime.client/ClientSettings.unserved.<get-unserved>|<get-unserved>(){}[0]
 
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.client/ClientSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
     final fun toString(): kotlin/String // com.davils.kapi.runtime.client/ClientSettings.toString|toString(){}[0]
@@ -1494,6 +1501,9 @@ final class com.davils.kapi.runtime.client/ClientSettingsBuilder : com.davils.ko
     final var tracer // com.davils.kapi.runtime.client/ClientSettingsBuilder.tracer|{}tracer[0]
         final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kapi.runtime.client/ClientSettingsBuilder.tracer.<get-tracer>|<get-tracer>(){}[0]
         final fun <set-tracer>(com.davils.kollect.core.trace/Tracer) // com.davils.kapi.runtime.client/ClientSettingsBuilder.tracer.<set-tracer>|<set-tracer>(com.davils.kollect.core.trace.Tracer){}[0]
+    final var unserved // com.davils.kapi.runtime.client/ClientSettingsBuilder.unserved|{}unserved[0]
+        final fun <get-unserved>(): kotlin/Function1<com.davils.kapi.runtime.client.call/Exchange.Answered, kotlin/Boolean>? // com.davils.kapi.runtime.client/ClientSettingsBuilder.unserved.<get-unserved>|<get-unserved>(){}[0]
+        final fun <set-unserved>(kotlin/Function1<com.davils.kapi.runtime.client.call/Exchange.Answered, kotlin/Boolean>?) // com.davils.kapi.runtime.client/ClientSettingsBuilder.unserved.<set-unserved>|<set-unserved>(kotlin.Function1<com.davils.kapi.runtime.client.call.Exchange.Answered,kotlin.Boolean>?){}[0]
 
     final fun dpop(kotlin/String, com.davils.kapi.runtime.client.dpop/DpopProofs) // com.davils.kapi.runtime.client/ClientSettingsBuilder.dpop|dpop(kotlin.String;com.davils.kapi.runtime.client.dpop.DpopProofs){}[0]
     final fun intercept(com.davils.kapi.runtime.client.pipeline/CallPhase, kotlin/String, com.davils.kapi.runtime.client.pipeline/Interceptor) // com.davils.kapi.runtime.client/ClientSettingsBuilder.intercept|intercept(com.davils.kapi.runtime.client.pipeline.CallPhase;kotlin.String;com.davils.kapi.runtime.client.pipeline.Interceptor){}[0]

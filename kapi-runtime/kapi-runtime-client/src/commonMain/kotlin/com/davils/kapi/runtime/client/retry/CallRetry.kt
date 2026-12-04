@@ -47,12 +47,16 @@ private val defaultBackoff: Backoff = exponential(initial = 200.milliseconds, ma
 /**
  * Retries calls under a retry of kontinuity, as HTTP and the servers of an API ask.
  *
- * [results] retries an [Attempt] of a retryable call, one that is idempotent by its method or its document or carries
- * an `Idempotency-Key`, that ended with a status of [transientStatuses], could not reach the server or timed out.
+ * [results] retries an [Attempt] that is [Attempt.isRepeatable] and ended with a status of [transientStatuses], could
+ * not reach the server or timed out: an attempt of a retryable call, one that is idempotent by its method or its
+ * document or carries an `Idempotency-Key`, or an answer the server marked as unserved, one that proves it did no work
+ * for the call, by the predicate of [com.davils.kapi.runtime.client.ClientSettingsBuilder.unserved].
  * [interval] waits what the server asked for in `Retry-After` of RFC 9110 §10.2.3 or, when a quota is spent, until
  * the `RateLimit` field of the IETF draft `draft-ietf-httpapi-ratelimit-headers` resets it, capped at a maximum, and
- * else the backoff of the retry. A call that is not retryable is never retried, whatever the policy says, because the
- * client runs it outside of the policy. Every value here is immutable and safe to share.
+ * else the backoff of the retry. A call that is not retryable is never sent twice unless the server proved it did no
+ * work for it, whatever the policy says: the client runs it outside of the policy, or, with a predicate of unserved
+ * answers, ends its attempts at the first outcome the predicate does not accept. Every value here is immutable and
+ * safe to share.
  *
  * @since 1.0.0
  */
@@ -65,21 +69,23 @@ public object CallRetry {
     public val transientStatuses: Set<Int> = setOf(408, 425, 429, 500, 502, 503, 504)
 
     /**
-     * The filter of a retry that fails, and so retries, every transient attempt of a retryable call.
+     * The filter of a retry that fails, and so retries, every transient attempt that is [Attempt.isRepeatable].
      *
      * @since 1.0.0
      */
     public val results: ResultFilter = results { failIf<Attempt> { attempt -> isTransient(attempt) } }
 
     /**
-     * Returns whether [attempt] is worth another try: its call is retryable and it ended with a transient status,
-     * unreachable or timed out.
+     * Returns whether [attempt] is worth another try: it is [Attempt.isRepeatable], so its call is retryable or the
+     * server proved it did no work for it, and it ended with a transient status, unreachable or timed out. A failure
+     * never proves that, so an attempt of a call that is not retryable is worth another try only after an unserved
+     * answer with a transient status.
      *
      * @param attempt the attempt.
      * @return `true` to try again.
      * @since 1.0.0
      */
-    public fun isTransient(attempt: Attempt): Boolean = attempt.call.isRetryable && isTransient(attempt.exchange)
+    public fun isTransient(attempt: Attempt): Boolean = attempt.isRepeatable && isTransient(attempt.exchange)
 
     /**
      * Returns the interval that waits the delay the server asked for, at most [maximum].

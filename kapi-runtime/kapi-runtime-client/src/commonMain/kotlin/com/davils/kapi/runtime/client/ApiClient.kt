@@ -14,14 +14,13 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalAtomicApi::class)
-
 package com.davils.kapi.runtime.client
 
 import com.davils.kapi.runtime.client.call.Body
 import com.davils.kapi.runtime.client.call.Call
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.client.internal.AttemptLedger
 import com.davils.kapi.runtime.client.internal.Authorization
 import com.davils.kapi.runtime.client.internal.CallCriticality
 import com.davils.kapi.runtime.client.internal.ClientTelemetry
@@ -47,10 +46,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlin.concurrent.atomics.AtomicInt
-import kotlin.concurrent.atomics.AtomicReference
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
 
 private const val UNAUTHORIZED: Int = 401
 
@@ -73,7 +68,9 @@ private const val NONCE_ERROR: String = "use_dpop_nonce"
  * [ClientSettings.maxResponseBytes] and never throws for a status. A call the server rejects with `401` is sent once
  * more after a source of its credentials refreshed or a DPoP nonce arrived. Every call, and every attempt of a
  * retried one, runs under [ClientSettings.protection]; only a retryable call runs under [ClientSettings.resilience]
- * as well, so a call that is not idempotent is never sent twice. Every call is counted, timed and traced in kollect.
+ * as well, so a call that is not idempotent is never sent twice, unless [ClientSettings.unserved] marks the answers
+ * that prove the server did no work: then a replayable call runs under it too and is sent again only after such an
+ * answer, and the first other outcome ends its attempts. Every call is counted, timed and traced in kollect.
  * The client never creates an `HttpClient`, never closes the one it was handed and is safe to share between
  * coroutines and threads.
  *
@@ -199,8 +196,13 @@ public class ApiClient internal constructor(
     }
 
     private suspend fun resilient(call: Call): Exchange {
-        val policy = settings.resilience?.takeIf { call.isRetryable } ?: return shielded(call)
+        val policy = settings.resilience?.takeIf { isGuarded(call) } ?: return shielded(call)
         return guarded(policy, call)
+    }
+
+    private fun isGuarded(call: Call): Boolean {
+        val isMarked = settings.unserved != null && call.isReplayable
+        return call.isRetryable || isMarked
     }
 
     private suspend fun shielded(call: Call): Exchange {
@@ -218,21 +220,17 @@ public class ApiClient internal constructor(
     }
 
     private suspend fun guarded(policy: Policy, call: Call): Exchange {
-        val attempts = AtomicInt(0)
-        val last = AtomicReference<Exchange>(Exchange.Failed(CallFailure.TimedOut))
-        val outcome = attempted {
-            policy.execute {
-                val number = attempts.incrementAndFetch()
-                if (number > 1) telemetry.emit { retrying(call, number) }
-                val attempt = Attempt(call, shielded(call))
-                last.store(attempt.exchange)
-                attempt
-            }
-        }
+        val ledger = AttemptLedger(call, settings.unserved)
+        val outcome = attempted { policy.execute { ledger.attempt { number -> sent(call, number) } } }
         return outcome.fold(
             onSuccess = { attempt -> attempt.exchange },
-            onFailure = { failure -> refusedOf(failure, last.load()) },
+            onFailure = { failure -> refusedOf(failure, ledger.last) },
         )
+    }
+
+    private suspend fun sent(call: Call, number: Int): Exchange {
+        if (number > 1) telemetry.emit { retrying(call, number) }
+        return shielded(call)
     }
 
     private fun retrying(call: Call, number: Int): ClientEvent =

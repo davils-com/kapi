@@ -40,6 +40,7 @@ class BuilderClosingTest : FunSpec({
             reconnection.build()
 
             shouldThrow<IllegalStateException> { client.baseUrl = "https://api.example.com" }
+            shouldThrow<IllegalStateException> { client.unserved = null }
             shouldThrow<IllegalStateException> { oauth.clientId = "client" }
             shouldThrow<IllegalStateException> { channel.maxPendingRequests = 1 }
             shouldThrow<IllegalStateException> { redirects.maxHops = 1 }

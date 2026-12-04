@@ -18,6 +18,7 @@
 
 package com.davils.kapi.runtime.client
 
+import com.davils.kapi.runtime.client.call.Exchange
 import com.davils.kapi.runtime.client.call.Timeout
 import com.davils.kapi.runtime.client.dpop.DpopProofs
 import com.davils.kapi.runtime.client.internal.Texts
@@ -112,12 +113,20 @@ public class ClientSettings internal constructor(builder: ClientSettingsBuilder)
     public val timeout: Timeout = builder.timeout
 
     /**
-     * The resilience policy of retryable calls: the one of the builder, the default policy of
-     * [ClientSettingsBuilder.isDefaultResilience], or `null` when the builder turned it off.
+     * The resilience policy of retryable calls and, with [unserved], of replayable ones: the one of the builder, the
+     * default policy of [ClientSettingsBuilder.isDefaultResilience], or `null` when the builder turned it off.
      *
      * @since 1.0.0
      */
     public val resilience: Policy? = builder.resilience ?: defaultResilienceOf(builder)
+
+    /**
+     * The predicate of the answers that prove the server did no work for a call, or `null`; see
+     * [ClientSettingsBuilder.unserved].
+     *
+     * @since 1.4.0
+     */
+    public val unserved: ((Exchange.Answered) -> Boolean)? = builder.unserved
 
     /**
      * The protection every call runs under: the one of the builder, the default protection of

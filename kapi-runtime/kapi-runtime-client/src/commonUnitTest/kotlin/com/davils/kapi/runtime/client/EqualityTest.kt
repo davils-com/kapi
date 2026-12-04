@@ -126,6 +126,7 @@ class EqualityTest : FunSpec({
                 Attempt(pets, answered()),
                 Attempt(keyed, answered()),
                 Attempt(pets, answered(tag = "b")),
+                Attempt(call = pets, exchange = answered(), isUnserved = true),
             )
         }
 

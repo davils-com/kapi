@@ -25,16 +25,45 @@ private const val HASH_FACTOR: Int = 31
  * One attempt of a call under a resilience policy: the result a retry of kontinuity judges with
  * [CallRetry.results] and waits for with [CallRetry.interval].
  *
+ * An attempt of a call that is not retryable runs under the policy only when the client marks unserved answers with
+ * [com.davils.kapi.runtime.client.ClientSettingsBuilder.unserved]; [isUnserved] then tells whether the server proved it
+ * did no work, and [isRepeatable] whether the call may be sent again at all. A filter of a retry of its own checks
+ * [isRepeatable] before it asks for another attempt.
+ *
  * An attempt is immutable. [toString] shows the call and the exchange, never a credential.
  *
  * @property call the call.
  * @property exchange how the attempt ended.
+ * @property isUnserved whether [exchange] is an answer the client's predicate of unserved answers accepted, one that
+ * proves the server did no work for the call; `false` for every failure, for every answer of a client without that
+ * predicate and when the predicate failed; since 1.4.0.
  * @since 1.0.0
  */
-public class Attempt(public val call: Call, public val exchange: Exchange) {
-    override fun equals(other: Any?): Boolean = other is Attempt && call == other.call && exchange == other.exchange
+public class Attempt(public val call: Call, public val exchange: Exchange, public val isUnserved: Boolean) {
+    /**
+     * Whether a retry may send the call once more after this attempt: the call is retryable or the server proved it
+     * did no work for it.
+     *
+     * @since 1.4.0
+     */
+    public val isRepeatable: Boolean get() = call.isRetryable || isUnserved
 
-    override fun hashCode(): Int = call.hashCode() * HASH_FACTOR + exchange.hashCode()
+    /**
+     * Creates an attempt whose exchange is not marked unserved.
+     *
+     * @param call the call.
+     * @param exchange how the attempt ended.
+     * @since 1.0.0
+     */
+    public constructor(call: Call, exchange: Exchange) : this(call = call, exchange = exchange, isUnserved = false)
 
-    override fun toString(): String = "Attempt($call, $exchange)"
+    override fun equals(other: Any?): Boolean =
+        other is Attempt && call == other.call && exchange == other.exchange && isUnserved == other.isUnserved
+
+    override fun hashCode(): Int {
+        val parts = call.hashCode() * HASH_FACTOR + exchange.hashCode()
+        return parts * HASH_FACTOR + isUnserved.hashCode()
+    }
+
+    override fun toString(): String = "Attempt($call, $exchange, isUnserved=$isUnserved)"
 }

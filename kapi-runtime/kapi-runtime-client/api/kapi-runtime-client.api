@@ -84,6 +84,7 @@ public final class com/davils/kapi/runtime/client/ClientSettings : com/davils/ko
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
 	public final fun getTimeout ()Lcom/davils/kapi/runtime/client/call/Timeout;
 	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun getUnserved ()Lkotlin/jvm/functions/Function1;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 }
@@ -113,6 +114,7 @@ public final class com/davils/kapi/runtime/client/ClientSettingsBuilder : com/da
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
 	public final fun getTimeout ()Lcom/davils/kapi/runtime/client/call/Timeout;
 	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun getUnserved ()Lkotlin/jvm/functions/Function1;
 	public final fun intercept (Lcom/davils/kapi/runtime/client/pipeline/CallPhase;Ljava/lang/String;Lcom/davils/kapi/runtime/client/pipeline/Interceptor;)V
 	public final fun isDefaultProtection ()Z
 	public final fun isDefaultResilience ()Z
@@ -134,6 +136,7 @@ public final class com/davils/kapi/runtime/client/ClientSettingsBuilder : com/da
 	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
 	public final fun setTimeout (Lcom/davils/kapi/runtime/client/call/Timeout;)V
 	public final fun setTracer (Lcom/davils/kollect/core/trace/Tracer;)V
+	public final fun setUnserved (Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class com/davils/kapi/runtime/client/ClientSettingsBuilder$Companion {
@@ -1139,10 +1142,13 @@ public final class com/davils/kapi/runtime/client/redirect/RedirectPolicyBuilder
 
 public final class com/davils/kapi/runtime/client/retry/Attempt {
 	public fun <init> (Lcom/davils/kapi/runtime/client/call/Call;Lcom/davils/kapi/runtime/client/call/Exchange;)V
+	public fun <init> (Lcom/davils/kapi/runtime/client/call/Call;Lcom/davils/kapi/runtime/client/call/Exchange;Z)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCall ()Lcom/davils/kapi/runtime/client/call/Call;
 	public final fun getExchange ()Lcom/davils/kapi/runtime/client/call/Exchange;
 	public fun hashCode ()I
+	public final fun isRepeatable ()Z
+	public final fun isUnserved ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
