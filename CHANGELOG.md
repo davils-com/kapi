@@ -5,6 +5,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.3.0 - 2026-12-04
+
+### Added
+
+- **`x-kapi-criticality` tells how important an operation is under load.** An operation declares one of
+  `critical-plus`, `critical`, `sheddable-plus` and `sheddable`, the levels of `Criticality` of Kore, and the generated
+  server and client carry it as `Operation.criticality` and `Call.criticality`. Only the exact lowercase token is
+  read: another case, whitespace, invisible characters, look-alikes, the names of the constants and every value that is
+  no text are refused with `codegen.extension.value` and their location.
+- **`Operation.isStreaming`** marks an operation whose reply holds the connection: server-sent events, records, bytes
+  or a switch of the protocol. Once a document declares `x-kapi-criticality` on one operation, the generator reports an
+  operation that streams without one with a located warning of the new code `codegen.criticality.missing`; a
+  document without the keyword is read as before.
+- **`ServerSettingsBuilder.admission(OperationAdmission)` decides about a request before its body is read.** The
+  server asks the admission once the header fields passed its limits and before it reads the body, authorizes the
+  caller or applies any other limit. `AdmissionDecision.Rejected` answers at once with its status from 400 to 599, at
+  most 16 checked header fields and a problem with the new code `kapi.server.not-admitted`;
+  `AdmissionDecision.Admitted` holds an `AdmissionPermit` that the server ends exactly once, with
+  `complete(handlerDuration, status)` once the reply is written or with `release()` when the exchange is cancelled or
+  breaks first. The admission and the permit run contained, and an admission that fails refuses the request with
+  status 500 instead of letting it pass.
+- **`TelemetrySettingsBuilder.attribute(name, value)` and `durationBounds(bounds)`.** Up to four constant attributes,
+  such as an `exposure` of `mesh`, label every span and every series of `kapi.server.requests`,
+  `kapi.server.request.duration` and `kapi.server.channel.sessions`, and up to 24 fixed bounds make the durations of
+  every instance aggregate. Keys follow the grammar of kollect and may not take a key of kollect or of the server,
+  values are 1 to 64 characters of printable ASCII; anything else is refused with
+  `kapi.server.telemetry-attribute-invalid` or `kapi.server.duration-bounds-invalid`.
+- **`CallRetry.retry` takes a `budget` and a `remaining` time.** A `RetryBudget` of kontinuity bounds the retries of
+  every client that shares it to a share of their calls, and no retry is made whose wait reaches the time the call has
+  left. The overload of 1.2 is kept for compiled code.
+- **`CallProtection.throttle` throttles a client adaptively.** The `CallThrottle` it builds runs on the
+  `AdaptiveThrottle` of kontinuity: once the server answers `429` or `503`, or what `isRejection` names, to more calls
+  than it accepts, the client rejects calls locally as `CallFailure.Rejected`, by the criticality of each call, never a
+  call of `critical-plus`. `CallProtection.isOverloaded` is the default predicate.
+- **`ServerSettingsBuilder.entropy`** is the source of the random waits a server asks refused callers for; the secure
+  randomness of the platform by default.
+- **The comparison of two documents reports `operation-criticality`** when an operation declares, raises, lowers or
+  removes its `x-kapi-criticality`, as information for both sides.
+
+### Changed
+
+- **`OVERLOADED` answers carry a jittered `Retry-After`.** The `503` of an operation that serves as many requests as
+  `maxConcurrentRequests` allows asks its caller to come back after one to three seconds, drawn from the entropy of the
+  server, so refused callers do not return all at once.
+- **`Operation` takes an optional `criticality` and `isStreaming`.** The constructors of 1.1 and 1.2 are kept for
+  compiled code.
+- **Foreign code that cannot suspend runs in `isolated` of Kore**, which contains the cancellations it throws, instead
+  of `contained`, which Kore 3 removed.
+- **Built with Kore 3.1.0, kontinuity 1.4.0 with its new `kontinuity-adaptive`, kollect 1.3.0, konfetti 1.2.1, kaml
+  1.1.2 and kxml 1.0.3.**
+
 ## 1.2.0 - 2026-11-27
 
 ### Added
