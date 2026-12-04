@@ -54,6 +54,7 @@ internal object ExtensionCatalogue {
         ExtensionKeyword(Keywords.STREAM, ExtensionShape.Stream, setOf(ExtensionSite.MediaType)),
         ExtensionKeyword(Keywords.UPGRADE, ExtensionShape.Label, operation),
         ExtensionKeyword(Keywords.RATE_LIMIT, ExtensionShape.RateLimit, operation),
+        ExtensionKeyword(Keywords.CRITICALITY, ExtensionShape.Criticality, operation),
     )
 
     private val byName: Map<ExtensionName, ExtensionKeyword> = keywords.associateBy(ExtensionKeyword::name)

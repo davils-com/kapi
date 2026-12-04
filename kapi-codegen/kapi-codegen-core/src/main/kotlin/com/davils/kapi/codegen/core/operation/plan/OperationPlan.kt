@@ -17,6 +17,7 @@
 package com.davils.kapi.codegen.core.operation.plan
 
 import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kore.core.concurrency.Criticality
 
 internal data class OperationPlan(
     val name: String,
@@ -34,6 +35,8 @@ internal data class OperationPlan(
     val isDelivery: Boolean = false,
     val upgrade: String? = null,
     val rateLimit: RateLimitPlan? = null,
+    val criticality: Criticality? = null,
+    val isStreaming: Boolean = false,
     val summary: String? = null,
     val description: String? = null,
 ) {

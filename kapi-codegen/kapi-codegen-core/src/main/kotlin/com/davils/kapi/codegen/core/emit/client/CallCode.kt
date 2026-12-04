@@ -18,6 +18,7 @@ package com.davils.kapi.codegen.core.emit.client
 
 import com.davils.kapi.codegen.core.ModelKind
 import com.davils.kapi.codegen.core.emit.Conditionals
+import com.davils.kapi.codegen.core.emit.Kotlin
 import com.davils.kapi.codegen.core.model.plan.TypeShape
 import com.davils.kapi.codegen.core.operation.plan.DeliveryPlan
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
@@ -49,6 +50,7 @@ internal class CallCode(private val serializers: SerializerCode) {
         if (!isStreamed && Conditionals.isConditional(operation)) code.add(revalidation())
         operation.upgrade?.takeIf { isStreamed }?.let { protocol -> code.add("upgrade(%S, %N)\n", protocol, INPUT) }
         operation.security.forEach { alternative -> code.add(security(alternative)) }
+        operation.criticality?.let { level -> code.add("criticality = %T.%L\n", Kotlin.criticality, level.name) }
         code.unindent()
         code.add("}\n")
         return code.build()

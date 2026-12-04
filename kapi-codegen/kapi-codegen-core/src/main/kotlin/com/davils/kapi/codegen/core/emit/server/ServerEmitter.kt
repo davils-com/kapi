@@ -176,6 +176,8 @@ internal class ServerEmitter(
         code.add("security = listOf(%L),\n", operation.security.map(::alternative).joinToCode(", "))
         if (operation.isDelivery) code.add("isDelivery = true,\n")
         operation.rateLimit?.let { limit -> code.add("rateLimit = %L,\n", rateLimit(limit)) }
+        operation.criticality?.let { level -> code.add("criticality = %T.%L,\n", Kotlin.criticality, level.name) }
+        if (operation.isStreaming) code.add("isStreaming = true,\n")
         code.add("handler = ::%N,\n⇤)", operation.name)
         return code.build()
     }

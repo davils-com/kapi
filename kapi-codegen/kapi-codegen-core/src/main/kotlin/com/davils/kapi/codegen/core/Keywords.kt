@@ -124,6 +124,16 @@ public object Keywords {
     public val RATE_LIMIT: ExtensionName = ExtensionName("x-kapi-rate-limit")
 
     /**
+     * `x-kapi-criticality`: how important the requests of an operation are when a server cannot serve all of them, one
+     * of `critical-plus`, `critical`, `sheddable-plus` and `sheddable`; the generated server and client carry it as
+     * `Operation.criticality` and `Call.criticality`. Once a document declares it on one operation, an operation that
+     * streams without it is reported with a warning.
+     *
+     * @since 1.3.0
+     */
+    public val CRITICALITY: ExtensionName = ExtensionName("x-kapi-criticality")
+
+    /**
      * Every extension keyword the generator reads.
      *
      * @since 1.0.0
@@ -143,5 +153,6 @@ public object Keywords {
         STREAM,
         UPGRADE,
         RATE_LIMIT,
+        CRITICALITY,
     )
 }

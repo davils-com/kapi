@@ -312,6 +312,7 @@ import com.davils.kapi.runtime.core.parameter.ParameterFormat
 import com.davils.kapi.runtime.core.parameter.ParameterStyle
 import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.concurrency.Criticality
 import com.example.petstore.operation.PetstoreDeletePetResult
 import kotlin.Int
 import kotlin.Long
@@ -336,6 +337,7 @@ public class PetstoreAdminClient(
             idempotent()
             security(listOf(SecurityUse("oauth", CredentialPlacement.Bearer)))
             security(listOf(SecurityUse("key", CredentialPlacement.Header("X-Api-Key"))))
+            criticality = Criticality.Sheddable
         }
         return when (val exchange = client.execute(call)) {
             is Exchange.Failed -> PetstoreDeletePetResult.Failed(exchange.failure)
@@ -371,6 +373,7 @@ import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kapi.runtime.core.response.int
 import com.davils.kapi.runtime.core.wire.FilePart
 import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.concurrency.Criticality
 import com.example.petstore.model.PetstoreFilter
 import com.example.petstore.model.PetstorePet
 import com.example.petstore.model.PetstorePetPatch
@@ -577,6 +580,7 @@ public class PetstorePetsClient(
             accept(MediaRange.of("application/json"))
             accept(MediaRange.of("application/problem+json"))
             security(listOf(SecurityUse("oauth", CredentialPlacement.Bearer)))
+            criticality = Criticality.Critical
         }
         return when (val exchange = client.execute(call)) {
             is Exchange.Failed -> PetstoreListPetsResult.Failed(exchange.failure)
@@ -699,6 +703,7 @@ public class PetstorePetsClient(
             idempotent()
             accept(MediaRange.of("text/event-stream"))
             security(listOf(SecurityUse("oauth", CredentialPlacement.Bearer)))
+            criticality = Criticality.SheddablePlus
         }
         return when (val exchange = client.execute(call)) {
             is Exchange.Failed -> PetstoreWatchPetsResult.Failed(exchange.failure)
@@ -718,6 +723,7 @@ public class PetstorePetsClient(
             idempotent()
             accept(MediaRange.of("text/event-stream"))
             security(listOf(SecurityUse("oauth", CredentialPlacement.Bearer)))
+            criticality = Criticality.SheddablePlus
         }
         return client.events(PetstorePet.serializer(), call, reconnection)
     }
@@ -1385,6 +1391,7 @@ import com.davils.kapi.runtime.server.request.ParameterType
 import com.davils.kapi.runtime.server.request.Place
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.concurrency.Criticality
 import com.example.petstore.operation.PetstoreDeletePetResponse
 import kotlin.Long
 import kotlin.collections.List
@@ -1405,6 +1412,7 @@ public class PetstoreAdminRoutes(
             path = "/pets/{petId}",
             security = listOf(listOf(SchemeUse("oauth", CredentialSource.Bearer, setOf("pets:write"))), listOf(SchemeUse("key", CredentialSource.Header("X-Api-Key"), setOf()))),
             rateLimit = OperationRateLimit(requests = 100, per = Duration.parseIsoString("PT1M"), key = RateLimitKey.Principal),
+            criticality = Criticality.Sheddable,
             handler = ::deletePet,
         ),
     )
@@ -1457,6 +1465,7 @@ import com.davils.kapi.runtime.server.request.ParameterType
 import com.davils.kapi.runtime.server.request.Place
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.concurrency.Criticality
 import com.example.petstore.model.PetstoreFilter
 import com.example.petstore.model.PetstorePet
 import com.example.petstore.model.PetstorePetPatch
@@ -1524,6 +1533,7 @@ public class PetstorePetsRoutes(
             method = "GET",
             path = "/pets",
             security = listOf(listOf(SchemeUse("oauth", CredentialSource.Bearer, setOf("pets:read")))),
+            criticality = Criticality.Critical,
             handler = ::listPets,
         ),
         Operation(
@@ -1559,6 +1569,8 @@ public class PetstorePetsRoutes(
             method = "GET",
             path = "/pets/events",
             security = listOf(listOf(SchemeUse("oauth", CredentialSource.Bearer, setOf("pets:read")))),
+            criticality = Criticality.SheddablePlus,
+            isStreaming = true,
             handler = ::watchPets,
         ),
     )

@@ -138,6 +138,15 @@ public object CodegenCodes {
     public val XML_UNSUPPORTED: ViolationCode = code("xml.unsupported")
 
     /**
+     * An operation that streams, such as one that answers with server-sent events, records or bytes or switches the
+     * protocol, without an `x-kapi-criticality` in a document that declares it on another operation; a warning, since
+     * an admission that keeps streaming requests apart from short ones needs no criticality to do so.
+     *
+     * @since 1.3.0
+     */
+    public val CRITICALITY_MISSING: ViolationCode = code("criticality.missing")
+
+    /**
      * Every code of the generator; codes are stable API.
      *
      * @since 1.0.0
@@ -159,6 +168,7 @@ public object CodegenCodes {
         SAMPLE_UNAVAILABLE,
         MOCK_UNANSWERED,
         XML_UNSUPPORTED,
+        CRITICALITY_MISSING,
     )
 
     private fun code(name: String): ViolationCode = ViolationCode("codegen.$name")

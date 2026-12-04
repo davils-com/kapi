@@ -24,6 +24,7 @@ paths:
   /pets:
     get:
       operationId: listPets
+      x-kapi-criticality: critical-plus
       summary: Lists the pets.
       description: Lists the pets of the store, filtered by status and tag.
       tags: [pets]
@@ -197,6 +198,7 @@ paths:
   /pets/events:
     get:
       operationId: watchPets
+      x-kapi-criticality: sheddable
       tags: [pets]
       responses:
         '200':
@@ -208,6 +210,7 @@ paths:
   /pets/export:
     get:
       operationId: exportPets
+      x-kapi-criticality: sheddable
       tags: [pets]
       parameters:
         - name: since

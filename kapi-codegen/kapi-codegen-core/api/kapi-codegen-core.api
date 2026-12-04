@@ -22,6 +22,7 @@ public final class com/davils/kapi/codegen/core/Codegen {
 public final class com/davils/kapi/codegen/core/CodegenCodes {
 	public static final field INSTANCE Lcom/davils/kapi/codegen/core/CodegenCodes;
 	public final fun getAll ()Ljava/util/List;
+	public final fun getCRITICALITY_MISSING-J_S2PC0 ()Ljava/lang/String;
 	public final fun getENUM_VALUES-J_S2PC0 ()Ljava/lang/String;
 	public final fun getEXTENSION_PENDING-J_S2PC0 ()Ljava/lang/String;
 	public final fun getEXTENSION_SITE-J_S2PC0 ()Ljava/lang/String;
@@ -115,6 +116,7 @@ public final class com/davils/kapi/codegen/core/Generator {
 public final class com/davils/kapi/codegen/core/Keywords {
 	public static final field INSTANCE Lcom/davils/kapi/codegen/core/Keywords;
 	public final fun getAll ()Ljava/util/List;
+	public final fun getCRITICALITY-YOP81MM ()Ljava/lang/String;
 	public final fun getENUM_NAMES-YOP81MM ()Ljava/lang/String;
 	public final fun getENUM_NAMES_ALIAS-YOP81MM ()Ljava/lang/String;
 	public final fun getGROUP-YOP81MM ()Ljava/lang/String;

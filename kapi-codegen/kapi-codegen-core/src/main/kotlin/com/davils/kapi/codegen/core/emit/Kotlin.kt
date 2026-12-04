@@ -59,6 +59,8 @@ internal object Kotlin {
 
     val generated: ClassName = ClassName("com.davils.kore.core.annotation", "DavilsGenerated")
 
+    val criticality: ClassName = ClassName("com.davils.kore.core.concurrency", "Criticality")
+
     val validatable: ClassName = ClassName("com.davils.kore.core.validation", "Validatable")
 
     val validationScope: ClassName = ClassName("com.davils.kore.core.validation", "ValidationScope")

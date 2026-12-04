@@ -38,6 +38,7 @@ internal enum class ExtensionShape(val expectation: String, private val check: (
             "day and, optionally, per caller, principal or address",
         ExtensionValues::isRateLimit,
     ),
+    Criticality("one of critical-plus, critical, sheddable-plus and sheddable", ExtensionValues::isCriticality),
     ;
 
     fun accepts(value: Value): Boolean = check(value)

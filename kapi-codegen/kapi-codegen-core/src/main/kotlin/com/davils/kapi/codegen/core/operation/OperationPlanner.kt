@@ -67,6 +67,10 @@ internal class OperationPlanner(
 
     private val prefix: String = options.typePrefix + options.apiName
 
+    private val isCriticalityDeclared: Boolean = scope.document.walk().any { element ->
+        element is Operation && CriticalityPlanner.isDeclared(element)
+    }
+
     fun plan(): List<OperationPlan> {
         val paths = scope.document.paths
         val items = paths?.items.orEmpty()
@@ -105,6 +109,9 @@ internal class OperationPlanner(
         claim(operation, planned, body)
         val upgrade = text(operation, Keywords.UPGRADE)
         if (upgrade != null) auditUpgrade(operation, planned, answers)
+        val isStreaming = isStreamed || upgrade != null
+        val criticality = CriticalityPlanner.plan(operation)
+        if (isStreaming) auditStreaming(site.name, operation)
         return OperationPlan(
             name = site.name,
             group = site.group,
@@ -121,8 +128,20 @@ internal class OperationPlanner(
             isDelivery = site.isDelivery,
             upgrade = upgrade,
             rateLimit = RateLimitPlanner.plan(operation),
+            criticality = criticality,
+            isStreaming = isStreaming,
             summary = operation.summary,
             description = operation.description,
+        )
+    }
+
+    private fun auditStreaming(name: String, operation: Operation) {
+        if (!isCriticalityDeclared || CriticalityPlanner.isDeclared(operation)) return
+        scope.findings.warn(
+            CodegenCodes.CRITICALITY_MISSING,
+            "The operation $name streams and declares no ${Keywords.CRITICALITY}, which the document declares " +
+                "on other operations",
+            operation.location,
         )
     }
 

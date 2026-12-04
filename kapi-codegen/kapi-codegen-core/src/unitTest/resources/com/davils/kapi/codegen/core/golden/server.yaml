@@ -24,6 +24,7 @@ paths:
   /pets:
     get:
       operationId: listPets
+      x-kapi-criticality: critical
       tags: [pets]
       parameters:
         - name: status
@@ -175,6 +176,7 @@ paths:
           description: Unknown
     delete:
       operationId: deletePet
+      x-kapi-criticality: sheddable
       tags: [admin]
       x-kapi-rate-limit:
         requests: 100
@@ -191,6 +193,7 @@ paths:
   /pets/events:
     get:
       operationId: watchPets
+      x-kapi-criticality: sheddable-plus
       tags: [pets]
       responses:
         '200':

@@ -83,6 +83,10 @@ private val examples: Map<Any, List<String>> = mapOf(
         responses("'200': {description: ok, content: {application/json: {schema: $UNMATCHED}}}"),
     CodegenCodes.XML_UNSUPPORTED to
         responses("'200': {description: ok, content: {application/xml: {schema: {type: string}}}}"),
+    CodegenCodes.CRITICALITY_MISSING to paths(
+        "/pets: {get: {operationId: listPets, x-kapi-criticality: critical, responses: {'200': {description: ok}}}}",
+        "/events: {get: {operationId: watch, responses: {'200': {description: ok, content: {text/event-stream: {}}}}}}",
+    ),
 )
 
 private val mocked: Set<Any> = setOf(
