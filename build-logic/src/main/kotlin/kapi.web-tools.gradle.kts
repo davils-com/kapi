@@ -22,7 +22,7 @@ kreate {
     platform {
         multiplatform {
             toolsFromSettingsRepositories = true
-            npmResolutions = mapOf("ws" to "8.21.0")
+            npmResolutions = mapOf("ws" to "8.23.1")
         }
     }
 }
