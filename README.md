@@ -117,7 +117,11 @@ A body of XML is written and read by the codec of `kapi-runtime-xml`, which the 
 generator refuses with `codegen.xml.unsupported` what it cannot map faithfully, such as the attributes, wrapped arrays
 and namespaces of the `xml` object, maps and free-form values. `x-kapi-rate-limit` on an operation, such as
 `{requests: 100, period: PT1M, per: principal}`, makes the generated server count the requests per caller, principal
-or address in addition to the rate limit of the server.
+or address in addition to the rate limit of the server. `x-kapi-criticality` on an operation, one of `critical-plus`,
+`critical`, `sheddable-plus` and `sheddable`, becomes `Operation.criticality` of the generated server and
+`Call.criticality` of the generated client; an operation that streams server-sent events, records or bytes or switches
+the protocol is marked `Operation.isStreaming`, and once a document declares a criticality on one operation, the
+generator warns about an operation that streams without one with `codegen.criticality.missing`.
 
 ## Calling an API
 
@@ -148,6 +152,11 @@ credentials, authorization code with PKCE, the device flow, token exchange, priv
 discovery. Every URL a client calls, follows or delivers to passes the destination policy, and credentials never leave
 their origin.
 
+`CallRetry.retry` takes a `RetryBudget` of kontinuity that a fleet of clients shares and a `remaining` time, so no retry
+outlives the deadline of its call. `CallProtection.throttle` adds the adaptive throttling of Google's book on site
+reliability engineering to the protection of a client: once a server answers `429` or `503` to more calls than it
+accepts, the client rejects calls locally, except those of `critical-plus`.
+
 ## Serving an API
 
 A generated server is a service interface the application implements and routes it mounts in its Ktor server. The
@@ -174,6 +183,12 @@ fun Application.module() {
 
 `TlsPeers` of `kapi-runtime-server-tls` hands only the chain that krypt-tls verified for a mutual TLS connection to the
 server, and `IpcPeers` of `kapi-runtime-server-ipc` the process on the other side of a local connection.
+
+`admission(OperationAdmission)` lets the application decide about every request of an operation before its body is
+read, such as an adaptive concurrency limit that sheds by `Operation.criticality`: a rejected request costs the server
+no more than its header fields, and an admitted one holds its `AdmissionPermit` until the reply is written, which then
+learns the time the handler took. `telemetry { attribute("exposure", "mesh"); durationBounds(bounds) }` labels every
+span and meter of the server with up to four constant attributes and fixes up to 24 buckets of the request durations.
 
 ## WebSocket channels
 
