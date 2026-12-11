@@ -31,15 +31,20 @@ import com.davils.kapi.runtime.core.framing.FramingFailure
 import com.davils.kapi.runtime.core.framing.framingLimits
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.OutgoingContent
+import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
 import kotlinx.io.IOException
 import kotlinx.io.bytestring.ByteString
@@ -48,6 +53,12 @@ import kotlinx.io.bytestring.encodeToByteString
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val LIMIT: Int = 4
+
+private const val ETAG: String = "ETag"
+
+private const val QUOTED_TAG: String = "\"abc\""
+
+private const val NOT_FOUND: Int = 404
 
 private const val LINE: String = "\n"
 
@@ -141,6 +152,62 @@ class StreamsTest : FunSpec({
             val chunk = items(events).single()
             chunk.decodeToString() shouldBe "raw"
             exchanges.requests.single().attributes[RequestAttributes.upgrade] shouldBe attach.upgrade
+        }
+    }
+
+    context("the head of a streamed response") {
+        test("arrives before the first chunk with the status and headers of the answer") {
+            val seen = mutableListOf<String>()
+            val exchanges = Exchanges {
+                respond(content = "abc", headers = headersOf(name = ETAG, value = QUOTED_TAG))
+            }
+            val events = exchanges.withClient { client ->
+                val flow = client.bytes(pets) { opening -> seen += "${opening.status} ${opening.headers[ETAG]}" }
+                flow.onEach { event -> seen += event.toString().substringBefore("(") }.toList()
+            }
+
+            seen.first() shouldBe "200 $QUOTED_TAG"
+            seen.drop(1).last() shouldBe "Ended"
+            items(events).joinToString("") { chunk -> chunk.decodeToString() } shouldBe "abc"
+        }
+
+        test("is not handed over when the server refused or the call reached no server") {
+            var opened = 0
+            val refused = Exchanges { respond("gone", HttpStatusCode.NotFound) }
+                .withClient { client -> client.bytes(pets) { opened++ }.toList() }
+            val unreached = Exchanges { throw IOException("down") }
+                .withClient { client -> client.bytes(pets) { opened++ }.toList() }
+
+            opened shouldBe 0
+            ended(refused).shouldBeInstanceOf<Exchange.Answered>().status shouldBe NOT_FOUND
+            ended(unreached).shouldBeInstanceOf<Exchange.Failed>()
+        }
+
+        test("ends the call before the body when its receiver throws") {
+            val events = Exchanges { respond("abc") }.withClient { client ->
+                client.bytes(pets) { error("refused") }.toList()
+            }
+
+            events shouldBe failed(CallFailure.Aborted("opened"))
+        }
+
+        test("is equal by its parts and shows its status") {
+            val first = Exchanges { respond("abc") }.withClient { client ->
+                var head: StreamOpening? = null
+                client.bytes(pets) { opening -> head = opening }.toList()
+                head
+            }
+            val second = Exchanges { respond("abc") }.withClient { client ->
+                var head: StreamOpening? = null
+                client.bytes(pets) { opening -> head = opening }.toList()
+                head
+            }
+
+            val opening = first.shouldNotBeNull()
+            opening shouldBe second
+            opening.hashCode() shouldBe second.hashCode()
+            opening shouldNotBe "200"
+            opening.toString() shouldContain "200"
         }
     }
 

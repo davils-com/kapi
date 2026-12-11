@@ -29,6 +29,7 @@ import com.davils.kapi.runtime.core.framing.FramingFailure
 import com.davils.kapi.runtime.core.framing.ServerSentEvent
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -37,6 +38,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.DeserializationStrategy
+
+private const val OPENED: String = "opened"
 
 private const val MALFORMED: String = "An item of the stream is not what the document declares"
 
@@ -60,15 +63,40 @@ private val json: String = MediaType.Json.toString()
  * when the server refused.
  * @since 1.0.0
  */
-public fun ApiClient.bytes(call: Call): Flow<StreamEvent<ByteString>> = channelFlow {
-    val sink = StreamSink(
-        accept = { chunk ->
-            send(StreamEvent.Item(chunk))
-            null
-        },
-    )
-    send(StreamEvent.Ended(withContext(sink) { streamed(call) }))
-}
+public fun ApiClient.bytes(call: Call): Flow<StreamEvent<ByteString>> = bytes(call = call, opened = {})
+
+/**
+ * Streams the content of [call] as [bytes] does, and hands the status and headers of the response to [opened] before
+ * its first chunk.
+ *
+ * [opened] runs once, when a successful answer opens the stream and before its first chunk enters the flow, so the
+ * caller knows the head of the response before it sees any of its content. It does not run when the server refused,
+ * whose whole answer arrives in [StreamEvent.Ended], nor when the call ended before an answer. It runs contained: an
+ * exception it throws ends the call without reading the body, as [StreamEvent.Ended] with
+ * [CallFailure.Aborted] named `opened`, and the response is closed; a cancellation still cancels the flow.
+ *
+ * @receiver the client.
+ * @param call the call; it is sent once, without retries.
+ * @param opened receives the head of the response that opened the stream.
+ * @return the chunks of a successful answer, then [StreamEvent.Ended]; only [StreamEvent.Ended] with the whole answer
+ * when the server refused.
+ * @since 1.5.0
+ */
+public fun ApiClient.bytes(call: Call, opened: suspend (StreamOpening) -> Unit): Flow<StreamEvent<ByteString>> =
+    channelFlow {
+        val sink = StreamSink(
+            accept = { chunk ->
+                send(StreamEvent.Item(chunk))
+                null
+            },
+            open = { status, headers ->
+                val opening = StreamOpening(status = status, headers = headers)
+                val result = attempted { opened(opening) }
+                result.exceptionOrNull()?.let { CallFailure.Aborted(OPENED) }
+            },
+        )
+        send(StreamEvent.Ended(withContext(sink) { streamed(call) }))
+    }
 
 /**
  * Streams the content of [call] as lines ended by a line feed, with a carriage return before it removed.

@@ -32,6 +32,7 @@ internal class StreamSink(
     val isStreamed: (Int, Headers) -> Boolean = { status, _ -> isOpened(status) },
     val accept: suspend (ByteString) -> CallFailure?,
     val finish: suspend () -> CallFailure? = { null },
+    val open: suspend (Int, Headers) -> CallFailure? = { _, _ -> null },
 ) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<StreamSink> {
         fun isOpened(status: Int): Boolean = status in FIRST_SUCCESS..LAST_SUCCESS || status == SWITCHING

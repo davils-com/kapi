@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **`ApiClient.bytes(call, opened)` hands over the head of a streamed response before its body.** `StreamOpening`
+  carries the status and the headers of the answer that opened the stream, so a caller learns the length, the entity
+  tag or the checksum of a download before it reads the first chunk. The receiver runs once and contained: when it
+  throws, the call ends as `CallFailure.Aborted` named `opened` without reading the body. A refused answer and a call
+  that reached no server do not open a stream and arrive in `StreamEvent.Ended` as before.
+
 ## 1.4.0 - 2026-12-04
 
 ### Added

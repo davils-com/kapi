@@ -1384,6 +1384,17 @@ final class com.davils.kapi.runtime.client.stream/ReconnectionBuilder : com.davi
         final fun <set-maximumDelay>(kotlin.time/Duration) // com.davils.kapi.runtime.client.stream/ReconnectionBuilder.maximumDelay.<set-maximumDelay>|<set-maximumDelay>(kotlin.time.Duration){}[0]
 }
 
+final class com.davils.kapi.runtime.client.stream/StreamOpening { // com.davils.kapi.runtime.client.stream/StreamOpening|null[0]
+    final val headers // com.davils.kapi.runtime.client.stream/StreamOpening.headers|{}headers[0]
+        final fun <get-headers>(): com.davils.kapi.runtime.core.response/Headers // com.davils.kapi.runtime.client.stream/StreamOpening.headers.<get-headers>|<get-headers>(){}[0]
+    final val status // com.davils.kapi.runtime.client.stream/StreamOpening.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // com.davils.kapi.runtime.client.stream/StreamOpening.status.<get-status>|<get-status>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.client.stream/StreamOpening.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.client.stream/StreamOpening.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.client.stream/StreamOpening.toString|toString(){}[0]
+}
+
 final class com.davils.kapi.runtime.client/ApiClient { // com.davils.kapi.runtime.client/ApiClient|null[0]
     final val settings // com.davils.kapi.runtime.client/ApiClient.settings|{}settings[0]
         final fun <get-settings>(): com.davils.kapi.runtime.client/ClientSettings // com.davils.kapi.runtime.client/ApiClient.settings.<get-settings>|<get-settings>(){}[0]
@@ -1604,6 +1615,7 @@ final fun (com.davils.kapi.runtime.client.call/Exchange).com.davils.kapi.runtime
 final fun (com.davils.kapi.runtime.client.call/Exchange).com.davils.kapi.runtime.client.range/ranged(): com.davils.kapi.runtime.client.range/RangeOutcome // com.davils.kapi.runtime.client.range/ranged|ranged@com.davils.kapi.runtime.client.call.Exchange(){}[0]
 final fun (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.page/linkPages(com.davils.kapi.runtime.client.call/Call, kotlin/Int = ...): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.call/Exchange> // com.davils.kapi.runtime.client.page/linkPages|linkPages@com.davils.kapi.runtime.client.ApiClient(com.davils.kapi.runtime.client.call.Call;kotlin.Int){}[0]
 final fun (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/bytes(com.davils.kapi.runtime.client.call/Call): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<kotlinx.io.bytestring/ByteString>> // com.davils.kapi.runtime.client.stream/bytes|bytes@com.davils.kapi.runtime.client.ApiClient(com.davils.kapi.runtime.client.call.Call){}[0]
+final fun (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/bytes(com.davils.kapi.runtime.client.call/Call, kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.client.stream/StreamOpening, kotlin/Unit>): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<kotlinx.io.bytestring/ByteString>> // com.davils.kapi.runtime.client.stream/bytes|bytes@com.davils.kapi.runtime.client.ApiClient(com.davils.kapi.runtime.client.call.Call;kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.client.stream.StreamOpening,kotlin.Unit>){}[0]
 final fun (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/events(com.davils.kapi.runtime.client.call/Call, com.davils.kapi.runtime.client.stream/Reconnection? = ...): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<com.davils.kapi.runtime.core.framing/ServerSentEvent>> // com.davils.kapi.runtime.client.stream/events|events@com.davils.kapi.runtime.client.ApiClient(com.davils.kapi.runtime.client.call.Call;com.davils.kapi.runtime.client.stream.Reconnection?){}[0]
 final fun (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/lines(com.davils.kapi.runtime.client.call/Call): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<kotlin/String>> // com.davils.kapi.runtime.client.stream/lines|lines@com.davils.kapi.runtime.client.ApiClient(com.davils.kapi.runtime.client.call.Call){}[0]
 final fun <#A: kotlin/Any?> (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/events(kotlinx.serialization/DeserializationStrategy<#A>, com.davils.kapi.runtime.client.call/Call, com.davils.kapi.runtime.client.stream/Reconnection? = ...): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<#A>> // com.davils.kapi.runtime.client.stream/events|events@com.davils.kapi.runtime.client.ApiClient(kotlinx.serialization.DeserializationStrategy<0:0>;com.davils.kapi.runtime.client.call.Call;com.davils.kapi.runtime.client.stream.Reconnection?){0§<kotlin.Any?>}[0]

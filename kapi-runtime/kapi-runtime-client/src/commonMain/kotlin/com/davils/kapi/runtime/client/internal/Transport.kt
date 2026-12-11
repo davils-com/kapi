@@ -226,6 +226,8 @@ internal class Transport(
     }
 
     private suspend fun streamed(response: HttpResponse, headers: Headers, sink: StreamSink): Exchange {
+        val refusal = sink.open(response.status.value, headers)
+        if (refusal != null) return Exchange.Failed(refusal)
         val channel = response.bodyAsChannel()
         val chunk = ByteArray(CHUNK)
         var failure: CallFailure? = null

@@ -1251,8 +1251,17 @@ public final class com/davils/kapi/runtime/client/stream/StreamEvent$Malformed :
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/runtime/client/stream/StreamOpening {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeaders ()Lcom/davils/kapi/runtime/core/response/Headers;
+	public final fun getStatus ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kapi/runtime/client/stream/StreamsKt {
 	public static final fun bytes (Lcom/davils/kapi/runtime/client/ApiClient;Lcom/davils/kapi/runtime/client/call/Call;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun bytes (Lcom/davils/kapi/runtime/client/ApiClient;Lcom/davils/kapi/runtime/client/call/Call;Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun events (Lcom/davils/kapi/runtime/client/ApiClient;Lcom/davils/kapi/runtime/client/call/Call;Lcom/davils/kapi/runtime/client/stream/Reconnection;)Lkotlinx/coroutines/flow/Flow;
 	public static final fun events (Lcom/davils/kapi/runtime/client/ApiClient;Lkotlinx/serialization/DeserializationStrategy;Lcom/davils/kapi/runtime/client/call/Call;Lcom/davils/kapi/runtime/client/stream/Reconnection;)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun events$default (Lcom/davils/kapi/runtime/client/ApiClient;Lcom/davils/kapi/runtime/client/call/Call;Lcom/davils/kapi/runtime/client/stream/Reconnection;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
