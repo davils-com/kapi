@@ -1289,8 +1289,8 @@
         },
         {
             "id": "rfc:9421",
-            "reviewedOn": "2026-11-23",
-            "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
+            "reviewedOn": "2026-12-11",
+            "note": "Reviewed erratum 9395 on 2026-12-11: HMAC-SHA256 applies directly to the signature base. MessageSignatureVerifier already does so through krypt and reproduces the signature of Appendix B.2.5; nothing changes.",
             "snapshot": {
                 "title": "HTTP Message Signatures",
                 "status": "PROPOSED STANDARD",
@@ -1300,7 +1300,8 @@
                 "updatedBy": [],
                 "errata": {
                     "8102": "VERIFIED",
-                    "8103": "VERIFIED"
+                    "8103": "VERIFIED",
+                    "9395": "REPORTED"
                 }
             }
         },
