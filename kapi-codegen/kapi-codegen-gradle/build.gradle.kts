@@ -121,17 +121,33 @@ val wasmRuntimes = classpathOf(name = "functionalTestWasm", notations = listOf(p
 val linuxRuntimes = classpathOf(name = "functionalTestLinuxX64", notations = serverRuntimes) { native("linux_x64") }
 val macosRuntimes = classpathOf(name = "functionalTestMacosArm64", notations = serverRuntimes) { native("macos_arm64") }
 
+val classpathsUnderTest: Map<String, FileCollection> = mapOf(
+    "kapi.test.plugin" to files(sourceSets.main.map { main -> main.runtimeClasspath }, pluginsUnderTest),
+    "kapi.test.generator" to files(generatorUnderTest),
+    "kapi.test.jvm" to files(jvmRuntimes),
+    "kapi.test.wasm" to files(wasmRuntimes),
+    "kapi.test.linuxX64" to files(linuxRuntimes),
+    "kapi.test.macosArm64" to files(macosRuntimes),
+)
+
+val writeClasspathsUnderTest = tasks.register<WriteProperties>("writeClasspathsUnderTest") {
+    destinationFile = layout.buildDirectory.file("kapi-test/classpaths.properties")
+    classpathsUnderTest.forEach { (name, classpath) ->
+        val path = classpath.elements.map { elements ->
+            elements.joinToString(File.pathSeparator) { element -> element.asFile.path }
+        }
+        property(name, path)
+    }
+}
+
 tasks.withType<Test>().matching { task -> task.name == "unitTest" }.configureEach {
-    val main = sourceSets.main.get()
-    val classpaths = mapOf(
-        "kapi.test.plugin" to files(main.runtimeClasspath, pluginsUnderTest),
-        "kapi.test.generator" to files(generatorUnderTest),
-        "kapi.test.jvm" to files(jvmRuntimes),
-        "kapi.test.wasm" to files(wasmRuntimes),
-        "kapi.test.linuxX64" to files(linuxRuntimes),
-        "kapi.test.macosArm64" to files(macosRuntimes),
+    val classpathsFile = writeClasspathsUnderTest.flatMap { task -> task.destinationFile }
+    dependsOn(writeClasspathsUnderTest)
+    classpathsUnderTest.forEach { (name, classpath) ->
+        inputs.files(classpath).withPropertyName(name).withNormalizer(ClasspathNormalizer::class)
+    }
+    jvmArgumentProviders.add(
+        CommandLineArgumentProvider { listOf("-Dkapi.test.classpaths=${classpathsFile.get().asFile.path}") },
     )
-    classpaths.forEach { (name, classpath) -> inputs.files(classpath).withPropertyName(name).withNormalizer(ClasspathNormalizer::class) }
-    jvmArgumentProviders.add(CommandLineArgumentProvider { classpaths.map { (name, classpath) -> "-D$name=${classpath.asPath}" } })
     maxHeapSize = "3g"
 }

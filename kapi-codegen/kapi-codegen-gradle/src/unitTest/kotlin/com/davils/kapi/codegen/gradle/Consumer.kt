@@ -22,6 +22,9 @@ import org.gradle.testkit.runner.TaskOutcome
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Properties
+import kotlin.io.path.Path
+import kotlin.io.path.bufferedReader
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.readText
@@ -33,10 +36,22 @@ private const val SEPARATOR: String = "/"
 
 private const val BACKSLASH: String = "\\"
 
+private const val CLASSPATHS: String = "kapi.test.classpaths"
+
 private val skipped: Set<String> = setOf("build", ".gradle", ".kotlin")
 
+private val classpaths: Properties by lazy(::loadClasspaths)
+
+private fun loadClasspaths(): Properties {
+    val location = System.getProperty(CLASSPATHS) ?: error("The system property $CLASSPATHS is missing")
+    val properties = Properties()
+    val file = Path(location)
+    file.bufferedReader().use { reader -> properties.load(reader) }
+    return properties
+}
+
 private fun classpathOf(property: String): List<File> {
-    val value = System.getProperty(property).orEmpty()
+    val value = classpaths.getProperty(property).orEmpty()
     val entries = value.split(File.pathSeparator)
     return entries.filter(String::isNotEmpty).map(::File)
 }
