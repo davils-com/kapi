@@ -14,18 +14,24 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.client.internal
 
 import com.davils.kapi.runtime.client.ClientEvent
 import com.davils.kapi.runtime.client.ClientSettings
 import com.davils.kapi.runtime.client.call.Call
 import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.core.log.LogWriter
+import com.davils.kapi.runtime.core.log.Occurrences
 import com.davils.kollect.core.Family
 import com.davils.kollect.core.meter.Counter
 import com.davils.kollect.core.meter.Timer
 import com.davils.kollect.core.trace.SpanKind
 import com.davils.kollect.core.trace.SpanOutcome
 import com.davils.konfetti.core.publish.Emitter
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 
 private const val SPAN: String = "kapi.client.call"
 
@@ -47,6 +53,16 @@ private const val OUTCOME_ATTRIBUTE: String = "kapi.outcome"
 
 private const val STATUS_ATTRIBUTE: String = "http.response.status_code"
 
+private const val ATTEMPT_FIELD: String = "kapi.attempt"
+
+private const val REASON_FIELD: String = "kapi.reason"
+
+private const val FAILURE_FIELD: String = "kapi.failure"
+
+private const val UNNAMED: String = "unknown"
+
+private const val LOGGER: String = "client"
+
 internal class ClientTelemetry(private val settings: ClientSettings) {
     private val calls: Family<Counter>? = settings.meters?.run {
         val declared = counter(CALLS) {
@@ -65,6 +81,14 @@ internal class ClientTelemetry(private val settings: ClientSettings) {
     }
 
     private val events: Emitter<ClientEvent> = Emitter(settings.events, ClientEvent.TOPIC)
+
+    private val log: LogWriter = LogWriter(settings.logger, LOGGER)
+
+    private val retries: Occurrences = Occurrences()
+
+    private val rejections: Occurrences = Occurrences()
+
+    private val aborts: Occurrences = Occurrences()
 
     suspend fun calling(call: Call, block: suspend () -> Exchange): Exchange {
         val started = settings.timeSource.markNow()
@@ -89,5 +113,33 @@ internal class ClientTelemetry(private val settings: ClientSettings) {
 
     fun emit(event: () -> ClientEvent) {
         events.emit(event)
+    }
+
+    fun retried(call: Call, attempt: Int) {
+        log.repeated(retries, LogLevel.Warn) {
+            field(name = API_ATTRIBUTE, value = settings.name)
+            field(name = OPERATION_ATTRIBUTE, value = call.operation)
+            field(name = ATTEMPT_FIELD, value = attempt)
+            "A call is sent again after an attempt that failed."
+        }
+    }
+
+    fun rejected(call: Call, reason: String) {
+        log.repeated(rejections, LogLevel.Warn) {
+            field(name = API_ATTRIBUTE, value = settings.name)
+            field(name = OPERATION_ATTRIBUTE, value = call.operation)
+            field(name = REASON_FIELD, value = reason)
+            "The protection of the client refused a call."
+        }
+    }
+
+    fun streamEnded(call: Call, exchange: Exchange) {
+        val failed = exchange as? Exchange.Failed ?: return
+        log.repeated(aborts, LogLevel.Warn) {
+            field(name = API_ATTRIBUTE, value = settings.name)
+            field(name = OPERATION_ATTRIBUTE, value = call.operation)
+            field(name = FAILURE_FIELD, value = failed.failure::class.simpleName ?: UNNAMED)
+            "A stream ended before its last event."
+        }
     }
 }

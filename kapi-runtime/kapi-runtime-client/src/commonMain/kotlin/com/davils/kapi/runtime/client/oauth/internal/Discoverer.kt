@@ -14,17 +14,23 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.client.oauth.internal
 
 import com.davils.kapi.runtime.client.internal.Texts
 import com.davils.kapi.runtime.client.oauth.Discovery
 import com.davils.kapi.runtime.client.oauth.OAuthSettings
 import com.davils.kapi.runtime.client.oauth.ServerMetadata
+import com.davils.kapi.runtime.core.log.LogWriter
+import com.davils.kapi.runtime.core.log.Occurrences
 import com.davils.kontinuity.cache.Cache
 import com.davils.kontinuity.cache.cache
 import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.environment
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
+import com.davils.kore.kheck.LogLevel
 
 private const val OK: Int = 200
 
@@ -36,6 +42,14 @@ private const val OPENID_PATH: String = "/.well-known/openid-configuration"
 
 private const val CACHE_NAME: String = "kapi-oauth-metadata"
 
+private const val LOGGER: String = "oauth"
+
+private const val ISSUER_FIELD: String = "kapi.oauth.issuer"
+
+private const val FAILURE_FIELD: String = "kapi.failure"
+
+private const val UNNAMED: String = "unknown"
+
 internal class Discoverer(private val transport: OAuthHttp, private val settings: OAuthSettings) {
     private val published: Cache<String, ServerMetadata> =
         cache(name = CACHE_NAME, environment = environmentOf(settings)) {
@@ -43,12 +57,25 @@ internal class Discoverer(private val transport: OAuthHttp, private val settings
             expireAfterWrite = settings.metadataLifetime
         }
 
+    private val log: LogWriter = LogWriter(settings.logger, LOGGER)
+
+    private val failures: Occurrences = Occurrences()
+
     suspend fun metadata(): ServerMetadata? {
         if (settings.issuer.isEmpty()) return null
         val loaded = attempted {
             published.getOrLoad(settings.issuer) { fetched() ?: throw MetadataUnavailableException() }
         }
+        loaded.exceptionOrNull()?.let { failure -> failed(failure) }
         return loaded.getOrNull()
+    }
+
+    private fun failed(failure: Throwable) {
+        log.repeated(failures, LogLevel.Warn) {
+            field(name = ISSUER_FIELD, value = settings.issuer)
+            field(name = FAILURE_FIELD, value = failure::class.simpleName ?: UNNAMED)
+            "The metadata of the authorization server could not be discovered."
+        }
     }
 
     suspend fun tokenUrl(): String? = endpointOf(settings.tokenUrl) { found -> found.tokenEndpoint }

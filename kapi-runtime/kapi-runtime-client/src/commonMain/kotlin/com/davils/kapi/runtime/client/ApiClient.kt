@@ -167,7 +167,7 @@ public class ApiClient internal constructor(
         val element = settings.codecs.json.encodeToJsonElement(serializer, value)
         val members = (element as? JsonObject).orEmpty()
         val present = members.filterValues { member -> member !is JsonNull }
-        return ParameterValue.Fields(present.mapValues { (_, member) -> textOf(member) })
+        return ParameterValue.Fields(present.mapValues { [_, member] -> textOf(member) })
     }
 
     /**
@@ -186,8 +186,14 @@ public class ApiClient internal constructor(
     override fun toString(): String = "ApiClient($settings)"
 
     internal suspend fun streamed(call: Call): Exchange {
-        val refusal = call.refusal ?: return telemetry.calling(call) { attempt(call) }
+        val refusal = call.refusal ?: return streamedOnce(call)
         return Exchange.Failed(refusal)
+    }
+
+    private suspend fun streamedOnce(call: Call): Exchange {
+        val exchange = telemetry.calling(call) { attempt(call) }
+        telemetry.streamEnded(call, exchange)
+        return exchange
     }
 
     private fun textOf(member: JsonElement): String {
@@ -210,7 +216,7 @@ public class ApiClient internal constructor(
         val outcome = attempted { protected(protection, call) }
         return outcome.fold(
             onSuccess = { attempt -> attempt.exchange },
-            onFailure = { failure -> refusedOf(failure, Exchange.Failed(CallFailure.TimedOut)) },
+            onFailure = { failure -> refusedOf(call, failure, Exchange.Failed(CallFailure.TimedOut)) },
         )
     }
 
@@ -224,21 +230,25 @@ public class ApiClient internal constructor(
         val outcome = attempted { policy.execute { ledger.attempt { number -> sent(call, number) } } }
         return outcome.fold(
             onSuccess = { attempt -> attempt.exchange },
-            onFailure = { failure -> refusedOf(failure, ledger.last) },
+            onFailure = { failure -> refusedOf(call, failure, ledger.last) },
         )
     }
 
     private suspend fun sent(call: Call, number: Int): Exchange {
-        if (number > 1) telemetry.emit { retrying(call, number) }
+        if (number > 1) {
+            telemetry.emit { retrying(call, number) }
+            telemetry.retried(call, number)
+        }
         return shielded(call)
     }
 
     private fun retrying(call: Call, number: Int): ClientEvent =
         ClientEvent.Retrying(api = settings.name, operation = call.operation, attempt = number)
 
-    private fun refusedOf(failure: Throwable, last: Exchange): Exchange {
-        val rejected = failure.rejectionOrNull()?.let { found -> Exchange.Failed(CallFailure.Rejected(found.kind.id)) }
-        return rejected ?: last
+    private fun refusedOf(call: Call, failure: Throwable, last: Exchange): Exchange {
+        val rejection = failure.rejectionOrNull() ?: return last
+        telemetry.rejected(call, rejection.kind.id)
+        return Exchange.Failed(CallFailure.Rejected(rejection.kind.id))
     }
 
     private suspend fun attempt(call: Call): Exchange {
@@ -259,7 +269,7 @@ public class ApiClient internal constructor(
 
     private suspend fun refreshed(call: Call, first: RoundTrip): Boolean {
         val results = authorization.refresh(first.secrets)
-        results.forEach { (scheme, isRefreshed) ->
+        results.forEach { [scheme, isRefreshed] ->
             telemetry.emit {
                 ClientEvent.Refreshed(
                     api = settings.name,
@@ -269,6 +279,6 @@ public class ApiClient internal constructor(
                 )
             }
         }
-        return results.any { (_, isRefreshed) -> isRefreshed }
+        return results.any { [_, isRefreshed] -> isRefreshed }
     }
 }

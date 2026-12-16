@@ -21,6 +21,7 @@ import com.davils.kapi.runtime.core.destination.DestinationPolicy
 import com.davils.konfetti.core.EventBus
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import com.davils.kore.kheck.Logger
 import com.davils.krypt.primitive.Crypto
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -235,6 +236,20 @@ public class OAuthSettingsBuilder internal constructor(internal val isFollowingR
      * @since 1.0.0
      */
     public var timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * The logger of kore-kheck the source writes to, below its child `oauth`; [Logger.None] by default, which writes
+     * nothing. The source logs a discovery of the metadata of the authorization server that failed, at its first,
+     * second, fourth and every further power-of-two occurrence, with the issuer as a field. No record ever shows a
+     * token, a secret of the client, a code, a verifier or a body.
+     *
+     * @since 2.0.0
+     */
+    public var logger: Logger = Logger.None
         set(value) {
             checkOpen()
             field = value

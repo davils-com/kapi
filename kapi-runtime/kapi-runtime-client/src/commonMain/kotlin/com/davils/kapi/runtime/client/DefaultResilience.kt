@@ -25,6 +25,8 @@ import com.davils.kontinuity.core.backoff.proportional
 import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.policy.Policy
 import com.davils.kontinuity.policy.resilience
+import com.davils.kore.core.failure.isolated
+import com.davils.kore.kheck.Logger
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -32,6 +34,7 @@ private const val POLICY_NAME: String = "kapi-client"
 private const val RETRY_NAME: String = "kapi-client-retry"
 private const val PROTECTION_NAME: String = "kapi-client-protection"
 private const val BREAKER_NAME: String = "kapi-client-breaker"
+private const val RESILIENCE_LOGGER: String = "resilience"
 
 internal fun defaultResilienceOf(builder: ClientSettingsBuilder): Policy? {
     if (!builder.isDefaultResilience) return null
@@ -53,6 +56,7 @@ internal fun ClientSettings.resilienceEnvironment(): Environment = environment {
     timeSource = this@resilienceEnvironment.timeSource
     this@resilienceEnvironment.meters?.let { registry -> meters(registry) }
     this@resilienceEnvironment.events?.let { bus -> events(bus) }
+    resilienceLoggerOf(this@resilienceEnvironment.logger)?.let { child -> logging { logger = child } }
 }
 
 private fun environmentOf(builder: ClientSettingsBuilder): Environment = environment {
@@ -60,4 +64,10 @@ private fun environmentOf(builder: ClientSettingsBuilder): Environment = environ
     timeSource = builder.timeSource
     builder.meters?.let { registry -> meters(registry) }
     builder.events?.let { bus -> events(bus) }
+    resilienceLoggerOf(builder.logger)?.let { child -> logging { logger = child } }
+}
+
+private fun resilienceLoggerOf(logger: Logger): Logger? {
+    if (logger === Logger.None) return null
+    return isolated { logger.child(RESILIENCE_LOGGER) }.getOrNull()
 }

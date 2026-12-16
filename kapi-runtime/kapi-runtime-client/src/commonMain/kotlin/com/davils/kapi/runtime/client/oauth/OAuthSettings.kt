@@ -26,6 +26,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
+import com.davils.kore.kheck.Logger
 import com.davils.krypt.jose.jws.JwsAlgorithm
 import com.davils.krypt.primitive.Crypto
 import kotlin.time.Duration
@@ -177,6 +178,13 @@ public class OAuthSettings internal constructor(builder: OAuthSettingsBuilder) :
      * @since 1.0.0
      */
     public val timeSource: TimeSource.WithComparableMarks = builder.timeSource
+
+    /**
+     * The logger the source writes failed discoveries to; [Logger.None] by default.
+     *
+     * @since 2.0.0
+     */
+    public val logger: Logger = builder.logger
 
     private val isFollowingRedirects: Boolean = builder.isFollowingRedirects
 
