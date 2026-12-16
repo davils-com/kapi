@@ -52,13 +52,23 @@ private const val NO_CONTENT: String = "{'204': {description: ok}}"
 private fun openApi(vararg operations: String): String {
     val head = listOf("openapi: 3.1.0", "info: {title: Petstore, version: 1.0.0}", "paths:", "  /pets:")
     val declared = operations.map { method -> "    $method: {operationId: ${method}Pets, responses: $NO_CONTENT}" }
-    return (head + declared + "").joinToString(NEWLINE)
+    val lines = buildList {
+        addAll(head)
+        addAll(declared)
+        add("")
+    }
+    return lines.joinToString(NEWLINE)
 }
 
 private fun asyncApi(vararg channels: String): String {
     val head = listOf("asyncapi: 3.0.0", "info: {title: Chat, version: 1.0.0}", "channels:")
     val declared = channels.map { channel -> "  $channel: {address: /$channel}" }
-    return (head + declared + "").joinToString(NEWLINE)
+    val lines = buildList {
+        addAll(head)
+        addAll(declared)
+        add("")
+    }
+    return lines.joinToString(NEWLINE)
 }
 
 private fun requestOf(base: Path, versions: Versions): LaunchRequest {
@@ -73,7 +83,7 @@ private fun requestOf(base: Path, versions: Versions): LaunchRequest {
         root = root,
         overlays = emptyList(),
         commonKotlin = base.resolve("out/common"),
-        jvmKotlin = base.resolve("out/jvm"),
+        jvmAndNativeKotlin = base.resolve("out/jvm"),
         resources = base.resolve("out/resources"),
         report = base.resolve("report/compatibility.json"),
         sarif = base.resolve("report/compatibility.sarif"),
@@ -98,7 +108,7 @@ private fun compared(versions: Versions): Pair<LaunchRequest, LaunchVerdict> {
 class ComparisonLaunchTest : FunSpec({
     context("a comparison with the baseline") {
         test("fails on a change that breaks the clients and writes it with its place in both reports") {
-            val (request, verdict) = compared(Versions(baseline = openApi(GET, POST), candidate = openApi(POST)))
+            val [request, verdict] = compared(Versions(baseline = openApi(GET, POST), candidate = openApi(POST)))
 
             verdict.isAccepted shouldBe false
             verdict.failures.joinToString() shouldContain REMOVED
@@ -119,7 +129,7 @@ class ComparisonLaunchTest : FunSpec({
         }
 
         test("notes a change that breaks nobody and passes") {
-            val (request, verdict) = compared(Versions(baseline = openApi(POST), candidate = openApi(GET, POST)))
+            val [request, verdict] = compared(Versions(baseline = openApi(POST), candidate = openApi(GET, POST)))
 
             verdict.isAccepted shouldBe true
             verdict.lines.joinToString() shouldContain "note: [$ADDED]"
@@ -187,7 +197,7 @@ class ComparisonLaunchTest : FunSpec({
                 root = missing.root,
                 overlays = emptyList(),
                 commonKotlin = missing.commonKotlin,
-                jvmKotlin = missing.jvmKotlin,
+                jvmAndNativeKotlin = missing.jvmAndNativeKotlin,
                 resources = missing.resources,
                 report = missing.report,
                 sarif = missing.sarif,

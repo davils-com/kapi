@@ -120,6 +120,8 @@ internal class Consumer(val directory: Path, private val cache: Path, private va
             "kapiGenerator=${property("kapi.test.generator")}",
             "kapiJvm=${property("kapi.test.jvm")}",
             "kapiWasm=${property("kapi.test.wasm")}",
+            "kapiLinuxX64=${property("kapi.test.linuxX64")}",
+            "kapiMacosArm64=${property("kapi.test.macosArm64")}",
         )
         return lines.joinToString(separator = "\n", postfix = "\n")
     }

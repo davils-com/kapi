@@ -107,7 +107,7 @@ class ValuesTest : FunSpec({
                 same = file(),
                 others = listOf(
                     file(path = "b.kt"),
-                    file(platform = GeneratedPlatform.Jvm),
+                    file(platform = GeneratedPlatform.JvmAndNative),
                     GeneratedFile(path = FILE, kind = GeneratedFileKind.Resource, content = ""),
                     GeneratedFile(path = FILE, kind = GeneratedFileKind.Kotlin, content = "x"),
                 ),

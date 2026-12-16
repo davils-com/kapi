@@ -42,7 +42,7 @@ public abstract class ArtifactsSpec {
     public abstract val client: Property<Boolean>
 
     /**
-     * A service interface and its routes per tag on the Ktor server, for the JVM.
+     * A service interface and its routes per tag on the Ktor server, for the JVM and Kotlin/Native.
      *
      * @since 1.0.0
      */
@@ -50,7 +50,7 @@ public abstract class ArtifactsSpec {
     public abstract val server: Property<Boolean>
 
     /**
-     * Mock services answering with deterministic samples, for the JVM.
+     * Mock services answering with deterministic samples, for the JVM and Kotlin/Native.
      *
      * @since 1.0.0
      */
@@ -66,7 +66,7 @@ public abstract class ArtifactsSpec {
     public abstract val senders: Property<Boolean>
 
     /**
-     * Receivers of the webhooks and callbacks of the document on the Ktor server, for the JVM.
+     * Receivers of the webhooks and callbacks of the document on the Ktor server, for the JVM and Kotlin/Native.
      *
      * @since 1.0.0
      */

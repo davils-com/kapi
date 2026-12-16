@@ -77,13 +77,13 @@ public final class com/davils/kapi/codegen/core/GeneratedFileKind : java/lang/En
 
 public final class com/davils/kapi/codegen/core/GeneratedPlatform : java/lang/Enum {
 	public static final field Common Lcom/davils/kapi/codegen/core/GeneratedPlatform;
-	public static final field Jvm Lcom/davils/kapi/codegen/core/GeneratedPlatform;
+	public static final field JvmAndNative Lcom/davils/kapi/codegen/core/GeneratedPlatform;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/codegen/core/GeneratedPlatform;
 	public static fun values ()[Lcom/davils/kapi/codegen/core/GeneratedPlatform;
 }
 
-public abstract interface com/davils/kapi/codegen/core/Generation {
+public abstract interface class com/davils/kapi/codegen/core/Generation {
 	public abstract fun getDiagnostics ()Ljava/util/List;
 }
 
@@ -301,7 +301,7 @@ public final class com/davils/kapi/codegen/core/launch/LaunchRequest {
 	public final fun getBreaking ()Ljava/lang/String;
 	public final fun getCommonKotlin ()Ljava/nio/file/Path;
 	public final fun getGeneratorVersion ()Ljava/lang/String;
-	public final fun getJvmKotlin ()Ljava/nio/file/Path;
+	public final fun getJvmAndNativeKotlin ()Ljava/nio/file/Path;
 	public final fun getKind ()Lcom/davils/kapi/codegen/core/launch/LaunchKind;
 	public final fun getOverlays ()Ljava/util/List;
 	public final fun getPackageName ()Ljava/lang/String;

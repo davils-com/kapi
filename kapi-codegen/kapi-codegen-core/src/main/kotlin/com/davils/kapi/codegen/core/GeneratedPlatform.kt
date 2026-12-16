@@ -23,16 +23,18 @@ package com.davils.kapi.codegen.core
  */
 public enum class GeneratedPlatform {
     /**
-     * Every platform of Kotlin Multiplatform that kapi's client runtime supports: the JVM and WebAssembly.
+     * Every platform of Kotlin Multiplatform that kapi's client runtime supports: the JVM, WebAssembly and
+     * Kotlin/Native on `linuxX64`, `macosArm64` and `mingwX64`.
      *
      * @since 1.0.0
      */
     Common,
 
     /**
-     * The JVM only, because the file builds on the server runtime on Ktor.
+     * The JVM and Kotlin/Native, because the file builds on the server runtime on Ktor, which offers no WebAssembly.
+     * Such a file uses no API of the JVM.
      *
-     * @since 1.0.0
+     * @since 2.0.0
      */
-    Jvm,
+    JvmAndNative,
 }

@@ -114,8 +114,8 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
     private suspend fun readOpenApi(): LaunchReport {
         val reader = readers.openApi()
         val overlays = request.overlays.map { overlay -> Source.Located(PathResolver.uriOf(overlay)) }
-        val reading = reader.read(Source.Located(PathResolver.uriOf(request.specification)), overlays)
-        return when (reading) {
+        val specification = Source.Located(PathResolver.uriOf(request.specification))
+        return when (val reading = reader.read(specification, overlays)) {
             is Reading.Read -> generated(reading)
             is Reading.Invalid -> refused(reading.diagnostics)
             is Reading.Malformed -> refused(reading.diagnostics)
@@ -140,8 +140,8 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
 
     private suspend fun readAsyncApi(): LaunchReport {
         val reader = readers.asyncApi()
-        val reading = reader.read(Source.Located(PathResolver.uriOf(request.specification)))
-        return when (reading) {
+        val specification = Source.Located(PathResolver.uriOf(request.specification))
+        return when (val reading = reader.read(specification)) {
             is ChannelReading.Read -> channels(reading)
             is ChannelReading.Invalid -> refused(reading.diagnostics)
             is ChannelReading.Malformed -> refused(reading.diagnostics)
@@ -192,7 +192,8 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
 
     private fun folderOf(file: GeneratedFile): Path {
         if (file.kind == GeneratedFileKind.Resource) return request.resources
-        return request.jvmKotlin.takeIf { file.platform == GeneratedPlatform.Jvm } ?: request.commonKotlin
+        val isShared = file.platform == GeneratedPlatform.JvmAndNative
+        return request.jvmAndNativeKotlin.takeIf { isShared } ?: request.commonKotlin
     }
 
     private fun refused(found: List<Diagnostic>): LaunchReport = LaunchReport(

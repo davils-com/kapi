@@ -37,14 +37,14 @@ public enum class Artifact {
     Client,
 
     /**
-     * Routes and a service per group of operations on the server runtime, for the JVM.
+     * Routes and a service per group of operations on the server runtime, for the JVM and Kotlin/Native.
      *
      * @since 1.0.0
      */
     Server,
 
     /**
-     * Services that answer every operation with samples of its documented success, for the JVM.
+     * Services that answer every operation with samples of its documented success, for the JVM and Kotlin/Native.
      *
      * @since 1.0.0
      */
@@ -58,7 +58,7 @@ public enum class Artifact {
     Senders,
 
     /**
-     * Routes that receive the webhooks and callbacks of the document, for the JVM.
+     * Routes that receive the webhooks and callbacks of the document, for the JVM and Kotlin/Native.
      *
      * @since 1.0.0
      */

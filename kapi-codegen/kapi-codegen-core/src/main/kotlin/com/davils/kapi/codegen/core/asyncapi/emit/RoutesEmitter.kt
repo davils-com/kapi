@@ -56,7 +56,7 @@ internal class RoutesEmitter(
 ) {
     fun emit(name: String, plans: List<ChannelPlan>): List<GeneratedFile> {
         if (plans.isEmpty()) return emptyList()
-        return listOf(emission.file(emission.serverPackage, routes(name, plans), GeneratedPlatform.Jvm))
+        return listOf(emission.file(emission.serverPackage, routes(name, plans), GeneratedPlatform.JvmAndNative))
     }
 
     private fun serviceName(plan: ChannelPlan): String = Identifiers.member(plan.base) + "Service"
@@ -105,7 +105,11 @@ internal class RoutesEmitter(
                 "invalid is refused with a problem with status 400 and never reaches the service.",
             "",
         )
-        val lines = head + parameters + listOf("@param limits the limits of every channel.")
+        val lines = buildList {
+            addAll(head)
+            addAll(parameters)
+            add("@param limits the limits of every channel.")
+        }
         return lines.joinToString(separator = "\n")
     }
 
@@ -158,12 +162,12 @@ internal class RoutesEmitter(
         val function = FunSpec.builder(admitName(plan)).addModifiers(KModifier.PRIVATE)
         function.addParameter(REQUEST, Runtime.request)
         function.returns(Runtime.reply.copy(nullable = true))
-        plan.parameters.filter { parameter -> parameter.choices.isNotEmpty() }.forEach { parameter ->
+        plan.parameters.filter { parameter -> parameter.choices.isNotEmpty() }.forEach { [name, member] ->
             function.addStatement(
                 "val %N = %N.pathParameters[%L].orEmpty()",
-                parameter.member,
+                member,
                 REQUEST,
-                Texts.literal(parameter.name),
+                Texts.literal(name),
             )
         }
         val checked = plan.handshake.filter { field -> refusals(field).isNotEmpty() }
@@ -177,12 +181,12 @@ internal class RoutesEmitter(
         val function = FunSpec.builder(handlerName(plan)).addModifiers(KModifier.PRIVATE, KModifier.SUSPEND)
         function.addParameter(SESSION, servers.runtimeSession(plan))
         function.addStatement("val %N = %N.request", REQUEST, SESSION)
-        plan.parameters.forEach { parameter ->
+        plan.parameters.forEach { [name, member] ->
             function.addStatement(
                 "val %N = %N.pathParameters[%L].orEmpty()",
-                parameter.member,
+                member,
                 REQUEST,
-                Texts.literal(parameter.name),
+                Texts.literal(name),
             )
         }
         plan.handshake.forEach { field -> function.addCode(read(field)) }
@@ -223,9 +227,8 @@ internal class RoutesEmitter(
     }
 
     private fun refusals(plan: ChannelPlan): List<CodeBlock> {
-        val paths = plan.parameters.filter { parameter -> parameter.choices.isNotEmpty() }.map { parameter ->
-            CodeBlock.of("%N !in setOf(%L)", parameter.member, choices(parameter.choices))
-        }
+        val chosen = plan.parameters.filter { parameter -> parameter.choices.isNotEmpty() }
+        val paths = chosen.map { [_, member, _, values] -> CodeBlock.of("%N !in setOf(%L)", member, choices(values)) }
         val fields = plan.handshake.flatMap { field -> refusals(field) }
         return paths + fields
     }

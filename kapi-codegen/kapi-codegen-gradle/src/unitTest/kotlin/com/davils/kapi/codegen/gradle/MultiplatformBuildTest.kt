@@ -24,7 +24,22 @@ import org.gradle.testkit.runner.TaskOutcome
 
 private const val COMMON: String = "build/generated/kapi/petstore/common/kotlin/com/example/petstore"
 
-private const val JVM: String = "build/generated/kapi/petstore/jvm/kotlin/com/example/petstore"
+private const val SHARED: String = "build/generated/kapi/petstore/jvmAndNative/kotlin/com/example/petstore"
+
+private const val SERVER: String = "server/"
+
+private const val JVM_COMPILE: String = "compileKotlinJvm"
+
+private const val WASM_COMPILE: String = "compileKotlinWasmJs"
+
+private const val LINUX_COMPILE: String = "compileKotlinLinuxX64"
+
+private const val MACOS_COMPILE: String = "compileKotlinMacosArm64"
+
+private const val WEB_TASKS: Int = 3
+
+private val compiled: List<String> =
+    listOf("kapiGeneratePetstore", JVM_COMPILE, WASM_COMPILE, LINUX_COMPILE, MACOS_COMPILE).map { task -> ":$task" }
 
 class MultiplatformBuildTest : FunSpec({
     test("a multiplatform project gets models and a client in commonMain and a server in jvmMain") {
@@ -32,16 +47,29 @@ class MultiplatformBuildTest : FunSpec({
         consumer.write(path = "build.gradle", content = fixture("multiplatform.gradle"))
         consumer.write(path = "src/main/openapi/petstore.yaml", content = fixture("petstore.yaml"))
 
-        val result = consumer.build("compileKotlinJvm", "compileKotlinWasmJs")
+        val result = consumer.build(JVM_COMPILE, WASM_COMPILE)
 
-        result.outcomeOf(":kapiGeneratePetstore") shouldBe TaskOutcome.SUCCESS
-        result.outcomeOf(":compileKotlinJvm") shouldBe TaskOutcome.SUCCESS
-        result.outcomeOf(":compileKotlinWasmJs") shouldBe TaskOutcome.SUCCESS
+        compiled.take(WEB_TASKS).forEach { task -> result.outcomeOf(task) shouldBe TaskOutcome.SUCCESS }
         consumer.files(COMMON) shouldContain "model/PetstorePet.kt"
         consumer.files(COMMON) shouldContain "client/PetstorePetsClient.kt"
-        consumer.files(COMMON).none { path -> path.startsWith("server/") } shouldBe true
-        consumer.files(JVM).any { path -> path.startsWith("server/") } shouldBe true
+        consumer.files(COMMON).none { path -> path.startsWith(SERVER) } shouldBe true
+        consumer.files(SHARED).any { path -> path.startsWith(SERVER) } shouldBe true
         consumer.files("build/classes/kotlin/jvm/main/com/example/petstore") shouldContain "model/PetstorePet.class"
         consumer.files("build/classes/kotlin/wasmJs/main").shouldNotBeEmpty()
+    }
+
+    test("a project with jvmAndNativeMain gets the server there and compiles it for the JVM and Kotlin/Native") {
+        val consumer = Consumer.create()
+        consumer.write(path = "build.gradle", content = fixture("native.gradle"))
+        consumer.write(path = "src/main/openapi/petstore.yaml", content = fixture("petstore.yaml"))
+
+        val result = consumer.build(JVM_COMPILE, WASM_COMPILE, LINUX_COMPILE, MACOS_COMPILE)
+
+        compiled.forEach { task -> result.outcomeOf(task) shouldBe TaskOutcome.SUCCESS }
+        consumer.files(COMMON).none { path -> path.startsWith(SERVER) || "Mock" in path } shouldBe true
+        consumer.files(SHARED).any { path -> path.startsWith(SERVER) } shouldBe true
+        consumer.files(SHARED).any { path -> "Mock" in path } shouldBe true
+        consumer.files("build/classes/kotlin/linuxX64/main").shouldNotBeEmpty()
+        consumer.files("build/classes/kotlin/macosArm64/main").shouldNotBeEmpty()
     }
 })

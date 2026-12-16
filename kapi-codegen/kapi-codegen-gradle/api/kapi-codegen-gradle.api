@@ -95,7 +95,7 @@ public abstract class com/davils/kapi/codegen/gradle/Generate : com/davils/kapi/
 	public final fun generateKotlin ()V
 	public abstract fun getCommonKotlin ()Lorg/gradle/api/file/DirectoryProperty;
 	protected abstract fun getFiles ()Lorg/gradle/api/file/FileSystemOperations;
-	public abstract fun getJvmKotlin ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getJvmAndNativeKotlin ()Lorg/gradle/api/file/DirectoryProperty;
 	public abstract fun getResources ()Lorg/gradle/api/file/DirectoryProperty;
 }
 
@@ -104,7 +104,7 @@ public abstract class com/davils/kapi/codegen/gradle/Lint : com/davils/kapi/code
 	public final fun audit ()V
 }
 
-public abstract interface com/davils/kapi/codegen/gradle/RuntimesSpec {
+public abstract interface class com/davils/kapi/codegen/gradle/RuntimesSpec {
 	public abstract fun getEnabled ()Lorg/gradle/api/provider/Property;
 }
 

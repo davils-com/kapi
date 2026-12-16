@@ -85,10 +85,10 @@ internal class ServerEmitter(
 
     fun emit(operations: List<OperationPlan>): List<GeneratedFile> {
         val groups = operations.groupBy(OperationPlan::group).toSortedMap()
-        val services = groups.map { (group, members) ->
+        val services = groups.map { [group, members] ->
             file(packageName = serverPackage, name = group + kind.service, type = service(group, members))
         }
-        val routes = groups.map { (group, members) ->
+        val routes = groups.map { [group, members] ->
             val patterns = PatternTable()
             val type = routes(group, members, InputCode(serializers, fields, ValidationCode(patterns)))
             file(
@@ -237,13 +237,13 @@ internal class ServerEmitter(
     }
 
     private fun handler(operation: OperationPlan, form: ClassName, inputs: InputCode): FunSpec {
-        val reading = inputs.of(operation, form)
+        val [code, _, arguments] = inputs.of(operation, form)
         val function = FunSpec.builder(operation.name)
         function.addModifiers(KModifier.PRIVATE, KModifier.SUSPEND)
         function.addParameter("request", ServerTypes.request)
         function.returns(ServerTypes.reply)
-        function.addCode(reading.code)
-        function.addCode(replies.of(operation, responseOf(operation), reading.arguments))
+        function.addCode(code)
+        function.addCode(replies.of(operation, responseOf(operation), arguments))
         return function.build()
     }
 
@@ -260,7 +260,7 @@ internal class ServerEmitter(
             path = packageName.replace(oldChar = '.', newChar = '/') + "/" + name + ".kt",
             kind = GeneratedFileKind.Kotlin,
             content = Sources.of(file),
-            platform = GeneratedPlatform.Jvm,
+            platform = GeneratedPlatform.JvmAndNative,
         )
     }
 }

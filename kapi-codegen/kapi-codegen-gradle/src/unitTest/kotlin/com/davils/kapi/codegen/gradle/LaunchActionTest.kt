@@ -36,6 +36,8 @@ private const val ACTION: String = "kapi-action"
 
 private const val COMMON: String = "common"
 
+private const val PET: String = "ApiPet.kt"
+
 private fun parametersIn(base: Path, document: String, kind: DocumentKind, isLint: Boolean): LaunchParameters {
     val builder = ProjectBuilder.builder()
     val project = builder.withProjectDir(base.toFile()).build()
@@ -66,7 +68,7 @@ private fun options(options: OptionParameters) {
 
 private fun outputs(outputs: OutputParameters, base: Path) {
     outputs.commonKotlin.set(base.resolve(COMMON).toFile())
-    outputs.jvmKotlin.set(base.resolve("jvm").toFile())
+    outputs.jvmAndNativeKotlin.set(base.resolve("jvm").toFile())
     outputs.resources.set(base.resolve("resources").toFile())
     outputs.report.set(base.resolve(REPORT).toFile())
     outputs.sarif.set(base.resolve("report.sarif").toFile())
@@ -79,8 +81,8 @@ private fun actionOf(base: Path, document: String, kind: DocumentKind, isLint: B
     }
 }
 
-private fun contains(folder: Path, name: String): Boolean = Files.walk(folder).use { paths ->
-    paths.anyMatch { path -> path.endsWith(name) }
+private fun hasPet(folder: Path): Boolean = Files.walk(folder).use { paths ->
+    paths.anyMatch { path -> path.endsWith(PET) }
 }
 
 class LaunchActionTest : FunSpec({
@@ -91,7 +93,7 @@ class LaunchActionTest : FunSpec({
 
         action.execute()
 
-        contains(folder = base.resolve(COMMON), name = "ApiPet.kt") shouldBe true
+        hasPet(base.resolve(COMMON)) shouldBe true
         base.resolve(REPORT).readText() shouldContain """"outcome": "Generated""""
     }
 

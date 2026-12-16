@@ -71,9 +71,12 @@ import com.davils.kapi.codegen.gradle.asyncapi.SpecificationSpec as ChannelSpeci
  * every check of kapi and is part of `check` when the `base` plugin is applied. A comparison against a baseline
  * document is not offered yet.
  *
- * **Source sets.** In a multiplatform project the models, clients and senders go to `commonMain` and the servers,
- * mocks and receivers to `jvmMain`; in a JVM project everything goes to `main`. The generated models need the
- * kotlinx.serialization compiler plugin, `kotlin("plugin.serialization")`, which the build applies itself.
+ * **Source sets.** In a multiplatform project the models, clients and senders go to `commonMain`, which compiles for
+ * the JVM, WebAssembly and Kotlin/Native, and the servers, mocks and receivers go to `jvmAndNativeMain` when the
+ * project declares that source set, and to `jvmMain` otherwise, because the server runtime offers no WebAssembly; the
+ * runtimes follow them into `commonMainApi` and `jvmAndNativeMainApi` or `jvmMainApi`. No generated file uses API of
+ * the JVM. In a JVM project everything goes to `main`. The generated models need the kotlinx.serialization compiler
+ * plugin, `kotlin("plugin.serialization")`, which the build applies itself.
  *
  * **Generator and runtimes.** The generator runs in a worker process of its own with at most 512 MiB of heap, on the
  * Java toolchain of the project, and on a class path that never meets the build's: `com.davils:kapi-codegen-core` at

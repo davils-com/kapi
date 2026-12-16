@@ -75,7 +75,7 @@ internal class DocumentWiring(
             val output = project.layout.buildDirectory.dir("generated/kapi/${spec.name}")
             configure(task, spec)
             task.commonKotlin.set(output.map { folder -> folder.dir("common/kotlin") })
-            task.jvmKotlin.set(output.map { folder -> folder.dir("jvm/kotlin") })
+            task.jvmAndNativeKotlin.set(output.map { folder -> folder.dir("jvmAndNative/kotlin") })
             task.resources.set(output.map { folder -> folder.dir("resources") })
             task.report.set(reportsOf(spec).map { folder -> folder.file("report.json") })
             task.sarif.set(reportsOf(spec).map { folder -> folder.file("report.sarif") })

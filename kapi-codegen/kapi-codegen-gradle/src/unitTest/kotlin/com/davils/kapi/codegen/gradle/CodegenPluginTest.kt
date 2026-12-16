@@ -235,7 +235,7 @@ class CodegenPluginTest : FunSpec({
             val kotlin = project.extensions.getByType(KotlinJvmProjectExtension::class.java)
             val folders = kotlin.sourceSets.getByName("main").folders()
             folders.any { folder -> folder.endsWith("generated/kapi/a/common/kotlin") } shouldBe true
-            folders.any { folder -> folder.endsWith("generated/kapi/a/jvm/kotlin") } shouldBe true
+            folders.any { folder -> folder.endsWith("generated/kapi/a/jvmAndNative/kotlin") } shouldBe true
             project.notationsOf("api") shouldContainExactly listOf(CORE, SERVER)
         }
 
@@ -267,7 +267,7 @@ class CodegenPluginTest : FunSpec({
             val common = kotlin.sourceSets.getByName("commonMain").folders()
             val jvm = kotlin.sourceSets.getByName("jvmMain").folders()
             common.any { folder -> folder.endsWith("generated/kapi/chat/common/kotlin") } shouldBe true
-            jvm.any { folder -> folder.endsWith("generated/kapi/chat/jvm/kotlin") } shouldBe true
+            jvm.any { folder -> folder.endsWith("generated/kapi/chat/jvmAndNative/kotlin") } shouldBe true
             project.notationsOf("commonMainApi") shouldContainAll listOf(CORE, CLIENT)
             project.notationsOf("jvmMainApi") shouldContainExactly listOf(SERVER)
         }
@@ -278,7 +278,7 @@ class CodegenPluginTest : FunSpec({
             val common = Runtimes.commonOf(setOf(MODELS, "Client"))
 
             common shouldContainExactly listOf("kapi-runtime-core", "kapi-runtime-client")
-            Runtimes.jvmOf(setOf("Server", "Mocks")) shouldContainExactly listOf("kapi-runtime-server")
+            Runtimes.jvmAndNativeOf(setOf("Server", "Mocks")) shouldContainExactly listOf("kapi-runtime-server")
             val notation = Runtimes.notation(module = "kapi-runtime-core", version = "1.0.0")
             notation shouldBe "com.davils:kapi-runtime-core:1.0.0"
         }

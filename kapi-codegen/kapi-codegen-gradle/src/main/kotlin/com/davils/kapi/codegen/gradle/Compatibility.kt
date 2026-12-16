@@ -78,7 +78,7 @@ public abstract class Compatibility : DocumentTask() {
         }
         launch(mode = COMPARE, compared = compared) { outputs ->
             outputs.commonKotlin.set(unused)
-            outputs.jvmKotlin.set(unused)
+            outputs.jvmAndNativeKotlin.set(unused)
             outputs.resources.set(unused)
         }
     }

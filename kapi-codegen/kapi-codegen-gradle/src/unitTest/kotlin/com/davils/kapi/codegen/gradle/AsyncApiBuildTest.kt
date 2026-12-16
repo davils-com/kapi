@@ -23,7 +23,7 @@ import org.gradle.testkit.runner.TaskOutcome
 
 private const val COMMON: String = "build/generated/kapi/chat/common/kotlin/com/example/chat"
 
-private const val JVM: String = "build/generated/kapi/chat/jvm/kotlin/com/example/chat"
+private const val JVM: String = "build/generated/kapi/chat/jvmAndNative/kotlin/com/example/chat"
 
 class AsyncApiBuildTest : FunSpec({
     test("an AsyncAPI chat generates and compiles the models, the client and the server of its channels") {

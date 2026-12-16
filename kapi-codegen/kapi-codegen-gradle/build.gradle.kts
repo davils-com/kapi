@@ -17,6 +17,7 @@
 import org.gradle.api.attributes.java.TargetJvmEnvironment
 import org.gradle.api.attributes.plugin.GradlePluginApiVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.targets.js.KotlinWasmTargetAttribute
 
 plugins {
@@ -54,6 +55,9 @@ gradlePlugin {
 dependencies {
     compileOnly(project(":kapi-codegen:kapi-codegen-core"))
     compileOnly(libs.kotlin.gradle.plugin)
+    constraints {
+        implementation(libs.jetbrains.annotations)
+    }
 }
 
 configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
@@ -67,7 +71,11 @@ val generator: String = ":kapi-codegen:kapi-codegen-core"
 val client: String = ":kapi-runtime:kapi-runtime-client"
 val server: String = ":kapi-runtime:kapi-runtime-server"
 
-fun classpathOf(name: String, notations: List<Any>, wasm: Boolean): NamedDomainObjectProvider<ResolvableConfiguration> {
+fun classpathOf(
+    name: String,
+    notations: List<Any>,
+    configure: AttributeContainer.() -> Unit,
+): NamedDomainObjectProvider<ResolvableConfiguration> {
     val scope = configurations.dependencyScope("${name}Dependencies") {
         notations.forEach { notation -> dependencies.add(project.dependencies.create(notation)) }
     }
@@ -75,30 +83,43 @@ fun classpathOf(name: String, notations: List<Any>, wasm: Boolean): NamedDomainO
         extendsFrom(scope.get())
         attributes {
             attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
-            if (wasm) {
-                attribute(Usage.USAGE_ATTRIBUTE, objects.named("kotlin-runtime"))
-                attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named("non-jvm"))
-                attribute(KotlinPlatformType.attribute, KotlinPlatformType.wasm)
-                attribute(KotlinWasmTargetAttribute.wasmTargetAttribute, KotlinWasmTargetAttribute.js)
-                return@attributes
-            }
-            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
-            attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named("standard-jvm"))
-            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
-            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
-            attribute(GradlePluginApiVersion.GRADLE_PLUGIN_API_VERSION_ATTRIBUTE, objects.named(gradle.gradleVersion))
+            configure()
         }
     }
 }
 
+fun AttributeContainer.jvm() {
+    attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+    attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named("standard-jvm"))
+    attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+    attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+    attribute(GradlePluginApiVersion.GRADLE_PLUGIN_API_VERSION_ATTRIBUTE, objects.named(gradle.gradleVersion))
+}
+
+fun AttributeContainer.wasm() {
+    attribute(Usage.USAGE_ATTRIBUTE, objects.named("kotlin-runtime"))
+    attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named("non-jvm"))
+    attribute(KotlinPlatformType.attribute, KotlinPlatformType.wasm)
+    attribute(KotlinWasmTargetAttribute.wasmTargetAttribute, KotlinWasmTargetAttribute.js)
+}
+
+fun AttributeContainer.native(target: String) {
+    attribute(Usage.USAGE_ATTRIBUTE, objects.named("kotlin-api"))
+    attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named("non-jvm"))
+    attribute(KotlinPlatformType.attribute, KotlinPlatformType.native)
+    attribute(KotlinNativeTarget.konanTargetAttribute, target)
+}
+
+val serverRuntimes: List<Any> = listOf(project(client), project(server))
 val pluginsUnderTest = classpathOf(
     name = "functionalTestPlugins",
     notations = listOf(libs.kotlin.gradle.plugin.get(), libs.kotlin.serialization.gradle.plugin.get()),
-    wasm = false,
-)
-val generatorUnderTest = classpathOf(name = "functionalTestGenerator", notations = listOf(project(generator)), wasm = false)
-val jvmRuntimes = classpathOf(name = "functionalTestJvm", notations = listOf(project(client), project(server)), wasm = false)
-val wasmRuntimes = classpathOf(name = "functionalTestWasm", notations = listOf(project(client)), wasm = true)
+) { jvm() }
+val generatorUnderTest = classpathOf(name = "functionalTestGenerator", notations = listOf(project(generator))) { jvm() }
+val jvmRuntimes = classpathOf(name = "functionalTestJvm", notations = serverRuntimes) { jvm() }
+val wasmRuntimes = classpathOf(name = "functionalTestWasm", notations = listOf(project(client))) { wasm() }
+val linuxRuntimes = classpathOf(name = "functionalTestLinuxX64", notations = serverRuntimes) { native("linux_x64") }
+val macosRuntimes = classpathOf(name = "functionalTestMacosArm64", notations = serverRuntimes) { native("macos_arm64") }
 
 tasks.withType<Test>().matching { task -> task.name == "unitTest" }.configureEach {
     val main = sourceSets.main.get()
@@ -107,6 +128,8 @@ tasks.withType<Test>().matching { task -> task.name == "unitTest" }.configureEac
         "kapi.test.generator" to files(generatorUnderTest),
         "kapi.test.jvm" to files(jvmRuntimes),
         "kapi.test.wasm" to files(wasmRuntimes),
+        "kapi.test.linuxX64" to files(linuxRuntimes),
+        "kapi.test.macosArm64" to files(macosRuntimes),
     )
     classpaths.forEach { (name, classpath) -> inputs.files(classpath).withPropertyName(name).withNormalizer(ClasspathNormalizer::class) }
     jvmArgumentProviders.add(CommandLineArgumentProvider { classpaths.map { (name, classpath) -> "-D$name=${classpath.asPath}" } })

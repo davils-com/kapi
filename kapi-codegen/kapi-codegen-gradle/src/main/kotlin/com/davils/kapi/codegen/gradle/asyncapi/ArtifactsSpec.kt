@@ -43,7 +43,8 @@ public abstract class ArtifactsSpec {
     public abstract val client: Property<Boolean>
 
     /**
-     * The handlers and routes of every channel on the WebSocket channels of the Ktor server, for the JVM.
+     * The handlers and routes of every channel on the WebSocket channels of the Ktor server, for the JVM and
+     * Kotlin/Native.
      *
      * @since 1.0.0
      */

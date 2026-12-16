@@ -66,7 +66,7 @@ internal abstract class LaunchAction : WorkAction<LaunchParameters> {
             root = root,
             overlays = document.overlays.get().map { overlay -> root.resolve(overlay) },
             commonKotlin = pathOf(outputs.commonKotlin),
-            jvmKotlin = pathOf(outputs.jvmKotlin),
+            jvmAndNativeKotlin = pathOf(outputs.jvmAndNativeKotlin),
             resources = pathOf(outputs.resources),
             report = pathOf(outputs.report),
             sarif = pathOf(outputs.sarif),

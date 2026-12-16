@@ -38,7 +38,7 @@ class SampleValuesTest : FunSpec({
     context("a property that may be null") {
         test("is filled with a value when there is one, and with null when there is none") {
             sampleOf("a: {type: [string, 'null']}", required = "a") shouldContain "a = \"string\","
-            sampleOf("a: {type: [string, 'null'], pattern: '^[0-9]{4}\$'}", required = "a") shouldContain "a = null,"
+            sampleOf("a: {type: [string, 'null'], pattern: '^[0-9]{4}$'}", required = "a") shouldContain "a = null,"
         }
     }
 

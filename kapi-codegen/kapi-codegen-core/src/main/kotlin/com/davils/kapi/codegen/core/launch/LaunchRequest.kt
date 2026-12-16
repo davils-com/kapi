@@ -27,7 +27,8 @@ import java.nio.file.Path
  * @property root the folder the document and every document it references must stay inside.
  * @property overlays the overlays to apply, in order.
  * @property commonKotlin the folder for the Kotlin that runs on every platform, such as models and clients.
- * @property jvmKotlin the folder for the Kotlin that needs the JVM, such as servers and mocks.
+ * @property jvmAndNativeKotlin the folder for the Kotlin that runs on the JVM and Kotlin/Native, such as servers and
+ * mocks.
  * @property resources the folder for resources, such as the provenance of the generation.
  * @property report the JSON report of the run.
  * @property sarif the SARIF 2.1.0 log of the diagnostics, for code scanning.
@@ -50,7 +51,7 @@ public class LaunchRequest(
     public val root: Path,
     public val overlays: List<Path>,
     public val commonKotlin: Path,
-    public val jvmKotlin: Path,
+    public val jvmAndNativeKotlin: Path,
     public val resources: Path,
     public val report: Path,
     public val sarif: Path,

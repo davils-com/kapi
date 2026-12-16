@@ -23,7 +23,8 @@ package com.davils.kapi.codegen.core
  * `com/example/petstore/model/Pet.kt`.
  * @property kind whether the file is Kotlin or a resource.
  * @property content the text of the file.
- * @property platform the platform the file needs: models and clients run everywhere, servers and mocks on the JVM.
+ * @property platform the platform the file needs: models and clients run everywhere, servers and mocks
+ * on the JVM and Kotlin/Native.
  * @since 1.0.0
  */
 public class GeneratedFile(

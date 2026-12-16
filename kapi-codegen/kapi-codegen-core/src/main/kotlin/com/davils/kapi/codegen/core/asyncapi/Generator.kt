@@ -22,7 +22,7 @@ import com.davils.kapi.spec.core.source.SourceDocument
 
 /**
  * Generates Kotlin for the WebSocket channels of an AsyncAPI 3 document: the models of the messages, a typed client
- * per channel for every platform of the client runtime and a typed server per channel for the JVM.
+ * per channel for every platform of the client runtime and a typed server per channel for the JVM and Kotlin/Native.
  *
  * The operations of an AsyncAPI document describe the application, which for a WebSocket API is the server: what the
  * server receives (`action: receive`) the generated client sends, and what the server sends (`action: send`) the

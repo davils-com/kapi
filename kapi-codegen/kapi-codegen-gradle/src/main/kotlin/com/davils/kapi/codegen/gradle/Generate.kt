@@ -42,12 +42,12 @@ public abstract class Generate : DocumentTask() {
     public abstract val commonKotlin: DirectoryProperty
 
     /**
-     * The folder of the Kotlin for the JVM.
+     * The folder of the Kotlin for the JVM and Kotlin/Native, such as servers and mocks.
      *
-     * @since 1.0.0
+     * @since 2.0.0
      */
     @get:OutputDirectory
-    public abstract val jvmKotlin: DirectoryProperty
+    public abstract val jvmAndNativeKotlin: DirectoryProperty
 
     /**
      * The folder of the resources, such as the provenance of the generation.
@@ -78,10 +78,10 @@ public abstract class Generate : DocumentTask() {
      */
     @TaskAction
     public fun generateKotlin() {
-        files.delete { spec -> spec.delete(commonKotlin, jvmKotlin, resources) }
+        files.delete { spec -> spec.delete(commonKotlin, jvmAndNativeKotlin, resources) }
         launch(mode = GENERATE) { outputs ->
             outputs.commonKotlin.set(commonKotlin)
-            outputs.jvmKotlin.set(jvmKotlin)
+            outputs.jvmAndNativeKotlin.set(jvmAndNativeKotlin)
             outputs.resources.set(resources)
         }
     }

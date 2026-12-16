@@ -26,7 +26,7 @@ private const val GENERATE: String = "kapiGeneratePetstore"
 
 private const val COMMON: String = "build/generated/kapi/petstore/common/kotlin/com/example/petstore"
 
-private const val JVM: String = "build/generated/kapi/petstore/jvm/kotlin/com/example/petstore"
+private const val JVM: String = "build/generated/kapi/petstore/jvmAndNative/kotlin/com/example/petstore"
 
 private const val CONFIGURATION_CACHE: String = "--configuration-cache"
 

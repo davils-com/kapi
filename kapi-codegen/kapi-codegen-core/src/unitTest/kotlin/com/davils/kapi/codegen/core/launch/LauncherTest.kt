@@ -42,7 +42,7 @@ private const val MODELS: String = "Models"
 
 private const val LINE: String = "\n"
 
-private const val PETSTORE: String = """openapi: 3.1.0
+private const val PETSTORE: String = $$"""openapi: 3.1.0
 info:
   title: Petstore
   version: 1.0.0
@@ -57,7 +57,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: {${'$'}ref: '#/components/schemas/Pet'}
+                items: {$ref: '#/components/schemas/Pet'}
 components:
   schemas:
     Pet:
@@ -69,7 +69,7 @@ components:
 
 private const val UNKNOWN_FIELD: String = "openapi.field.unknown"
 
-private const val CHAT: String = """asyncapi: 3.0.0
+private const val CHAT: String = $$"""asyncapi: 3.0.0
 info:
   title: Chat
   version: 1.0.0
@@ -83,19 +83,19 @@ channels:
     address: /rooms
     messages:
       say:
-        ${'$'}ref: '#/components/messages/Say'
+        $ref: '#/components/messages/Say'
 operations:
   receiveSay:
     action: receive
     channel:
-      ${'$'}ref: '#/channels/room'
+      $ref: '#/channels/room'
     messages:
-      - ${'$'}ref: '#/channels/room/messages/say'
+      - $ref: '#/channels/room/messages/say'
 components:
   messages:
     Say:
       payload:
-        ${'$'}ref: '#/components/schemas/Say'
+        $ref: '#/components/schemas/Say'
   schemas:
     Say:
       type: object
@@ -116,7 +116,7 @@ private fun chatIn(
         root = request.root,
         overlays = overlays,
         commonKotlin = request.commonKotlin,
-        jvmKotlin = request.jvmKotlin,
+        jvmAndNativeKotlin = request.jvmAndNativeKotlin,
         resources = request.resources,
         report = request.report,
         sarif = request.sarif,
@@ -148,7 +148,7 @@ private fun requestIn(
         root = root,
         overlays = emptyList(),
         commonKotlin = base.resolve(COMMON),
-        jvmKotlin = base.resolve(JVM),
+        jvmAndNativeKotlin = base.resolve(JVM),
         resources = base.resolve("out/resources"),
         report = base.resolve("report/report.json"),
         sarif = base.resolve("report/report.sarif"),

@@ -45,7 +45,7 @@ public abstract class Lint : DocumentTask() {
         val unused = temporaryDir
         launch(mode = LINT) { outputs ->
             outputs.commonKotlin.set(unused)
-            outputs.jvmKotlin.set(unused)
+            outputs.jvmAndNativeKotlin.set(unused)
             outputs.resources.set(unused)
         }
     }

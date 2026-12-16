@@ -22,7 +22,7 @@ import org.gradle.api.file.RegularFileProperty
 internal interface OutputParameters {
     val commonKotlin: DirectoryProperty
 
-    val jvmKotlin: DirectoryProperty
+    val jvmAndNativeKotlin: DirectoryProperty
 
     val resources: DirectoryProperty
 

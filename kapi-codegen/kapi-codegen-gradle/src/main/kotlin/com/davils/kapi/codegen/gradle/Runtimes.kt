@@ -32,7 +32,7 @@ internal object Runtimes {
         "Senders" to CLIENT,
     )
 
-    private val jvm: Map<String, String> = mapOf(
+    private val jvmAndNative: Map<String, String> = mapOf(
         "Server" to SERVER,
         "Mocks" to SERVER,
         "Receivers" to SERVER,
@@ -40,7 +40,7 @@ internal object Runtimes {
 
     fun commonOf(artifacts: Set<String>): List<String> = (listOf(CORE) + artifacts.mapNotNull(common::get)).distinct()
 
-    fun jvmOf(artifacts: Set<String>): List<String> = artifacts.mapNotNull(jvm::get).distinct()
+    fun jvmAndNativeOf(artifacts: Set<String>): List<String> = artifacts.mapNotNull(jvmAndNative::get).distinct()
 
     fun notation(module: String, version: String): String = "$GROUP:$module:$version"
 }

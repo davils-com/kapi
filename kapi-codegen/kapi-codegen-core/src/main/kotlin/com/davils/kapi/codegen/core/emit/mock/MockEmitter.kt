@@ -77,7 +77,7 @@ internal class MockEmitter(
 
     fun emit(operations: List<OperationPlan>): List<GeneratedFile> {
         val groups = operations.groupBy(OperationPlan::group).toSortedMap()
-        val services = groups.map { (group, members) -> file(group + MOCK_SUFFIX, service(group, members)) }
+        val services = groups.map { [group, members] -> file(group + MOCK_SUFFIX, service(group, members)) }
         return services + file(samplesName.simpleName, samples())
     }
 
@@ -85,10 +85,10 @@ internal class MockEmitter(
         val builder = TypeSpec.objectBuilder(samplesName)
         builder.addModifiers(visibility)
         builder.addAnnotation(Annotations.generated(origin))
-        samples.plans.forEach { plan ->
+        samples.plans.forEach { [model, name, value] ->
             val getter = FunSpec.getterBuilder()
-            getter.addStatement("return %L", own.of(plan.value))
-            val property = PropertySpec.builder(plan.name, types.model(plan.model), visibility)
+            getter.addStatement("return %L", own.of(value))
+            val property = PropertySpec.builder(name, types.model(model), visibility)
             property.getter(getter.build())
             builder.addProperty(property.build())
         }
@@ -105,7 +105,7 @@ internal class MockEmitter(
         builder.addModifiers(visibility, openness)
         builder.addAnnotation(Annotations.generated(origin))
         builder.addSuperinterface(ClassName(serverPackage, group + ServerNames.SERVICE_SUFFIX))
-        answered.forEach { (operation, answer) -> builder.addFunction(answering(operation, answer)) }
+        answered.forEach { [operation, answer] -> builder.addFunction(answering(operation, answer)) }
         return builder.build()
     }
 
@@ -132,7 +132,7 @@ internal class MockEmitter(
             path = testingPackage.replace(oldChar = '.', newChar = '/') + "/" + name + ".kt",
             kind = GeneratedFileKind.Kotlin,
             content = Sources.of(file),
-            platform = GeneratedPlatform.Jvm,
+            platform = GeneratedPlatform.JvmAndNative,
         )
     }
 }

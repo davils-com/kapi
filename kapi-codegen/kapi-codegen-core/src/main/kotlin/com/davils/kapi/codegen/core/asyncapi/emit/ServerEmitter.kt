@@ -58,8 +58,8 @@ internal class ServerEmitter(private val emission: Emission) {
     )
 
     fun emit(plan: ChannelPlan): List<GeneratedFile> = listOf(
-        emission.file(emission.serverPackage, service(plan), GeneratedPlatform.Jvm),
-        emission.file(emission.serverPackage, session(plan), GeneratedPlatform.Jvm),
+        emission.file(emission.serverPackage, service(plan), GeneratedPlatform.JvmAndNative),
+        emission.file(emission.serverPackage, session(plan), GeneratedPlatform.JvmAndNative),
     )
 
     private fun service(plan: ChannelPlan): TypeSpec {
@@ -93,12 +93,12 @@ internal class ServerEmitter(private val emission: Emission) {
         val type = TypeSpec.classBuilder(sessionType(plan))
         type.addModifiers(emission.modifier)
         type.addAnnotation(emission.generated(plan))
-        val parameters = plan.parameters.map { parameter ->
-            Triple(parameter.member, STRING as TypeName, "The parameter ${Kdocs.code(parameter.name)} of the address.")
+        val parameters = plan.parameters.map { [name, member] ->
+            Triple(member, STRING as TypeName, "The parameter ${Kdocs.code(name)} of the address.")
         }
-        val fields = plan.handshake.map { field ->
-            val type = Scalars.typeOf(field.type).copy(nullable = !field.isRequired)
-            Triple(field.member, type, "The value of ${Kdocs.code(field.name)} in the handshake.")
+        val fields = plan.handshake.map { [name, member, _, scalar, isRequired] ->
+            val type = Scalars.typeOf(scalar).copy(nullable = !isRequired)
+            Triple(member, type, "The value of ${Kdocs.code(name)} in the handshake.")
         }
         type.addKdoc(
             "%L",
@@ -111,7 +111,7 @@ internal class ServerEmitter(private val emission: Emission) {
         val constructor = FunSpec.constructorBuilder().addModifiers(KModifier.INTERNAL)
         constructor.addParameter(SESSION, runtimeSession(plan))
         type.addProperty(Specs.stored(SESSION, runtimeSession(plan), KModifier.PRIVATE))
-        (parameters + fields).forEach { (name, value, kdoc) ->
+        (parameters + fields).forEach { [name, value, kdoc] ->
             constructor.addParameter(name, value)
             val property = PropertySpec.builder(name, value, KModifier.PUBLIC).initializer(name)
             property.addKdoc("%L", kdoc)
