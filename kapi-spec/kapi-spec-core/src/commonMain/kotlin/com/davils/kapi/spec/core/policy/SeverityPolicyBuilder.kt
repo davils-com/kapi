@@ -29,8 +29,6 @@ import com.davils.kore.core.validation.violation.ViolationCode
  */
 @DavilsDsl
 public class SeverityPolicyBuilder : ValidatingBuilder<SeverityPolicy>() {
-    private val declared: MutableMap<String, String> = linkedMapOf()
-
     override val subject: String get() = "severity policy"
 
     /**
@@ -44,7 +42,8 @@ public class SeverityPolicyBuilder : ValidatingBuilder<SeverityPolicy>() {
             field = value
         }
 
-    internal val downgrades: Map<String, String> get() = declared
+    internal val downgrades: Map<String, String>
+        field = linkedMapOf()
 
     /**
      * Reports the findings of [code] as warnings, for [reason]. A reader refuses a downgrade of a code that guards the
@@ -56,7 +55,7 @@ public class SeverityPolicyBuilder : ValidatingBuilder<SeverityPolicy>() {
      */
     public fun downgrade(code: ViolationCode, reason: String) {
         checkOpen()
-        declared[code.value] = reason
+        downgrades[code.value] = reason
     }
 
     override fun assemble(): SeverityPolicy = SeverityPolicy(this)

@@ -20,6 +20,7 @@ package com.davils.kapi.runtime.testing.fake
 
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.update
 import kotlin.time.Clock
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
@@ -74,7 +75,7 @@ public class ManualClock(private val start: Instant = DEFAULT_START) : Clock, Ti
      */
     public fun advance(duration: Duration) {
         require(duration.isFinite() && !duration.isNegative()) { "A clock moves forward by a finite duration" }
-        elapsed.addAndFetch(duration.inWholeNanoseconds)
+        elapsed.update { current -> current + duration.inWholeNanoseconds }
     }
 
     /**

@@ -24,7 +24,7 @@ internal class PatternPropertiesKeyword(private val entries: List<PatternEntry>)
     override fun evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
         var isValid = true
-        for ((index, property) in members.keys.withIndex()) {
+        for ([index, property] in members.keys.withIndex()) {
             val isPassed = entries.all { entry ->
                 check(frame = frame, members = members, index = index, property = property, entry = entry)
             }

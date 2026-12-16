@@ -51,8 +51,8 @@ internal class VisibleText(private val source: String, private val isHidden: (Ch
 
     private fun step(): Int {
         val options = transitions.getValue(lexeme)
-        val found = options.firstOrNull { (token, _) -> source.startsWith(token, index) }
-        val (token, next) = found ?: return character(source[index])
+        val found = options.firstOrNull { [token, _] -> source.startsWith(token, index) }
+        val [token, next] = found ?: return character(source[index])
         val width = (token.length + 1).takeIf { token == ESCAPE } ?: token.length
         val end = minOf(a = index + width, b = source.length)
         written.append(source, index, end)
@@ -63,7 +63,7 @@ internal class VisibleText(private val source: String, private val isHidden: (Ch
     private fun character(char: Char): Int {
         val digits = char.code.toString(HEX).uppercase()
         val escape = "\\u" + digits.padStart(WIDTH, '0')
-        val template = "\${'$escape'}".takeIf { lexeme == Lexeme.Raw } ?: escape
+        val template = $$"${'$$escape'}".takeIf { lexeme == Lexeme.Raw } ?: escape
         written.append(template.takeIf { isHidden(char) } ?: char.toString())
         return 1
     }

@@ -87,7 +87,7 @@ public class ContractCheck internal constructor(builder: ContractCheckBuilder) :
      * @since 1.0.0
      */
     public suspend fun check(exchanges: List<RecordedExchange>): ContractReport {
-        val findings = exchanges.withIndex().flatMap { (index, exchange) -> this.exchanges.findings(index, exchange) }
+        val findings = exchanges.withIndex().flatMap { [index, exchange] -> this.exchanges.findings(index, exchange) }
         return ContractReport(findings = findings, exchanges = exchanges.size)
     }
 

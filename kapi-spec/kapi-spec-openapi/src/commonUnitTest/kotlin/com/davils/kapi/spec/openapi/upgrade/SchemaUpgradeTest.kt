@@ -54,17 +54,17 @@ private suspend fun schemaOfLines(lines: List<String>): YamlNode? {
 class SchemaUpgradeTest : FunSpec({
     context("a reference") {
         test("points into the schemas of the components in place of the definitions") {
-            schemaOf("${'$'}ref: '#/definitions/Pet'") shouldBe nodeOf("${'$'}ref: '#/components/schemas/Pet'")
+            schemaOf($$"$ref: '#/definitions/Pet'") shouldBe nodeOf($$"$ref: '#/components/schemas/Pet'")
         }
 
         test("keeps the document it points into") {
-            schemaOf("${'$'}ref: 'other.yaml#/definitions/Pet'") shouldBe
-                nodeOf("${'$'}ref: 'other.yaml#/components/schemas/Pet'")
+            schemaOf($$"$ref: 'other.yaml#/definitions/Pet'") shouldBe
+                nodeOf($$"$ref: 'other.yaml#/components/schemas/Pet'")
         }
 
         test("stays as written when it names no definition") {
             listOf("pet.yaml", "'#/info'", "{}").forEach { reference ->
-                schemaOf("${'$'}ref: $reference") shouldBe nodeOf("${'$'}ref: $reference")
+                schemaOf($$"$ref: $$reference") shouldBe nodeOf($$"$ref: $$reference")
             }
         }
     }
@@ -111,11 +111,11 @@ class SchemaUpgradeTest : FunSpec({
         }
 
         test("wraps a reference in an alternative with null and keeps its annotations outside") {
-            schemaOf("${'$'}ref: '#/definitions/Pet'", "description: The owner", "x-go-name: Owner", NULLABLE) shouldBe
+            schemaOf($$"$ref: '#/definitions/Pet'", "description: The owner", "x-go-name: Owner", NULLABLE) shouldBe
                 nodeOf(
                     "description: The owner",
                     "x-go-name: Owner",
-                    "anyOf: [{${'$'}ref: '#/components/schemas/Pet'}, {type: 'null'}]",
+                    $$"anyOf: [{$ref: '#/components/schemas/Pet'}, {type: 'null'}]",
                 )
         }
 

@@ -63,7 +63,7 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
         return when (head.major) {
             CborMajor.Unsigned -> JsonPrimitive(whole(head))
             CborMajor.Negative -> JsonPrimitive(-1 - whole(head))
-            CborMajor.Binary -> JsonPrimitive(Base64.Default.encode(binary(head)))
+            CborMajor.Binary -> JsonPrimitive(Base64.encode(binary(head)))
             CborMajor.Text -> JsonPrimitive(text(head))
             CborMajor.Items -> JsonArray(each(head, 1) { item(depth + 1) })
             CborMajor.Members -> members(head, depth)
@@ -92,7 +92,7 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
     private fun members(head: CborHead, depth: Int): JsonElement {
         val entries = each(head, 2) { key() to item(depth + 1) }
         val members = OrderedMap<String, JsonElement>()
-        entries.forEach { (key, value) ->
+        entries.forEach { [key, value] ->
             if (key in members) fail("A CBOR map repeats a key")
             members[key] = value
         }
@@ -131,10 +131,10 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
     }
 
     private fun chunk(major: CborMajor): ByteArray {
-        val head = head()
-        val isChunk = head.major == major && head.info != CborFormat.INDEFINITE
+        val [found, info] = head()
+        val isChunk = found == major && info != CborFormat.INDEFINITE
         if (!isChunk) return failed("A CBOR string of indefinite length has a chunk that is none", empty)
-        return take(length(argument(head.info), 1))
+        return take(length(argument(info), 1))
     }
 
     private fun <T> each(head: CborHead, width: Int, item: () -> T): List<T> {

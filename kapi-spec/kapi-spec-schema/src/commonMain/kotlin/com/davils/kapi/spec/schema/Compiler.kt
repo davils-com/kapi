@@ -63,10 +63,10 @@ public class Compiler internal constructor(
     schemas: List<Pair<DocumentUri, JsonElement>>,
     internal val loader: SchemaLoader?,
 ) : Validatable {
-    private val uris: List<String> = schemas.map { (uri, _) -> Uris.normalized(uri.value) ?: uri.value }
+    private val uris: List<String> = schemas.map { [uri, _] -> Uris.normalized(uri.value) ?: uri.value }
 
     internal val registry: OrderedMap<String, JsonElement> = OrderedMap<String, JsonElement>().also { registry ->
-        schemas.forEachIndexed { index, (_, json) -> registry[uris[index]] = json }
+        schemas.forEachIndexed { index, [_, json] -> registry[uris[index]] = json }
     }
 
     /**

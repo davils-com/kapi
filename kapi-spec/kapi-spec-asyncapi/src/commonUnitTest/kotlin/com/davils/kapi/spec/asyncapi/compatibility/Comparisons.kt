@@ -26,7 +26,7 @@ import com.davils.kapi.spec.core.compatibility.ComparisonBuilder
 
 private const val PREFIX: String = "asyncapi.compatibility."
 
-internal val base: String = """
+internal const val BASE: String = $$"""
     |servers:
     |  broker:
     |    host: broker.example.com
@@ -36,18 +36,18 @@ internal val base: String = """
     |    address: chat
     |    messages:
     |      said:
-    |        ${'$'}ref: '#/components/messages/Said'
+    |        $ref: '#/components/messages/Said'
     |      left:
-    |        ${'$'}ref: '#/components/messages/Left'
+    |        $ref: '#/components/messages/Left'
     |  echo:
     |    address: echo
     |operations:
     |  say:
     |    action: send
     |    channel:
-    |      ${'$'}ref: '#/channels/chat'
+    |      $ref: '#/channels/chat'
     |    messages:
-    |      - ${'$'}ref: '#/channels/chat/messages/said'
+    |      - $ref: '#/channels/chat/messages/said'
     |components:
     |  messages:
     |    Said:

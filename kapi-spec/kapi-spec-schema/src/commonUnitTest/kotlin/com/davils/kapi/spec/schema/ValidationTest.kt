@@ -29,12 +29,12 @@ private const val FAILING_KEYWORDS: Int = 3
 class ValidationTest : FunSpec({
     test("an output unit names the keyword through every reference, its absolute location and the value") {
         val compiled = schemaOf(
-            """{"${'$'}id": "https://example.com/pet", "properties": {"name": {"${'$'}ref": "#/${'$'}defs/name"}}, """ +
-                """"${'$'}defs": {"name": {"type": "string"}}}""",
+            $$"""{"$id": "https://example.com/pet", "properties": {"name": {"$ref": "#/$defs/name"}}, """ +
+                $$""""$defs": {"name": {"type": "string"}}}""",
         )
         val error = compiled.errorsOf("""{"name": 1}""").single()
-        error.keywordLocation.text shouldBe "/properties/name/\$ref/type"
-        error.absoluteKeywordLocation shouldBe "https://example.com/pet#/\$defs/name/type"
+        error.keywordLocation.text shouldBe $$"/properties/name/$ref/type"
+        error.absoluteKeywordLocation shouldBe $$"https://example.com/pet#/$defs/name/type"
         error.instanceLocation shouldBe JsonPointer.of("name")
         error.error shouldContain "string"
         error.toString() shouldContain "/name"

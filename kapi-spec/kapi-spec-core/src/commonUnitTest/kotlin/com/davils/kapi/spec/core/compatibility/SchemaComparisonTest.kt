@@ -47,6 +47,8 @@ private const val INCOMPLETE: String = "incomplete"
 
 private const val THREE: Int = 3
 
+private const val DEPTH: Int = 10
+
 private const val NUMBER: String = "number"
 
 private const val STAMP: String = "stamp"
@@ -82,6 +84,17 @@ private fun Comparison.onlyMessage(): String = changes.single().message
 private fun Comparison.firstMessage(): String = changes.first().message
 
 private fun texts(vararg values: String): List<Value> = values.map { text -> Value.Text(text) }
+
+private fun nested(): FakeSchema {
+    val root = schema()
+    var last = root
+    repeat(DEPTH) {
+        val next = schema()
+        last.items = next
+        last = next
+    }
+    return root
+}
 
 class SchemaComparisonTest : FunSpec({
     context("the types of a schema") {
@@ -406,18 +419,8 @@ class SchemaComparisonTest : FunSpec({
         }
 
         test("that nest deeper than the limits make the comparison incomplete") {
-            val before = schema()
-            val after = schema()
-            var lastBefore = before
-            var lastAfter = after
-            repeat(TEN.toInt()) {
-                val nextBefore = schema()
-                val nextAfter = schema()
-                lastBefore.items = nextBefore
-                lastAfter.items = nextAfter
-                lastBefore = nextBefore
-                lastAfter = nextAfter
-            }
+            val before = nested()
+            val after = nested()
 
             (before to after).compared { limits { maximumDepth = FIVE.toInt() } }.rules() shouldBe listOf(INCOMPLETE)
             (before to after).compared().changes.shouldBeEmpty()

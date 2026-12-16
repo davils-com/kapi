@@ -38,7 +38,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private const val REF: String = "\$ref: '#/components/schemas/"
+private const val REF: String = $$"$ref: '#/components/schemas/"
 private const val OBJECT: String = "type: object"
 private const val WHOLE: String = "Whole"
 private const val BRANCH: String = "Branch"
@@ -78,7 +78,7 @@ private suspend fun foreignSamples(): String {
     }
     val catalog = sharedGenerator.generate(readAt(shared, sharedLines).document)
     val catalogs = listOf(catalog.shouldBeInstanceOf<Generation.Generated>().catalog)
-    val lines = schemas(pet("price: {\$ref: 'shared.yaml#/components/schemas/Money'}"))
+    val lines = schemas(pet($$"price: {$ref: 'shared.yaml#/components/schemas/Money'}"))
     val reading = readWith(mapOf(shared to textOf(sharedLines)), lines)
     val mocking = generator { artifacts = Artifact.entries.toSet() }
     val generation = mocking.generate(reading.document, catalogs = catalogs)
@@ -152,7 +152,12 @@ class SamplePlannerTest : FunSpec({
     context("a union") {
         test("is the first of its members that has a sample") {
             val whole = model(WHOLE, SIZE, required = "size")
-            val samples = samplesOf(union(SHAPE, BROKEN, WHOLE) + broken + whole)
+            val lines = buildList {
+                addAll(union(SHAPE, BROKEN, WHOLE))
+                addAll(broken)
+                addAll(whole)
+            }
+            val samples = samplesOf(lines)
 
             samples shouldContain "public val shape: PetstoreShape\n        get() = whole"
             samples shouldNotContain "val broken"
@@ -160,7 +165,12 @@ class SamplePlannerTest : FunSpec({
 
         test("has no sample when none of its members has one") {
             val other = model("Other", "mark: $UNMATCHED", required = "mark")
-            val generation = mockGenerationOf(schemas(union(SHAPE, BROKEN, "Other") + broken + other))
+            val lines = buildList {
+                addAll(union(SHAPE, BROKEN, "Other"))
+                addAll(broken)
+                addAll(other)
+            }
+            val generation = mockGenerationOf(schemas(lines))
             val messages = generation.diagnostics.map { diagnostic -> diagnostic.message }
 
             messages.single { message -> "PetstoreShape" in message } shouldContain "any of its members"
@@ -173,7 +183,12 @@ class SamplePlannerTest : FunSpec({
                 required = "children",
             )
             val leaf = model(LEAF, SIZE, required = "size")
-            val samples = samplesOf(union("Tree", BRANCH, LEAF) + branch + leaf)
+            val lines = buildList {
+                addAll(union("Tree", BRANCH, LEAF))
+                addAll(branch)
+                addAll(leaf)
+            }
+            val samples = samplesOf(lines)
 
             samples shouldContain "public val tree: PetstoreTree\n        get() = leaf"
             samples shouldContain "children = listOf(tree),"

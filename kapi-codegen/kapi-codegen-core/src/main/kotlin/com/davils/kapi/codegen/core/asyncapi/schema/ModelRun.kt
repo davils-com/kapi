@@ -108,7 +108,7 @@ internal class ModelRun(private val options: GeneratorOptions, private val repor
     private fun provenanceOf(line: String, moves: List<Pair<String, String>>): String {
         val isProvenance = line.trimStart().startsWith(PROVENANCE)
         if (!isProvenance) return line
-        return moves.fold(line) { text, (from, to) -> text.replace(oldValue = from, newValue = to) }
+        return moves.fold(line) { text, [from, to] -> text.replace(oldValue = from, newValue = to) }
     }
 
     private fun movesOf(name: String, uri: DocumentUri, hoisted: Hoisted): List<Pair<String, String>> {

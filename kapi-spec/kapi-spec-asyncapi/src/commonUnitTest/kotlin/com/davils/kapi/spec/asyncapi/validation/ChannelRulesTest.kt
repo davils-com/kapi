@@ -72,7 +72,7 @@ class ChannelRulesTest : FunSpec({
     context("the servers of a channel") {
         test("of the root channels are servers of the root servers") {
             val reading = readingOf(
-                """
+                $$"""
                     |servers:
                     |  production:
                     |    host: example.com
@@ -80,10 +80,10 @@ class ChannelRulesTest : FunSpec({
                     |channels:
                     |  good:
                     |    servers:
-                    |      - ${'$'}ref: '#/servers/production'
+                    |      - $ref: '#/servers/production'
                     |  bad:
                     |    servers:
-                    |      - ${'$'}ref: '#/components/servers/shared'
+                    |      - $ref: '#/components/servers/shared'
                     |components:
                     |  servers:
                     |    shared:
@@ -92,7 +92,7 @@ class ChannelRulesTest : FunSpec({
                     |  channels:
                     |    free:
                     |      servers:
-                    |        - ${'$'}ref: '#/components/servers/shared'
+                    |        - $ref: '#/components/servers/shared'
                 """.trimMargin(),
             )
 

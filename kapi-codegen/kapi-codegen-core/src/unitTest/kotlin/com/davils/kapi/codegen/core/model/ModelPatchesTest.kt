@@ -39,7 +39,7 @@ private const val OWNER: String = "Owner: {type: object, properties: {name: {typ
 
 private const val PROPERTIES: String =
     "name: {type: string, minLength: 2}, nick: {type: string}, id: {type: string, readOnly: true}, " +
-        "tags: {type: array, items: {type: string, maxLength: 9}}, owner: {\$ref: '#/components/schemas/Owner'}"
+        $$"tags: {type: array, items: {type: string, maxLength: 9}}, owner: {$ref: '#/components/schemas/Owner'}"
 
 private const val PET: String = "Pet: {type: object, required: [name], properties: {$PROPERTIES}}"
 
@@ -49,7 +49,7 @@ private fun patching(content: String, vararg keywords: String): List<String> {
 }
 
 private fun pet(vararg keywords: String): List<String> =
-    patching("application/merge-patch+json: {schema: {\$ref: '#/components/schemas/Pet'}}", *keywords)
+    patching($$"application/merge-patch+json: {schema: {$ref: '#/components/schemas/Pet'}}", *keywords)
 
 class ModelPatchesTest : FunSpec({
     context("the body of an operation that patches") {

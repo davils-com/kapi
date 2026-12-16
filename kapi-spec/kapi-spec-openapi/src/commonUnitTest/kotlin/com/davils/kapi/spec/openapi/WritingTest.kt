@@ -36,7 +36,7 @@ private val sparse: List<String> = listOf(
     "    Plain: {}",
     "  responses:",
     "    Gone: {description: Gone}",
-    "    Same: {\$ref: '#/components/responses/Gone', summary: Short, description: Long}",
+    $$"    Same: {$ref: '#/components/responses/Gone', summary: Short, description: Long}",
     "  securitySchemes:",
     "    oauth: {type: oauth2, flows: {implicit: {authorizationUrl: https://example.com, scopes: {}}}}",
     "webhooks:",
@@ -66,7 +66,7 @@ class WritingTest : FunSpec({
 
         test("reads back as the document it was written from, for every document of the corpus") {
             Corpus.openApiNames.forEach { name ->
-                val (first, second) = rewritten(Corpus.openApi(name))
+                val [first, second] = rewritten(Corpus.openApi(name))
 
                 val differing = name.takeIf { second != first }
 
@@ -75,7 +75,7 @@ class WritingTest : FunSpec({
         }
 
         test("keeps what a document leaves out and what it writes in its shortest form") {
-            val (first, second) = rewritten(Source.Text(yamlOf(head31 + sparse), petstoreUri))
+            val [first, second] = rewritten(Source.Text(yamlOf(head31 + sparse), petstoreUri))
             val written = OpenApi.write(first)
 
             second shouldBe first
@@ -85,10 +85,10 @@ class WritingTest : FunSpec({
         }
 
         test("keeps every field of OpenAPI 3.2 and reads back as the document it was written from") {
-            val (first, second) = rewritten(Corpus.openApi("openapi-32"))
+            val [first, second] = rewritten(Corpus.openApi("openapi-32"))
             val written = OpenApi.write(first)
             val fields = listOf(
-                "\$self:",
+                $$"$self:",
                 "query:",
                 "additionalOperations:",
                 "in: querystring",
@@ -117,7 +117,7 @@ class WritingTest : FunSpec({
 
         test("reads back as the document it was written from, for the document that uses every object") {
             val source = Source.Text(Resources.text("everything.yaml"), petstoreUri)
-            val (first, second) = rewritten(source)
+            val [first, second] = rewritten(source)
 
             second shouldBe first
         }

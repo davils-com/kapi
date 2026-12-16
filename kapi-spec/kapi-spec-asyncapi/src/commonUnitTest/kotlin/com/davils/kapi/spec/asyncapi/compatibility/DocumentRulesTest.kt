@@ -32,42 +32,42 @@ private const val SECURED: String = "    protocol: ws\n    security:\n      - {t
 class DocumentRulesTest : FunSpec({
     context("the same document") {
         test("is compatible with itself") {
-            (base to base).rules().shouldBeEmpty()
+            (BASE to BASE).rules().shouldBeEmpty()
         }
     }
 
     context("the servers of a document") {
         test("are matched by their keys") {
-            val renamed = base.edited("  broker:" to "  relay:")
+            val renamed = BASE.edited("  broker:" to "  relay:")
 
-            (base to renamed).rules() shouldBe listOf("server-removed", "server-added")
-            (base to renamed).changes().first().message shouldContain "\"broker\""
+            (BASE to renamed).rules() shouldBe listOf("server-removed", "server-added")
+            (BASE to renamed).changes().first().message shouldContain "\"broker\""
         }
 
         test("report a new address, new bindings and new security") {
-            val moved = base.edited("host: broker.example.com" to "host: relay.example.com")
-            val bound = base.edited(SERVER to "$SERVER\n    bindings:\n      mqtt: {clientId: kapi}")
-            val secured = base.edited(SERVER to SECURED)
+            val moved = BASE.edited("host: broker.example.com" to "host: relay.example.com")
+            val bound = BASE.edited(SERVER to "$SERVER\n    bindings:\n      mqtt: {clientId: kapi}")
+            val secured = BASE.edited(SERVER to SECURED)
 
-            (base to moved).rules() shouldBe listOf("server-address-changed")
-            (base to bound).rules() shouldBe listOf("server-bindings-changed")
-            (base to secured).rules() shouldBe listOf("security-added")
-            (secured to base).rules() shouldBe listOf("security-removed")
-            (secured to base).changes().single().provider shouldBe Impact.Breaking
+            (BASE to moved).rules() shouldBe listOf("server-address-changed")
+            (BASE to bound).rules() shouldBe listOf("server-bindings-changed")
+            (BASE to secured).rules() shouldBe listOf("security-added")
+            (secured to BASE).rules() shouldBe listOf("security-removed")
+            (secured to BASE).changes().single().provider shouldBe Impact.Breaking
         }
     }
 
     context("the channels of a document") {
         test("are matched by their keys") {
-            (base to base.edited("  echo:" to "  ping:")).rules() shouldBe listOf("channel-removed", "channel-added")
+            (BASE to BASE.edited("  echo:" to "  ping:")).rules() shouldBe listOf("channel-removed", "channel-added")
         }
 
         test("report a new address and new bindings") {
-            val moved = base.edited("    address: echo" to "    address: pong")
-            val bound = base.edited("    address: echo" to "    address: echo\n    bindings:\n      ws: {method: GET}")
+            val moved = BASE.edited("    address: echo" to "    address: pong")
+            val bound = BASE.edited("    address: echo" to "    address: echo\n    bindings:\n      ws: {method: GET}")
 
-            (base to moved).rules() shouldBe listOf("channel-address-changed")
-            (base to bound).rules() shouldBe listOf("channel-bindings-changed")
+            (BASE to moved).rules() shouldBe listOf("channel-address-changed")
+            (BASE to bound).rules() shouldBe listOf("channel-bindings-changed")
         }
     }
 

@@ -40,16 +40,28 @@ internal class MockPlanner(private val samples: Samples, private val findings: F
     }
 
     private fun answered(response: ResponsePlan): MockAnswer? {
-        val arguments = status(response) + body(response) + content(response) + items(response) + headers(response)
-        val made = arguments.flatMap { (name, value) -> listOfNotNull(value).map { sample -> name to sample } }
+        val arguments = buildList {
+            addAll(status(response))
+            addAll(body(response))
+            addAll(content(response))
+            addAll(items(response))
+            addAll(headers(response))
+        }
+        val made = arguments.flatMap { [name, value] -> listOfNotNull(value).map { sample -> name to sample } }
         return MockAnswer(response, made.toMap()).takeIf { made.size == arguments.size }
     }
 
     private fun chosen(operation: OperationPlan): ResponsePlan? {
         val exact = operation.responses.filter { response -> response.status in successes }
         val ranged = operation.responses.filter { response -> response.range == SUCCESS_RANGE }
-        val open = operation.responses.filter { response -> response.status == null && response.range == null }
-        return (exact + ranged + open + operation.responses).firstOrNull()
+        val open = operation.responses.filter { [_, status, range] -> status == null && range == null }
+        val ordered = buildList {
+            addAll(exact)
+            addAll(ranged)
+            addAll(open)
+            addAll(operation.responses)
+        }
+        return ordered.firstOrNull()
     }
 
     private fun status(response: ResponsePlan): List<Pair<String, SampleValue?>> {

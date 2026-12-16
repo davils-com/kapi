@@ -31,7 +31,7 @@ private val samples: List<Pair<String, String>> = listOf(
 
 class PunycodeTest : FunSpec({
     context("the samples of RFC 3492") {
-        samples.forEachIndexed { index, (unicode, ascii) ->
+        samples.forEachIndexed { index, [unicode, ascii] ->
             test("sample $index encodes and decodes") {
                 Punycode.encode(codePoints(unicode)) shouldBe ascii
                 Punycode.decode(ascii)?.toList() shouldBe codePoints(unicode).toList()

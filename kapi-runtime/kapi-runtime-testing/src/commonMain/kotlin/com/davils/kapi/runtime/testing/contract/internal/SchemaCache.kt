@@ -40,12 +40,12 @@ private const val REGISTRY: String = "memory:/kapi-testing/schema/"
 internal class SchemaCache(document: Document, configure: CompilerBuilder.() -> Unit) {
     private val isLegacy: Boolean = document.version.family == VersionFamily.V30
 
-    private val targets: List<Pair<Target, Schema>> = document.targets.mapNotNull { (target, element) ->
+    private val targets: List<Pair<Target, Schema>> = document.targets.mapNotNull { [target, element] ->
         (element as? Schema)?.let { schema -> target to schema }
     }
 
     private val uris: Map<Target, String> = targets
-        .mapIndexed { index, (target, _) -> target to "$REGISTRY$index" }
+        .mapIndexed { index, [target, _] -> target to "$REGISTRY$index" }
         .toMap()
 
     private val json: SchemaJson = SchemaJson(isLegacy) { reference -> uris[reference.target] ?: reference.text }
@@ -55,7 +55,7 @@ internal class SchemaCache(document: Document, configure: CompilerBuilder.() -> 
         val declared = named?.let { uri -> Dialect.entries.firstOrNull { dialect -> dialect.uri == uri } }
         defaultDialect = Dialect.OpenApi30.takeIf { isLegacy } ?: declared ?: Dialect.OpenApi31
         configure()
-        targets.forEach { (target, schema) -> schema(DocumentUri(uris.getValue(target)), json.of(schema)) }
+        targets.forEach { [target, schema] -> schema(DocumentUri(uris.getValue(target)), json.of(schema)) }
     }
 
     private val lock: Mutex = Mutex()
@@ -65,28 +65,38 @@ internal class SchemaCache(document: Document, configure: CompilerBuilder.() -> 
     suspend fun validate(schema: Schema, value: JsonElement, invalid: ViolationCode): List<Problem> {
         val compilation = lock.withLock { compiled.getOrPut(schema) { compiler.compile(json.of(schema)) } }
         return when (compilation) {
-            is Compilation.Invalid -> compilation.diagnostics.map { diagnostic ->
-                Problem(code = ContractCodes.SCHEMA_INVALID, message = diagnostic.message, instance = null)
+            is Compilation.Invalid -> {
+                compilation.diagnostics.map { diagnostic ->
+                    Problem(code = ContractCodes.SCHEMA_INVALID, message = diagnostic.message, instance = null)
+                }
             }
 
-            is Compilation.Compiled -> problemsOf(compilation.schema.validate(value, OutputFormat.Basic), invalid)
+            is Compilation.Compiled -> {
+                problemsOf(compilation.schema.validate(value, OutputFormat.Basic), invalid)
+            }
         }
     }
 
     private fun problemsOf(validation: Validation, invalid: ViolationCode): List<Problem> = when (validation) {
-        is Validation.Valid -> emptyList()
-
-        is Validation.Invalid -> validation.errors.map { unit ->
-            Problem(code = invalid, message = unit.error, instance = unit.instanceLocation)
+        is Validation.Valid -> {
+            emptyList()
         }
 
-        is Validation.Refused -> listOf(
-            Problem(
-                code = ContractCodes.VALIDATION_REFUSED,
-                message = validation.message,
-                instance = validation.instanceLocation,
-            ),
-        )
+        is Validation.Invalid -> {
+            validation.errors.map { unit ->
+                Problem(code = invalid, message = unit.error, instance = unit.instanceLocation)
+            }
+        }
+
+        is Validation.Refused -> {
+            listOf(
+                Problem(
+                    code = ContractCodes.VALIDATION_REFUSED,
+                    message = validation.message,
+                    instance = validation.instanceLocation,
+                ),
+            )
+        }
     }
 
     data class Problem(val code: ViolationCode, val message: String, val instance: JsonPointer?)

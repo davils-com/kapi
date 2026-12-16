@@ -39,14 +39,14 @@ private val readers: Map<PageStyle, String> = mapOf(
 
 internal class PageCode(private val signatures: SignatureCode, private val visibility: KModifier) {
     fun function(operation: OperationPlan, pages: PagePlan, result: ClassName): FunSpec {
-        val taken = signatures.taken(operation).filter { (name, _) -> name != pages.parameter }
+        val taken = signatures.taken(operation).filter { [name, _] -> name != pages.parameter }
         val function = FunSpec.builder(operation.name + SUFFIX)
         function.addModifiers(visibility)
-        taken.forEach { (name, type) -> function.addParameter(signatures.parameter(name, type)) }
+        taken.forEach { [name, type] -> function.addParameter(signatures.parameter(name, type)) }
         function.returns(flow.parameterizedBy(result))
         val pager = MemberName(packageName = PAGES, simpleName = pages.style.function)
         function.addCode("return %M(%L = { %L }) {\n", pager, readers.getValue(pages.style), read(pages, result))
-        function.addCode("⇥%N(%L)\n", operation.name, arguments(pages, taken.map { (name, _) -> name }))
+        function.addCode("⇥%N(%L)\n", operation.name, arguments(pages, taken.map { [name, _] -> name }))
         function.addCode("⇤}\n")
         return function.build()
     }

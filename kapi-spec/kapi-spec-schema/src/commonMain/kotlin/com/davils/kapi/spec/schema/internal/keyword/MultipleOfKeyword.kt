@@ -26,6 +26,7 @@ internal class MultipleOfKeyword(private val divisor: Decimal) : Keyword("multip
     override fun evaluate(frame: Frame): Boolean {
         val number = (frame.instance as? Instance.NumberValue ?: return true).value
         val isMultiple = Divisibility.isMultiple(number, divisor, frame.run)
-        return isMultiple || failed(frame, "The number $number is no multiple of $divisor")
+        if (!isMultiple) failed(frame, "The number $number is no multiple of $divisor")
+        return isMultiple
     }
 }

@@ -29,24 +29,24 @@ class MessageRulesTest : FunSpec({
     context("a runtime expression") {
         test("of a correlation id, a reply address and a parameter is checked") {
             val reading = readingOf(
-                """
+                $$"""
                     |channels:
                     |  room:
                     |    address: '{id}'
                     |    parameters:
                     |      id:
-                    |        location: ${'$'}message.body#/id
+                    |        location: $message.body#/id
                     |components:
                     |  correlationIds:
                     |    good:
-                    |      location: ${'$'}message.header#/correlationId
+                    |      location: $message.header#/correlationId
                     |    header:
-                    |      location: ${'$'}message.header
+                    |      location: $message.header
                     |    bad:
                     |      location: message.header#/id
                     |  replyAddresses:
                     |    pointer:
-                    |      location: ${'$'}message.payload#id
+                    |      location: $message.payload#id
                 """.trimMargin(),
             )
 
@@ -58,7 +58,7 @@ class MessageRulesTest : FunSpec({
     context("a message") {
         test("describes its headers as an object") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    Bad:
@@ -78,7 +78,7 @@ class MessageRulesTest : FunSpec({
                     |  messageTraits:
                     |    Bad:
                     |      headers:
-                    |        ${'$'}ref: '#/components/schemas/Text'
+                    |        $ref: '#/components/schemas/Text'
                     |  schemas:
                     |    Text:
                     |      type: string

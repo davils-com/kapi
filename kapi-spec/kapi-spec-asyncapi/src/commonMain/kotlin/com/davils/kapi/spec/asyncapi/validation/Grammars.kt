@@ -14,14 +14,11 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kapi.spec.asyncapi.validation
 
 import com.davils.kaml.document.pointer.JsonPointer
-import com.davils.kore.core.annotation.DavilsInternal
 
-private const val MESSAGE: String = "${'$'}message."
+private const val MESSAGE: String = $$"$message."
 
 private const val FRAGMENT: Char = '#'
 
@@ -32,7 +29,7 @@ private const val QUOTE: Char = '"'
 internal object Grammars {
     private val sources: Set<String> = setOf("header", "payload")
 
-    private val tokenSymbols: Set<Char> = "!#${'$'}%&'*+-.^_`|~".toSet()
+    private val tokenSymbols: Set<Char> = "!#$%&'*+-.^_`|~".toSet()
 
     private val componentSymbols: Set<Char> = setOf('.', '-', '_')
 

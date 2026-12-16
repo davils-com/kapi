@@ -40,13 +40,17 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
         val notModified = listOf(Conditionals.VALIDATORS to ClientTypes.validators, HEADERS to ClientTypes.headers)
         val revalidated = listOf(Conditionals.NOT_MODIFIED_NAME to notModified)
             .filter { Conditionals.addsNotModified(operation) }
-        val variants = declared +
-            revalidated +
-            listOf(UNEXPECTED to unexpected, MALFORMED to malformed, FAILED to failed)
+        val variants = buildList {
+            addAll(declared)
+            addAll(revalidated)
+            add(UNEXPECTED to unexpected)
+            add(MALFORMED to malformed)
+            add(FAILED to failed)
+        }
         val builder = TypeSpec.interfaceBuilder(self)
         builder.addModifiers(visibility, KModifier.SEALED)
         builder.addAnnotation(Annotations.generated(origin))
-        variants.forEach { (name, fields) ->
+        variants.forEach { [name, fields] ->
             builder.addType(Annotations.annotated(variant(self, name, fields), origin))
         }
         return builder.build()
@@ -55,8 +59,13 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
     private fun fields(response: ResponsePlan): List<Pair<String, TypeName>> {
         val status = listOf(STATUS to INT).filter { response.status == null }
         val body = response.body?.let { type -> listOf(BODY to types.of(type)) }
-        val typed = response.headers.map { header -> header.name to types.of(header.type) }
-        return status + (body ?: listOf(CONTENT to Kotlin.byteString)) + typed + (HEADERS to ClientTypes.headers)
+        val typed = response.headers.map { [name, _, type] -> name to types.of(type) }
+        return buildList {
+            addAll(status)
+            addAll(body ?: listOf(CONTENT to Kotlin.byteString))
+            addAll(typed)
+            add(HEADERS to ClientTypes.headers)
+        }
     }
 
     private fun variant(self: ClassName, name: String, fields: List<Pair<String, TypeName>>): TypeSpec {
@@ -64,7 +73,7 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
         val builder = TypeSpec.classBuilder(name)
         builder.addModifiers(visibility, KModifier.DATA)
         builder.addSuperinterface(self)
-        fields.forEach { (field, type) ->
+        fields.forEach { [field, type] ->
             constructor.addParameter(field, type)
             val property = PropertySpec.builder(field, type, visibility)
             property.initializer("%N", field)

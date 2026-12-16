@@ -19,7 +19,7 @@ package com.davils.kapi.spec.schema.internal.keyword
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 
-internal class RecursiveRefKeyword(private val initial: Int) : Keyword("\$recursiveRef") {
+internal class RecursiveRefKeyword(private val initial: Int) : Keyword($$"$recursiveRef") {
     override fun evaluate(frame: Frame): Boolean {
         val scope = frame.visit.outermostFirst()
         frame.run.charge(scope.size.toLong())

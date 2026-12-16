@@ -101,7 +101,7 @@ internal object StructuredGrammar {
         return out.toString()
     }
 
-    fun bytesText(bytes: ByteString): String = ":" + Base64.Default.encode(bytes.toByteArray()) + ":"
+    fun bytesText(bytes: ByteString): String = ":" + Base64.encode(bytes.toByteArray()) + ":"
 
     fun displayText(text: String): String {
         val out = StringBuilder("%\"")
@@ -123,9 +123,9 @@ internal object StructuredGrammar {
     }
 
     fun parametersText(parameters: Parameters): String =
-        parameters.entries.joinToString("") { (key, value) -> ";" + key + valueText(value) }
+        parameters.entries.joinToString("") { [key, value] -> ";" + key + valueText(value) }
 
-    fun dictionaryText(dictionary: Dictionary): String = dictionary.entries.joinToString(", ") { (key, member) ->
+    fun dictionaryText(dictionary: Dictionary): String = dictionary.entries.joinToString(", ") { [key, member] ->
         val isTrue = member is Item && member.value == BareItem.Flag(true)
         key + ("=$member".takeUnless { isTrue } ?: member.parameters.toString())
     }

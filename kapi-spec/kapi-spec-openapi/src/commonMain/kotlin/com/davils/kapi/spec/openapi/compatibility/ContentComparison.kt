@@ -63,7 +63,7 @@ internal class ContentComparison(private val context: Context) {
     fun responses(name: String, operations: Both<Operation>) {
         val old = operations.before.responses.entries
         val new = operations.after.responses.entries
-        old.forEach { (status, referable) ->
+        old.forEach { [status, referable] ->
             val label = "The response $status of $name"
             val before = context.baseline.resolve<Response>(referable)
             val found = new[status]
@@ -81,7 +81,7 @@ internal class ContentComparison(private val context: Context) {
                 response(label = label, responses = Both(before = before, after = after))
             }
         }
-        new.forEach { (status, referable) ->
+        new.forEach { [status, referable] ->
             if (status in old) return@forEach
             context.report(
                 rule = "response-status-added",
@@ -143,7 +143,7 @@ internal class ContentComparison(private val context: Context) {
     private fun headers(label: String, responses: Both<Response>) {
         val old = keyedByLowercase(responses.before.headers)
         val new = keyedByLowercase(responses.after.headers)
-        old.forEach { (header, referable) ->
+        old.forEach { [header, referable] ->
             val before = context.baseline.resolve<Header>(referable)
             val found = new[header]
             val after = found?.let { candidate -> context.candidate.resolve<Header>(candidate) }
@@ -170,7 +170,7 @@ internal class ContentComparison(private val context: Context) {
     ) {
         val old = keyedByLowercase(contents.before)
         val new = keyedByLowercase(contents.after)
-        old.forEach { (type, referable) ->
+        old.forEach { [type, referable] ->
             val found = new[type]
             if (found == null) {
                 context.report(
@@ -199,7 +199,7 @@ internal class ContentComparison(private val context: Context) {
     }
 
     private fun <T : Any> keyedByLowercase(entries: Map<String, T>): Map<String, T> =
-        entries.entries.associateKeyed { (key, value) -> key.lowercase() to value }
+        entries.entries.associateKeyed { [key, value] -> key.lowercase() to value }
 
     private data class Media(val removed: String, val added: String, val direction: Direction)
 }

@@ -62,9 +62,9 @@ public fun ApiClient.linkPages(call: Call, maxPages: Int = DEFAULT_PAGES): Flow<
             val exchange = execute(current)
             emit(exchange)
             pages += 1
-            val next = nextOf(current, exchange)
-            next.failure?.let { failure -> emit(failure) }
-            current = next.call
+            val [next, failure] = nextOf(current, exchange)
+            failure?.let { found -> emit(found) }
+            current = next
         }
     }
 }
@@ -96,7 +96,7 @@ private fun ApiClient.stepOf(call: Call, target: String): PageStep {
 }
 
 private fun followed(call: Call, base: String, resolved: Pair<String, Boolean>): PageStep {
-    val (url, isSameOrigin) = resolved
+    val [url, isSameOrigin] = resolved
     val following = url.takeIf { isSameOrigin && url != base }
     val crossed = Exchange.Failed(CallFailure.CrossOrigin).takeUnless { isSameOrigin }
     return PageStep(call = following?.let(call::withoutQuery), failure = crossed)

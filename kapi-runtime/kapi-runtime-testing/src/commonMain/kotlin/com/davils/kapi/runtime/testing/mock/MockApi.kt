@@ -168,7 +168,7 @@ public class MockApi internal constructor(builder: MockApiBuilder) : Validatable
         routes.filterNot { route -> isMethod(route.method) }.forEach { route ->
             fail("names ${SafeText.quoted(route.method)}, which is no method such as GET")
         }
-        val counts = routes.groupingBy { route -> "${route.method} ${route.path}" }.eachCount()
+        val counts = routes.groupingBy { [method, path] -> "$method $path" }.eachCount()
         counts.filterValues { count -> count > 1 }.keys.forEach { key ->
             fail("answers ${SafeText.quoted(key)} more than once", ViolationCode.DUPLICATE)
         }
@@ -195,9 +195,9 @@ public class MockApi internal constructor(builder: MockApiBuilder) : Validatable
     private suspend fun exchangeOf(request: RecordedRequest): RecordedExchange {
         val path = relativeOf(request.path)
         val matches = path?.let { found -> matchesOf(found) }.orEmpty()
-        val candidates = matches.filter { (route, _) -> route.method == request.method }
-        val chosen = candidates.maxByOrNull { (_, match) -> match.literals }
-        val response = chosen?.let { (route, match) -> answered(route = route, match = match, request = request) }
+        val candidates = matches.filter { [route, _] -> route.method == request.method }
+        val chosen = candidates.maxByOrNull { [_, match] -> match.literals }
+        val response = chosen?.let { [route, match] -> answered(route = route, match = match, request = request) }
         val unmatched = problemOf(status = NOT_ALLOWED, title = "No route of the mock API answers the method")
             .takeIf { matches.isNotEmpty() }
             ?: problemOf(status = NOT_FOUND, title = "No route of the mock API matches the path")
@@ -242,7 +242,7 @@ public class MockApi internal constructor(builder: MockApiBuilder) : Validatable
     private fun responseOf(answer: Answer, added: List<Pair<String, String>>): RecordedResponse {
         val headers = Headers.build {
             answer.contentType?.let { type -> append(name = HttpHeaders.ContentType, value = type) }
-            added.forEach { (name, value) -> append(name = name, value = value) }
+            added.forEach { [name, value] -> append(name = name, value = value) }
         }
         return RecordedResponse(status = answer.status, headers = headers, body = answer.content)
     }

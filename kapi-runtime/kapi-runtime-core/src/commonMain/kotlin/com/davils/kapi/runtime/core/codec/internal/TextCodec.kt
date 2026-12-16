@@ -56,8 +56,7 @@ internal class TextCodec(private val json: Json) : Codec {
         mediaType: MediaType,
     ): Decoding<T> {
         val charset = mediaType.charset ?: UTF_8
-        val text = readers[charset]?.invoke(content.toByteArray())
-        if (text == null) return Decoding.Failed(failureOf(charset))
+        val text = readers[charset]?.invoke(content.toByteArray()) ?: return Decoding.Failed(failureOf(charset))
         return trees.decodeTree(deserializer, JsonPrimitive(text))
     }
 

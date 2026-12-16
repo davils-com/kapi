@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kapi.spec.openapi.validation
 
 import com.davils.kapi.spec.core.model.Referable
@@ -26,7 +24,6 @@ import com.davils.kapi.spec.openapi.model.security.OpenIdConnectScheme
 import com.davils.kapi.spec.openapi.model.security.SecurityRequirement
 import com.davils.kapi.spec.openapi.model.security.SecurityScheme
 import com.davils.kapi.spec.openapi.resolve
-import com.davils.kore.core.annotation.DavilsInternal
 
 internal object SecurityRules {
     fun check(scope: RuleScope) {
@@ -45,8 +42,8 @@ internal object SecurityRules {
             val message = "The security requirement names $name, which is no security scheme of the components"
             scope.report(DiagnosticCodes.SECURITY_UNKNOWN_SCHEME, message, requirement)
         }
-        val scoped = requirement.schemes.entries.filter { (_, scopes) -> scopes.isNotEmpty() }
-        val misplaced = scoped.map { (name, _) -> name }.filter { name -> isMisplaced(scope, schemes[name]) }
+        val scoped = requirement.schemes.entries.filter { [_, scopes] -> scopes.isNotEmpty() }
+        val misplaced = scoped.map { [name, _] -> name }.filter { name -> isMisplaced(scope, schemes[name]) }
         val refused = misplaced.takeIf { scope.family == VersionFamily.V30 }
         refused.orEmpty().forEach { name ->
             val message = "The security scheme $name has no scopes, so a requirement must not list any"

@@ -31,10 +31,10 @@ class ProfilesTest : FunSpec({
         val unknown = ArrayList<String>()
         Profiles.custom(Json.parseToJsonElement("true"), modern, isFormatAsserted = false) { unknown += it } shouldBe
             modern
-        val listed = Json.parseToJsonElement("""{"${'$'}vocabulary": ["$CORE"]}""")
+        val listed = Json.parseToJsonElement($$"""{"$vocabulary": ["$$CORE"]}""")
         Profiles.custom(listed, modern, isFormatAsserted = false) { unknown += it } shouldBe modern
         val legacy = Profiles.of(Dialect.Draft07, isFormatAsserted = false)
-        val declared = Json.parseToJsonElement("""{"${'$'}vocabulary": {"$CORE": true}}""")
+        val declared = Json.parseToJsonElement($$"""{"$vocabulary": {"$$CORE": true}}""")
         Profiles.custom(declared, legacy, isFormatAsserted = false) { unknown += it } shouldBe legacy
         unknown.shouldBeEmpty()
     }
@@ -43,7 +43,7 @@ class ProfilesTest : FunSpec({
         val modern = Profiles.of(Dialect.Draft202012, isFormatAsserted = true)
         val unknown = ArrayList<String>()
         val meta = Json.parseToJsonElement(
-            """{"${'$'}vocabulary": {"$CORE": true, "https://example.com/a": {}, "https://example.com/b": true}}""",
+            $$"""{"$vocabulary": {"$$CORE": true, "https://example.com/a": {}, "https://example.com/b": true}}""",
         )
         val profile = Profiles.custom(meta, modern, isFormatAsserted = true) { unknown += it }
         profile.vocabularies shouldBe setOf(Vocabulary.Core)

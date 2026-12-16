@@ -98,7 +98,7 @@ class LoadedDocumentTest : FunSpec({
             settings shouldBe settings()
             settings.hashCode() shouldBe settings().hashCode()
             settings shouldNotBe settings(hasMergeKeys = true)
-            settings shouldNotBe settings(resolver = Resolver { Resolution.Missing })
+            settings shouldNotBe settings(resolver = { Resolution.Missing })
             val text: Any = "$settings"
             (settings == text) shouldBe false
         }

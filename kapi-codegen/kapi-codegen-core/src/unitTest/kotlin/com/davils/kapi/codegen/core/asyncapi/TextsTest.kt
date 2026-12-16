@@ -33,7 +33,7 @@ private const val QUOTE: String = "\""
 
 private const val BACKSLASH: String = "\\"
 
-private const val DOLLAR: String = "\${'\$'}"
+private const val DOLLAR: String = $$"${'$'}"
 
 private const val CR: String = "\r"
 
@@ -54,7 +54,7 @@ private fun escape(hex: String): String = BACKSLASH + "u" + hex
 private val literals: Map<String, String> = mapOf(
     "" to quoted(""),
     "plain" to quoted("plain"),
-    "a\$b" to quoted("a" + DOLLAR + "b"),
+    $$"a$b" to quoted("a" + DOLLAR + "b"),
     "\u202E" to quoted(escape("202e")),
     "a\nb" to listOf(quoted("a"), quoted(escape("000a")), quoted("b")).joinToString(separator = " + "),
     "\uD83D\uDE00" to quoted(escape("d83d") + escape("de00")),
@@ -102,16 +102,16 @@ private val types: Map<String, Boolean> = mapOf(
 )
 
 private val expressions: Map<String, List<String>?> = mapOf(
-    "\$message.payload#/id" to listOf("id"),
-    "\$message.payload#" to emptyList(),
-    "\$message.payload#/a~1b/0" to listOf("a/b", "0"),
-    "\$message.header#/id" to null,
-    "\$message.payload#id" to null,
+    $$"$message.payload#/id" to listOf("id"),
+    $$"$message.payload#" to emptyList(),
+    $$"$message.payload#/a~1b/0" to listOf("a/b", "0"),
+    $$"$message.header#/id" to null,
+    $$"$message.payload#id" to null,
 )
 
 class TextsTest : FunSpec({
     context("a string literal") {
-        literals.forEach { (text, code) ->
+        literals.forEach { [text, code] ->
             test("escapes what a reader could misread: ${code.take(SHOWN)}") {
                 Texts.literal(text).toString() shouldBe code
             }
@@ -119,7 +119,7 @@ class TextsTest : FunSpec({
     }
 
     context("a KDoc text") {
-        kdocs.forEach { (text, shown) ->
+        kdocs.forEach { [text, shown] ->
             test("cannot end its comment or open a tag: ${shown.take(SHOWN)}") {
                 Texts.kdoc(text) shouldBe shown
             }
@@ -131,7 +131,7 @@ class TextsTest : FunSpec({
     }
 
     context("an address") {
-        addresses.forEach { (address, parts) ->
+        addresses.forEach { [address, parts] ->
             test("is a path template or refused: ${address.take(SHOWN)}") {
                 Addresses.parts(address, parameter) shouldBe parts
             }
@@ -146,7 +146,7 @@ class TextsTest : FunSpec({
     }
 
     context("a content type") {
-        types.forEach { (type, isJson) ->
+        types.forEach { [type, isJson] ->
             test("is JSON or not: $type") {
                 MediaTypes.isJson(type) shouldBe isJson
             }
@@ -154,7 +154,7 @@ class TextsTest : FunSpec({
     }
 
     context("a correlation id") {
-        expressions.forEach { (expression, tokens) ->
+        expressions.forEach { [expression, tokens] ->
             test("is read from the payload only: $expression") {
                 Correlations.tokens(expression) shouldBe tokens
             }

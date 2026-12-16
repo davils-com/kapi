@@ -37,7 +37,7 @@ private const val NDJSON: String = "application/x-ndjson"
 
 internal class ReplyCode(private val serializers: SerializerCode) {
     fun of(operation: OperationPlan, response: ClassName, arguments: List<Pair<String, CodeBlock>>): CodeBlock {
-        val passed = arguments.map { (name, value) -> CodeBlock.of("%N = %L", name, value) }.joinToCode(", ")
+        val passed = arguments.map { [name, value] -> CodeBlock.of("%N = %L", name, value) }.joinToCode(", ")
         val isConditional = Conditionals.isConditional(operation)
         val code = CodeBlock.builder()
         code.add("return when (val %N = service.%N(%L)) {\n", RESPONSE, operation.name, passed)
@@ -111,16 +111,22 @@ internal class ReplyCode(private val serializers: SerializerCode) {
     private fun streamed(plan: ResponsePlan, stream: StreamPlan): CodeBlock {
         val items = CodeBlock.of("%N.%N", RESPONSE, ResponseEmitter.ITEMS)
         return when (stream.kind) {
-            StreamKind.Bytes -> CodeBlock.of("stream(%L, %L)", mediaOf(plan, OCTETS), items)
+            StreamKind.Bytes -> {
+                CodeBlock.of("stream(%L, %L)", mediaOf(plan, OCTETS), items)
+            }
 
-            StreamKind.Records -> CodeBlock.of(
-                "lines(%L, %L, %L)",
-                serializers.of(stream.item),
-                items,
-                mediaOf(plan, NDJSON),
-            )
+            StreamKind.Records -> {
+                CodeBlock.of(
+                    "lines(%L, %L, %L)",
+                    serializers.of(stream.item),
+                    items,
+                    mediaOf(plan, NDJSON),
+                )
+            }
 
-            StreamKind.Events -> events(stream, items)
+            StreamKind.Events -> {
+                events(stream, items)
+            }
         }
     }
 

@@ -32,7 +32,7 @@ internal object Compiler {
         val root = Files.createTempDirectory("kapi-asyncapi")
         val kotlin = files.filter { file -> file.kind == GeneratedFileKind.Kotlin }
         val written = kotlin.associate { file -> file.path to file.content } + sources
-        written.forEach { (path, content) ->
+        written.forEach { [path, content] ->
             val target = root.resolve("src").resolve(path)
             Files.createDirectories(target.parent)
             Files.writeString(target, content)

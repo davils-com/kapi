@@ -33,7 +33,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.io.bytestring.ByteString
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonUnquotedLiteral
@@ -47,19 +46,19 @@ private val rex: Pet = Pet("Rex")
 
 class CborTest : FunSpec({
     context("the reader") {
-        readVectors.forEach { (hex, json) ->
+        readVectors.forEach { [hex, json] ->
             test("reads $hex as $json") {
                 readJson(hex) shouldBe Json.parseToJsonElement(json)
             }
         }
 
-        floatVectors.forEach { (hex, number) ->
+        floatVectors.forEach { [hex, number] ->
             test("reads $hex as the number $number") {
                 readJson(hex).shouldBeInstanceOf<JsonPrimitive>().double shouldBe number
             }
         }
 
-        refusedVectors.forEach { (hex, reason) ->
+        refusedVectors.forEach { [hex, reason] ->
             test("refuses '$hex' because it $reason") {
                 reasonOf(hex).shouldNotBeNull() shouldContain reason
             }
@@ -76,7 +75,7 @@ class CborTest : FunSpec({
     }
 
     context("the writer") {
-        writeVectors.forEach { (json, hex) ->
+        writeVectors.forEach { [json, hex] ->
             test("writes $json as $hex") {
                 written(json) shouldBe hex
             }
@@ -88,7 +87,6 @@ class CborTest : FunSpec({
             written(items.toString()) shouldBe "9819" + "00".repeat(items.size)
         }
 
-        @OptIn(ExperimentalSerializationApi::class)
         test("writes a literal that is no number it can keep as text") {
             val huge = CborWriter().write(JsonUnquotedLiteral("1e999"))
             val word = CborWriter().write(JsonUnquotedLiteral("abc"))

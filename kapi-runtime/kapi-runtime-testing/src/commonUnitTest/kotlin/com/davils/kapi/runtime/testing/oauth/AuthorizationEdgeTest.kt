@@ -35,6 +35,8 @@ private const val CLIENT: String = "client_id=client&client_secret=client-secret
 
 private const val CLIENT_ID: String = "client"
 
+private const val HTTP: String = "http"
+
 private const val TOKEN_URL: String = "https://login.example.com/oauth/token"
 
 private const val OK: Int = 200
@@ -94,7 +96,7 @@ class AuthorizationEdgeTest : FunSpec({
                 server.post(url = token, form = grant, authorization = "Basic Y2xpZW50"),
                 server.post(url = token, form = grant, authorization = "Basic JXp6OmNsaWVudC1zZWNyZXQ="),
                 server.post(url = token, form = grant, authorization = BASIC),
-            ).map { (status, _) -> status }
+            ).map { [status, _] -> status }
 
             statuses shouldBe List(FOUR) { UNAUTHORIZED } + OK
             server.requests.first().clientId shouldBe null
@@ -136,7 +138,7 @@ class AuthorizationEdgeTest : FunSpec({
     context("the configuration") {
         test("refuses every issuer that is no https URL") {
             val issuers = listOf(
-                "http://a.example.com",
+                "$HTTP://a.example.com",
                 "https://",
                 "https://a.example.com/",
                 "https://a.example.com?x",

@@ -49,6 +49,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val ATTEMPTS: Int = 3
 
+private const val IDEMPOTENCY_KEY: String = "Idempotency-Key"
+
 private const val UNAVAILABLE: Int = 503
 
 private const val PETS: String = "/pets"
@@ -107,7 +109,7 @@ class ApiClientResilienceTest : FunSpec({
                     reported.isActive shouldBe true
                     client.execute(keyed)
                 }
-                val keys = events.requests.map { request -> request.headers["Idempotency-Key"] }
+                val keys = events.requests.map { request -> request.headers[IDEMPOTENCY_KEY] }
 
                 keys.toSet().size shouldBe 1
                 val retries = reported.await()

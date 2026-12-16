@@ -45,18 +45,18 @@ class KeywordShapeTest : FunSpec({
             """"required": "a"""", """"dependentRequired": {"a": "b"}""", """"type": ["string", 1]""",
             """"type": []""", """"maximum": []""", """"maximum": true""", """"exclusiveMinimum": "1"""",
             """"maxLength": "1"""", """"maxLength": []""", """"maxLength": true""", """"pattern": {}""",
-            """"${'$'}dynamicRef": 1""",
+            $$""""$dynamicRef": 1""",
         )
         keywords.forEach { keyword ->
             withClue(keyword) { codesOf("{$keyword}").toSet() shouldBe setOf(DiagnosticCodes.KEYWORD_INVALID) }
         }
-        codesOf("""{"${'$'}recursiveRef": 1}""", DRAFT_2019) shouldBe listOf(DiagnosticCodes.KEYWORD_INVALID)
+        codesOf($$"""{"$recursiveRef": 1}""", DRAFT_2019) shouldBe listOf(DiagnosticCodes.KEYWORD_INVALID)
         codesOf("""{"dependencies": 1}""", DRAFT_07) shouldBe listOf(DiagnosticCodes.KEYWORD_INVALID)
         codesOf("""{"dependencies": {"a": [1]}}""", DRAFT_07) shouldBe listOf(DiagnosticCodes.KEYWORD_INVALID)
         codesOf("""{"type": ["string"]}""", OPENAPI_30) shouldBe listOf(DiagnosticCodes.KEYWORD_INVALID)
         codesOf("""{"not": "x"}""") shouldBe listOf(DiagnosticCodes.NOT_A_SCHEMA)
         codesOf("""{"patternProperties": {"(": {}}}""") shouldBe listOf(DiagnosticCodes.PATTERN_REFUSED)
-        codesOf("""{"${'$'}ref": "a b"}""") shouldBe listOf(DiagnosticCodes.REFERENCE_UNRESOLVED)
+        codesOf($$"""{"$ref": "a b"}""") shouldBe listOf(DiagnosticCodes.REFERENCE_UNRESOLVED)
     }
 
     test("counts are exact, saturate when huge and accept zero") {
@@ -84,7 +84,7 @@ class KeywordShapeTest : FunSpec({
             """{"properties": {"a": false}, "required": ["a"], "minProperties": 9, "propertyNames": false}""" to
                 objects,
         )
-        schemas.forEach { (schema, applicable) ->
+        schemas.forEach { [schema, applicable] ->
             val compiled = schemaOf(schema) { isFormatAsserted = true }
             val ignored = SAMPLES - applicable.toSet()
             withClue(schema) { ignored.filter { sample -> !compiled.accepts(sample) } shouldBe emptyList() }

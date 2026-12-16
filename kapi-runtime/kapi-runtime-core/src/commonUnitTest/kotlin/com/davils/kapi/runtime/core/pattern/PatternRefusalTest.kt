@@ -33,7 +33,7 @@ private const val LOOKAHEAD: String = "a(?=b)"
 
 private val syntaxErrors: List<String> = listOf(
     "(?<a>x)(?<a>y)", "(?:(?<a>x)|(?<a>y))(?<a>z)", "(a", "a)", "[z-a]", "*a", "a**", "a{2,1}", "a{", "a{1", "a{,2}",
-    "\\a", "\\-", "[\\d-z]", "[a-\\d]", "\\1", "(a)\\2", "\\k<a>", "(?<a>.)\\k<b>", "\\k", "(?=a)*", "^*", "\$+",
+    "\\a", "\\-", "[\\d-z]", "[a-\\d]", "\\1", "(a)\\2", "\\k<a>", "(?<a>.)\\k<b>", "\\k", "(?=a)*", "^*", "$+",
     "\\b*", "(?i)a", "(?i-i:a)", "(?ii:a)", "(?-:a)", "(?x:a)", "\\p{Foo}", "\\p{L", "\\pL", "\\p{Script=Foo}",
     "\\p{gc=Foo}", "\\p{Lu=x}", "\\p{=L}", "\\p{L-u}", "\\p{}", "\\p{Foo=Latin}", "\\p{scx=Foo}", "\\c1", "\\c",
     "\\x4", "\\xg0", "\\u12", "\\u{110000}", "\\u{}", "\\u{1F600", "\\u{123456789}", "\\00", "\\01", "[\\1]", "[\\k]",
@@ -42,7 +42,7 @@ private val syntaxErrors: List<String> = listOf(
 )
 
 private val validSources: List<String> = listOf(
-    "(?:(?<a>x)|(?<a>y))", "(?<a>x)|(?<a>y)", "(?:(?<a>x)|(?<a>y))|(?<a>z)", "[\\b]", "a??", "(?<\$_>x)",
+    "(?:(?<a>x)|(?<a>y))", "(?<a>x)|(?<a>y)", "(?:(?<a>x)|(?<a>y))|(?<a>z)", "[\\b]", "a??", $$"(?<$_>x)",
     "(?<é>x)", "(?<a\\u{62}>x)", "(?<a‍b>x)", "()", "(?:)", "|", "a|", "|a", "/", "\\/", "[\\-]", "\\u{0}",
     "\\u{00000000000041}", "\\p{digit}", "\\P{Any}", "\\p{sc=Grek}", "[]", "[^]",
     "\\cZ", "\\ca", "[\\cA]", "[\\0]", "[\\x41-\\x5A]", "[\\u{1F600}-\\u{1F64F}]",
@@ -91,7 +91,7 @@ class PatternRefusalTest : FunSpec({
     }
 
     context("a valid construct the engine cannot run is refused with its reason and offset") {
-        refusals.forEachIndexed { index, (source, reason, offset) ->
+        refusals.forEachIndexed { index, [source, reason, offset] ->
             test("refusal $index is $reason at $offset") {
                 val refusal = refused(source)
 
@@ -182,7 +182,7 @@ class PatternRefusalTest : FunSpec({
 
             first shouldBe second
             first.hashCode() shouldBe second.hashCode()
-            first.equals(Pattern.compile("a")) shouldBe false
+            (first == Pattern.compile("a")) shouldBe false
             first.toString() shouldContain "reason=Syntax"
         }
     }

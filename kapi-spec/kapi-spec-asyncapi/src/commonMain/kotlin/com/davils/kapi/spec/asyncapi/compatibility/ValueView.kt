@@ -31,7 +31,7 @@ import com.davils.kapi.spec.core.value.NumberValue
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kore.core.annotation.DavilsInternal
 
-private const val REFERENCE: String = "\$ref"
+private const val REFERENCE: String = $$"$ref"
 
 private const val NULL: String = "null"
 
@@ -107,7 +107,7 @@ internal class ValueView(
 
     override val properties: Map<String, SchemaView> by lazy {
         val written = (mapping["properties"] as? Value.Mapping)?.entries.orEmpty()
-        written.entries.associateKeyed { (name, value) -> name to nested(value) }
+        written.entries.associateKeyed { [name, value] -> name to nested(value) }
     }
 
     override val required: List<String> get() = textsOf(mapping["required"]).orEmpty()

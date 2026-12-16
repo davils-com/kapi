@@ -73,7 +73,7 @@ public object UriResolution {
     }
 
     /**
-     * Returns the URI a document declares for itself, such as with `${'$'}self` of OpenAPI 3.2, resolved against the
+     * Returns the URI a document declares for itself, such as with `$self` of OpenAPI 3.2, resolved against the
      * URI it was retrieved from.
      *
      * @param retrieval the URI the document was retrieved from.

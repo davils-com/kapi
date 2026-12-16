@@ -26,8 +26,8 @@ internal class SampleComponents(private val edges: Map<String, List<String>>) {
     }
 
     private fun reversed(): Map<String, List<String>> {
-        val pairs = edges.flatMap { (from, targets) -> targets.map { target -> target to from } }
-        return pairs.groupBy(keySelector = { (target, _) -> target }, valueTransform = { (_, from) -> from })
+        val pairs = edges.flatMap { [from, targets] -> targets.map { target -> target to from } }
+        return pairs.groupBy(keySelector = { [target, _] -> target }, valueTransform = { [_, from] -> from })
     }
 
     private fun spread(root: String, reversed: Map<String, List<String>>, component: MutableMap<String, Int>) {
@@ -50,7 +50,7 @@ internal class SampleComponents(private val edges: Map<String, List<String>>) {
         if (!seen.add(start)) return
         val stack = ArrayDeque(listOf(start to targets(start)))
         while (stack.isNotEmpty()) {
-            val (node, rest) = stack.last()
+            val [node, rest] = stack.last()
             val next = rest.asSequence().firstOrNull(seen::add)
             if (next != null) stack.addLast(next to targets(next))
             if (next == null) {

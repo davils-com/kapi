@@ -58,8 +58,7 @@ internal class OfficialSchemas(reading: ReadLimits) {
         val known = slot.load()
         if (known != null) return known
         val schema = compile(family)
-        slot.compareAndSet(null, schema)
-        return schema
+        return slot.compareAndExchange(null, schema) ?: schema
     }
 
     private suspend fun compile(family: VersionFamily): CompiledSchema {

@@ -37,14 +37,14 @@ internal class BindingWriter {
     fun channel(bindings: ChannelBindings): YamlNode {
         val out = Out()
         out.node(Keys.WEB_SOCKET, bindings.webSocket?.let(::webSocket))
-        bindings.protocols.forEach { (protocol, value) -> out.node(protocol, Nodes.of(value)) }
+        bindings.protocols.forEach { [protocol, value] -> out.node(protocol, Nodes.of(value)) }
         return out.build(bindings)
     }
 
     private fun reserved(element: Element, hasWebSocket: Boolean, protocols: Map<String, Value>): YamlNode {
         val out = Out()
         out.node(Keys.WEB_SOCKET, yamlMapping(emptyList()).takeIf { hasWebSocket })
-        protocols.forEach { (protocol, value) -> out.node(protocol, Nodes.of(value)) }
+        protocols.forEach { [protocol, value] -> out.node(protocol, Nodes.of(value)) }
         return out.build(element)
     }
 

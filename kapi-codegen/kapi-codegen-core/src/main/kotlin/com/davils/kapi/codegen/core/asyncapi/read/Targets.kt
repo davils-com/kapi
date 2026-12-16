@@ -30,7 +30,7 @@ import com.davils.kapi.spec.core.model.UriResolution
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kore.core.annotation.DavilsInternal
 
-private const val REFERENCE: String = "\$ref"
+private const val REFERENCE: String = $$"$ref"
 
 private const val COMPONENTS: String = "components"
 

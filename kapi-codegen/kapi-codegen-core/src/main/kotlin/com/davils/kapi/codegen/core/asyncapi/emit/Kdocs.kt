@@ -24,15 +24,15 @@ import com.davils.kapi.codegen.core.emit.Texts
 
 internal object Kdocs {
     fun direction(plan: ChannelPlan, side: Side): String {
-        val direction = side.of(plan)
+        val [_, declared, discriminator] = side.of(plan)
         val action = "receive".takeIf { side == Side.Client } ?: "send"
-        val operations = direction.operations.joinToString { operation -> code(operation) }
+        val operations = declared.joinToString { operation -> code(operation) }
         val sender = side.label.lowercase()
         val receiver = side.other.label.lowercase()
         val head = "The messages the $sender sends and the $receiver receives on the channel ${code(plan.key)}."
         val why = "AsyncAPI describes the server: these are the messages of its operations with the action " +
             "`$action` ($operations) and the replies to the requests of the other side."
-        val tag = direction.discriminator?.let { property ->
+        val tag = discriminator?.let { property ->
             "A message is told apart from the others by the constant value of its property ${code(property)}; a " +
                 "message whose property names none of them is refused."
         }

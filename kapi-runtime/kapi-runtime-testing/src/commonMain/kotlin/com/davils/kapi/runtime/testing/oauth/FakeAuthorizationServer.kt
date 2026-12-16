@@ -161,13 +161,13 @@ public class FakeAuthorizationServer internal constructor(builder: Authorization
      */
     public val engine: MockEngine = MockEngine { data ->
         val request = requestOf(data)
-        val reply = lock.withLock {
+        val [status, body] = lock.withLock {
             recorded.store(recorded.load() + request)
             replyTo(request)
         }
         respond(
-            content = reply.body,
-            status = HttpStatusCode.fromValue(reply.status),
+            content = body,
+            status = HttpStatusCode.fromValue(status),
             headers = headersOf(name = HttpHeaders.ContentType, value = "application/json"),
         )
     }
@@ -269,8 +269,8 @@ public class FakeAuthorizationServer internal constructor(builder: Authorization
         val text = data.body.toByteArray().decodeToString()
         val fields = parseQueryString(text).flattenEntries()
         val basic = basicOf(data.headers[HttpHeaders.Authorization])
-        val id = basic?.first ?: fields.firstOrNull { (name, _) -> name == "client_id" }?.second
-        val secret = basic?.second ?: fields.firstOrNull { (name, _) -> name == "client_secret" }?.second
+        val id = basic?.first ?: fields.firstOrNull { [name, _] -> name == "client_id" }?.second
+        val secret = basic?.second ?: fields.firstOrNull { [name, _] -> name == "client_secret" }?.second
         val isSecret = clientSecret == null || Secret(secret.orEmpty()) == Secret(clientSecret)
         return EndpointRequest(
             endpoint = endpointOf(data.url.toString().substringBefore('?')),
@@ -324,7 +324,7 @@ public class FakeAuthorizationServer internal constructor(builder: Authorization
         )
         val document = buildJsonObject {
             put(key = "issuer", value = issuer)
-            endpoints.forEach { (name, url) -> put(key = name, value = url) }
+            endpoints.forEach { [name, url] -> put(key = name, value = url) }
             putJsonArray("code_challenge_methods_supported") { add("S256") }
         }
         return document.toString()
@@ -333,7 +333,7 @@ public class FakeAuthorizationServer internal constructor(builder: Authorization
     private fun basicOf(authorization: String?): Pair<String, String>? {
         val isBasic = authorization?.startsWith(BASIC, ignoreCase = true) == true
         val encoded = authorization?.takeIf { isBasic }?.substring(startIndex = BASIC.length)
-        val bytes = encoded?.let { text -> isolated { Base64.Default.decode(text.trim()) }.getOrNull() }
+        val bytes = encoded?.let { text -> isolated { Base64.decode(text.trim()) }.getOrNull() }
         val text = bytes?.decodeToString()
         val pair = text?.takeIf { found -> ':' in found } ?: return null
         val id = decoded(pair.substringBefore(':'))

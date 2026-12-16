@@ -81,18 +81,22 @@ public class RangeRequest(specs: List<ByteRangeSpec>) {
     override fun toString(): String = "$UNIT=${specs.joinToString(",")}"
 
     private fun inside(spec: ByteRangeSpec, length: Long): ResolvedRange? = when (spec) {
-        is ByteRangeSpec.FromTo -> spec.takeIf { range -> range.first < length }?.let { range ->
-            ResolvedRange(first = range.first, last = minOf(a = range.last ?: (length - 1), b = length - 1))
+        is ByteRangeSpec.FromTo -> {
+            spec.takeIf { range -> range.first < length }?.let { range ->
+                ResolvedRange(first = range.first, last = minOf(a = range.last ?: (length - 1), b = length - 1))
+            }
         }
 
-        is ByteRangeSpec.Suffix -> spec.takeIf { range -> range.length > 0 && length > 0 }?.let { range ->
-            ResolvedRange(first = maxOf(a = 0, b = length - range.length), last = length - 1)
+        is ByteRangeSpec.Suffix -> {
+            spec.takeIf { range -> range.length > 0 && length > 0 }?.let { range ->
+                ResolvedRange(first = maxOf(a = 0, b = length - range.length), last = length - 1)
+            }
         }
     }
 
     private fun coalesced(ranges: List<ResolvedRange>): List<ResolvedRange> {
         val sorted = ranges.sortedBy(ResolvedRange::first)
-        val isOverlapping = sorted.zipWithNext().any { (left, right) -> right.first <= left.last + 1 }
+        val isOverlapping = sorted.zipWithNext().any { [left, right] -> right.first <= left.last + 1 }
         if (!isOverlapping) return ranges
         val merged = ArrayList<ResolvedRange>()
         sorted.forEach { range ->

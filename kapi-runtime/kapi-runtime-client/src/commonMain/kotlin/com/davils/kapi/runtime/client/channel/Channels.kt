@@ -65,8 +65,8 @@ public suspend fun <S, R : Any, T> ApiClient.channel(
         }
 
         is Outcome.Success -> {
-            val channel = opened.value
-            ran(session = channel.session, protocol = channel.protocol, spec = spec, codec = codec, block = block)
+            val [session, protocol] = opened.value
+            ran(session = session, protocol = protocol, spec = spec, codec = codec, block = block)
         }
     }
 }

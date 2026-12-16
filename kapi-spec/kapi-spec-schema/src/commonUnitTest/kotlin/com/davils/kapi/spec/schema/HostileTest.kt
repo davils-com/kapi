@@ -49,16 +49,16 @@ class HostileTest : FunSpec({
 
     test("a reference to itself that reads nothing is refused") {
         listOf(
-            """{"${'$'}ref": "#"}""",
-            """{"${'$'}defs": {"a": {"${'$'}ref": "#/${'$'}defs/b"}, """ +
-                """"b": {"allOf": [{"${'$'}ref": "#/${'$'}defs/a"}]}}, "${'$'}ref": "#/${'$'}defs/a"}""",
-            """{"${'$'}dynamicAnchor": "x", "anyOf": [{"${'$'}dynamicRef": "#x"}]}""",
+            $$"""{"$ref": "#"}""",
+            $$"""{"$defs": {"a": {"$ref": "#/$defs/b"}, """ +
+                $$""""b": {"allOf": [{"$ref": "#/$defs/a"}]}}, "$ref": "#/$defs/a"}""",
+            $$"""{"$dynamicAnchor": "x", "anyOf": [{"$dynamicRef": "#x"}]}""",
         ).forEach { schema ->
             schemaOf(schema).refusalOf(json("1")).reason shouldBe RefusalReason.ReferenceCycle
         }
         val legacy =
             schemaOf(
-                """{"definitions": {"a": {"${'$'}ref": "#/definitions/a"}}, "${'$'}ref": "#/definitions/a"}""",
+                $$"""{"definitions": {"a": {"$ref": "#/definitions/a"}}, "$ref": "#/definitions/a"}""",
             ) {
                 defaultDialect = Dialect.Draft07
             }
@@ -67,17 +67,17 @@ class HostileTest : FunSpec({
 
     test("a recursive schema over a deep value is bounded by depth, not by the stack") {
         val value = (1..100_000).fold(JsonPrimitive(1) as JsonElement) { inner, _ -> JsonArray(listOf(inner)) }
-        schemaOf("""{"items": {"${'$'}ref": "#"}}""").refusalOf(value).reason shouldBe RefusalReason.InstanceDepth
+        schemaOf($$"""{"items": {"$ref": "#"}}""").refusalOf(value).reason shouldBe RefusalReason.InstanceDepth
     }
 
     test("a long chain of dynamic references is bounded") {
         val definitions = (0 until 200).joinToString(", ") { index ->
-            """"d$index": {"${'$'}id": "https://example.com/d$index", "${'$'}dynamicAnchor": "n", """ +
-                """"${'$'}ref": "https://example.com/d${index + 1}"}"""
+            $$""""d$$index": {"$id": "https://example.com/d$$index", "$dynamicAnchor": "n", """ +
+                $$""""$ref": "https://example.com/d$${index + 1}"}"""
         }
-        val schema = """{"${'$'}defs": {$definitions, "d200": {"${'$'}id": "https://example.com/d200", """ +
-            """"${'$'}dynamicAnchor": "n", "items": {"${'$'}dynamicRef": "#n"}}}, """ +
-            """"${'$'}ref": "https://example.com/d0"}"""
+        val schema = $$"""{"$defs": {$$definitions, "d200": {"$id": "https://example.com/d200", """ +
+            $$""""$dynamicAnchor": "n", "items": {"$dynamicRef": "#n"}}}, """ +
+            $$""""$ref": "https://example.com/d0"}"""
         val compiled = schemaOf(schema) { limits { maximumEvaluationDepth = SchemaLimits.CEILING_EVALUATION_DEPTH } }
         compiled.accepts("[1]") shouldBe true
         schemaOf(schema) { limits { maximumEvaluationDepth = SHALLOW_DEPTH } }.refusalOf(json("[1]")).reason shouldBe
@@ -110,12 +110,12 @@ class HostileTest : FunSpec({
     }
 
     test("a combinatorial schema is refused by the step budget") {
-        val branches = (0 until 10).joinToString(", ") { """{"${'$'}ref": "#/${'$'}defs/l1"}""" }
+        val branches = (0 until 10).joinToString(", ") { $$"""{"$ref": "#/$defs/l1"}""" }
         val levels = (1..6).joinToString(", ") { level ->
-            val next = (0 until 10).joinToString(", ") { """{"${'$'}ref": "#/${'$'}defs/l${level + 1}"}""" }
+            val next = (0 until 10).joinToString(", ") { $$"""{"$ref": "#/$defs/l$${level + 1}"}""" }
             """"l$level": {"items": {"anyOf": [$next]}}"""
         }
-        val schema = """{"${'$'}defs": {$levels, "l7": {"type": "string"}}, "anyOf": [$branches]}"""
+        val schema = $$"""{"$defs": {$$levels, "l7": {"type": "string"}}, "anyOf": [$$branches]}"""
         val value = json(nested(open = "[", center = "1", close = "]", depth = 7))
         schemaOf(schema) { limits { maximumEvaluationSteps = STEP_BUDGET } }.refusalOf(value).reason shouldBe
             RefusalReason.EvaluationSteps
@@ -132,10 +132,10 @@ class HostileTest : FunSpec({
 
     test("tracking unevaluated items over a wide array pays for every item it tracks") {
         val leaf = List(FAN_OUT) { "{}" }.joinToString()
-        val middle = List(FAN_OUT) { """{"${'$'}ref": "#/${'$'}defs/b"}""" }.joinToString()
-        val top = List(FAN_OUT) { """{"${'$'}ref": "#/${'$'}defs/a"}""" }.joinToString()
+        val middle = List(FAN_OUT) { $$"""{"$ref": "#/$defs/b"}""" }.joinToString()
+        val top = List(FAN_OUT) { $$"""{"$ref": "#/$defs/a"}""" }.joinToString()
         val defs = """"a": {"allOf": [$middle]}, "b": {"allOf": [$leaf]}"""
-        val schema = """{"unevaluatedItems": true, "${'$'}defs": {$defs}, "allOf": [$top]}"""
+        val schema = $$"""{"unevaluatedItems": true, "$defs": {$$defs}, "allOf": [$$top]}"""
         val value = JsonArray(List(WIDE_ARRAY) { JsonPrimitive(0) })
 
         schemaOf(schema).refusalOf(value).reason shouldBe RefusalReason.EvaluationSteps

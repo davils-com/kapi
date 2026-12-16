@@ -84,7 +84,12 @@ class ReadingTest : FunSpec({
         }
 
         test("is invalid when it breaks a rule, and keeps what it could read") {
-            val reading = reading(head + "x-team: chat" + "unknown: 1")
+            val lines = buildList {
+                addAll(head)
+                add("x-team: chat")
+                add("unknown: 1")
+            }
+            val reading = reading(lines)
             val invalid = reading.shouldBeInstanceOf<Reading.Invalid>()
 
             invalid.codes() shouldBe listOf(DiagnosticCodes.FIELD_UNKNOWN)

@@ -29,15 +29,13 @@ import com.davils.kore.core.dsl.ValidatingBuilder
  */
 @DavilsDsl
 public class CredentialsBuilder internal constructor() : ValidatingBuilder<Credentials>() {
-    private val added: MutableList<Pair<String, TokenSource>> = mutableListOf()
-
-    private val connected: MutableList<String> = mutableListOf()
-
     override val subject: String get() = "credentials"
 
-    internal val sources: List<Pair<String, TokenSource>> get() = added
+    internal val sources: List<Pair<String, TokenSource>>
+        field = mutableListOf()
 
-    internal val peers: List<String> get() = connected
+    internal val peers: List<String>
+        field = mutableListOf()
 
     /**
      * Names the source of the credential of the security scheme [name].
@@ -48,7 +46,7 @@ public class CredentialsBuilder internal constructor() : ValidatingBuilder<Crede
      */
     public fun scheme(name: String, source: TokenSource) {
         checkOpen()
-        added += name to source
+        sources += name to source
     }
 
     /**
@@ -59,7 +57,7 @@ public class CredentialsBuilder internal constructor() : ValidatingBuilder<Crede
      */
     public fun peer(name: String) {
         checkOpen()
-        connected += name
+        peers += name
     }
 
     override fun assemble(): Credentials = Credentials(this)

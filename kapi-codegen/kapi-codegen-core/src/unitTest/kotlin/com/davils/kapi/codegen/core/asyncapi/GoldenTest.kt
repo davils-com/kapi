@@ -22,10 +22,20 @@ import com.davils.kapi.codegen.core.asyncapi.fixture.rendered
 import com.davils.kapi.codegen.core.asyncapi.fixture.resource
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.nio.file.Files
 import java.nio.file.Path
 
 private val documents: List<String> = listOf("chat.yaml", "quotes.yaml")
+
+private suspend fun record(target: Path, actual: String, dispatcher: CoroutineDispatcher = Dispatchers.IO) {
+    withContext(dispatcher) {
+        Files.createDirectories(target.parent)
+        Files.writeString(target, actual)
+    }
+}
 
 class GoldenTest : FunSpec({
     documents.forEach { name ->
@@ -35,8 +45,7 @@ class GoldenTest : FunSpec({
             val actual = rendered(filesOf(name))
             val expected = resource(golden)
             val target = Path.of("build", "golden", golden)
-            Files.createDirectories(target.parent)
-            Files.writeString(target, actual)
+            record(target, actual)
 
             actual shouldBe expected
         }

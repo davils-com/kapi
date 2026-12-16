@@ -21,5 +21,7 @@ internal abstract class Keyword(val name: String) {
 
     abstract fun evaluate(frame: Frame): Boolean
 
-    fun failed(frame: Frame, message: String): Boolean = frame.fail(keyword = name, message = message)
+    fun failed(frame: Frame, message: String) {
+        frame.fail(keyword = name, message = message)
+    }
 }

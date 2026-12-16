@@ -57,7 +57,7 @@ private fun answering(content: String): List<String> = responses("'200': {$PLAIN
 
 class ResponsePlannerTest : FunSpec({
     context("a response with a status") {
-        statuses.forEach { (status, name) ->
+        statuses.forEach { [status, name] ->
             test("is the answer $name for $status") {
                 val kotlin = clientOf(responses("'$status': {$PLAIN}"))
 
@@ -74,7 +74,7 @@ class ResponsePlannerTest : FunSpec({
     }
 
     context("a response for a range of statuses") {
-        ranges.forEach { (range, reader) ->
+        ranges.forEach { [range, reader] ->
             test("is an answer that keeps the status: $range") {
                 clientOf(responses("$range: {$PLAIN}")) shouldContain reader
             }
@@ -157,7 +157,7 @@ class ResponsePlannerTest : FunSpec({
         }
 
         test("is taken from the response the components declare") {
-            val lines = responses("'404': {\$ref: '#/components/responses/Missing'}") +
+            val lines = responses($$"'404': {$ref: '#/components/responses/Missing'}") +
                 listOf("components:", "  responses:", "    Missing: {description: none, $TEXT}")
 
             clientOf(lines) shouldContain "is Decoding.Decoded -> $LIST_PETS_RESULT.NotFound($DECODED"

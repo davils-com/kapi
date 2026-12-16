@@ -53,29 +53,29 @@ private fun body(schema: String): String = """
     |        '200': {description: OK}
 """.trimMargin()
 
-private fun nested(depth: Int, leaf: String): String = "{type: array, items: ".repeat(depth) + leaf + "}".repeat(depth)
+private fun nested(leaf: String): String = "{type: array, items: ".repeat(DEPTH) + leaf + "}".repeat(DEPTH)
 
-private val cyclic: String = body("{${'$'}ref: '#/components/schemas/Node'}") + """
+private val cyclic: String = body($$"{$ref: '#/components/schemas/Node'}") + $$"""
     |
     |components:
     |  schemas:
     |    Node:
     |      type: object
     |      properties:
-    |        next: {${'$'}ref: '#/components/schemas/Node'}
-    |        tag: {type: string, maxLength: $LIMIT}
+    |        next: {$ref: '#/components/schemas/Node'}
+    |        tag: {type: string, maxLength: $$LIMIT}
 """.trimMargin()
 
-private fun enumOf(count: Int, skip: Int): String {
-    val values = (skip until count).joinToString(prefix = "[", postfix = "]") { index -> "v$index" }
+private fun enumOf(skip: Int): String {
+    val values = (skip until VALUES).joinToString(prefix = "[", postfix = "]") { index -> "v$index" }
     return "{type: string, enum: $values}"
 }
 
 class HostileComparisonTest : FunSpec({
     context("a hostile pair of documents") {
         test("of deep schemas is compared within the depth of the limits") {
-            val before = body(nested(DEPTH, "{type: string}"))
-            val after = body(nested(DEPTH, "{type: integer}"))
+            val before = body(nested("{type: string}"))
+            val after = body(nested("{type: integer}"))
 
             (before to after).rules() shouldBe listOf("type-changed")
             (before to after).rules { limits { maximumDepth = SHALLOW } } shouldBe listOf(INCOMPLETE)
@@ -90,8 +90,8 @@ class HostileComparisonTest : FunSpec({
         }
 
         test("of huge enums is compared within the steps of the limits") {
-            val before = body(enumOf(count = VALUES, skip = 0))
-            val after = body(enumOf(count = VALUES, skip = 1))
+            val before = body(enumOf(skip = 0))
+            val after = body(enumOf(skip = 1))
 
             (before to after).rules() shouldBe listOf("enum-value-removed")
             (before to after).rules { limits { maximumNodes = VALUES.toLong() } } shouldBe listOf(INCOMPLETE)

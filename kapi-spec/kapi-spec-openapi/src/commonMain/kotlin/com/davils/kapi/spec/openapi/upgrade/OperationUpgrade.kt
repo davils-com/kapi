@@ -37,8 +37,8 @@ internal class OperationUpgrade(private val context: UpgradeContext) {
     fun upgraded(place: Located, inherited: List<Located>): YamlNode {
         val operation = place.node
         val declared = Located.items(operation[Keys.PARAMETERS], place.pointer.child(Keys.PARAMETERS))
-        val (own, others) = declared.partition { parameter -> context.isBody(parameter.node) }
-        val (contentTypes, plain) = others.partition(::isContentType)
+        val [own, others] = declared.partition { parameter -> context.isBody(parameter.node) }
+        val [contentTypes, plain] = others.partition(::isContentType)
         val consumes = typesOf(contentTypes) ?: Trees.texts(operation[SwaggerKeys.CONSUMES]) ?: context.consumes
         val produces = Trees.texts(operation[SwaggerKeys.PRODUCES]) ?: context.produces
         val parameters = Trees.sequenceOf(plain.map(context.parameters::upgraded)).takeIf { plain.isNotEmpty() }
@@ -75,7 +75,7 @@ internal class OperationUpgrade(private val context: UpgradeContext) {
     }
 
     private fun bodyOf(parameters: List<Located>, consumes: List<String>): YamlNode? {
-        val resolved = parameters.map { parameter -> Located(context.resolved(parameter.node), parameter.pointer) }
+        val resolved = parameters.map { [node, pointer] -> Located(context.resolved(node), pointer) }
         val body = resolved.firstOrNull { parameter -> placementOf(parameter) == SwaggerKeys.BODY }
         val fields = resolved.filter { parameter -> placementOf(parameter) == SwaggerKeys.FORM_DATA }
         return body?.let { found -> context.bodies.fromBody(found.node, consumes) } ?: formOf(fields, consumes)

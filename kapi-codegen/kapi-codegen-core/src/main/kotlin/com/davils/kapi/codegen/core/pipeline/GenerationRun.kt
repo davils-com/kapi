@@ -80,7 +80,12 @@ internal class GenerationRun(
         val fields = fieldsOf(models)
         val sides = clients(scope, planned.operations) + servers(scope, planned.operations, fields)
         val hooks = senders(scope, planned.hooks) + receivers(scope, planned.hooks, fields)
-        val files = emitter.emit(models) + sides + hooks + mocks(scope, planned)
+        val files = buildList {
+            addAll(emitter.emit(models))
+            addAll(sides)
+            addAll(hooks)
+            addAll(mocks(scope, planned))
+        }
         val provenance = Provenances.of(options, sources, files)
         return Generation.Generated(
             files = files + Provenances.file(provenance),
@@ -211,6 +216,6 @@ internal class GenerationRun(
 
     private fun fieldsOf(models: List<ModelPlan>): Map<String, List<String>> {
         val objects = models.filterIsInstance<ModelPlan.ObjectPlan>()
-        return objects.associate { plan -> plan.name to plan.properties.map(PropertyPlan::jsonName) }
+        return objects.associate { [name, _, properties] -> name to properties.map(PropertyPlan::jsonName) }
     }
 }

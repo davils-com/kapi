@@ -97,7 +97,7 @@ private fun encoded(property: String, encoding: String): List<String> {
 
 class FieldPlannerTest : FunSpec({
     context("the field of a form") {
-        fields.forEach { (property, code) ->
+        fields.forEach { [property, code] ->
             test("is a parameter that is written as text: $property") {
                 clientOf(body(type = FORM, properties = property)) shouldContain code
             }
@@ -110,7 +110,7 @@ class FieldPlannerTest : FunSpec({
     }
 
     context("the part of a multipart body") {
-        parts.forEach { (property, code) ->
+        parts.forEach { [property, code] ->
             test("is a parameter that is written as its kind of part: $property") {
                 clientOf(body(type = PARTS, properties = property)) shouldContain code
             }
@@ -123,7 +123,7 @@ class FieldPlannerTest : FunSpec({
             kotlin shouldContain "photos: List<FilePart>? = null"
         }
 
-        encodings.forEach { (property, code) ->
+        encodings.forEach { [property, code] ->
             test("takes the content type the document gives it: $property") {
                 clientOf(encoded(property, "contentType: image/png")) shouldContain code
             }
@@ -162,7 +162,7 @@ class FieldPlannerTest : FunSpec({
         }
 
         test("are those of the schema the components declare") {
-            val content = "$FORM: {schema: {\$ref: '#/components/schemas/Login'}}"
+            val content = $$"$$FORM: {schema: {$ref: '#/components/schemas/Login'}}"
             val lines = get(LIST_PETS, "requestBody: {required: true, content: {$content}}") +
                 schemas(listOf("Login: {type: object, required: [user], properties: {user: $TEXT}}"))
 
@@ -185,7 +185,7 @@ class FieldPlannerTest : FunSpec({
             val account = "Account: {type: object, properties: {id: {type: string, readOnly: true}, email: $TEXT}}"
             val lines = body(
                 type = PARTS,
-                properties = "account: {\$ref: '#/components/schemas/Account'}",
+                properties = $$"account: {$ref: '#/components/schemas/Account'}",
             ) +
                 schemas(listOf(account))
 

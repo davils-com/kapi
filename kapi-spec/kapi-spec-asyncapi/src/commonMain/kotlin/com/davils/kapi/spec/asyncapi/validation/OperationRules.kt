@@ -62,7 +62,7 @@ internal object OperationRules {
     }
 
     private fun keys(scope: RuleScope) {
-        val listed = scope.document.operations.entries.mapNotNull { (key, referable) ->
+        val listed = scope.document.operations.entries.mapNotNull { [key, referable] ->
             scope.resolve(referable)?.location?.let { location -> Listing(key, referable, location) }
         }
         val groups = listed.groupByKeyed { listing -> "${listing.location}" }

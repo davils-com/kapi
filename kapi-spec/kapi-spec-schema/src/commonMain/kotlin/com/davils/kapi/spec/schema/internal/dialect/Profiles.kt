@@ -54,10 +54,10 @@ internal object Profiles {
     }
 
     fun custom(meta: JsonElement, metaProfile: Profile, isFormatAsserted: Boolean, unknown: (String) -> Unit): Profile {
-        val declared = (meta as? JsonObject)?.get("\$vocabulary") as? JsonObject
+        val declared = (meta as? JsonObject)?.get($$"$vocabulary") as? JsonObject
         val usable = declared.takeIf { metaProfile.draft.hasVocabularies } ?: return metaProfile
         val vocabularies = LinkedHashSet<Vocabulary>()
-        usable.forEach { (uri, required) ->
+        usable.forEach { [uri, required] ->
             val vocabulary = Vocabulary.of(uri, metaProfile.draft)
             vocabulary?.let(vocabularies::add)
             val isRequired = (required as? JsonPrimitive)?.content == "true"

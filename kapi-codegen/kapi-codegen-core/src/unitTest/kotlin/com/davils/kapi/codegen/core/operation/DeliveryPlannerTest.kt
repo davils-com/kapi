@@ -46,7 +46,7 @@ private fun operation(method: String, vararg fields: String): List<String> {
 
 class DeliveryPlannerTest : FunSpec({
     context("the timeout of an operation") {
-        timeouts.forEach { (keyword, code) ->
+        timeouts.forEach { [keyword, code] ->
             test("is handed to the call in the parts the document sets: $keyword") {
                 clientOf(get(LIST_PETS, keyword)) shouldContain code
             }

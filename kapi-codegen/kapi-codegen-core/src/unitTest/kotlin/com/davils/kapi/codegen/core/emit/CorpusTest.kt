@@ -78,7 +78,7 @@ class CorpusTest : FunSpec({
             }
         }
 
-        refused.forEach { (name, unsupported) ->
+        refused.forEach { [name, unsupported] ->
             test("$name is refused for exactly what the generator has no Kotlin for") {
                 val refusal = generationOf(name).shouldBeInstanceOf<Generation.Refused>()
                 val errors = refusal.diagnostics.filter { diagnostic -> diagnostic.isError }

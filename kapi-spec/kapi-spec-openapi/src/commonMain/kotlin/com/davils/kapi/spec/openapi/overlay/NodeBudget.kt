@@ -36,7 +36,7 @@ internal object NodeBudget {
         var counted = 0L
         var isWithin = true
         while (pending.isNotEmpty() && isWithin) {
-            val (node, depth) = pending.removeLast()
+            val [node, depth] = pending.removeLast()
             counted += 1
             isWithin = counted <= maximumNodes && depth <= maximumDepth
             childrenOf(node).forEach { child -> pending.addLast(child to depth + 1) }

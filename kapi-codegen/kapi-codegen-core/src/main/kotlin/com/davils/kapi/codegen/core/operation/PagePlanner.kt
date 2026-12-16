@@ -71,14 +71,14 @@ internal class PagePlanner(private val scope: PlanScope) {
     }
 
     private fun textsOf(mapping: Value.Mapping): Map<String, String> {
-        val texts = mapping.entries.mapValues { (_, value) -> value as? Value.Text }
-        return texts.mapValues { (_, text) -> text?.value.orEmpty() }
+        val texts = mapping.entries.mapValues { [_, value] -> value as? Value.Text }
+        return texts.mapValues { [_, text] -> text?.value.orEmpty() }
     }
 
     private fun plan(site: PageSite): PagePlan? {
         val style = styles[site.settings[STYLE]] ?: return pending(site)
         val parameter = parameterOf(site, style)
-        val answer = site.responses.firstOrNull { response -> response.status in successes && response.body != null }
+        val answer = site.responses.firstOrNull { [_, status, _, body] -> status in successes && body != null }
         return PagePlan(
             style = style,
             parameter = parameter?.name.orEmpty(),

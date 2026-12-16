@@ -32,7 +32,7 @@ internal class ExtensionAudit(private val findings: Findings) {
     }
 
     private fun element(element: Element) {
-        element.extensions.entries.forEach { (name, value) ->
+        element.extensions.entries.forEach { [name, value] ->
             val keyword = ExtensionCatalogue.keyword(name)
             keyword?.let { known -> known(element, known, value) } ?: unknown(name, value)
         }

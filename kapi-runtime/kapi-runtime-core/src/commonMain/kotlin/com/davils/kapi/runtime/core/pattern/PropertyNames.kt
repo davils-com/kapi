@@ -92,7 +92,7 @@ internal object PropertyNames {
     }
 
     fun categoryCodes(name: String): Set<String>? {
-        val entry = categoryAliases.firstOrNull { (names, _) -> name in names }
+        val entry = categoryAliases.firstOrNull { [names, _] -> name in names }
         return entry?.second
     }
 

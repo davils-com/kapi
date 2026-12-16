@@ -122,13 +122,13 @@ private val mistyped: Map<String, List<String>> = mapOf(
 
 class ExtensionAuditTest : FunSpec({
     context("a keyword of the catalogue") {
-        accepted.forEach { (case, lines) ->
+        accepted.forEach { [case, lines] ->
             test("accepts $case") {
                 generatedOf(lines).diagnostics.shouldBeEmpty()
             }
         }
 
-        mistyped.forEach { (case, lines) ->
+        mistyped.forEach { [case, lines] ->
             test("refuses $case") {
                 refusedOf(lines).codes() shouldBe value
             }

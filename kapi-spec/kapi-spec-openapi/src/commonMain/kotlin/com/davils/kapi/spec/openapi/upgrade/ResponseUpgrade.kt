@@ -36,10 +36,12 @@ internal class ResponseUpgrade(
         val kept = Trees.without(place.node, replaced)
         val declared = place.node[Keys.HEADERS]
         val headers = declared?.let { found -> headersOf(Located(found, place.pointer.child(Keys.HEADERS))) }
-        return Trees.mappingAt(
-            place.node,
-            kept + Trees.entries(Keys.HEADERS to headers) + contentOf(place.node, produces),
-        )
+        val entries = buildList {
+            addAll(kept)
+            addAll(Trees.entries(Keys.HEADERS to headers))
+            addAll(contentOf(place.node, produces))
+        }
+        return Trees.mappingAt(place.node, entries)
     }
 
     private fun headersOf(place: Located): YamlNode = Trees.mapped(place.node) { name, header ->
@@ -50,7 +52,12 @@ internal class ResponseUpgrade(
         if (ReferenceUpgrade.referenceOf(place.node) != null) return ReferenceUpgrade.upgradedNode(place.node)
         val kept = Trees.without(place.node, SimpleSchemaUpgrade.keys + SwaggerKeys.COLLECTION_FORMAT)
         val schema = Trees.entries(Keys.SCHEMA to schemas.schemaOf(place))
-        return Trees.mappingAt(place.node, kept + schema + styles.styleOf(place))
+        val entries = buildList {
+            addAll(kept)
+            addAll(schema)
+            addAll(styles.styleOf(place))
+        }
+        return Trees.mappingAt(place.node, entries)
     }
 
     private fun contentOf(response: YamlNode, produces: List<String>): List<YamlEntry> {

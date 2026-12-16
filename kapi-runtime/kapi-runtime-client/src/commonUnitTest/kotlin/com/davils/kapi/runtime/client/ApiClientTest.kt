@@ -56,6 +56,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 
+private const val IDEMPOTENCY_KEY: String = "Idempotency-Key"
+
 private const val LIMIT: Long = 4
 
 private const val OK: Int = 200
@@ -95,7 +97,7 @@ class ApiClientTest : FunSpec({
             request.headers[TRACE] shouldBe "t1"
             request.headers[HttpHeaders.Accept] shouldBe "application/json, text/*"
             request.headers[HttpHeaders.Cookie] shouldBe "session=s1; theme=dark"
-            request.headers["Idempotency-Key"] shouldBe "\"k-1\""
+            request.headers[IDEMPOTENCY_KEY] shouldBe "\"k-1\""
             request.body.toByteArray().decodeToString() shouldBe "{}"
             request.body.contentType shouldBe ContentType.Application.Json
         }

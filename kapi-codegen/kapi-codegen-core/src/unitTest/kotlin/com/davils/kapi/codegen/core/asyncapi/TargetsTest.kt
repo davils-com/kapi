@@ -30,7 +30,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val COMPONENTS: String = "components"
 

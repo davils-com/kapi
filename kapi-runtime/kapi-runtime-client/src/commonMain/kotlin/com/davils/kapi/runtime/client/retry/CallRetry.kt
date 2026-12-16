@@ -140,7 +140,7 @@ public object CallRetry {
         this.budget = budget
         this.remaining = remaining
         results = CallRetry.results
-        interval = CallRetry.interval(maximumServerDelay)
+        interval = interval(maximumServerDelay)
     }
 
     /**

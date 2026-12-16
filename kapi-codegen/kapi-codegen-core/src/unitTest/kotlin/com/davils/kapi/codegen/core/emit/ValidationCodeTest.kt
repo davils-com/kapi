@@ -93,7 +93,7 @@ private val rules: Map<String, String> = mapOf(
 
 class ValidationCodeTest : FunSpec({
     context("the validation of a property") {
-        rules.forEach { (property, check) ->
+        rules.forEach { [property, check] ->
             test("checks $property") {
                 kotlinOf(pet(property, required = "a")) shouldContain check
             }

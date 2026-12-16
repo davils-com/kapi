@@ -59,7 +59,12 @@ class EdgeReadingTest : FunSpec({
             val plain = "            X-Plain: {content: {text/plain: {}}}"
             val content = listOf("          description: Pets", "          headers:", plain)
             val media = listOf("          content:", "            text/plain: {}")
-            val reading = reading31(pets + content + media)
+            val lines = buildList {
+                addAll(pets)
+                addAll(content)
+                addAll(media)
+            }
+            val reading = reading31(lines)
             val document = reading.document()
             val responses = document.operation("/pets", Method.Get).responses
             val response = document.resolve(responses.entries.values.single()).shouldNotBeNull()
@@ -73,7 +78,7 @@ class EdgeReadingTest : FunSpec({
 
     context("a response that refers to nothing readable") {
         test("is left out of the operation") {
-            val reading = reading31(pets + "          \$ref: 1")
+            val reading = reading31(pets + $$"          $ref: 1")
 
             reading.errors() shouldBe listOf(DiagnosticCodes.REFERENCE_SYNTAX)
         }
@@ -84,7 +89,12 @@ class EdgeReadingTest : FunSpec({
             val scheme = listOf("  securitySchemes:", "    oauth:", "      type: oauth2", "      flows:")
             val address = "          authorizationUrl: https://example.com"
             val flow = listOf("        implicit:", address, "          scopes: {}")
-            val reading = reading31(listOf(COMPONENTS) + scheme + flow)
+            val lines = buildList {
+                add(COMPONENTS)
+                addAll(scheme)
+                addAll(flow)
+            }
+            val reading = reading31(lines)
             val document = reading.document()
             val oauth = document.resolve(document.parts().securitySchemes.getValue("oauth"))
             val flows = oauth.shouldBeInstanceOf<OAuth2Scheme>().flows
@@ -98,7 +108,13 @@ class EdgeReadingTest : FunSpec({
         test("names its scopes with texts") {
             val scheme = listOf("  securitySchemes:", "    oauth:", "      type: oauth2", "      flows:")
             val flow = listOf("        password:", "          tokenUrl: https://example.com", "          scopes:")
-            val reading = reading31(listOf(COMPONENTS) + scheme + flow + "            read: 1")
+            val lines = buildList {
+                add(COMPONENTS)
+                addAll(scheme)
+                addAll(flow)
+                add("            read: 1")
+            }
+            val reading = reading31(lines)
 
             reading.codes() shouldBe listOf(mistyped)
         }
@@ -107,7 +123,12 @@ class EdgeReadingTest : FunSpec({
     context("a discriminator") {
         test("maps its values to texts") {
             val discriminator = listOf("      discriminator:", "        propertyName: kind", "        mapping:")
-            val reading = reading31(subject + discriminator + "          cat: 1")
+            val lines = buildList {
+                addAll(subject)
+                addAll(discriminator)
+                add("          cat: 1")
+            }
+            val reading = reading31(lines)
 
             reading.codes() shouldBe listOf(mistyped)
         }
@@ -134,7 +155,11 @@ class EdgeReadingTest : FunSpec({
     context("a reference without a fragment") {
         test("points at the whole of the other document") {
             val pet = DocumentUri("memory:/api/pet.yaml")
-            val lines = head31 + subject + "      \$ref: pet.yaml"
+            val lines = buildList {
+                addAll(head31)
+                addAll(subject)
+                add($$"      $ref: pet.yaml")
+            }
             val reading = readingWith(mapOf(pet to yamlOf("type: string")), lines)
             val document = reading.document()
             val reference = document.schema("Subject").reference.shouldNotBeNull()
@@ -147,7 +172,11 @@ class EdgeReadingTest : FunSpec({
 
     context("a document whose own address is no uri") {
         test("cannot resolve a relative reference") {
-            val lines = head31 + subject + "      \$ref: pet.yaml"
+            val lines = buildList {
+                addAll(head31)
+                addAll(subject)
+                add($$"      $ref: pet.yaml")
+            }
             val source = Source.Text(yamlOf(lines), DocumentUri("urn:example:api"))
             val reading = OpenApi.reader().read(source)
 

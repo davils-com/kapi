@@ -29,8 +29,8 @@ internal const val BASE_URL: String = "https://api.example.com/v1"
 
 private val uri: DocumentUri = DocumentUri("memory:/api/petstore.yaml")
 
-internal val PETSTORE: String =
-    """
+internal const val PETSTORE: String =
+    $$"""
         |openapi: 3.2.0
         |info:
         |  title: Petstore
@@ -68,25 +68,25 @@ internal val PETSTORE: String =
         |            application/json:
         |              schema:
         |                type: array
-        |                items: { ${'$'}ref: "#/components/schemas/Pet" }
+        |                items: { $ref: "#/components/schemas/Pet" }
         |        default:
         |          description: A problem
         |          content:
         |            application/problem+json:
-        |              schema: { ${'$'}ref: "#/components/schemas/Problem" }
+        |              schema: { $ref: "#/components/schemas/Problem" }
         |    post:
         |      operationId: createPet
         |      requestBody:
         |        required: true
         |        content:
         |          application/json:
-        |            schema: { ${'$'}ref: "#/components/schemas/Pet" }
+        |            schema: { $ref: "#/components/schemas/Pet" }
         |      responses:
         |        "201":
         |          description: Created
         |          content:
         |            application/json:
-        |              schema: { ${'$'}ref: "#/components/schemas/Pet" }
+        |              schema: { $ref: "#/components/schemas/Pet" }
         |  /pets/{id}:
         |    parameters:
         |      - name: id
@@ -105,12 +105,12 @@ internal val PETSTORE: String =
         |          description: The pet
         |          content:
         |            application/json:
-        |              schema: { ${'$'}ref: "#/components/schemas/Pet" }
+        |              schema: { $ref: "#/components/schemas/Pet" }
         |        "4XX":
         |          description: A problem
         |          content:
         |            application/problem+json:
-        |              schema: { ${'$'}ref: "#/components/schemas/Problem" }
+        |              schema: { $ref: "#/components/schemas/Problem" }
         |    delete:
         |      operationId: deletePet
         |      responses:
@@ -138,7 +138,7 @@ internal val PETSTORE: String =
         |          description: The pets as records
         |          content:
         |            application/x-ndjson:
-        |              itemSchema: { ${'$'}ref: "#/components/schemas/Pet" }
+        |              itemSchema: { $ref: "#/components/schemas/Pet" }
         |components:
         |  schemas:
         |    Pet:

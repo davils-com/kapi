@@ -109,7 +109,7 @@ internal class MessagePlanner(private val document: Document, private val report
         val tokens = Correlations.tokens(expression)
         if (tokens == null) {
             val text = "The correlation id of the message ${shown(key)} is ${shown(expression)}, but only " +
-                "\$message.payload# with a JSON pointer can be read: the frames of a WebSocket carry no headers"
+                $$"$message.payload# with a JSON pointer can be read: the frames of a WebSocket carry no headers"
             report.error(GenerationCodes.CORRELATION_UNSUPPORTED, text, correlation?.location ?: message.location)
         }
         return tokens

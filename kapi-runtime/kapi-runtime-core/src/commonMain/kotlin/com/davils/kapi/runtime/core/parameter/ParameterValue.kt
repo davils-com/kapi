@@ -83,6 +83,6 @@ public sealed interface ParameterValue {
         override fun hashCode(): Int = values.hashCode()
 
         override fun toString(): String =
-            "Fields(${values.entries.map { (name, value) -> SafeText.text(name) + "=" + SafeText.text(value) }})"
+            "Fields(${values.entries.map { [name, value] -> SafeText.text(name) + "=" + SafeText.text(value) }})"
     }
 }

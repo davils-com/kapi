@@ -83,7 +83,7 @@ private val PARTS: String = encodedParts.decodeToString()
 private fun answered(status: Int, content: String, vararg headers: Pair<String, String>): Exchange.Answered =
     Exchange.Answered(
         status = status,
-        headers = headersOf(headers.associate { (name, value) -> name to listOf(value) }),
+        headers = headersOf(headers.associate { [name, value] -> name to listOf(value) }),
         content = content.encodeToByteString(),
     )
 
@@ -137,7 +137,7 @@ class RangesTest : FunSpec({
                 PARTS to "multipart/byteranges",
             )
 
-            val outcomes = bodies.map { (body, type) -> answered(PARTIAL, body, CONTENT_TYPE to type).ranged() }
+            val outcomes = bodies.map { [body, type] -> answered(PARTIAL, body, CONTENT_TYPE to type).ranged() }
 
             outcomes.all { outcome -> outcome is RangeOutcome.Malformed } shouldBe true
         }

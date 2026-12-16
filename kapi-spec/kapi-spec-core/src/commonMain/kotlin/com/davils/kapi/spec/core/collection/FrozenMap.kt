@@ -31,7 +31,7 @@ internal class FrozenMap<K : Comparable<K>, V : Any>(source: Map<K, V>) : Abstra
     init {
         val keys = ArrayList<K>(source.size)
         val values = ArrayList<V>(source.size)
-        source.forEach { (key, value) ->
+        source.forEach { [key, value] ->
             val ordinal = index.ordinalFor(key)
             if (ordinal < keys.size) {
                 values[ordinal] = value

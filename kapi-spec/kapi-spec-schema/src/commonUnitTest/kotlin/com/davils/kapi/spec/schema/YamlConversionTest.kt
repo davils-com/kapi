@@ -30,6 +30,12 @@ private val BLOCKS: List<String> = listOf("Aa", "BB")
 
 private val SCALARS: List<String> = listOf("a: ~", "b: true", "c: 12", "d: 1.5e3", "e: text", "f: [1, '2']")
 
+private fun collidingKeys(): List<String> {
+    var keys = listOf("")
+    while (keys.size < COLLIDING) keys = keys.flatMap { key -> BLOCKS.map { block -> key + block } }
+    return keys
+}
+
 class YamlConversionTest : FunSpec({
     test("a boolean that is none and a key that is no scalar are refused") {
         JsonSchema.json(yamlOf("? [a]\n: 1\n")).shouldBeInstanceOf<YamlConversion.Refused>()
@@ -61,8 +67,7 @@ class YamlConversionTest : FunSpec({
     }
 
     test("keys whose hash codes collide convert and validate") {
-        var keys = listOf("")
-        while (keys.size < COLLIDING) keys = keys.flatMap { key -> BLOCKS.map { block -> key + block } }
+        val keys = collidingKeys()
         val text = keys.joinToString(separator = "\n", postfix = "\n") { key -> "$key: 1" }
 
         val converted = JsonSchema.json(yamlOf(text)).shouldBeInstanceOf<YamlConversion.Converted>()

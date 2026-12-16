@@ -39,7 +39,7 @@ internal object SchemaReader {
         "properties",
         "patternProperties",
         "definitions",
-        "${'$'}defs",
+        $$"$defs",
         "dependencies",
         "dependentSchemas",
     )

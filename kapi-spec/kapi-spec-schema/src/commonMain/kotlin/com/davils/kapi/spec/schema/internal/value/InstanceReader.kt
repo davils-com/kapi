@@ -47,7 +47,7 @@ internal class InstanceReader(private val maximumDepth: Int) {
     private fun members(element: JsonObject, trail: Trail?, depth: Int): Instance {
         val keys = ArrayList<String>(element.size)
         val values = ArrayList<Instance>(element.size)
-        element.forEach { (key, value) ->
+        element.forEach { [key, value] ->
             keys += key
             values += read(value, Trail(trail, key), depth + 1)
         }

@@ -53,7 +53,7 @@ internal class Composition(private val scope: PlanScope) {
     }
 
     private fun merged(owner: SchemaDefinition, first: ObjectShape, second: ObjectShape): ObjectShape {
-        val clashing = second.properties.filter { (name, schema) -> first.properties[name]?.equals(schema) == false }
+        val clashing = second.properties.filter { [name, schema] -> first.properties[name]?.equals(schema) == false }
         clashing.keys.forEach { name -> refused(owner, "allOf that declares the property ${shown(name)} in two ways") }
         return ObjectShape(
             properties = first.properties + second.properties,

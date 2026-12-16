@@ -24,6 +24,11 @@ kreate {
         description = "The code generator of kapi, the API toolkit of Davils: audits an OpenAPI or AsyncAPI " +
             "document, names what it declares and generates Kotlin models, clients, servers, mocks, webhooks and " +
             "WebSocket channels with KotlinPoet, with the provenance of every file, for the JVM."
+        coverage {
+            instrumentation {
+                includedClasses.add("com.davils.kapi.codegen.core.*")
+            }
+        }
     }
 }
 
@@ -33,6 +38,9 @@ dependencies {
     implementation(project(":kapi-runtime:kapi-runtime-core"))
     implementation(libs.kotlinpoet)
     implementation(libs.kotlinx.serialization.json)
+    constraints {
+        implementation(libs.kotlin.reflect)
+    }
 }
 
 configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {

@@ -23,7 +23,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 internal const val SAMPLES: String = "PetstoreSamples"
 internal const val DEFAULT_MOCK: String = "PetstoreDefaultMockService"
-internal const val UNMATCHED: String = "{type: string, pattern: '^[0-9]{4}\$'}"
+internal const val UNMATCHED: String = "{type: string, pattern: '^[0-9]{4}$'}"
 
 internal suspend fun mockGenerationOf(lines: List<String>, configure: GeneratorBuilder.() -> Unit = {}): Generation {
     val reading = read(lines)

@@ -48,7 +48,7 @@ internal object SchemaFormats {
         val type = parts.first()
         val parameter = parts.drop(1).firstOrNull { part -> part.startsWith(VERSION) }
         val version = parameter?.run { removePrefix(VERSION).removeSurrounding(QUOTE) }
-        val known = formats.firstOrNull { (_, accepts) -> accepts(type, version) }
+        val known = formats.firstOrNull { [_, accepts] -> accepts(type, version) }
         return known?.first ?: SchemaFormat.Unknown
     }
 

@@ -38,7 +38,7 @@ internal class Authorization(private val credentials: Credentials, private val b
     }
 
     suspend fun refresh(secrets: Map<String, Secret>): List<Pair<String, Boolean>> =
-        secrets.map { (scheme, secret) -> scheme to credentials.refresh(scheme, secret) }
+        secrets.map { [scheme, secret] -> scheme to credentials.refresh(scheme, secret) }
 
     private fun unmet(call: Call): Outcome<Granted, CallFailure> {
         if (call.security.isEmpty()) return Outcome.Success(Granted())

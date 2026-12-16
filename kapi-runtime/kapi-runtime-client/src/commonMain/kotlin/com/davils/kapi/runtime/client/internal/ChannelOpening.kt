@@ -95,8 +95,8 @@ internal class ChannelOpening(private val client: ApiClient) {
     }
 
     private fun replaced(url: String, schemes: List<Pair<String, String>>): String {
-        val match = schemes.firstOrNull { (from, _) -> url.startsWith(from, ignoreCase = true) } ?: return url
-        return match.second + url.substring(match.first.length)
+        val [from, to] = schemes.firstOrNull { [prefix, _] -> url.startsWith(prefix, ignoreCase = true) } ?: return url
+        return to + url.substring(from.length)
     }
 
     private suspend fun opened(
@@ -105,10 +105,11 @@ internal class ChannelOpening(private val client: ApiClient) {
         channel: ChannelSettings,
     ): Outcome<OpenedChannel, CallFailure> {
         val limit = settings.timeout.request
+        val fallback = channel.closeTimeout * HANDSHAKE_FACTOR
         val binding = handshake.binding
         val opened = attempted {
             val proof = binding?.run { proofs.proof(method = GET, url = url, accessToken = token) }
-            val session = withTimeoutOrNull(limit ?: channel.closeTimeout * HANDSHAKE_FACTOR) {
+            val session = withTimeoutOrNull(limit ?: fallback) {
                 client.http.webSocketSession {
                     val proven = handshake.copy(proof = proof)
                     prepared(builder = this, url = replaced(url, toWebSocket), handshake = proven)

@@ -63,12 +63,12 @@ internal class PayloadTypes(
     private val byKey: Map<String, Hoisted> = hoisted.associateBy(Hoisted::key)
 
     fun typeOf(message: MessagePlan): TypeName {
-        val source = message.payload as? PayloadSource.Declared ?: return element
-        val key = hoist.keyOf(source.target)
+        val [target, schema] = message.payload as? PayloadSource.Declared ?: return element
+        val key = hoist.keyOf(target)
         val type = key?.let { found -> typeOfKey(found, 0) }
         if (type == null) {
             val text = "The payload of the message ${shown(message.key)} is no model, scalar or list of either"
-            report.error(GenerationCodes.PAYLOAD_UNSUPPORTED, text, source.schema.location)
+            report.error(GenerationCodes.PAYLOAD_UNSUPPORTED, text, schema.location)
         }
         return type ?: element
     }
@@ -95,7 +95,7 @@ internal class PayloadTypes(
     }
 
     private companion object {
-        const val REFERENCE: String = "\$ref"
+        const val REFERENCE: String = $$"$ref"
         const val TYPE: String = "type"
         const val FORMAT: String = "format"
         const val ITEMS: String = "items"

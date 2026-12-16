@@ -36,7 +36,7 @@ class SourcesTest : FunSpec({
         test("writes a hidden character in a raw string as a template, which keeps its value") {
             val source = """val a = ${raw}x$HIDDEN$raw.trimMargin() + "$HIDDEN""""
 
-            Sources.visible(source) shouldBe """val a = ${raw}x${'$'}{'$ESCAPED'}$raw.trimMargin() + "$ESCAPED""""
+            Sources.visible(source) shouldBe $$"""val a = $${raw}x${'$$ESCAPED'}$$raw.trimMargin() + "$$ESCAPED""""
         }
 
         test("leaves text without hidden characters as it is") {

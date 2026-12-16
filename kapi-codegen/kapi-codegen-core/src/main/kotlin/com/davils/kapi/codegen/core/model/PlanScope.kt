@@ -64,7 +64,7 @@ internal class PlanScope(
     fun component(key: String): Schema? = schemas[key]
 
     fun contentOf(content: Map<String, Referable<MediaType>>): Map<String, MediaType> =
-        content.mapNotNull { (type, media) -> document.resolve(media)?.let { resolved -> type to resolved } }.toMap()
+        content.mapNotNull { [type, media] -> document.resolve(media)?.let { resolved -> type to resolved } }.toMap()
 
     fun foreign(reference: Reference): TypeShape.Named? = ModelCatalogs.foreign(catalogs, reference)
 

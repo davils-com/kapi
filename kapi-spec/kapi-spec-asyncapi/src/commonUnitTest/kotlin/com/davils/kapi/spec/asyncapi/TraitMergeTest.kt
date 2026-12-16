@@ -31,8 +31,8 @@ private const val OWN: String = "Its own"
 
 private const val FIELDS: Int = 3
 
-private val document: String =
-    """
+private const val DOCUMENT: String =
+    $$"""
         |channels:
         |  chat:
         |    address: chat
@@ -40,13 +40,13 @@ private val document: String =
         |  bare:
         |    action: send
         |    channel:
-        |      ${'$'}ref: '#/channels/chat'
+        |      $ref: '#/channels/chat'
         |    traits:
-        |      - ${'$'}ref: '#/components/operationTraits/full'
+        |      - $ref: '#/components/operationTraits/full'
         |  rich:
         |    action: send
         |    channel:
-        |      ${'$'}ref: '#/channels/chat'
+        |      $ref: '#/channels/chat'
         |    title: Its own
         |    summary: Its own
         |    description: Its own
@@ -59,11 +59,11 @@ private val document: String =
         |    bindings:
         |      ws: {}
         |    traits:
-        |      - ${'$'}ref: '#/components/operationTraits/full'
+        |      - $ref: '#/components/operationTraits/full'
         |  empty:
         |    action: receive
         |    channel:
-        |      ${'$'}ref: '#/channels/chat'
+        |      $ref: '#/channels/chat'
         |components:
         |  operationTraits:
         |    full:
@@ -83,7 +83,7 @@ private val document: String =
         |      headers:
         |        type: object
         |      correlationId:
-        |        location: ${'$'}message.header#/trait
+        |        location: $message.header#/trait
         |      contentType: text/plain
         |      name: trait
         |      title: From the trait
@@ -101,13 +101,13 @@ private val document: String =
         |    Empty: {}
         |    Bare:
         |      traits:
-        |        - ${'$'}ref: '#/components/messageTraits/full'
+        |        - $ref: '#/components/messageTraits/full'
         |    Rich:
         |      headers:
         |        type: object
         |        properties: {}
         |      correlationId:
-        |        location: ${'$'}message.header#/own
+        |        location: $message.header#/own
         |      contentType: application/json
         |      name: own
         |      title: Its own
@@ -122,7 +122,7 @@ private val document: String =
         |      examples:
         |        - payload: own
         |      traits:
-        |        - ${'$'}ref: '#/components/messageTraits/full'
+        |        - $ref: '#/components/messageTraits/full'
     """.trimMargin()
 
 private fun Document.operation(name: String): Operation = effective(
@@ -136,7 +136,7 @@ private fun Document.message(name: String): Message = effective(
 class TraitMergeTest : FunSpec({
     context("an operation") {
         test("without fields of its own takes every field of its trait") {
-            val read = readingOf(document).document()
+            val read = readingOf(DOCUMENT).document()
             val bare = read.operation("bare")
 
             listOf(bare.title, bare.summary, bare.description) shouldBe List(FIELDS) { TRAIT }
@@ -147,7 +147,7 @@ class TraitMergeTest : FunSpec({
         }
 
         test("with fields of its own keeps them") {
-            val read = readingOf(document).document()
+            val read = readingOf(DOCUMENT).document()
             val rich = read.operation("rich")
             val declared = read.resolve(read.operations.getValue("rich")).shouldNotBeNull()
 
@@ -161,7 +161,7 @@ class TraitMergeTest : FunSpec({
 
     context("an object without traits") {
         test("stays empty where it declares nothing") {
-            val read = readingOf(document).document()
+            val read = readingOf(DOCUMENT).document()
             val operation = read.operation("empty")
             val message = read.message("Empty")
 
@@ -173,7 +173,7 @@ class TraitMergeTest : FunSpec({
 
     context("a message") {
         test("without fields of its own takes every field of its trait") {
-            val read = readingOf(document).document()
+            val read = readingOf(DOCUMENT).document()
             val bare = read.message("Bare")
 
             listOf(bare.title, bare.summary, bare.description) shouldBe List(FIELDS) { TRAIT }
@@ -188,7 +188,7 @@ class TraitMergeTest : FunSpec({
         }
 
         test("with fields of its own keeps them") {
-            val read = readingOf(document).document()
+            val read = readingOf(DOCUMENT).document()
             val rich = read.message("Rich")
             val declared = read.resolve(read.parts().messages.getValue("Rich")).shouldNotBeNull()
 

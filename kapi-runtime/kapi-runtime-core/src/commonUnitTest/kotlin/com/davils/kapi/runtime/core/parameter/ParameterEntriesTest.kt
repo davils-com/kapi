@@ -64,7 +64,7 @@ class ParameterEntriesTest : FunSpec({
             format(ParameterStyle.Form).entries(text) shouldBe listOf(entry(BLUE))
         }
 
-        joinedStyles.forEach { (style, separator) ->
+        joinedStyles.forEach { [style, separator] ->
             test("joins a list and an object as $style") {
                 val format = format(style)
 
@@ -340,7 +340,7 @@ class ParameterEntriesTest : FunSpec({
                 ParameterEntry(name = "a", value = "b"),
                 ParameterReading.Present(text),
             ).forEach { value ->
-                value.equals("a") shouldBe false
+                (value == "a") shouldBe false
             }
         }
     }

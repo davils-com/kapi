@@ -29,7 +29,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 private const val NAME: String = "t.yaml"
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val ROOM: String = "{$REF: '#/channels/room'}"
 
@@ -84,14 +84,17 @@ private val refused: Map<String, Pair<String, ViolationCode>> = mapOf(
     "a reply to a dynamic address" to (
         document(
             channel = messages(TEXT),
-            operations = operation(action = "receive", extra = "reply: {address: {location: '\$message.payload#/to'}}"),
+            operations = operation(
+                action = "receive",
+                extra = $$"reply: {address: {location: '$message.payload#/to'}}",
+            ),
         ) to GenerationCodes.REPLY_CHANNEL
         ),
     "two messages no property tells apart" to (
         document(messages(TEXT, "b: {payload: {type: integer}}")) to GenerationCodes.MESSAGE_INDISTINCT
         ),
     "a correlation id in the headers" to (
-        document(messages("a: {payload: {type: string}, correlationId: {location: '\$message.header#/id'}}")) to
+        document(messages($$"a: {payload: {type: string}, correlationId: {location: '$message.header#/id'}}")) to
             GenerationCodes.CORRELATION_UNSUPPORTED
         ),
     "a message that is no JSON" to (
@@ -236,8 +239,8 @@ private val warned: Map<String, Pair<String, ViolationCode>> = mapOf(
 
 class DiagnosticsTest : FunSpec({
     context("a document the generator cannot express faithfully") {
-        refused.forEach { (subject, case) ->
-            val (text, code) = case
+        refused.forEach { [subject, case] ->
+            val [text, code] = case
             test("is refused: $subject") {
                 generationOf(NAME, text).shouldBeInstanceOf<Generation.Refused>()
                 codesOf(text) shouldContain (code to Severity.Error)
@@ -246,8 +249,8 @@ class DiagnosticsTest : FunSpec({
     }
 
     context("a document the generator expresses with a warning") {
-        warned.forEach { (subject, case) ->
-            val (text, code) = case
+        warned.forEach { [subject, case] ->
+            val [text, code] = case
             test("is generated with a warning: $subject") {
                 generationOf(NAME, text).shouldBeInstanceOf<Generation.Generated>()
                 codesOf(text) shouldContain (code to Severity.Warning)

@@ -99,7 +99,12 @@ class GeneratedHooksTest : FunSpec({
         }
 
         test("reaches only what declares security of its own at a receiver without a verifier") {
-            val expected = List(4) { UNVERIFIED } + listOf(LOST, UNVERIFIED) + refused
+            val expected = buildList {
+                addAll(List(4) { UNVERIFIED })
+                add(LOST)
+                add(UNVERIFIED)
+                addAll(refused)
+            }
 
             played(key, isSigned = false, isVerified = false) shouldBe expected
         }

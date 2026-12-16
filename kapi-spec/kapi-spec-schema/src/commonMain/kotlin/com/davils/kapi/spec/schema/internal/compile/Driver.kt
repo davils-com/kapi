@@ -127,12 +127,12 @@ internal class Driver(private val compiler: Compiler) {
     private suspend fun preload() {
         var next = 0
         while (next < session.references.size) {
-            val reference = session.references[next]
+            val [uri, profile] = session.references[next]
             next++
-            val isKnown = session.resourceIndexOf(reference.uri) != null || reference.uri in requested
-            requested.add(reference.uri)
-            val json = reference.uri.takeIf { !isKnown }?.let { fetch(it) }
-            json?.let { admit(reference.uri, it, reference.profile) }
+            val isKnown = session.resourceIndexOf(uri) != null || uri in requested
+            requested.add(uri)
+            val json = uri.takeIf { !isKnown }?.let { fetch(it) }
+            json?.let { admit(uri, it, profile) }
         }
     }
 

@@ -22,9 +22,9 @@ import com.davils.kapi.codegen.core.sample.plan.SampleValue
 internal class SampleEnums(models: List<ModelPlan>) {
     private val enums: List<ModelPlan.EnumPlan> = models.filterIsInstance<ModelPlan.EnumPlan>()
 
-    private val literals: Map<String, Map<String, SampleValue>> = enums.associate { plan ->
-        plan.name to plan.entries.associate { entry ->
-            entry.literal to SampleValue.Entry(type = plan.name, name = entry.name)
+    private val literals: Map<String, Map<String, SampleValue>> = enums.associate { [type, _, _, entries] ->
+        type to entries.associate { [name, literal] ->
+            literal to SampleValue.Entry(type = type, name = name)
         }
     }
 

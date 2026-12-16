@@ -38,9 +38,11 @@ private const val SCHEME_DEPTH: Int = 3
 internal object SecurityRules {
     fun check(scope: RuleScope) {
         scope.all<OAuth2Scheme>().forEach { scheme -> scopes(scope, scheme) }
-        val requirements = scope.all<Server>().flatMap(Server::security) +
-            scope.all<Operation>().flatMap(Operation::security) +
-            scope.all<OperationTrait>().flatMap(OperationTrait::security)
+        val requirements = buildList {
+            addAll(scope.all<Server>().flatMap(Server::security))
+            addAll(scope.all<Operation>().flatMap(Operation::security))
+            addAll(scope.all<OperationTrait>().flatMap(OperationTrait::security))
+        }
         val references = requirements.filterIsInstance<Referable.Referenced>()
         references.forEach { referenced -> placement(scope, referenced.reference) }
     }

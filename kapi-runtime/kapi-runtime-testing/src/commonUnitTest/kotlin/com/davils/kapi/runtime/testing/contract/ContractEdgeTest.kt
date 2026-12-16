@@ -52,7 +52,9 @@ private const val WEIGHTS: String = "/v3/weights"
 
 private const val RECORD: String = """{"id":1,"name":"Rex"}"""
 
-private val LEGACY: String =
+private const val TOTAL: String = "X-Total"
+
+private const val LEGACY: String =
     """
         |openapi: 3.0.3
         |info:
@@ -83,8 +85,8 @@ private val LEGACY: String =
         |          description: Fine
     """.trimMargin()
 
-private val MODERN: String =
-    """
+private const val MODERN: String =
+    $$"""
         |openapi: 3.2.0
         |info:
         |  title: Modern
@@ -92,7 +94,7 @@ private val MODERN: String =
         |jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
         |paths:
         |  /shared:
-        |    ${'$'}ref: "#/components/pathItems/Shared"
+        |    $ref: "#/components/pathItems/Shared"
         |  /copies:
         |    additionalOperations:
         |      COPY:
@@ -106,7 +108,7 @@ private val MODERN: String =
         |          description: Odd
         |          content:
         |            application/json:
-        |              schema: { ${'$'}ref: "#/components/schemas/Odd" }
+        |              schema: { $ref: "#/components/schemas/Odd" }
         |  /deep:
         |    get:
         |      responses:
@@ -120,7 +122,7 @@ private val MODERN: String =
         |components:
         |  schemas:
         |    Odd:
-        |      ${'$'}schema: "https://example.com/unknown"
+        |      $schema: "https://example.com/unknown"
         |      type: string
         |  pathItems:
         |    Shared:
@@ -242,7 +244,7 @@ class ContractEdgeTest : FunSpec({
                 status = 200,
                 headers = Headers.build {
                     append(name = CONTENT_TYPE, value = JSON)
-                    append(name = "X-Total", value = "many")
+                    append(name = TOTAL, value = "many")
                 },
                 body = "[]".encodeToByteString(),
             )

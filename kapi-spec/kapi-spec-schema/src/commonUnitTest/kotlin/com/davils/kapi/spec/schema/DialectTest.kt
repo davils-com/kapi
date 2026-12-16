@@ -33,7 +33,7 @@ private const val STRING_A: String = "\"a\""
 
 private const val META: String = "https://example.com/meta"
 
-private val META_HEAD: String = """{"${'$'}schema": "https://json-schema.org/draft/2020-12/schema", """
+private const val META_HEAD: String = $$"""{"$schema": "https://json-schema.org/draft/2020-12/schema", """
 
 private val DRAFT_06: CompilerBuilder.() -> Unit = { defaultDialect = Dialect.Draft06 }
 
@@ -79,8 +79,8 @@ class DialectTest : FunSpec({
         test("id names resources, a reference replaces its siblings and booleans are no schemas") {
             verify(
                 schema =
-                """{"id": "http://example.com/root", "definitions": {"a": {"id": "#a", "type": "string"}}, """ +
-                    """"properties": {"x": {"${'$'}ref": "#a", "type": "integer"}}}""",
+                """{"id": "https://example.com/root", "definitions": {"a": {"id": "#a", "type": "string"}}, """ +
+                    $$""""properties": {"x": {"$ref": "#a", "type": "integer"}}}""",
                 valid = listOf("""{"x": "s"}"""),
                 invalid = listOf("""{"x": 1}"""),
                 block = DRAFT_04,
@@ -165,7 +165,7 @@ class DialectTest : FunSpec({
         test("a reference replaces its siblings, and the keywords of 2019-09 are unknown") {
             verify(
                 schema = """{"definitions": {"a": {"type": "string"}}, """ +
-                    """"${'$'}ref": "#/definitions/a", "maxLength": 1}""",
+                    $$""""$ref": "#/definitions/a", "maxLength": 1}""",
                 valid = listOf("\"long\""),
                 invalid = listOf("1"),
                 block = DRAFT_07,
@@ -188,7 +188,7 @@ class DialectTest : FunSpec({
                 block = DRAFT_2019,
             )
             verify(
-                schema = """{"${'$'}defs": {"a": {"type": "string"}}, "${'$'}ref": "#/${'$'}defs/a", "maxLength": 1}""",
+                schema = $$"""{"$defs": {"a": {"type": "string"}}, "$ref": "#/$defs/a", "maxLength": 1}""",
                 valid = listOf(STRING_A),
                 invalid = listOf("\"long\""),
                 block = DRAFT_2019,
@@ -207,11 +207,11 @@ class DialectTest : FunSpec({
         }
 
         test("a recursive reference follows the outermost recursive anchor") {
-            val tree = """{"${'$'}id": "https://example.com/tree", "${'$'}recursiveAnchor": true, """ +
+            val tree = $$"""{"$id": "https://example.com/tree", "$recursiveAnchor": true, """ +
                 """"type": "object", "properties": {"children": {"type": "array", """ +
-                """"items": {"${'$'}recursiveRef": "#"}}}}"""
-            val strict = """{"${'$'}id": "https://example.com/strict", "${'$'}recursiveAnchor": true, """ +
-                """"${'$'}ref": "tree", "unevaluatedProperties": false}"""
+                $$""""items": {"$recursiveRef": "#"}}}}"""
+            val strict = $$"""{"$id": "https://example.com/strict", "$recursiveAnchor": true, """ +
+                $$""""$ref": "tree", "unevaluatedProperties": false}"""
             val register: CompilerBuilder.() -> Unit = {
                 defaultDialect = Dialect.Draft201909
                 schema(DocumentUri("https://example.com/tree"), json(tree))
@@ -238,12 +238,12 @@ class DialectTest : FunSpec({
 
         test("the dialect follows the schema keyword over the default") {
             verify(
-                schema = """{"${'$'}schema": "http://json-schema.org/draft-04/schema#", "type": "integer"}""",
+                schema = $$"""{"$schema": "http://json-schema.org/draft-04/schema#", "type": "integer"}""",
                 valid = emptyList(),
                 invalid = listOf("1.0"),
             )
             verify(
-                schema = """{"${'$'}schema": "https://json-schema.org/draft/2020-12/schema", "type": "integer"}""",
+                schema = $$"""{"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "integer"}""",
                 valid = listOf("1.0"),
                 invalid = emptyList(),
                 block = DRAFT_04,
@@ -252,9 +252,9 @@ class DialectTest : FunSpec({
 
         test("an embedded resource may change the dialect") {
             verify(
-                schema = """{"${'$'}defs": {"old": {"${'$'}id": "https://example.com/old", """ +
-                    """"${'$'}schema": "http://json-schema.org/draft-07/schema#", """ +
-                    """"dependentRequired": {"a": ["b"]}}}, "${'$'}ref": "https://example.com/old"}""",
+                schema = $$"""{"$defs": {"old": {"$id": "https://example.com/old", """ +
+                    $$""""$schema": "http://json-schema.org/draft-07/schema#", """ +
+                    $$""""dependentRequired": {"a": ["b"]}}}, "$ref": "https://example.com/old"}""",
                 valid = listOf(OBJECT_A),
                 invalid = emptyList(),
             )
@@ -264,12 +264,12 @@ class DialectTest : FunSpec({
     context("vocabularies") {
         test("a custom meta-schema without the validation vocabulary turns off validation keywords") {
             val meta = META_HEAD +
-                """"${'$'}id": "https://example.com/meta", """ +
-                """"${'$'}vocabulary": {"https://json-schema.org/draft/2020-12/vocab/core": true, """ +
+                $$""""$id": "https://example.com/meta", """ +
+                $$""""$vocabulary": {"https://json-schema.org/draft/2020-12/vocab/core": true, """ +
                 """"https://json-schema.org/draft/2020-12/vocab/applicator": true, """ +
                 """"https://example.com/vocab/optional": false}}"""
             verify(
-                schema = """{"${'$'}schema": "https://example.com/meta", "properties": {"a": {"minimum": 10}}, """ +
+                schema = $$"""{"$schema": "https://example.com/meta", "properties": {"a": {"minimum": 10}}, """ +
                     """"additionalProperties": false}""",
                 valid = listOf(OBJECT_A),
                 invalid = listOf("""{"b": 1}"""),
@@ -278,8 +278,8 @@ class DialectTest : FunSpec({
 
         test("a meta-schema that requires an unknown vocabulary is refused") {
             val meta = META_HEAD +
-                """"${'$'}vocabulary": {"https://example.com/vocab/required": true}}"""
-            val diagnostics = diagnosticsOf("""{"${'$'}schema": "https://example.com/meta"}""") {
+                $$""""$vocabulary": {"https://example.com/vocab/required": true}}"""
+            val diagnostics = diagnosticsOf($$"""{"$schema": "https://example.com/meta"}""") {
                 schema(DocumentUri(META), json(meta))
             }
             diagnostics.map { it.code } shouldContain DiagnosticCodes.VOCABULARY_UNKNOWN
@@ -287,9 +287,9 @@ class DialectTest : FunSpec({
 
         test("the format-assertion vocabulary asserts formats") {
             val meta = META_HEAD +
-                """"${'$'}vocabulary": {"https://json-schema.org/draft/2020-12/vocab/core": true, """ +
+                $$""""$vocabulary": {"https://json-schema.org/draft/2020-12/vocab/core": true, """ +
                 """"https://json-schema.org/draft/2020-12/vocab/format-assertion": true}}"""
-            val schema = """{"${'$'}schema": "https://example.com/meta", "format": "ipv4"}"""
+            val schema = $$"""{"$schema": "https://example.com/meta", "format": "ipv4"}"""
             verify(schema = schema, valid = listOf("\"1.2.3.4\""), invalid = listOf("\"1.2.3\"")) {
                 schema(DocumentUri(META), json(meta))
             }
@@ -308,7 +308,7 @@ class DialectTest : FunSpec({
             )
             metas.forEach { meta ->
                 verify(
-                    schema = """{"${'$'}ref": "$meta"}""",
+                    schema = $$"""{"$ref": "$$meta"}""",
                     valid = listOf("""{"type": "string", "properties": {"a": {"minimum": 1}}}""", "{}"),
                     invalid = listOf("""{"type": 5}""", """{"properties": {"a": {"minLength": -1}}}"""),
                 )
@@ -317,7 +317,7 @@ class DialectTest : FunSpec({
 
         test("the OpenAPI 3.1 dialect checks its own keywords") {
             verify(
-                schema = """{"${'$'}ref": "https://spec.openapis.org/oas/3.1/dialect/base"}""",
+                schema = $$"""{"$ref": "https://spec.openapis.org/oas/3.1/dialect/base"}""",
                 valid = listOf("""{"discriminator": {"propertyName": "kind"}}"""),
                 invalid = listOf("""{"discriminator": {"mapping": {}}}""", """{"xml": {"unknown": 1}}"""),
             )
@@ -347,7 +347,7 @@ class DialectTest : FunSpec({
             codesOf("""{"type": ["string", "null"]}""", OPENAPI_30) shouldBe listOf(DiagnosticCodes.KEYWORD_INVALID)
             codesOf("""{"nullable": "yes"}""", OPENAPI_30) shouldBe listOf(DiagnosticCodes.KEYWORD_INVALID)
             verify(
-                schema = """{"properties": {"a": {"${'$'}ref": "#/components/a", "maxLength": 1}}, """ +
+                schema = $$"""{"properties": {"a": {"$ref": "#/components/a", "maxLength": 1}}, """ +
                     """"components": {"a": {"type": "string"}}}""",
                 valid = listOf("""{"a": "long"}"""),
                 invalid = listOf(OBJECT_A),
@@ -364,7 +364,7 @@ class DialectTest : FunSpec({
         test("3.1 is 2020-12 with annotations of its own") {
             verify(
                 schema =
-                """{"${'$'}schema": "https://spec.openapis.org/oas/3.1/dialect/base", "type": ["string", "null"], """ +
+                $$"""{"$schema": "https://spec.openapis.org/oas/3.1/dialect/base", "type": ["string", "null"], """ +
                     """"discriminator": {"propertyName": "kind"}, "example": 1}""",
                 valid = listOf("null", STRING_A),
                 invalid = listOf("1"),

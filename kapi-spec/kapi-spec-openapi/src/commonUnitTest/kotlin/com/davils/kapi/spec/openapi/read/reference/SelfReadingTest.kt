@@ -42,7 +42,7 @@ private const val REMOTE: String = "https://api.example.com/v2/openapi.yaml"
 
 private const val PET: String = "Pet"
 
-private const val TOY: String = "\$ref: '#/components/schemas/Toy'"
+private const val TOY: String = $$"$ref: '#/components/schemas/Toy'"
 
 private val nested: DocumentUri = DocumentUri("memory:/api/v2/models.yaml")
 
@@ -53,22 +53,26 @@ private val modelText: String = yamlOf("Pet: {type: object}")
 private fun schemas(vararg pet: String): List<String> =
     listOf("components:", "  schemas:", "    Pet: {${pet.joinToString()}}", "    Toy: {type: string}")
 
-private fun documentWith(self: String, vararg pet: String): List<String> = head32 + "\$self: '$self'" + schemas(*pet)
+private fun documentWith(self: String, vararg pet: String): List<String> = buildList {
+    addAll(head32)
+    add($$"$self: '$$self'")
+    addAll(schemas(*pet))
+}
 
 class SelfReadingTest : FunSpec({
-    context("the \$self of a document") {
+    context($$"the $self of a document") {
         test("is read and written back") {
             val reading = readingWith(emptyMap(), documentWith(REMOTE, "type: object"))
             val document = reading.document()
 
             reading.diagnostics.shouldBeEmpty()
             document.self shouldBe REMOTE
-            OpenApi.write(document) shouldContain "\$self: $REMOTE"
+            OpenApi.write(document) shouldContain $$"$self: $$REMOTE"
             document.rewritten() shouldBe document
         }
 
         test("names the document itself, so a reference to it stays in the document") {
-            val reading = readingWith(emptyMap(), documentWith(REMOTE, "\$ref: '$REMOTE#/components/schemas/Toy'"))
+            val reading = readingWith(emptyMap(), documentWith(REMOTE, $$"$ref: '$$REMOTE#/components/schemas/Toy'"))
             val document = reading.document()
             val reference = document.schema(PET).reference.shouldNotBeNull()
 
@@ -87,7 +91,7 @@ class SelfReadingTest : FunSpec({
         }
 
         test("is the base of relative references, which a reading still refuses to load from the network") {
-            val reading = readingWith(mapOf(models to modelText), documentWith(REMOTE, "\$ref: 'models.yaml#/Pet'"))
+            val reading = readingWith(mapOf(models to modelText), documentWith(REMOTE, $$"$ref: 'models.yaml#/Pet'"))
             val pet = reading.readable().schema(PET)
             val reference = pet.reference.shouldNotBeNull()
 
@@ -97,7 +101,7 @@ class SelfReadingTest : FunSpec({
 
         test("resolves against the address the document was read from when it is relative") {
             val documents = mapOf(nested to modelText, models to modelText)
-            val reading = readingWith(documents, documentWith("v2/openapi.yaml", "\$ref: 'models.yaml#/Pet'"))
+            val reading = readingWith(documents, documentWith("v2/openapi.yaml", $$"$ref: 'models.yaml#/Pet'"))
             val pet = reading.document().schema(PET)
             val reference = pet.reference.shouldNotBeNull()
 
@@ -108,7 +112,7 @@ class SelfReadingTest : FunSpec({
         }
 
         test("is an error when it holds a fragment or is no URI reference") {
-            listOf("$REMOTE#top", "http://[broken").forEach { self ->
+            listOf("$REMOTE#top", "https://[broken").forEach { self ->
                 val reading = readingWith(emptyMap(), documentWith(self, TOY))
                 val pet = reading.readable().schema(PET)
                 val reference = pet.reference.shouldNotBeNull()
@@ -121,11 +125,11 @@ class SelfReadingTest : FunSpec({
         test("is the base of a document that a reference leads to") {
             val shared = yamlOf(
                 "openapi: 3.2.0",
-                "\$self: 'v2/shared.yaml'",
-                "Pet: {\$ref: 'models.yaml#/Pet'}",
+                $$"$self: 'v2/shared.yaml'",
+                $$"Pet: {$ref: 'models.yaml#/Pet'}",
             )
             val documents = mapOf(DocumentUri("memory:/api/shared.yaml") to shared, nested to modelText)
-            val reading = readingWith(documents, head32 + schemas("\$ref: 'shared.yaml#/Pet'"))
+            val reading = readingWith(documents, head32 + schemas($$"$ref: 'shared.yaml#/Pet'"))
 
             reading.diagnostics.shouldBeEmpty()
             val targets = reading.document().targets
@@ -134,7 +138,11 @@ class SelfReadingTest : FunSpec({
         }
 
         test("is no field before OpenAPI 3.2 and changes no reference there") {
-            val lines = head31 + "\$self: '$REMOTE'" + schemas(TOY)
+            val lines = buildList {
+                addAll(head31)
+                add($$"$self: '$$REMOTE'")
+                addAll(schemas(TOY))
+            }
             val reading = readingWith(emptyMap(), lines)
             val document = reading.readable()
 

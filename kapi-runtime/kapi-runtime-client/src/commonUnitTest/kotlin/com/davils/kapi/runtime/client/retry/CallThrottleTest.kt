@@ -28,7 +28,6 @@ import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.policy.resilience
 import com.davils.kore.core.concurrency.Criticality
-import com.davils.kore.core.random.Entropy
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -53,7 +52,7 @@ private const val PETS: String = "pets"
 
 private val accepted: List<Int> = listOf(200, 404, 500, 502, 504)
 
-private val drawingLow: Environment = environment { entropy(Entropy { 0L }) }
+private val drawingLow: Environment = environment { entropy { 0L } }
 
 private fun answered(status: Int): Exchange.Answered =
     Exchange.Answered(status = status, headers = headersOf(emptyMap()), content = ByteString())

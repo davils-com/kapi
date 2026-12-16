@@ -49,7 +49,7 @@ internal class ReadScope(
         adopted.add(retrieval)
         self?.let { base ->
             bases[retrieval] = base
-            retrievals.getOrPut(base) { retrieval }
+            if (base !in retrievals) retrievals[base] = retrieval
         }
     }
 

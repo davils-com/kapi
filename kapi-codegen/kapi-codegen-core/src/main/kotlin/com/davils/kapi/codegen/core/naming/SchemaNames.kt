@@ -26,8 +26,8 @@ import com.davils.kapi.spec.openapi.model.schema.Schema
 internal class SchemaNames(private val options: GeneratorOptions, private val table: NameTable) {
     fun name(document: Document): Map<String, String> {
         val schemas = document.components?.schemas.orEmpty()
-        val names = schemas.toSortedMap().mapValues { (key, schema) -> nameOf(key, schema) }
-        names.forEach { (key, name) ->
+        val names = schemas.toSortedMap().mapValues { [key, schema] -> nameOf(key, schema) }
+        names.forEach { [key, name] ->
             table.claim(NameClaim(name, "The schema ${shown(key)}", schemas.getValue(key).location))
         }
         return names

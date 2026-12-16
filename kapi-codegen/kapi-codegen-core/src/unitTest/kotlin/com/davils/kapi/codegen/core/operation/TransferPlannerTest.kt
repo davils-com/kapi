@@ -38,7 +38,7 @@ private const val BUILD: String = "operationId: build"
 
 private const val EVENTS: String = "operationId: watch"
 
-private const val PET: String = "{\$ref: '#/components/schemas/Pet'}"
+private const val PET: String = $$"{$ref: '#/components/schemas/Pet'}"
 
 private const val RAW: String = "application/vnd.docker.raw-stream"
 

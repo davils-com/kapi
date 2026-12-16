@@ -81,7 +81,11 @@ private fun MockRequestHandleScope.stream(
     headers = headersOf(name = HttpHeaders.ContentType, value = "text/event-stream"),
 )
 
-private fun lines(vararg fields: String): String = (fields.toList() + "" + "").joinToString(LINE)
+private fun lines(vararg fields: String): String = buildList {
+    addAll(fields)
+    add("")
+    add("")
+}.joinToString(LINE)
 
 private fun <T> items(events: List<StreamEvent<T>>): List<StreamEvent.Item<T>> =
     events.filterIsInstance<StreamEvent.Item<T>>()

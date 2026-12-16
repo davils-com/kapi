@@ -33,22 +33,21 @@ internal object Shapes {
         FieldRule(Keys.BINDINGS, FieldKind.Mapping),
     )
 
-    private val operationTraitFields: List<FieldRule> = described +
-        tagged +
-        FieldRule(
-            Keys.SECURITY,
-            FieldKind.Sequence,
-        )
+    private val operationTraitFields: List<FieldRule> = buildList {
+        addAll(described)
+        addAll(tagged)
+        add(FieldRule(Keys.SECURITY, FieldKind.Sequence))
+    }
 
-    private val messageTraitFields: List<FieldRule> = described +
-        tagged +
-        listOf(
-            FieldRule(Keys.HEADERS, FieldKind.Schema),
-            FieldRule(Keys.CORRELATION_ID, FieldKind.Mapping),
-            FieldRule(Keys.CONTENT_TYPE, FieldKind.Text),
-            FieldRule(Keys.NAME, FieldKind.Text),
-            FieldRule(Keys.EXAMPLES, FieldKind.Sequence),
-        )
+    private val messageTraitFields: List<FieldRule> = buildList {
+        addAll(described)
+        addAll(tagged)
+        add(FieldRule(Keys.HEADERS, FieldKind.Schema))
+        add(FieldRule(Keys.CORRELATION_ID, FieldKind.Mapping))
+        add(FieldRule(Keys.CONTENT_TYPE, FieldKind.Text))
+        add(FieldRule(Keys.NAME, FieldKind.Text))
+        add(FieldRule(Keys.EXAMPLES, FieldKind.Sequence))
+    }
 
     private val messageRetired: Map<String, String> = mapOf(
         Keys.MESSAGE_ID to KEY_HINT,
@@ -123,16 +122,16 @@ internal object Shapes {
 
     val server: ObjectShape = ObjectShape(
         subject = "A server",
-        fields = described +
-            tagged +
-            listOf(
-                FieldRule(Keys.HOST, FieldKind.Text, isRequired = true),
-                FieldRule(Keys.PROTOCOL, FieldKind.Text, isRequired = true),
-                FieldRule(Keys.PROTOCOL_VERSION, FieldKind.Text),
-                FieldRule(Keys.PATHNAME, FieldKind.Text),
-                FieldRule(Keys.VARIABLES, FieldKind.Mapping),
-                FieldRule(Keys.SECURITY, FieldKind.Sequence),
-            ),
+        fields = buildList {
+            addAll(described)
+            addAll(tagged)
+            add(FieldRule(Keys.HOST, FieldKind.Text, isRequired = true))
+            add(FieldRule(Keys.PROTOCOL, FieldKind.Text, isRequired = true))
+            add(FieldRule(Keys.PROTOCOL_VERSION, FieldKind.Text))
+            add(FieldRule(Keys.PATHNAME, FieldKind.Text))
+            add(FieldRule(Keys.VARIABLES, FieldKind.Mapping))
+            add(FieldRule(Keys.SECURITY, FieldKind.Sequence))
+        },
         retired = mapOf(Keys.URL to "a server names its host and its pathname instead"),
     )
 
@@ -148,14 +147,14 @@ internal object Shapes {
 
     val channel: ObjectShape = ObjectShape(
         subject = "A channel",
-        fields = described +
-            tagged +
-            listOf(
-                FieldRule(Keys.ADDRESS, FieldKind.TextOrNull),
-                FieldRule(Keys.MESSAGES, FieldKind.Mapping),
-                FieldRule(Keys.SERVERS, FieldKind.Sequence),
-                FieldRule(Keys.PARAMETERS, FieldKind.Mapping),
-            ),
+        fields = buildList {
+            addAll(described)
+            addAll(tagged)
+            add(FieldRule(Keys.ADDRESS, FieldKind.TextOrNull))
+            add(FieldRule(Keys.MESSAGES, FieldKind.Mapping))
+            add(FieldRule(Keys.SERVERS, FieldKind.Sequence))
+            add(FieldRule(Keys.PARAMETERS, FieldKind.Mapping))
+        },
         retired = mapOf(Keys.PUBLISH to OPERATIONS_HINT, Keys.SUBSCRIBE to OPERATIONS_HINT),
     )
 

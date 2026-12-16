@@ -73,7 +73,7 @@ internal class SecurityPlanner(private val document: Document, private val repor
             report.error(GenerationCodes.SECURITY_UNSUPPORTED, text, resolved?.location ?: reference?.location)
             return null
         }
-        val (scheme, place) = placed
+        val [scheme, place] = placed
         return SchemeUsePlan(scheme = name, kind = place.first, field = place.second, scopes = scopesOf(scheme))
     }
 

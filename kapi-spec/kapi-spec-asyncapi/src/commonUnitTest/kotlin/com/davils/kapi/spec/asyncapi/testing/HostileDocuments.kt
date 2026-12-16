@@ -41,15 +41,27 @@ internal object HostileDocuments {
     fun deepSchema(depth: Int): String {
         val nested = (0 until depth).map { level -> "  ".repeat(level + 3) + "items:" }
         val end = "  ".repeat(depth + 3) + "type: string"
-        return document(listOf("components:", "  schemas:", "    Deep:") + nested + end)
+        val lines = buildList {
+            add("components:")
+            add("  schemas:")
+            add("    Deep:")
+            addAll(nested)
+            add(end)
+        }
+        return document(lines)
     }
 
     fun unknownFields(count: Int): String = document((1..count).map { index -> "unknown$index: $index" })
 
     fun messageChain(length: Int): String {
-        val links = (1..length).map { index -> "    M$index: {\$ref: '#/components/messages/M${index + 1}'}" }
+        val links = (1..length).map { index -> $$"    M$$index: {$ref: '#/components/messages/M$${index + 1}'}" }
         val end = "    M${length + 1}: {name: end}"
-        return document(messagesHead + links + end)
+        val lines = buildList {
+            addAll(messagesHead)
+            addAll(links)
+            add(end)
+        }
+        return document(lines)
     }
 
     fun manyChannels(count: Int): String {
@@ -57,9 +69,15 @@ internal object HostileDocuments {
             listOf("  c$index:", "    address: 'c$index.{id}'", "    parameters:", "      id: {}")
         }
         val operations = (1..count).flatMap { index ->
-            listOf("  o$index:", "    action: send", "    channel: {\$ref: '#/channels/c$index'}")
+            listOf("  o$index:", "    action: send", $$"    channel: {$ref: '#/channels/c$$index'}")
         }
-        return document(listOf("channels:") + channels + "operations:" + operations)
+        val lines = buildList {
+            add("channels:")
+            addAll(channels)
+            add("operations:")
+            addAll(operations)
+        }
+        return document(lines)
     }
 
     fun collidingKeys(count: Int): List<String> {
@@ -73,7 +91,14 @@ internal object HostileDocuments {
         val channels = keys.map { key -> "  $key: {address: $key}" }
         val messages = keys.map { key -> "    $key: {name: $key}" }
         val extensions = keys.map { key -> "x-$key: $key" }
-        return document(extensions + listOf("channels:") + channels + messagesHead + messages)
+        val lines = buildList {
+            addAll(extensions)
+            add("channels:")
+            addAll(channels)
+            addAll(messagesHead)
+            addAll(messages)
+        }
+        return document(lines)
     }
 
     fun longKey(length: Int): String = document(listOf("? x" + "y".repeat(length), ": 1"))

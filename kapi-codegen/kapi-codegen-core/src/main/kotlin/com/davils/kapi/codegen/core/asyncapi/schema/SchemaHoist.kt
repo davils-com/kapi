@@ -52,17 +52,17 @@ internal class SchemaHoist(private val document: Document, private val report: F
     fun hoist(payloads: List<PayloadSource.Declared>): List<Hoisted> {
         val origin = targets.origin
         val components = document.components?.schemas.orEmpty()
-        components.forEach { (key, referable) ->
+        components.forEach { [key, referable] ->
             val schema = document.resolve(referable)?.takeIf { found -> found.format in modelled }
             val target = Target(origin, JsonPointer.of(COMPONENTS, SCHEMAS, key))
             if (schema != null) claim(target, schema, key)
         }
-        payloads.filter { payload -> payload.schema.format in modelled }.forEach { payload ->
-            keyOf(payload.target, payload.schema)
+        payloads.filter { payload -> payload.schema.format in modelled }.forEach { [target, schema] ->
+            keyOf(target, schema)
         }
         val hoisted = mutableListOf<Hoisted>()
         while (pending.isNotEmpty()) {
-            val (key, schema) = pending.removeFirst()
+            val [key, schema] = pending.removeFirst()
             val translation = SchemaTranslation(report, schema.format, ::reference)
             hoisted += Hoisted(
                 key = key,

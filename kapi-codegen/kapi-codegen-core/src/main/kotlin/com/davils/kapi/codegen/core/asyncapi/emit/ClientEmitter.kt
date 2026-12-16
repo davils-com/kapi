@@ -177,19 +177,24 @@ internal class ClientEmitter(private val emission: Emission, private val correla
     }
 
     private fun connectKdoc(plan: ChannelPlan): String {
-        val parameters = plan.parameters.map { parameter ->
-            "@param ${parameter.member} the parameter ${Kdocs.code(parameter.name)} of the address."
+        val parameters = plan.parameters.map { [name, member] ->
+            "@param $member the parameter ${Kdocs.code(name)} of the address."
         }
-        val fields = plan.handshake.map { field ->
-            val place = "query parameter".takeIf { field.place == HandshakePlace.Query } ?: "header"
-            "@param ${field.member} the $place ${Kdocs.code(field.name)} of the handshake."
+        val fields = plan.handshake.map { [name, member, place] ->
+            val where = "query parameter".takeIf { place == HandshakePlace.Query } ?: "header"
+            "@param $member the $where ${Kdocs.code(name)} of the handshake."
         }
         val head = "Opens the channel, runs [block] with the open session and closes the channel."
         val tail = listOf(
             "@param block what to do with the open channel.",
             "@return the value of the block with how the channel closed, or why it did not open.",
         )
-        val lines = listOf(head) + parameters + fields + tail
+        val lines = buildList {
+            add(head)
+            addAll(parameters)
+            addAll(fields)
+            addAll(tail)
+        }
         return lines.joinToString(separator = "\n")
     }
 
@@ -207,16 +212,20 @@ internal class ClientEmitter(private val emission: Emission, private val correla
     }
 
     private fun pathCode(part: PathPart): CodeBlock = when (part) {
-        is PathPart.Literal -> CodeBlock.of("path(%L)\n", Texts.literal(part.text))
+        is PathPart.Literal -> {
+            CodeBlock.of("path(%L)\n", Texts.literal(part.text))
+        }
 
-        is PathPart.Parameter -> CodeBlock.of(
-            "path(%T(name = %L, style = %T.Simple, isExploded = false), %T.Text(%N))\n",
-            Runtime.parameterFormat,
-            Texts.literal(part.name),
-            Runtime.parameterStyle,
-            Runtime.parameterValue,
-            part.member,
-        )
+        is PathPart.Parameter -> {
+            CodeBlock.of(
+                "path(%T(name = %L, style = %T.Simple, isExploded = false), %T.Text(%N))\n",
+                Runtime.parameterFormat,
+                Texts.literal(part.name),
+                Runtime.parameterStyle,
+                Runtime.parameterValue,
+                part.member,
+            )
+        }
     }
 
     private fun fieldCode(field: HandshakeField): CodeBlock {

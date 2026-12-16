@@ -37,7 +37,7 @@ private const val INCOMPLETE: String = "incomplete"
 
 private const val INLINE: String = "      payload: "
 
-private val everything: String = """
+private const val EVERYTHING: String = """
     |      payload:
     |        type: [object, 'null']
     |        format: record
@@ -65,40 +65,40 @@ private val everything: String = """
     |        deprecated: true
 """.trimMargin()
 
-private val AVRO: String = """
+private const val AVRO: String = """
     |      payload:
     |        schemaFormat: application/vnd.apache.avro;version=1.9.0
     |        schema: int
 """.trimMargin()
 
-private val openApiFormat: String = """
+private const val OPEN_API_FORMAT: String = """
     |      payload:
     |        schemaFormat: application/vnd.oai.openapi;version=3.0.0
     |        schema: {type: string, nullable: true, minimum: 1, exclusiveMinimum: true, discriminator: {propertyName: kind}}
 """.trimMargin()
 
-private fun left(payload: String): String = base.edited(PAYLOAD to payload).edited(
-    "      - ${'$'}ref: '#/channels/chat/messages/said'" to "      - ${'$'}ref: '#/channels/chat/messages/left'",
+private fun left(payload: String): String = BASE.edited(PAYLOAD to payload).edited(
+    $$"      - $ref: '#/channels/chat/messages/said'" to $$"      - $ref: '#/channels/chat/messages/left'",
 )
 
-private fun nested(depth: Int, leaf: String): String = "{type: array, items: ".repeat(depth) + leaf + "}".repeat(depth)
+private fun nested(leaf: String): String = "{type: array, items: ".repeat(DEPTH) + leaf + "}".repeat(DEPTH)
 
-private fun enumOf(count: Int, skip: Int): String =
-    (skip until count).joinToString(prefix = "{type: string, enum: [", postfix = "]}") { index -> "v$index" }
+private fun enumOf(skip: Int): String =
+    (skip until VALUES).joinToString(prefix = "{type: string, enum: [", postfix = "]}") { index -> "v$index" }
 
 class SchemaRulesTest : FunSpec({
     context("the payload of a message") {
         test("is compared keyword by keyword") {
-            val rules = (left(everything) to left(PAYLOAD)).rules()
+            val rules = (left(EVERYTHING) to left(PAYLOAD)).rules()
 
             rules shouldContainAll listOf("type-changed", "format", "pattern", "enum", "const", "min-length", "maximum")
             rules shouldContainAll listOf("multiple-of", "unique-items", "max-properties", "property-removed")
             rules shouldContainAll listOf("additional-properties", "items", "all-of", "discriminator")
-            (left(everything) to left(everything)).rules().shouldBeEmpty()
+            (left(EVERYTHING) to left(EVERYTHING)).rules().shouldBeEmpty()
         }
 
         test("in the format of OpenAPI tells null and the bounds of OpenAPI 3.0") {
-            val openApi = left(openApiFormat)
+            val openApi = left(OPEN_API_FORMAT)
             val notNull = openApi.edited("nullable: true" to "nullable: false")
             val inclusive = openApi.edited("exclusiveMinimum: true" to "exclusiveMinimum: false")
 
@@ -115,10 +115,10 @@ class SchemaRulesTest : FunSpec({
         }
 
         test("follows references inside schemas and reports those that lead nowhere") {
-            val referenced = left("      payload: {${'$'}ref: '#/components/schemas/Text'}") +
+            val referenced = left($$"      payload: {$ref: '#/components/schemas/Text'}") +
                 "\n  schemas:\n    Text: {type: string, maxLength: 9}"
             val shorter = referenced.edited("maxLength: 9" to "maxLength: 5")
-            val nowhere = left("      payload: {properties: {a: {${'$'}ref: '#/components/schemas/Missing'}}}")
+            val nowhere = left($$"      payload: {properties: {a: {$ref: '#/components/schemas/Missing'}}}")
 
             (referenced to shorter).rules() shouldBe listOf("max-length")
             (nowhere to nowhere).rules() shouldBe listOf(INCOMPLETE)
@@ -136,24 +136,24 @@ class SchemaRulesTest : FunSpec({
 
     context("a hostile pair of payloads") {
         test("of deep schemas is compared within the depth of the limits") {
-            val before = left(INLINE + nested(DEPTH, "{type: string}"))
-            val after = left(INLINE + nested(DEPTH, "{type: integer}"))
+            val before = left(INLINE + nested("{type: string}"))
+            val after = left(INLINE + nested("{type: integer}"))
 
             (before to after).rules() shouldBe listOf("type-changed")
             (before to after).rules { limits { maximumDepth = SHALLOW } } shouldBe listOf(INCOMPLETE)
         }
 
         test("of cyclic schemas ends") {
-            val cyclic = left("      payload: {${'$'}ref: '#/components/schemas/Node'}") +
-                "\n  schemas:\n    Node: {type: object, properties: {next: {${'$'}ref: '#/components/schemas/Node'}}}"
+            val cyclic = left($$"      payload: {$ref: '#/components/schemas/Node'}") +
+                $$"\n  schemas:\n    Node: {type: object, properties: {next: {$ref: '#/components/schemas/Node'}}}"
             val changed = cyclic.edited("type: object" to "type: [object, 'null']")
 
             (cyclic to changed).rules() shouldBe listOf("nullable-added")
         }
 
         test("of huge enums is compared within the steps of the limits") {
-            val before = left(INLINE + enumOf(count = VALUES, skip = 0))
-            val after = left(INLINE + enumOf(count = VALUES, skip = 1))
+            val before = left(INLINE + enumOf(skip = 0))
+            val after = left(INLINE + enumOf(skip = 1))
 
             (before to after).rules() shouldBe listOf("enum-value-removed")
             (before to after).rules { limits { maximumNodes = VALUES.toLong() } } shouldBe listOf(INCOMPLETE)

@@ -106,14 +106,18 @@ public class Preconditions(
 
     private fun isMatched(condition: EntityTagCondition, state: RepresentationState, isStrong: Boolean): Boolean =
         when (condition) {
-            EntityTagCondition.Any -> state.isPresent
+            EntityTagCondition.Any -> {
+                state.isPresent
+            }
 
-            is EntityTagCondition.Tags -> condition.entityTags.any { tag ->
-                isTagMatched(
-                    tag,
-                    state.entityTag,
-                    isStrong,
-                )
+            is EntityTagCondition.Tags -> {
+                condition.entityTags.any { tag ->
+                    isTagMatched(
+                        tag,
+                        state.entityTag,
+                        isStrong,
+                    )
+                }
             }
         }
 

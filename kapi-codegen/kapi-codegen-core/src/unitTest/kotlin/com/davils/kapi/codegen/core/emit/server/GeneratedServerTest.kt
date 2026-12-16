@@ -104,23 +104,31 @@ private val served: List<String> = listOf(
     "watched 1:Rexy:null, 2:Rexy:null, ended",
 )
 
-private val reading: List<String> = List(4) { FORBIDDEN } +
-    listOf(EMPTY, EMPTY, BAD_LIMIT, MISSING, MISSING, MISSING, MISSING) +
-    List(4) { RENAME_FORBIDDEN } +
-    listOf(FORBIDDEN, MISSING, MISSING, FORBIDDEN, FORBIDDEN, NOTHING_FOUND, NOTHING_FOUND, NOTHING_FOUND) +
-    List(2) { FORBIDDEN } +
-    List(2) { RENAME_FORBIDDEN } +
-    WATCHED_NOTHING
+private val reading: List<String> = buildList {
+    addAll(List(4) { FORBIDDEN })
+    addAll(listOf(EMPTY, EMPTY, BAD_LIMIT, MISSING, MISSING, MISSING, MISSING))
+    addAll(List(4) { RENAME_FORBIDDEN })
+    addAll(listOf(FORBIDDEN, MISSING, MISSING, FORBIDDEN, FORBIDDEN, NOTHING_FOUND, NOTHING_FOUND, NOTHING_FOUND))
+    addAll(List(2) { FORBIDDEN })
+    addAll(List(2) { RENAME_FORBIDDEN })
+    add(WATCHED_NOTHING)
+}
 
-private val unknown: List<String> = List(4) { UNAUTHENTICATED } +
-    listOf(DENIED, DENIED, DENIED, MISSING, MISSING, MISSING, MISSING) +
-    List(4) { RENAME_DENIED } +
-    List(10) { UNAUTHENTICATED } +
-    List(2) { RENAME_DENIED } +
-    WATCHED_NOTHING
+private val unknown: List<String> = buildList {
+    addAll(List(4) { UNAUTHENTICATED })
+    addAll(listOf(DENIED, DENIED, DENIED, MISSING, MISSING, MISSING, MISSING))
+    addAll(List(4) { RENAME_DENIED })
+    addAll(List(10) { UNAUTHENTICATED })
+    addAll(List(2) { RENAME_DENIED })
+    add(WATCHED_NOTHING)
+}
 
-private val anonymous: List<String> =
-    List(7) { NO_CREDENTIALS } + List(4) { MISSING } + List(16) { NO_CREDENTIALS } + WATCHED_NOTHING
+private val anonymous: List<String> = buildList {
+    addAll(List(7) { NO_CREDENTIALS })
+    addAll(List(4) { MISSING })
+    addAll(List(16) { NO_CREDENTIALS })
+    add(WATCHED_NOTHING)
+}
 
 private fun authorizer(asked: MutableList<String>): Authorizer = Authorizer { attempt ->
     asked += attempt.scheme + " " + attempt.scopes.sorted()

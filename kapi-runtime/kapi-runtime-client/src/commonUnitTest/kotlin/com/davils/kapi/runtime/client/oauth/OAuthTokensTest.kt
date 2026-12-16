@@ -188,7 +188,7 @@ class OAuthTokensTest : FunSpec({
     }
 
     context("a server that hands out no token") {
-        refusals.forEach { (what, content) ->
+        refusals.forEach { [what, content] ->
             test("leaves the source without one when it answers with $what") {
                 answering { json(content) }.withTokens { source -> source.token() } shouldBe null
             }

@@ -63,7 +63,13 @@ internal class SwaggerUpgrade(private val findings: Findings) {
             Keys.PATHS to root[Keys.PATHS]?.let { paths -> pathsOf(paths, PathUpgrade(context)) },
             Keys.COMPONENTS to ComponentUpgrade(context).upgraded(root),
         )
-        return Trees.mappingAt(root, version + Trees.only(root, infoKeys) + body + Trees.without(root, consumed))
+        val entries = buildList {
+            addAll(version)
+            addAll(Trees.only(root, infoKeys))
+            addAll(body)
+            addAll(Trees.without(root, consumed))
+        }
+        return Trees.mappingAt(root, entries)
     }
 
     private fun pathsOf(paths: YamlNode, upgrade: PathUpgrade): YamlNode = Trees.mapped(paths) { path, item ->

@@ -67,8 +67,8 @@ internal class PatternParser(source: String, private val maximumNesting: Int) {
     }
 
     private fun anchor(): PatternNode? {
-        val anchor = ANCHORS.firstOrNull { (token, _) -> cursor.accept(token) }
-        return anchor?.let { (_, kind) -> PatternNode.Anchor(kind) }
+        val anchor = ANCHORS.firstOrNull { [token, _] -> cursor.accept(token) }
+        return anchor?.let { [_, kind] -> PatternNode.Anchor(kind) }
     }
 
     private fun lookaround(): PatternNode? {
@@ -83,15 +83,14 @@ internal class PatternParser(source: String, private val maximumNesting: Int) {
     }
 
     private fun quantified(atom: PatternNode): PatternNode {
-        val bounds = quantifier() ?: return atom
+        val [minimum, maximum] = quantifier() ?: return atom
         cursor.accept("?")
         if (cursor.isAtQuantifier) cursor.fail(cursor.index, "a quantifier cannot be repeated")
-        val (minimum, maximum) = bounds
         return PatternNode.Repetition(atom, minimum, maximum)
     }
 
     private fun quantifier(): Pair<Int, Int?>? {
-        val simple = SIMPLE_QUANTIFIERS.firstOrNull { (token, _) -> cursor.accept(token) }
+        val simple = SIMPLE_QUANTIFIERS.firstOrNull { [token, _] -> cursor.accept(token) }
         return simple?.second ?: braced()
     }
 
@@ -145,9 +144,9 @@ internal class PatternParser(source: String, private val maximumNesting: Int) {
 
     private fun declare(start: Int) {
         val name = readGroupName(cursor.source, cursor.index)
-        val declared = name ?: cursor.fail(cursor.index, "a group name is no valid identifier")
-        if (!names.declare(declared.value)) cursor.fail(start, "a group name is declared twice in one alternative")
-        cursor.index = declared.end
+        val [value, end] = name ?: cursor.fail(cursor.index, "a group name is no valid identifier")
+        if (!names.declare(value)) cursor.fail(start, "a group name is declared twice in one alternative")
+        cursor.index = end
     }
 
     private fun modifiers(start: Int) {

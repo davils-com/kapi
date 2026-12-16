@@ -29,33 +29,33 @@ import io.kotest.matchers.shouldBe
 
 private const val TRAITS: Int = 3
 
-private val document: String =
-    """
+private const val DOCUMENT: String =
+    $$"""
         |channels:
         |  chat:
         |    address: chat
         |    messages:
         |      said:
-        |        ${'$'}ref: '#/components/messages/Said'
+        |        $ref: '#/components/messages/Said'
         |operations:
         |  send:
         |    action: send
         |    channel:
-        |      ${'$'}ref: '#/channels/chat'
+        |      $ref: '#/channels/chat'
         |    title: Send
         |    x-level: operation
         |    traits:
-        |      - ${'$'}ref: '#/components/operationTraits/first'
+        |      - $ref: '#/components/operationTraits/first'
         |      - summary: From the second trait
         |        tags:
         |          - name: second
         |        x-level: second
         |        x-second: true
-        |      - ${'$'}ref: '#/components/operationTraits/missing'
+        |      - $ref: '#/components/operationTraits/missing'
         |  listen:
         |    action: receive
         |    channel:
-        |      ${'$'}ref: '#/channels/chat'
+        |      $ref: '#/channels/chat'
         |    title: Listen
         |components:
         |  operationTraits:
@@ -74,7 +74,7 @@ private val document: String =
         |          name: trait
         |          examples:
         |            - payload: hello
-        |        - ${'$'}ref: '#/components/messageTraits/later'
+        |        - $ref: '#/components/messageTraits/later'
         |  messageTraits:
         |    later:
         |      contentType: application/json
@@ -99,7 +99,7 @@ private val amplifying: String = buildList {
     repeat(MESSAGES) { index ->
         add("    m$index:")
         add("      traits:")
-        repeat(USES) { add("        - ${'$'}ref: '#/components/messageTraits/big'") }
+        repeat(USES) { add($$"        - $ref: '#/components/messageTraits/big'") }
     }
 }.joinToString("\n")
 
@@ -115,7 +115,7 @@ class TraitsTest : FunSpec({
 
     context("the traits of an operation") {
         test("are merged in their order, and what the operation declares wins") {
-            val reading = readingOf(document)
+            val reading = readingOf(DOCUMENT)
             val read = reading.readable()
             val operation = read.resolve(read.operations.getValue("send")).shouldNotBeNull()
             val effective = read.effective(operation)
@@ -135,7 +135,7 @@ class TraitsTest : FunSpec({
         }
 
         test("leave an operation without traits as it is") {
-            val read = readingOf(document).readable()
+            val read = readingOf(DOCUMENT).readable()
             val listen = read.resolve(read.operations.getValue("listen")).shouldNotBeNull()
 
             read.effective(listen) shouldBe listen
@@ -144,7 +144,7 @@ class TraitsTest : FunSpec({
 
     context("the traits of a message") {
         test("are merged in their order, a later trait over an earlier one") {
-            val read = readingOf(document).readable()
+            val read = readingOf(DOCUMENT).readable()
             val said = read.parts().messages.getValue("Said")
             val message = read.resolve(said).shouldNotBeNull()
             val effective = read.effective(message)

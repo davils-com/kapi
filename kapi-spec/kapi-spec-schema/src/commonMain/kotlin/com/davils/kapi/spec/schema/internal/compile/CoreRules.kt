@@ -27,25 +27,25 @@ import kotlinx.serialization.json.JsonPrimitive
 
 internal object CoreRules {
     fun ref(context: KeywordContext, element: JsonElement): Keyword? {
-        val reference = context.reference("\$ref", element) ?: return null
-        return RefKeyword("\$ref", reference.node)
+        val reference = context.reference($$"$ref", element) ?: return null
+        return RefKeyword($$"$ref", reference.node)
     }
 
     fun dynamicRef(context: KeywordContext, element: JsonElement): Keyword? {
-        val reference = context.reference("\$dynamicRef", element) ?: return null
-        val fragment = Uris.fragmentOf(reference.absolute)
-        val declared = membersOf(context, reference.target)?.get("\$dynamicAnchor")
+        val [node, absolute, target] = context.reference($$"$dynamicRef", element) ?: return null
+        val fragment = Uris.fragmentOf(absolute)
+        val declared = membersOf(context, target)?.get($$"$dynamicAnchor")
         val isDynamic = fragment.isNotEmpty() && (declared as? JsonPrimitive)?.content == fragment
-        val dynamic = DynamicRefKeyword(reference.node, fragment).takeIf { isDynamic }
-        return dynamic ?: RefKeyword("\$dynamicRef", reference.node)
+        val dynamic = DynamicRefKeyword(node, fragment).takeIf { isDynamic }
+        return dynamic ?: RefKeyword($$"$dynamicRef", node)
     }
 
     fun recursiveRef(context: KeywordContext, element: JsonElement): Keyword? {
-        val reference = context.reference("\$recursiveRef", element) ?: return null
-        val declared = membersOf(context, reference.target)?.get("\$recursiveAnchor")
+        val [node, _, target] = context.reference($$"$recursiveRef", element) ?: return null
+        val declared = membersOf(context, target)?.get($$"$recursiveAnchor")
         val isRecursive = (declared as? JsonPrimitive)?.content == "true"
-        val recursive = RecursiveRefKeyword(reference.node).takeIf { isRecursive }
-        return recursive ?: RefKeyword("\$recursiveRef", reference.node)
+        val recursive = RecursiveRefKeyword(node).takeIf { isRecursive }
+        return recursive ?: RefKeyword($$"$recursiveRef", node)
     }
 
     private fun membersOf(context: KeywordContext, target: Target): JsonObject? =

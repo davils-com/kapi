@@ -75,7 +75,7 @@ internal object IdnaRules {
     }
 
     private fun ruleFor(point: Int): ((IntArray, Int) -> Boolean)? {
-        val single: ((IntArray, Int) -> Boolean)? = mapOf<Int, (IntArray, Int) -> Boolean>(
+        val rules: Map<Int, (IntArray, Int) -> Boolean> = mapOf(
             ZERO_WIDTH_NON_JOINER to ::isNonJoinerAllowed,
             ZERO_WIDTH_JOINER to ::isAfterVirama,
             MIDDLE_DOT to ::isBetweenLetterL,
@@ -83,7 +83,8 @@ internal object IdnaRules {
             HEBREW_GERESH to ::isAfterHebrew,
             HEBREW_GERSHAYIM to ::isAfterHebrew,
             KATAKANA_MIDDLE_DOT to { points, _ -> hasKanaOrHan(points) },
-        )[point]
+        )
+        val single = rules[point]
         val digits = { points: IntArray, _: Int -> hasNoExtendedDigits(points) }.takeIf { point in arabicIndicDigits }
         val extended = { points: IntArray, _: Int -> hasNoArabicIndicDigits(points) }.takeIf { point in extendedDigits }
         return single ?: digits ?: extended

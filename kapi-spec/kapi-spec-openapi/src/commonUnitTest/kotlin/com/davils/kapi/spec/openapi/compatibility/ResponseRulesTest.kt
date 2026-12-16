@@ -42,11 +42,11 @@ private fun responses(text: String): String = """
     |        name: {type: string}
 """.trimMargin()
 
-private fun status(code: String, media: String = "application/json", schema: String = "Pet"): String = """
-    |        '$code':
+private fun status(code: String, media: String = "application/json", schema: String = "Pet"): String = $$"""
+    |        '$$code':
     |          description: OK
     |          content:
-    |            $media: {schema: {${'$'}ref: '#/components/schemas/$schema'}}
+    |            $$media: {schema: {$ref: '#/components/schemas/$$schema'}}
 """.trimMargin()
 
 private val withHeader: String = status("200") + """

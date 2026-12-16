@@ -57,7 +57,7 @@ internal object ExtensionValues {
 
     fun isTimeout(value: Value): Boolean {
         val entries = entriesOf(value, timeoutKeys)
-        val isMapped = entries != null && entries.isNotEmpty() && entries.values.all(::isDuration)
+        val isMapped = !entries.isNullOrEmpty() && entries.values.all(::isDuration)
         return isMapped || isDuration(value)
     }
 

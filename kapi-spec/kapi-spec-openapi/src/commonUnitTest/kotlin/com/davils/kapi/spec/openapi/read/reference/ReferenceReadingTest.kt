@@ -62,17 +62,17 @@ private const val IS_END: String = "      description: The end"
 
 private const val THE_END: String = "The end"
 
-private const val TO_GONE: String = "      \$ref: '#/components/responses/Gone'"
+private const val TO_GONE: String = $$"      $ref: '#/components/responses/Gone'"
 
-private const val TO_FIRST: String = "      \$ref: '#/components/responses/First'"
+private const val TO_FIRST: String = $$"      $ref: '#/components/responses/First'"
 
-private const val TO_SECOND: String = "      \$ref: '#/components/responses/Second'"
+private const val TO_SECOND: String = $$"      $ref: '#/components/responses/Second'"
 
-private const val TO_THIRD: String = "      \$ref: '#/components/responses/Third'"
+private const val TO_THIRD: String = $$"      $ref: '#/components/responses/Third'"
 
-private const val TO_PET: String = "      \$ref: '#/components/schemas/Pet'"
+private const val TO_PET: String = $$"      $ref: '#/components/schemas/Pet'"
 
-private const val TO_MODELS: String = "      \$ref: 'models.yaml#/Pet'"
+private const val TO_MODELS: String = $$"      $ref: 'models.yaml#/Pet'"
 
 private const val IS_OBJECT: String = "      type: object"
 
@@ -91,7 +91,7 @@ private val modelsText: String = yamlOf(
     "  type: object",
     "  properties:",
     "    owner:",
-    "      \$ref: '#/Owner'",
+    $$"      $ref: '#/Owner'",
     "Owner:",
     "  type: string",
 )
@@ -104,7 +104,13 @@ private fun Reading.response(name: String): Referable<Response> {
 class ReferenceReadingTest : FunSpec({
     context("a reference into another document") {
         test("loads that document and resolves what it points at, and what that refers to in turn") {
-            val reading = readingWith(mapOf(models to modelsText), head31 + schemas + listOf(PET, TO_MODELS))
+            val lines = buildList {
+                addAll(head31)
+                addAll(schemas)
+                add(PET)
+                add(TO_MODELS)
+            }
+            val reading = readingWith(mapOf(models to modelsText), lines)
             val document = reading.document()
             val reference = document.schema("Pet").reference.shouldNotBeNull()
             val target = document.resolve(reference).shouldBeInstanceOf<SchemaDefinition>()
@@ -117,43 +123,54 @@ class ReferenceReadingTest : FunSpec({
         }
 
         test("is an error at the reference when that document does not exist") {
-            val reading = readingWith(emptyMap(), head31 + schemas + listOf(PET, TO_MODELS))
+            val lines = buildList {
+                addAll(head31)
+                addAll(schemas)
+                add(PET)
+                add(TO_MODELS)
+            }
+            val reading = readingWith(emptyMap(), lines)
             val finding = reading.diagnostics.single()
             val location = finding.location.shouldNotBeNull()
 
             reading.codes() shouldBe listOf(DiagnosticCodes.LOAD_MISSING)
-            location.pointer.toString() shouldBe "/components/schemas/Pet/\$ref"
+            location.pointer.toString() shouldBe $$"/components/schemas/Pet/$ref"
         }
     }
 
     context("a reference that leads nowhere") {
         test("is an error when nothing is at the pointer") {
-            val reading = reading31(schemas + listOf(PET, "      \$ref: '#/components/schemas/Missing'"))
+            val reading = reading31(schemas + listOf(PET, $$"      $ref: '#/components/schemas/Missing'"))
 
             reading.codes() shouldBe listOf(DiagnosticCodes.REFERENCE_UNRESOLVED)
             reading.diagnostics.single().message shouldContain "points at nothing"
         }
 
         test("is an error when it is no string") {
-            val reading = reading31(responses + listOf(GONE, "      \$ref: 1"))
+            val reading = reading31(responses + listOf(GONE, $$"      $ref: 1"))
 
             reading.codes() shouldBe listOf(DiagnosticCodes.REFERENCE_SYNTAX)
         }
 
         test("is an error when it is no uri") {
-            val reading = reading31(responses + listOf(GONE, "      \$ref: 'a b#/x'"))
+            val reading = reading31(responses + listOf(GONE, $$"      $ref: 'a b#/x'"))
 
             reading.codes() shouldBe listOf(DiagnosticCodes.REFERENCE_SYNTAX)
         }
 
         test("is an error when its fragment is no JSON pointer") {
-            val reading = reading31(responses + listOf(GONE, "      \$ref: '#gone'"))
+            val reading = reading31(responses + listOf(GONE, $$"      $ref: '#gone'"))
 
             reading.codes() shouldBe listOf(DiagnosticCodes.REFERENCE_POINTER)
         }
 
         test("is an error when it is relative and the document has no place of its own") {
-            val lines = head31 + responses + listOf(GONE, "      \$ref: 'models.yaml#/Gone'")
+            val lines = buildList {
+                addAll(head31)
+                addAll(responses)
+                add(GONE)
+                add($$"      $ref: 'models.yaml#/Gone'")
+            }
             val reader = OpenApi.reader()
             val source = Source.Text(yamlOf(lines), DocumentUri("urn:petstore"))
 
@@ -165,7 +182,7 @@ class ReferenceReadingTest : FunSpec({
                 COMPONENTS,
                 "  securitySchemes:",
                 "    key:",
-                "      \$ref: '#/components/securitySchemes/broken'",
+                $$"      $ref: '#/components/securitySchemes/broken'",
                 "    broken:",
                 "      type: magic",
             )
@@ -177,7 +194,13 @@ class ReferenceReadingTest : FunSpec({
     context("a target that is used as two kinds") {
         test("is an error at the second use") {
             val shared = listOf("  responses:", GONE, IS_GONE, SAME, TO_GONE)
-            val reading = reading31(schemas + listOf(PET, TO_GONE) + shared)
+            val lines = buildList {
+                addAll(schemas)
+                add(PET)
+                add(TO_GONE)
+                addAll(shared)
+            }
+            val reading = reading31(lines)
 
             reading.codes() shouldBe listOf(DiagnosticCodes.REFERENCE_KIND)
             reading.diagnostics.single().message shouldContain "a schema elsewhere and as a response here"
@@ -210,7 +233,12 @@ class ReferenceReadingTest : FunSpec({
         test("is ignored with a warning in OpenAPI 3.0") {
             val shared = listOf(GONE, IS_GONE, SAME, TO_GONE, "      description: Ignored")
             val nested = listOf("  schemas:", PET, IS_OBJECT, SAME, TO_PET, "      title: Ignored")
-            val reading = reading30(responses + shared + nested)
+            val lines = buildList {
+                addAll(responses)
+                addAll(shared)
+                addAll(nested)
+            }
+            val reading = reading30(lines)
             val sibling = DiagnosticCodes.REFERENCE_SIBLING
 
             reading.codes() shouldBe listOf(sibling, sibling)
@@ -219,7 +247,15 @@ class ReferenceReadingTest : FunSpec({
 
         test("overrides the summary and the description in OpenAPI 3.1, and is ignored otherwise") {
             val overrides = listOf("      summary: Short", "      description: Long", "      headers: {}")
-            val reading = reading31(responses + listOf(GONE, IS_GONE, SAME, TO_GONE) + overrides)
+            val lines = buildList {
+                addAll(responses)
+                add(GONE)
+                add(IS_GONE)
+                add(SAME)
+                add(TO_GONE)
+                addAll(overrides)
+            }
+            val reading = reading31(lines)
             val same = reading.response("Same").shouldBeInstanceOf<Referable.Referenced>()
 
             reading.codes() shouldBe listOf(DiagnosticCodes.REFERENCE_SIBLING)

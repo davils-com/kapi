@@ -55,7 +55,7 @@ class CompilerTest : FunSpec({
     }
 
     test("a reference resolves to a registered document") {
-        val compiled = schemaOf("""{"${'$'}ref": "https://example.com/schemas/name.json"}""") {
+        val compiled = schemaOf($$"""{"$ref": "https://example.com/schemas/name.json"}""") {
             schema(REMOTE, json("""{"type": "string"}"""))
         }
         compiled.accepts("\"pet\"") shouldBe true
@@ -66,12 +66,12 @@ class CompilerTest : FunSpec({
         val asked = ArrayList<String>()
         val compiled =
             schemaOf(
-                """{"anyOf": [{"${'$'}ref": "https://example.com/a.json"}, """ +
-                    """{"${'$'}ref": "https://example.com/a.json#/${'$'}defs/b"}]}""",
+                $$"""{"anyOf": [{"$ref": "https://example.com/a.json"}, """ +
+                    $$"""{"$ref": "https://example.com/a.json#/$defs/b"}]}""",
             ) {
                 loader = SchemaLoader { uri ->
                     asked += uri.value
-                    json("""{"type": "integer", "${'$'}defs": {"b": {"type": "string"}}}""")
+                    json($$"""{"type": "integer", "$defs": {"b": {"type": "string"}}}""")
                 }
             }
         compiled.accepts("1") shouldBe true
@@ -81,20 +81,20 @@ class CompilerTest : FunSpec({
     }
 
     test("an unknown remote reference is a located compile error") {
-        val diagnostics = diagnosticsOf("""{"properties": {"a": {"${'$'}ref": "https://example.com/missing.json"}}}""")
+        val diagnostics = diagnosticsOf($$"""{"properties": {"a": {"$ref": "https://example.com/missing.json"}}}""")
         diagnostics.map { it.code } shouldContain DiagnosticCodes.REFERENCE_UNRESOLVED
-        diagnostics.first().pointerText() shouldBe "/properties/a/\$ref"
+        diagnostics.first().pointerText() shouldBe $$"/properties/a/$ref"
     }
 
     test("a loader that returns nothing leaves the reference unresolved") {
-        val diagnostics = diagnosticsOf("""{"${'$'}ref": "https://example.com/missing.json"}""") {
+        val diagnostics = diagnosticsOf($$"""{"$ref": "https://example.com/missing.json"}""") {
             loader = SchemaLoader { null }
         }
         diagnostics.map { it.code } shouldBe listOf(DiagnosticCodes.REFERENCE_UNRESOLVED)
     }
 
     test("a failing loader is contained and reported") {
-        val diagnostics = diagnosticsOf("""{"${'$'}ref": "https://example.com/broken.json"}""") {
+        val diagnostics = diagnosticsOf($$"""{"$ref": "https://example.com/broken.json"}""") {
             loader = SchemaLoader { throw IllegalStateException("broken") }
         }
         diagnostics.map { it.code } shouldContain DiagnosticCodes.LOADER_FAILED
@@ -114,7 +114,7 @@ class CompilerTest : FunSpec({
             """"multipleOf": "1"""", """"maximum": "1"""", """"minimum": null""", """"exclusiveMaximum": true""",
             """"maxItems": 1.5""", """"minContains": -1""", """"pattern": 1""", """"uniqueItems": 1""",
             """"format": 1""", """"items": [{}]""", """"prefixItems": []""", """"type": ["string", "text"]""",
-            """"${'$'}ref": 1""", """"not": 1""",
+            $$""""$ref": 1""", """"not": 1""",
         )
         keywords.forEach { keyword -> diagnosticsOf("{$keyword}").isEmpty() shouldBe false }
     }
@@ -124,20 +124,20 @@ class CompilerTest : FunSpec({
     }
 
     test("identifiers and anchors are checked") {
-        codesOf("""{"${'$'}anchor": "1a"}""") shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
-        codesOf("""{"${'$'}id": "https://example.com/a#frag"}""") shouldContain
+        codesOf($$"""{"$anchor": "1a"}""") shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
+        codesOf($$"""{"$id": "https://example.com/a#frag"}""") shouldContain
             DiagnosticCodes.ID_INVALID
-        val duplicate = """{"${'$'}defs": {"a": {"${'$'}id": "https://example.com/x"}, """ +
-            """"b": {"${'$'}id": "https://example.com/x"}}}"""
+        val duplicate = $$"""{"$defs": {"a": {"$id": "https://example.com/x"}, """ +
+            $$""""b": {"$id": "https://example.com/x"}}}"""
         codesOf(duplicate) shouldContain DiagnosticCodes.ID_DUPLICATE
-        val anchors = """{"${'$'}defs": {"a": {"${'$'}anchor": "x"}, "b": {"${'$'}anchor": "x"}}}"""
+        val anchors = $$"""{"$defs": {"a": {"$anchor": "x"}, "b": {"$anchor": "x"}}}"""
         codesOf(anchors) shouldContain DiagnosticCodes.ID_DUPLICATE
     }
 
     test("an unknown meta-schema is reported") {
-        val diagnostics = diagnosticsOf("""{"${'$'}schema": "https://example.com/meta"}""")
+        val diagnostics = diagnosticsOf($$"""{"$schema": "https://example.com/meta"}""")
         diagnostics.map { it.code } shouldBe listOf(DiagnosticCodes.DIALECT_UNKNOWN)
-        diagnostics.first().pointerText() shouldBe "/\$schema"
+        diagnostics.first().pointerText() shouldBe $$"/$schema"
     }
 
     test("a schema compiles from YAML") {
@@ -156,7 +156,7 @@ class CompilerTest : FunSpec({
     }
 
     test("the base URI is the id or the URI the schema was compiled with") {
-        schemaOf("""{"${'$'}id": "https://example.com/root.json"}""").uri shouldBe "https://example.com/root.json"
+        schemaOf($$"""{"$id": "https://example.com/root.json"}""").uri shouldBe "https://example.com/root.json"
         val compiled = JsonSchema.compiler().compile(json("{}"), DocumentUri("https://example.com/given.json"))
         compiled.shouldBeInstanceOf<Compilation.Compiled>().schema.uri shouldBe "https://example.com/given.json"
         schemaOf("{}").uri shouldBe "memory:/document"
@@ -165,7 +165,7 @@ class CompilerTest : FunSpec({
     test("a relative reference resolves against the URI the schema was compiled with") {
         val compiler = JsonSchema.compiler { schema(REMOTE, json("""{"type": "string"}""")) }
         val root = DocumentUri("https://example.com/schemas/root.json")
-        val compiled = compiler.compile(json("""{"${'$'}ref": "name.json"}"""), root)
+        val compiled = compiler.compile(json($$"""{"$ref": "name.json"}"""), root)
         compiled.shouldBeInstanceOf<Compilation.Compiled>().schema.accepts("\"x\"") shouldBe true
     }
 })

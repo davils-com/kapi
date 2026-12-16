@@ -56,14 +56,14 @@ public class EndpointRequest(
      * @return the value, or `null` if the form has no such field.
      * @since 1.0.0
      */
-    public fun field(name: String): String? = fields.firstOrNull { (found, _) -> found == name }?.second
+    public fun field(name: String): String? = fields.firstOrNull { [found, _] -> found == name }?.second
 
     override fun equals(other: Any?): Boolean = other is EndpointRequest && identity == other.identity
 
     override fun hashCode(): Int = identity.hashCode()
 
     override fun toString(): String {
-        val names = fields.map { (name, _) -> SafeText.text(name) }
+        val names = fields.map { [name, _] -> SafeText.text(name) }
         return "EndpointRequest($endpoint, grant=${grantType?.let(SafeText::quoted) ?: "none"}, fields=$names)"
     }
 }

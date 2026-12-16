@@ -63,8 +63,8 @@ internal class UnionEmitter(private val types: TypeNames, private val visibility
     private fun members(plan: ModelPlan.UnionPlan, self: ClassName): PropertySpec {
         val serializer = Kotlin.serializer.parameterizedBy(WildcardTypeName.producerOf(self))
         val entries = CodeBlock.builder()
-        plan.members.forEach { member ->
-            entries.add("%S to %T.serializer(),\n", member.value, types.model(member.type))
+        plan.members.forEach { [value, type] ->
+            entries.add("%S to %T.serializer(),\n", value, types.model(type))
         }
         val property = PropertySpec.builder(MEMBERS, MAP.parameterizedBy(STRING, serializer), KModifier.PRIVATE)
         property.initializer("mapOf(\n⇤%L⇤)⇥⇥", entries.build())

@@ -76,7 +76,7 @@ class HeaderPlannerTest : FunSpec({
             clientOf(lines, LIST_PETS_RESULT) shouldContain "public val eTag: String,"
         }
 
-        readers.forEach { (schema, reader) ->
+        readers.forEach { [schema, reader] ->
             test("is read as what its schema says: $schema") {
                 val kotlin = clientOf(ok("$COUNT: {required: true, schema: $schema}"))
 
@@ -84,7 +84,7 @@ class HeaderPlannerTest : FunSpec({
             }
         }
 
-        kinds.forEach { (schema, kind) ->
+        kinds.forEach { [schema, kind] ->
             test("makes the answer malformed when it is missing or not $kind") {
                 val kotlin = clientOf(ok("$COUNT: {required: true, schema: $schema}"))
 
@@ -143,7 +143,7 @@ class HeaderPlannerTest : FunSpec({
         }
 
         test("are taken from the headers the components declare") {
-            val lines = ok("ETag: {\$ref: '#/components/headers/Revision'}") +
+            val lines = ok($$"ETag: {$ref: '#/components/headers/Revision'}") +
                 listOf("components:", "  headers:", "    Revision: {required: true, $TEXT}")
 
             clientOf(lines, LIST_PETS_RESULT) shouldContain "public val eTag: String,"
@@ -165,7 +165,7 @@ class HeaderPlannerTest : FunSpec({
     }
 
     context("a header that is no text, number or flag") {
-        untyped.forEach { (what, header) ->
+        untyped.forEach { [what, header] ->
             test("stays among the headers of the answer when it is $what") {
                 val lines = ok(header)
 

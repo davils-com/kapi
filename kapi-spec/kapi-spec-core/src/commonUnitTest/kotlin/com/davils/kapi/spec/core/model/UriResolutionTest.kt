@@ -122,7 +122,7 @@ class UriResolutionTest : FunSpec({
 
         test("is refused with a fragment, as no URI reference, or relative to an opaque address") {
             UriResolution.selfOf(base, "https://example.com/b.yaml#top") shouldBe null
-            UriResolution.selfOf(base, "http://[broken") shouldBe null
+            UriResolution.selfOf(base, "https://[broken") shouldBe null
             UriResolution.selfOf(opaque, SELF) shouldBe null
         }
     }

@@ -48,7 +48,7 @@ public object FormUrlEncoding {
      * @since 1.0.0
      */
     public fun encode(fields: List<Pair<String, String>>): String =
-        fields.joinToString(SEPARATOR.toString()) { (name, value) -> encodePart(name) + ASSIGN + encodePart(value) }
+        fields.joinToString(SEPARATOR.toString()) { [name, value] -> encodePart(name) + ASSIGN + encodePart(value) }
 
     /**
      * Reads [text] as `application/x-www-form-urlencoded`.

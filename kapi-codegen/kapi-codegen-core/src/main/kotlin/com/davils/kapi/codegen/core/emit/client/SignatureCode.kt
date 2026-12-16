@@ -23,11 +23,16 @@ import com.squareup.kotlinpoet.ParameterSpec
 
 internal class SignatureCode(private val types: TypeNames) {
     fun taken(operation: OperationPlan): List<Pair<String, TypeUse>> {
-        val parameters = operation.parameters.map { parameter -> parameter.name to parameter.type }
+        val parameters = operation.parameters.map { [name, _, _, _, _, type] -> name to type }
         val body = listOfNotNull(operation.body)
-        val fields = body.flatMap { plan -> plan.fields.map { field -> field.name to field.type } }
+        val fields = body.flatMap { plan -> plan.fields.map { [name, _, type] -> name to type } }
         val whole = body.filter { plan -> plan.fields.isEmpty() }.map { plan -> "body" to plan.type }
-        return (parameters + fields + whole).sortedBy { (_, type) -> type.isNullable }
+        val taken = buildList {
+            addAll(parameters)
+            addAll(fields)
+            addAll(whole)
+        }
+        return taken.sortedBy { [_, type] -> type.isNullable }
     }
 
     fun parameter(name: String, type: TypeUse): ParameterSpec {

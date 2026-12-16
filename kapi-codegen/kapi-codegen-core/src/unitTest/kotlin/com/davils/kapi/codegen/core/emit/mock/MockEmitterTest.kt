@@ -43,7 +43,7 @@ private const val ANSWER: String = "override suspend fun listPets(): $RESPONSE =
 private const val PLAIN: String = "description: ok"
 private const val OK: String = "'200': {$PLAIN}"
 private const val TEXT: String = "content: {application/json: {schema: {type: string}}}"
-private const val PET: String = "content: {application/json: {schema: {\$ref: '#/components/schemas/Pet'}}}"
+private const val PET: String = $$"content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}"
 private const val PICTURE: String = "content: {image/png: {schema: {type: string, format: binary}}}"
 private const val UNSAMPLED: String = "content: {application/json: {schema: $UNMATCHED}}"
 private const val COUNT: String = "X-Total: {required: true, schema: {type: integer, format: int32}}"

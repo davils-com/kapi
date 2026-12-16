@@ -38,6 +38,7 @@ private const val LEAP_CYCLE: Int = 4
 private const val CENTURY: Int = 100
 private const val LEAP_CENTURY: Int = 400
 private const val DAYS_PER_MONTH: String = "312831303130313130313031"
+private const val DURATION_FORM: String = "a duration has the form PnYnMnD, PTnHnMnS or PnW in ASCII digits"
 private const val DURATION_DATES: String = " D M MD Y YM YMD "
 private const val DURATION_TIMES: String = " H HM HMS M MS S "
 private const val DURATION_DESIGNATORS: String = "YMWDHS"
@@ -49,7 +50,7 @@ internal object DateTimeFormats {
         val day = number(value, start = DAY_START, count = 2)
         val hasDashes = value.length == DATE_LENGTH && value[YEAR_DIGITS] == '-' && value[MONTH_START + 2] == '-'
         val fields = listOfNotNull(year, month, day).takeIf { hasDashes && it.size == FIELDS }
-        val (yearValue, monthValue, dayValue) = fields ?: return "a date has the form YYYY-MM-DD in ASCII digits"
+        val [yearValue, monthValue, dayValue] = fields ?: return "a date has the form YYYY-MM-DD in ASCII digits"
         return monthReason(monthValue) ?: dayReason(yearValue, month = monthValue, day = dayValue)
     }
 
@@ -66,8 +67,7 @@ internal object DateTimeFormats {
     }
 
     fun duration(value: String): String? {
-        val parts = durationParts(value) ?: return "a duration has the form PnYnMnD, PTnHnMnS or PnW in ASCII digits"
-        val (date, time) = parts
+        val [date, time] = durationParts(value) ?: return DURATION_FORM
         val isWeek = date == "W" && time == null
         val isDatePart = date.isEmpty() || " $date " in DURATION_DATES
         val isTimePart = time == null || (time.isNotEmpty() && " $time " in DURATION_TIMES)
@@ -116,7 +116,7 @@ internal object DateTimeFormats {
         val second = number(value, start = SECOND_START, count = 2)
         val hasColons = value.getOrNull(2) == ':' && value.getOrNull(MINUTE_START + 2) == ':'
         val fields = listOfNotNull(hour, minute, second).takeIf { hasColons && it.size == FIELDS }
-        val (hourValue, minuteValue, secondValue) = fields
+        val [hourValue, minuteValue, secondValue] = fields
             ?: return "a time has the form HH:MM:SS followed by an offset, in ASCII digits"
         val isInRange = hourValue <= LAST_HOUR && minuteValue <= LAST_MINUTE && secondValue <= LEAP_SECOND
         return "the hour, minute or second of the time is out of range".takeUnless { isInRange }

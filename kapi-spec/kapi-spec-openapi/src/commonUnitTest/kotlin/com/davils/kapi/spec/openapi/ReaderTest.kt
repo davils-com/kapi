@@ -22,7 +22,7 @@ import com.davils.kapi.spec.core.value.Value
 import com.davils.kapi.spec.openapi.fixture.EMPTY_PATHS
 import com.davils.kapi.spec.openapi.fixture.codes
 import com.davils.kapi.spec.openapi.fixture.document
-import com.davils.kapi.spec.openapi.fixture.head31
+import com.davils.kapi.spec.openapi.fixture.headOf
 import com.davils.kapi.spec.openapi.fixture.partial
 import com.davils.kapi.spec.openapi.fixture.petstoreUri
 import com.davils.kapi.spec.openapi.fixture.reading
@@ -109,9 +109,7 @@ class ReaderTest : FunSpec({
         }
 
         test("reads Swagger 2.0 as OpenAPI 3.1.1") {
-            val reading = reading(
-                listOf("swagger: '2.0'") + head31.drop(1) + EMPTY_PATHS,
-            )
+            val reading = reading(headOf("swagger: '2.0'"))
 
             reading.document().version shouldBe Version.parseOrNull("3.1.1")
             reading.codes() shouldBe listOf(DiagnosticCodes.VERSION_UPGRADED)
@@ -129,7 +127,7 @@ class ReaderTest : FunSpec({
 
     context("a version without a patch") {
         test("is an error that names the full version") {
-            val reading = reading(listOf("openapi: 3.1") + head31.drop(1) + EMPTY_PATHS)
+            val reading = reading(headOf("openapi: 3.1"))
 
             reading.codes() shouldBe listOf(DiagnosticCodes.VERSION_PATCH_MISSING)
             reading.partial().version.hasPatch shouldBe false
@@ -137,7 +135,7 @@ class ReaderTest : FunSpec({
         }
 
         test("is a warning once the reader was told to accept it") {
-            val reading = reading(listOf("openapi: '3.0'") + head31.drop(1) + EMPTY_PATHS) {
+            val reading = reading(headOf("openapi: '3.0'")) {
                 severities { downgrade(DiagnosticCodes.VERSION_PATCH_MISSING, ACCEPTED) }
             }
 

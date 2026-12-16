@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalSerializationApi::class)
-
 package com.davils.kapi.runtime.testing.contract.internal
 
 import com.davils.kapi.spec.core.model.Reference
@@ -26,7 +24,6 @@ import com.davils.kapi.spec.openapi.model.schema.FixedSchema
 import com.davils.kapi.spec.openapi.model.schema.Schema
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -42,7 +39,7 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
 
     private fun definition(schema: SchemaDefinition): JsonObject {
         val out = Members(::of)
-        out.text("\$ref" to schema.reference?.let(referenceOf))
+        out.text($$"$ref" to schema.reference?.let(referenceOf))
         identity(out, schema)
         typing(out, schema)
         constraints(out, schema)
@@ -52,17 +49,17 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
         out.flag("writeOnly" to schema.isWriteOnly)
         out.text("contentEncoding" to schema.contentEncoding)
         out.text("contentMediaType" to schema.contentMediaType)
-        schema.unknownKeywords.forEach { (name, value) -> out.value(name to value) }
+        schema.unknownKeywords.forEach { [name, value] -> out.value(name to value) }
         return out.build()
     }
 
     private fun identity(out: Members, schema: SchemaDefinition) {
-        out.text("\$id" to schema.id)
-        out.text("\$schema" to schema.dialect)
-        out.text("\$anchor" to schema.anchor)
-        out.text("\$dynamicAnchor" to schema.dynamicAnchor)
-        out.text("\$dynamicRef" to schema.dynamicReference)
-        out.map("\$defs" to schema.definitions)
+        out.text($$"$id" to schema.id)
+        out.text($$"$schema" to schema.dialect)
+        out.text($$"$anchor" to schema.anchor)
+        out.text($$"$dynamicAnchor" to schema.dynamicAnchor)
+        out.text($$"$dynamicRef" to schema.dynamicReference)
+        out.map($$"$defs" to schema.definitions)
     }
 
     private fun typing(out: Members, schema: SchemaDefinition) {
@@ -168,17 +165,17 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
         }
 
         fun map(entry: Pair<String, Map<String, Schema>>) {
-            val members = entry.second.mapValues { (_, schema) -> write(schema) }
+            val members = entry.second.mapValues { [_, schema] -> write(schema) }
             entries += entry.first to JsonObject(members).takeIf { members.isNotEmpty() }
         }
 
         fun lists(entry: Pair<String, Map<String, List<String>>>) {
-            val members = entry.second.mapValues { (_, names) -> textsOf(names) }
+            val members = entry.second.mapValues { [_, names] -> textsOf(names) }
             entries += entry.first to JsonObject(members).takeIf { members.isNotEmpty() }
         }
 
         fun build(): JsonObject {
-            val present = entries.mapNotNull { (key, value) -> value?.let { found -> key to found } }
+            val present = entries.mapNotNull { [key, value] -> value?.let { found -> key to found } }
             return JsonObject(present.toMap())
         }
 
@@ -190,7 +187,7 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
             is Value.Number -> JsonUnquotedLiteral(value.value.literal)
             is Value.Text -> JsonPrimitive(value.value)
             is Value.Sequence -> JsonArray(value.items.map(::valueOf))
-            is Value.Mapping -> JsonObject(value.entries.mapValues { (_, entry) -> valueOf(entry) })
+            is Value.Mapping -> JsonObject(value.entries.mapValues { [_, entry] -> valueOf(entry) })
         }
     }
 }

@@ -21,7 +21,6 @@ import com.davils.kore.core.outcome.getOrNull
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import kotlinx.io.bytestring.ByteString
@@ -54,11 +53,6 @@ private fun bytes(vararg values: Byte): ByteString = ByteString(values)
 private fun lines(vararg texts: String): ByteString {
     val text = texts.joinToString(separator = LF, postfix = LF)
     return text.encodeToByteString()
-}
-
-private fun events(reader: ServerSentEventReader, text: String): List<ServerSentEvent> {
-    val outcome = reader.feed(text.encodeToByteString())
-    return outcome.getOrNull().shouldNotBeNull()
 }
 
 class FramingFailuresTest : FunSpec({
@@ -115,7 +109,9 @@ class FramingFailuresTest : FunSpec({
         }
 
         test("read a short first line without a byte order mark") {
-            events(ServerSentEventReader(), "a$LF${LF}data: x$LF$LF") shouldBe listOf(ServerSentEvent(DATA))
+            val outcome = ServerSentEventReader().feed(lines("a", "", "data: x", ""))
+
+            outcome.getOrNull() shouldBe listOf(ServerSentEvent(DATA))
         }
 
         test("ignore a reconnection time that is empty, too long or no number") {

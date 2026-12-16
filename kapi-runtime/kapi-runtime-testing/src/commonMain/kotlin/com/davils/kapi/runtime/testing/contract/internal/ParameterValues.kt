@@ -14,14 +14,11 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalSerializationApi::class)
-
 package com.davils.kapi.runtime.testing.contract.internal
 
 import com.davils.kapi.spec.core.value.NumberValue
 import com.davils.kapi.spec.openapi.model.parameter.ParameterStyle
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -37,10 +34,10 @@ internal class ParameterValues(private val shapes: Shapes) {
         val isObject = isObject(shape)
         val isDeep = isObject && shape.style == ParameterStyle.DeepObject
         val isSpread = isObject && shape.style == ParameterStyle.Form && shape.isExploded
-        val direct = query.filter { (key, _) -> key == shape.name }
+        val direct = query.filter { [key, _] -> key == shape.name }
         val prefix = "${shape.name}["
-        val isNested = query.any { (key, _) -> (isDeep && key.startsWith(prefix)) || (isSpread && key !in declared) }
-        val values = direct.map { (_, value) -> value }
+        val isNested = query.any { [key, _] -> (isDeep && key.startsWith(prefix)) || (isSpread && key !in declared) }
+        val values = direct.map { [_, value] -> value }
         val marker = listOfNotNull("".takeIf { isNested })
         return values.ifEmpty { marker }
     }
@@ -85,7 +82,7 @@ internal class ParameterValues(private val shapes: Shapes) {
         declared: Set<String>,
     ): JsonObject {
         val pairs = pairsOf(shape = shape, raw = raw, query = query, declared = declared)
-        val members = pairs.associate { (key, value) ->
+        val members = pairs.associate { [key, value] ->
             key to scalar(text = value, types = shapes.types(shapes.property(shape.schema, key)))
         }
         return JsonObject(members)
@@ -113,8 +110,8 @@ internal class ParameterValues(private val shapes: Shapes) {
     }
 
     private fun deepPairs(name: String, query: List<Pair<String, String>>): List<Pair<String, String>> {
-        val nested = query.filter { (key, _) -> key.startsWith("$name[") && key.endsWith(']') }
-        return nested.map { (key, value) ->
+        val nested = query.filter { [key, _] -> key.startsWith("$name[") && key.endsWith(']') }
+        return nested.map { [key, value] ->
             key.substring(
                 startIndex = name.length + 1,
                 endIndex = key.length - 1,
@@ -128,7 +125,7 @@ internal class ParameterValues(private val shapes: Shapes) {
         query: List<Pair<String, String>>,
         declared: Set<String>,
     ): List<Pair<String, String>> {
-        if (shape.isExploded) return query.filter { (key, _) -> key !in declared }
+        if (shape.isExploded) return query.filter { [key, _] -> key !in declared }
         return alternating(raw.first().split(','))
     }
 

@@ -31,13 +31,11 @@ private const val MALFORMED: String = "malformed answer"
 private const val MOST_LIFETIME: Long = 10L * 365 * 24 * 60 * 60
 
 internal class TokenEndpoint(private val post: EndpointPost, private val settings: OAuthSettings) {
-    suspend fun request(url: String, fields: List<Pair<String, String>>): Answer {
-        val reply = post.post(url = url, fields = fields, isProven = true)
-        return when (reply) {
+    suspend fun request(url: String, fields: List<Pair<String, String>>): Answer =
+        when (val reply = post.post(url = url, fields = fields, isProven = true)) {
             is Reply.Failed -> Answer.Refused(reply.reason)
             is Reply.Answered -> answerOf(reply)
         }
-    }
 
     fun held(response: TokenResponse): HeldToken? {
         val expected = DPOP.takeIf { settings.dpop != null } ?: BEARER

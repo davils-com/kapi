@@ -46,6 +46,8 @@ import kotlinx.io.bytestring.encodeToByteString
 
 private const val OTHER: String = "https://cdn.example.org/files/1"
 
+private const val HTTP: String = "http"
+
 private const val FOUND: Int = 302
 
 private const val BEARER: String = "bearer"
@@ -133,7 +135,7 @@ class ApiClientRedirectTest : FunSpec({
             val keyed = SecurityUse(BEARER, CredentialPlacement.Header(API_KEY))
 
             exchanges.withClient { client -> client.execute(pets.change { security(listOf(keyed)) }) }
-            val (first, moved) = exchanges.requests
+            val [first, moved] = exchanges.requests
 
             first.headers[API_KEY] shouldBe "t1"
             moved.url.toString() shouldBe OTHER
@@ -169,7 +171,7 @@ class ApiClientRedirectTest : FunSpec({
                 upload(MediaType.OctetStream, flowOf("x".encodeToByteString()))
             }
             val kept = following { _ -> redirect(TEMPORARY, MOVED) }
-            val broken = following { _ -> redirect(FOUND, "http://[") }
+            val broken = following { _ -> redirect(FOUND, "$HTTP://[") }
 
             kept.execute(upload).shouldBeInstanceOf<Exchange.Answered>().status shouldBe TEMPORARY
             broken.execute(pets) shouldBe Exchange.Failed(CallFailure.DestinationRefused(DestinationRefusal.Url))

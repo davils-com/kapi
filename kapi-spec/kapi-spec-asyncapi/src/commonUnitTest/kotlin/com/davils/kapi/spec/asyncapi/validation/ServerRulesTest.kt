@@ -101,14 +101,14 @@ class ServerRulesTest : FunSpec({
 
         test("may name a variable from the components") {
             val reading = readingOf(
-                """
+                $$"""
                     |servers:
                     |  production:
                     |    host: '{region}.example.com'
                     |    protocol: ws
                     |    variables:
                     |      region:
-                    |        ${'$'}ref: '#/components/serverVariables/region'
+                    |        $ref: '#/components/serverVariables/region'
                     |components:
                     |  serverVariables:
                     |    region:

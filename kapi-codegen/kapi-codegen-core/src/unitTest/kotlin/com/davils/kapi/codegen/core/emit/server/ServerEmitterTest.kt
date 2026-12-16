@@ -160,7 +160,7 @@ class ServerEmitterTest : FunSpec({
     }
 
     context("the input of an operation") {
-        inputs.forEach { (parameter, code) ->
+        inputs.forEach { [parameter, code] ->
             test("is read as the document declares it: $parameter") {
                 serverOf(parameters(parameter)) shouldContain code
             }
@@ -322,7 +322,7 @@ class ServerEmitterTest : FunSpec({
     }
 
     context("what a server cannot serve yet") {
-        refused.forEach { (what, lines) ->
+        refused.forEach { [what, lines] ->
             test("is refused: $what") {
                 val generation = serverGenerationOf(lines)
 

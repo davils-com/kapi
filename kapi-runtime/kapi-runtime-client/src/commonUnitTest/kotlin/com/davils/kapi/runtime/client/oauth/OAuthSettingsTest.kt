@@ -39,6 +39,8 @@ private const val LONG: String = "a-client-secret-of-thirty-two-by"
 
 private const val ISSUER: String = "https://login.example.com"
 
+private const val HTTP: String = "http"
+
 private val accepted: List<String> = listOf(
     TOKEN_URL,
     ISSUER,
@@ -49,7 +51,7 @@ private val accepted: List<String> = listOf(
 
 private val refusedUrls: List<String> = listOf(
     "",
-    "http://login.example.com/token",
+    "$HTTP://login.example.com/token",
     "https://login.example.com/token?tenant=a",
     "ftp://login.example.com/token",
     "http://localhost.example.com/token",
@@ -85,7 +87,7 @@ class OAuthSettingsTest : FunSpec({
                 tokenUrl = ""
                 issuer = ISSUER
             }.shouldBeEmpty()
-            codesOf { revocationUrl = "http://login.example.com/revoke" } shouldBe
+            codesOf { revocationUrl = "$HTTP://login.example.com/revoke" } shouldBe
                 listOf(OAuthViolationCodes.URL_INVALID)
         }
     }

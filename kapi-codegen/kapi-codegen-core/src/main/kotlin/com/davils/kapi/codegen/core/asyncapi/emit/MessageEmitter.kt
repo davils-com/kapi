@@ -95,25 +95,25 @@ internal class MessageEmitter(private val emission: Emission) {
     }
 
     private fun serializer(plan: ChannelPlan, side: Side): TypeSpec {
-        val direction = side.of(plan)
+        val [messages, _, discriminator] = side.of(plan)
         val sealed = emission.messageType(plan, side)
         val type = TypeSpec.objectBuilder(emission.serializerType(plan, side))
         type.addModifiers(KModifier.INTERNAL)
         type.addSuperinterface(Runtime.kSerializer.parameterizedBy(sealed))
         type.addAnnotation(emission.generated(plan))
-        direction.messages.forEach { message ->
+        messages.forEach { message ->
             val payload = emission.payloadType(message)
             val property = PropertySpec.builder(serializerName(message), Runtime.kSerializer.parameterizedBy(payload))
             property.addModifiers(KModifier.PRIVATE)
             property.initializer("%M()", Runtime.serializer)
             type.addProperty(property.build())
         }
-        type.addProperty(members(sealed, direction.messages))
+        type.addProperty(members(sealed, messages))
         val descriptor = PropertySpec.builder("descriptor", Runtime.serialDescriptor, KModifier.OVERRIDE)
         descriptor.initializer("%M(%S)", Runtime.buildClassSerialDescriptor, sealed.canonicalName)
         type.addProperty(descriptor.build())
-        type.addFunction(serialize(sealed, direction.messages))
-        type.addFunction(deserialize(sealed, direction.discriminator.orEmpty()))
+        type.addFunction(serialize(sealed, messages))
+        type.addFunction(deserialize(sealed, discriminator.orEmpty()))
         return type.build()
     }
 

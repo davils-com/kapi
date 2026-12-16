@@ -107,7 +107,7 @@ public object Constraints {
         val isOrdered = first != null && items.all { item -> item is Comparable<*> && item::class == first::class }
         if (!isOrdered) return items.toSet().size == items.size
         val sorted = items.sortedWith(::compared)
-        return sorted.zipWithNext().none { (left, right) -> compared(left, right) == 0 }
+        return sorted.zipWithNext().none { [left, right] -> compared(left, right) == 0 }
     }
 
     private fun compared(left: Any?, right: Any?): Int =

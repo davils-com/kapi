@@ -41,11 +41,11 @@ internal object Divisibility {
 
     private fun dividesScaled(value: IntArray, divisor: IntArray, shift: Long, meter: Meter): Boolean {
         meter.charge(divisor.size.toLong() * divisor.size)
-        val twos = factored(divisor, TWO, Long.MAX_VALUE)
-        val fives = factored(twos.second, FIVE, Long.MAX_VALUE)
-        val hasTwos = hasFactors(value = value, prime = TWO, needed = twos.first - shift, meter = meter)
-        val hasFives = hasTwos && hasFactors(value = value, prime = FIVE, needed = fives.first - shift, meter = meter)
-        return hasFives && divides(value, fives.second, meter)
+        val [twos, withoutTwos] = factored(divisor, TWO, Long.MAX_VALUE)
+        val [fives, rest] = factored(withoutTwos, FIVE, Long.MAX_VALUE)
+        val hasTwos = hasFactors(value = value, prime = TWO, needed = twos - shift, meter = meter)
+        val hasFives = hasTwos && hasFactors(value = value, prime = FIVE, needed = fives - shift, meter = meter)
+        return hasFives && divides(value, rest, meter)
     }
 
     private fun hasFactors(value: IntArray, prime: Int, needed: Long, meter: Meter): Boolean {

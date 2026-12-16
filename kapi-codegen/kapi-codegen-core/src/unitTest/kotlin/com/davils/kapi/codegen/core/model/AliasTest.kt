@@ -29,18 +29,18 @@ private const val STATUS: String = "Status: {type: string, enum: [open, closed]}
 
 private const val NAMED: String = "Named: {type: object, properties: {name: {type: string}}}"
 
-private const val TO_NAMED: String = "{\$ref: '#/components/schemas/Named'}"
+private const val TO_NAMED: String = $$"{$ref: '#/components/schemas/Named'}"
 
 private const val LOOSE: String = "{type: object, example: {name: rex}}"
 
 private const val TAGS: String = "Tags: {type: array, items: {type: object, properties: {tag: {type: string}}}}"
 
-private const val TO_TAGS: String = "{\$ref: '#/components/schemas/Tags'}"
+private const val TO_TAGS: String = $$"{$ref: '#/components/schemas/Tags'}"
 
 class AliasTest : FunSpec({
     context("an inline schema that is all of one other") {
         test("is that other, so a description next to a reference keeps its type") {
-            val status = "status: {description: The state, allOf: [{\$ref: '#/components/schemas/Status'}]}"
+            val status = $$"status: {description: The state, allOf: [{$ref: '#/components/schemas/Status'}]}"
 
             kotlinOf(pet(status) + STATUS) shouldContain "public val status: PetstoreStatus? = null"
         }

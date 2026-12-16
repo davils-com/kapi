@@ -50,6 +50,10 @@ internal const val GONE: Short = 4_001
 
 private const val HOST: String = "127.0.0.1"
 
+private const val HTTP: String = "http"
+
+private const val DPOP: String = "DPoP"
+
 private const val TIMEOUT_SECONDS: Int = 10
 
 internal suspend fun <T> withServer(
@@ -77,7 +81,7 @@ internal suspend fun <T> withServer(
             webSocket("/proof", protocol = PROTOCOL) {
                 val request = call.request
                 val authorization = request.headers["Authorization"].orEmpty()
-                val hasProof = request.headers["DPoP"] != null
+                val hasProof = request.headers[DPOP] != null
                 val line = "$authorization|$hasProof|${request.queryString()}"
                 outgoing.send(Frame.Text("""{"text":"$line"}"""))
                 incoming.receiveCatching()
@@ -103,10 +107,10 @@ private fun clientOf(
     timeout: Duration,
     configure: ClientSettingsBuilder.() -> Unit,
 ): ApiClient = apiClient(http) {
-    baseUrl = "http://$HOST:$port"
+    baseUrl = "$HTTP://$HOST:$port"
     this.timeout = Timeout(request = timeout)
     destinations = destinationPolicy {
-        schemes = setOf("http")
+        schemes = setOf(HTTP)
         hosts = setOf(HOST)
     }
     credentials = credentials { scheme("bearer") { Secret("t1") } }

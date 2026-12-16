@@ -27,6 +27,7 @@ import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.INT
 import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.ParameterSpec
+import com.squareup.kotlinpoet.ParameterizedTypeName
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
@@ -125,7 +126,7 @@ internal class ObjectEmitter(private val types: TypeNames, private val visibilit
         function.addModifiers(visibility)
         function.addKdoc("%L", COPY_KDOC)
         plan.properties.forEach { property ->
-            val parameter = ParameterSpec.builder(property.name, typeOf(property))
+            val parameter = ParameterSpec.builder(property.name, plain(typeOf(property)))
             parameter.defaultValue("this.%N", property.name)
             function.addParameter(parameter.build())
         }
@@ -133,6 +134,13 @@ internal class ObjectEmitter(private val types: TypeNames, private val visibilit
         val arguments = plan.properties.map { property -> CodeBlock.of("%N = %N", property.name, property.name) }
         function.addStatement("return %T(%L)", self, arguments.joinToCode(", "))
         return function.build()
+    }
+
+    private fun plain(type: TypeName): TypeName {
+        val bare = type.copy(annotations = emptyList())
+        val parameterized = bare as? ParameterizedTypeName ?: return bare
+        val arguments = parameterized.typeArguments.map(::plain)
+        return parameterized.rawType.parameterizedBy(arguments).copy(nullable = parameterized.isNullable)
     }
 
     private fun equality(plan: ModelPlan.ObjectPlan, self: ClassName): FunSpec {

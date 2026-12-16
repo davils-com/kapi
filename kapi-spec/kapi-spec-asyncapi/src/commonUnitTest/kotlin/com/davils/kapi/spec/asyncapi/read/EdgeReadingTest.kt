@@ -125,26 +125,26 @@ class EdgeReadingTest : FunSpec({
 
         test("of a schema takes a reference that is no string as a keyword the official schema refuses") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  schemas:
                     |    Pet:
                     |      type: object
                     |      properties:
                     |        name:
-                    |          ${'$'}ref: 1
+                    |          $ref: 1
                 """.trimMargin(),
             )
 
             reading.codes() shouldBe listOf(DiagnosticCodes.STRUCTURE_SCHEMA)
             readingOf(
-                """
+                $$"""
                     |components:
                     |  schemas:
                     |    Pet:
                     |      properties:
                     |        name:
-                    |          ${'$'}ref: 1
+                    |          $ref: 1
                 """.trimMargin(),
             ) { structure = StructureCheck.Reader }.diagnostics.shouldBeEmpty()
         }
@@ -152,19 +152,19 @@ class EdgeReadingTest : FunSpec({
 
     context("a reference") {
         test("that is an object is no reference") {
-            readingOf(listOf(COMPONENTS, "  messages:", "    Event:", "      \$ref: {}")).codes() shouldBe
+            readingOf(listOf(COMPONENTS, "  messages:", "    Event:", $$"      $ref: {}")).codes() shouldBe
                 listOf(DiagnosticCodes.REFERENCE_SYNTAX)
         }
 
         test("to an object that cannot be read resolves to nothing") {
             val reading = readingOf(
-                """
+                $$"""
                     |servers:
                     |  production:
                     |    host: example.com
                     |    protocol: ws
                     |    security:
-                    |      - ${'$'}ref: '#/components/securitySchemes/bad'
+                    |      - $ref: '#/components/securitySchemes/bad'
                     |components:
                     |  securitySchemes:
                     |    bad:

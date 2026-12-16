@@ -48,7 +48,7 @@ internal class SecurityPlanner(private val scope: PlanScope) {
     }
 
     private fun alternative(operation: Operation, requirement: SecurityRequirement): List<SecurityPlan> =
-        requirement.schemes.entries.flatMap { (name, scopes) ->
+        requirement.schemes.entries.flatMap { [name, scopes] ->
             val declared = listOfNotNull(schemes[name])
             val resolved = declared.mapNotNull { referable -> scope.document.resolve(referable) }
             val uses = resolved.mapNotNull { scheme -> use(operation, name, scheme) }

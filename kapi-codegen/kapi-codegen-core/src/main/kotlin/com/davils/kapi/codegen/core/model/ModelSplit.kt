@@ -108,7 +108,7 @@ internal class ModelSplit(private val scope: PlanScope) {
     }
 
     private fun kept(dependencies: List<DependencyPlan>, properties: List<PropertyPlan>): List<DependencyPlan> =
-        dependencies.filter { dependency -> dependency.trigger in properties && dependency.dependent in properties }
+        dependencies.filter { [trigger, dependent] -> trigger in properties && dependent in properties }
 
     private fun renamed(name: String, split: Set<String>): String = (name + WRITE).takeIf { name in split } ?: name
 

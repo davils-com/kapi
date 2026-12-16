@@ -159,7 +159,7 @@ class PagePlannerTest : FunSpec({
     }
 
     context("pagination the document does not back") {
-        invalid.forEach { (what, lines) ->
+        invalid.forEach { [what, lines] ->
             test("is refused with $what") {
                 val generation = clientGenerationOf(lines)
 

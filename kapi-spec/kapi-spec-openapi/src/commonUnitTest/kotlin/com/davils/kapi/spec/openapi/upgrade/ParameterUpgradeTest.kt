@@ -37,7 +37,15 @@ private const val PET_PATH: String = "  /pets/{id}:"
 
 private suspend fun operationWith(vararg parameters: String): Upgraded {
     val listed = parameters.map { parameter -> "        - $parameter" }
-    return upgradedOf(listOf(PATHS, PET_PATH, "    get:", "      parameters:") + listed + "      responses: {}")
+    val lines = buildList {
+        add(PATHS)
+        add(PET_PATH)
+        add("    get:")
+        add("      parameters:")
+        addAll(listed)
+        add("      responses: {}")
+    }
+    return upgradedOf(lines)
 }
 
 private val Upgraded.parameters: YamlNode? get() = root[PATHS_FIELD][PET_FIELD]["get"][PARAMETERS]
@@ -71,12 +79,12 @@ class ParameterUpgradeTest : FunSpec({
 
         test("points into the parameters of the components when it is a reference") {
             val upgrade = upgraded(
-                "paths: {/pets: {get: {parameters: [{${'$'}ref: '#/parameters/limit'}], responses: {}}}}",
+                $$"paths: {/pets: {get: {parameters: [{$ref: '#/parameters/limit'}], responses: {}}}}",
                 "parameters: {limit: {name: limit, in: query, type: integer}}",
             )
 
             upgrade.root[PATHS_FIELD]["/pets"]["get"][PARAMETERS] shouldBe
-                nodeOf("- ${'$'}ref: '#/components/parameters/limit'")
+                nodeOf($$"- $ref: '#/components/parameters/limit'")
             upgrade.root["components"][PARAMETERS] shouldBe
                 nodeOf("limit: {name: limit, in: query, schema: {type: integer}}")
         }
@@ -191,13 +199,13 @@ class ParameterUpgradeTest : FunSpec({
         test("keep a path that points elsewhere, an extension of the paths and a path that is no object") {
             val upgrade = upgraded(
                 PATHS,
-                "  /pets: {${'$'}ref: 'pets.yaml#/definitions/Pets'}",
+                $$"  /pets: {$ref: 'pets.yaml#/definitions/Pets'}",
                 "  /none: null",
                 "  x-paths: kept",
             )
 
             upgrade.root[PATHS_FIELD] shouldBe nodeOf(
-                "/pets: {${'$'}ref: 'pets.yaml#/components/schemas/Pets'}",
+                $$"/pets: {$ref: 'pets.yaml#/components/schemas/Pets'}",
                 "/none: null",
                 "x-paths: kept",
             )

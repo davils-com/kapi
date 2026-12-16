@@ -29,11 +29,11 @@ private const val NAMED: String = "Named: {type: object, required: [name], prope
 
 private const val NAME: String = "public val name: String,"
 
-private const val TO_NAMED: String = "{\$ref: '#/components/schemas/Named'}"
+private const val TO_NAMED: String = $$"{$ref: '#/components/schemas/Named'}"
 
 private const val AGED: String = "Aged: {allOf: [$TO_NAMED], properties: {age: {type: integer}}}"
 
-private const val TO_TEXT: String = "{\$ref: '#/components/schemas/Text'}"
+private const val TO_TEXT: String = $$"{$ref: '#/components/schemas/Text'}"
 
 private suspend fun message(lines: List<String>): String = refusedOf(schemas(lines)).diagnostics.first().message
 
@@ -51,7 +51,7 @@ class CompositionTest : FunSpec({
         }
 
         test("follows a member that is all of others itself") {
-            val kotlin = kotlinOf(listOf("Pet: {allOf: [{\$ref: '#/components/schemas/Aged'}]}", AGED, NAMED))
+            val kotlin = kotlinOf(listOf($$"Pet: {allOf: [{$ref: '#/components/schemas/Aged'}]}", AGED, NAMED))
 
             kotlin shouldContain "public val age: Long? = null"
             kotlin shouldContain NAME
@@ -79,8 +79,8 @@ class CompositionTest : FunSpec({
         }
 
         test("is refused when it leads back to itself") {
-            val first = "A: {allOf: [{\$ref: '#/components/schemas/B'}]}"
-            val second = "B: {allOf: [{\$ref: '#/components/schemas/A'}]}"
+            val first = $$"A: {allOf: [{$ref: '#/components/schemas/B'}]}"
+            val second = $$"B: {allOf: [{$ref: '#/components/schemas/A'}]}"
             val refused = refusedOf(schemas(listOf(first, second)))
 
             refused.codes().distinct() shouldBe listOf(CodegenCodes.SCHEMA_UNSUPPORTED)

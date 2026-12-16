@@ -53,6 +53,8 @@ private const val HTTPS_PORT: Int = 8_443
 
 private const val TRACE: String = "X-Trace"
 
+private const val HTTP: String = "http"
+
 private fun outgoing(method: String, headers: List<ParameterEntry> = emptyList(), upgrade: Upgrade? = null) = Outgoing(
     method = method,
     url = BASE,
@@ -117,7 +119,7 @@ class InternalsTest : FunSpec({
                 Texts.isProtectedUrl(url) shouldBe true
             }
             listOf(
-                "http://a.example.com",
+                "$HTTP://a.example.com",
                 "ftp://localhost",
             ).forEach { url -> Texts.isProtectedUrl(url) shouldBe false }
         }

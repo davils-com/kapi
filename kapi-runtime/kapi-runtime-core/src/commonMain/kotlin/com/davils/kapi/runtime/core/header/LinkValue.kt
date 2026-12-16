@@ -50,15 +50,15 @@ public class LinkValue(public val target: String, parameters: List<Pair<String, 
      *
      * @since 1.0.0
      */
-    public val parameters: List<Pair<String, String>> = parameters.map { (name, value) -> name.lowercase() to value }
+    public val parameters: List<Pair<String, String>> = parameters.map { [name, value] -> name.lowercase() to value }
 
     init {
         requireNotNull(UriReference.parseOrNull(target)) { "${SafeText.quoted(target)} is no URI reference" }
-        val names = this.parameters.map { (name, _) -> name }
+        val names = this.parameters.map { [name, _] -> name }
         require(names.all(FieldGrammar::isToken) && names.toSet().size == names.size) {
             "The parameters of a link have distinct names that are tokens"
         }
-        require(this.parameters.all { (name, value) -> isExtended(name) || FieldGrammar.isSafeValue(value) }) {
+        require(this.parameters.all { [name, value] -> isExtended(name) || FieldGrammar.isSafeValue(value) }) {
             "A parameter of a link holds a character a field cannot carry"
         }
     }
@@ -84,7 +84,7 @@ public class LinkValue(public val target: String, parameters: List<Pair<String, 
      */
     public fun parameter(name: String): String? {
         val key = name.lowercase()
-        return parameters.firstOrNull { (candidate, _) -> candidate == key }?.second
+        return parameters.firstOrNull { [candidate, _] -> candidate == key }?.second
     }
 
     override fun equals(other: Any?): Boolean =
@@ -93,7 +93,7 @@ public class LinkValue(public val target: String, parameters: List<Pair<String, 
     override fun hashCode(): Int = target.hashCode() * HASH_FACTOR + parameters.hashCode()
 
     override fun toString(): String {
-        val written = parameters.joinToString("") { (name, value) -> "; $name=" + valueText(name, value) }
+        val written = parameters.joinToString("") { [name, value] -> "; $name=" + valueText(name, value) }
         return "<$target>$written"
     }
 

@@ -54,7 +54,7 @@ private fun decoded(text: String, codec: XmlCodec = com.davils.kapi.runtime.xml.
 
 private fun nested(levels: Int): String = "<a>".repeat(levels) + "</a>".repeat(levels)
 
-private fun chain(levels: Int): Node = (2..levels).fold(Node()) { inner, _ -> Node(inner) }
+private fun chainAtLimit(): Node = (2..DEPTH).fold(Node()) { inner, _ -> Node(inner) }
 
 private fun failed(decoding: Decoding<*>): String = decoding.shouldBeInstanceOf<Decoding.Failed>().reason
 
@@ -169,7 +169,7 @@ class XmlCodecTest : FunSpec({
             val atLimit = codec.decode(Node.serializer(), nested(DEPTH).encodeToByteString())
             val beyond = codec.decode(Node.serializer(), nested(DEPTH + 1).encodeToByteString())
 
-            atLimit shouldBe Decoding.Decoded(chain(DEPTH))
+            atLimit shouldBe Decoding.Decoded(chainAtLimit())
             beyond.shouldBeInstanceOf<Decoding.Failed>()
         }
 

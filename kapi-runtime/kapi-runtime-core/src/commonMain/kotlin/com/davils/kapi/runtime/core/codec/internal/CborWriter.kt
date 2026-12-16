@@ -50,7 +50,7 @@ internal class CborWriter {
 
     private fun members(members: JsonObject) {
         head(CborMajor.Members, members.size.toLong())
-        members.forEach { (key, value) ->
+        members.forEach { [key, value] ->
             text(key)
             element(value)
         }

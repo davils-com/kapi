@@ -102,7 +102,7 @@ public class MediaRange private constructor(
      * @since 1.0.0
      */
     public fun includes(mediaType: MediaType): Boolean {
-        val hasParameters = parameters.all { (name, value) -> mediaType.parameter(name) == value }
+        val hasParameters = parameters.all { [name, value] -> mediaType.parameter(name) == value }
         return matches(mediaType) && hasParameters
     }
 
@@ -114,7 +114,7 @@ public class MediaRange private constructor(
         parameters.hashCode()
 
     override fun toString(): String {
-        val written = parameters.joinToString("") { (name, value) -> "; $name=${FieldGrammar.tokenOrQuoted(value)}" }
+        val written = parameters.joinToString("") { [name, value] -> "; $name=${FieldGrammar.tokenOrQuoted(value)}" }
         return "$type/$subtype$written"
     }
 

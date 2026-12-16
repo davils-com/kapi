@@ -68,13 +68,13 @@ private val otherStyles: List<ParameterStyle> = listOf(
 
 class ParameterPathTest : FunSpec({
     context("pathSegmentOrNull") {
-        rows.forEach { row ->
-            val format = format(row.style, row.isExploded)
+        rows.forEach { [style, isExploded, textSegment, itemsSegment, fieldsSegment] ->
+            val format = format(style, isExploded)
 
-            test("writes a text, a list and an object as ${row.style} with explode ${row.isExploded}") {
-                format.pathSegmentOrNull(text) shouldBe row.text
-                format.pathSegmentOrNull(items) shouldBe row.items
-                format.pathSegmentOrNull(fields) shouldBe row.fields
+            test("writes a text, a list and an object as $style with explode $isExploded") {
+                format.pathSegmentOrNull(text) shouldBe textSegment
+                format.pathSegmentOrNull(items) shouldBe itemsSegment
+                format.pathSegmentOrNull(fields) shouldBe fieldsSegment
             }
         }
 
@@ -113,13 +113,13 @@ class ParameterPathTest : FunSpec({
     }
 
     context("readPath") {
-        rows.forEach { row ->
-            val format = format(row.style, row.isExploded)
+        rows.forEach { [style, isExploded, textSegment, itemsSegment, fieldsSegment] ->
+            val format = format(style, isExploded)
 
-            test("reads a text, a list and an object as ${row.style} with explode ${row.isExploded}") {
-                format.readPath(row.text, ParameterShape.Text) shouldBe ParameterReading.Present(text)
-                format.readPath(row.items, ParameterShape.Items) shouldBe ParameterReading.Present(items)
-                format.readPath(row.fields, ParameterShape.Fields) shouldBe ParameterReading.Present(fields)
+            test("reads a text, a list and an object as $style with explode $isExploded") {
+                format.readPath(textSegment, ParameterShape.Text) shouldBe ParameterReading.Present(text)
+                format.readPath(itemsSegment, ParameterShape.Items) shouldBe ParameterReading.Present(items)
+                format.readPath(fieldsSegment, ParameterShape.Fields) shouldBe ParameterReading.Present(fields)
             }
         }
 

@@ -35,33 +35,33 @@ private val DRAFT_07: CompilerBuilder.() -> Unit = { defaultDialect = Dialect.Dr
 
 private val DRAFT_2019: CompilerBuilder.() -> Unit = { defaultDialect = Dialect.Draft201909 }
 
-private val CUSTOM_META: String = """{"${'$'}schema": "https://json-schema.org/draft/2020-12/schema", """ +
-    """"${'$'}id": "$META", "${'$'}vocabulary": {"https://json-schema.org/draft/2020-12/vocab/core": true, """ +
+private const val CUSTOM_META: String = $$"""{"$schema": "https://json-schema.org/draft/2020-12/schema", """ +
+    $$""""$id": "$$META", "$vocabulary": {"https://json-schema.org/draft/2020-12/vocab/core": true, """ +
     """"https://json-schema.org/draft/2020-12/vocab/applicator": true}}"""
 
 private val WITH_META: CompilerBuilder.() -> Unit = { schema(DocumentUri(META), json(CUSTOM_META)) }
 
 class ReferenceTest : FunSpec({
     test("anchors follow the naming rules of their draft") {
-        codesOf("""{"${'$'}anchor": ""}""") shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
-        codesOf("""{"${'$'}anchor": "a${'$'}b"}""") shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
-        codesOf("""{"${'$'}anchor": "a~"}""") shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
-        codesOf("""{"${'$'}anchor": "_a"}""", DRAFT_2019) shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
-        val modern = """{"${'$'}defs": {"a": {"${'$'}anchor": "_Z9-.x", "type": "string"}}, "${'$'}ref": "#_Z9-.x"}"""
+        codesOf($$"""{"$anchor": ""}""") shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
+        codesOf($$"""{"$anchor": "a$b"}""") shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
+        codesOf($$"""{"$anchor": "a~"}""") shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
+        codesOf($$"""{"$anchor": "_a"}""", DRAFT_2019) shouldBe listOf(DiagnosticCodes.ANCHOR_INVALID)
+        val modern = $$"""{"$defs": {"a": {"$anchor": "_Z9-.x", "type": "string"}}, "$ref": "#_Z9-.x"}"""
         verify(schema = modern, valid = listOf(STRING_A), invalid = listOf("1"))
-        val legacy = """{"definitions": {"a": {"${'$'}id": "#Ab:c", "type": "string"}}, "${'$'}ref": "#Ab:c"}"""
+        val legacy = $$"""{"definitions": {"a": {"$id": "#Ab:c", "type": "string"}}, "$ref": "#Ab:c"}"""
         verify(schema = legacy, valid = listOf(STRING_A), invalid = listOf("1"), block = DRAFT_07)
     }
 
     test("identifiers that are no URI references and misplaced keywords are reported or ignored") {
-        codesOf("""{"${'$'}id": "a b"}""") shouldBe listOf(DiagnosticCodes.ID_INVALID)
+        codesOf($$"""{"$id": "a b"}""") shouldBe listOf(DiagnosticCodes.ID_INVALID)
         verify(
-            schema = """{"${'$'}schema": 1, "${'$'}dynamicAnchor": 1, "${'$'}defs": {"a": {"${'$'}schema": "x"}}}""",
+            schema = $$"""{"$schema": 1, "$dynamicAnchor": 1, "$defs": {"a": {"$schema": "x"}}}""",
             valid = listOf("1"),
             invalid = emptyList(),
         )
         verify(
-            schema = """{"${'$'}dynamicAnchor": "a", "${'$'}defs": {"b": {"${'$'}recursiveAnchor": true}}}""",
+            schema = $$"""{"$dynamicAnchor": "a", "$defs": {"b": {"$recursiveAnchor": true}}}""",
             valid = listOf("1"),
             invalid = emptyList(),
             block = DRAFT_2019,
@@ -70,20 +70,20 @@ class ReferenceTest : FunSpec({
 
     test("a root identifier equal to the retrieval URI names one resource") {
         val uri = DocumentUri("https://example.com/s")
-        val compilation = JsonSchema.compiler().compile(json("""{"${'$'}id": "https://example.com/s"}"""), uri)
+        val compilation = JsonSchema.compiler().compile(json($$"""{"$id": "https://example.com/s"}"""), uri)
         (compilation as Compilation.Compiled).schema.uri shouldBe "https://example.com/s"
     }
 
     test("a dynamic or recursive reference without a dynamic scope falls back to its initial target") {
-        val other = """{"${'$'}id": "https://example.com/other", "${'$'}dynamicAnchor": "n", "type": "string"}"""
+        val other = $$"""{"$id": "https://example.com/other", "$dynamicAnchor": "n", "type": "string"}"""
         verify(
-            schema = """{"${'$'}dynamicRef": "https://example.com/other#n"}""",
+            schema = $$"""{"$dynamicRef": "https://example.com/other#n"}""",
             valid = listOf(STRING_A),
             invalid = listOf("1"),
         ) { schema(DocumentUri("https://example.com/other"), json(other)) }
-        val recursive = """{"${'$'}id": "https://example.com/other", "${'$'}recursiveAnchor": true, "type": "string"}"""
+        val recursive = $$"""{"$id": "https://example.com/other", "$recursiveAnchor": true, "type": "string"}"""
         verify(
-            schema = """{"${'$'}recursiveRef": "https://example.com/other"}""",
+            schema = $$"""{"$recursiveRef": "https://example.com/other"}""",
             valid = listOf(STRING_A),
             invalid = listOf("1"),
         ) {
@@ -91,12 +91,12 @@ class ReferenceTest : FunSpec({
             schema(DocumentUri("https://example.com/other"), json(recursive))
         }
         verify(
-            schema = """{"${'$'}defs": {"a": {"type": "string"}}, "${'$'}dynamicRef": "#/${'$'}defs/a"}""",
+            schema = $$"""{"$defs": {"a": {"type": "string"}}, "$dynamicRef": "#/$defs/a"}""",
             valid = listOf(STRING_A),
             invalid = listOf("1"),
         )
         verify(
-            schema = """{"${'$'}defs": {"a": true}, "${'$'}recursiveRef": "#/${'$'}defs/a"}""",
+            schema = $$"""{"$defs": {"a": true}, "$recursiveRef": "#/$defs/a"}""",
             valid = listOf("1"),
             invalid = emptyList(),
             block = DRAFT_2019,
@@ -105,48 +105,48 @@ class ReferenceTest : FunSpec({
 
     test("a reference into a value that was not scanned as a schema compiles it on demand") {
         verify(
-            schema = """{"${'$'}ref": "#/x/y", "x": {"y": {"${'$'}anchor": "1bad", "type": "string"}}}""",
+            schema = $$"""{"$ref": "#/x/y", "x": {"y": {"$anchor": "1bad", "type": "string"}}}""",
             valid = listOf(STRING_A),
             invalid = listOf("1"),
         )
-        val duplicate = """{"${'$'}defs": {"a": {"${'$'}id": "https://example.com/x", "${'$'}anchor": "z"}}, """ +
-            """"${'$'}ref": "#/x/y", "x": {"y": {"${'$'}id": "https://example.com/x", "${'$'}anchor": "z"}}}"""
+        val duplicate = $$"""{"$defs": {"a": {"$id": "https://example.com/x", "$anchor": "z"}}, """ +
+            $$""""$ref": "#/x/y", "x": {"y": {"$id": "https://example.com/x", "$anchor": "z"}}}"""
         schemaOf(duplicate).accepts("1") shouldBe true
-        val unknown = """{"${'$'}ref": "#/x", "x": {"${'$'}id": "https://example.com/x", """ +
-            """"${'$'}schema": "https://example.com/unknown", "type": "string"}}"""
+        val unknown = $$"""{"$ref": "#/x", "x": {"$id": "https://example.com/x", """ +
+            $$""""$schema": "https://example.com/unknown", "type": "string"}}"""
         verify(schema = unknown, valid = listOf(STRING_A), invalid = listOf("1"))
-        val deep = """{"${'$'}ref": "#/x", "x": {"not": {"not": {"not": {}}}}}"""
+        val deep = $$"""{"$ref": "#/x", "x": {"not": {"not": {"not": {}}}}}"""
         codesOf(deep) { limits { maximumSchemaDepth = SCHEMA_DEPTH } } shouldBe listOf(DiagnosticCodes.LIMIT_EXCEEDED)
     }
 
     test("a pointer that leads nowhere leaves the reference unresolved") {
         val pointers = listOf("#/nope", "#/%zz", "#/allOf/x", "#/allOf/01", "#/type/0")
         pointers.forEach { pointer ->
-            val schema = """{"allOf": [{}], "type": "string", "${'$'}ref": "$pointer"}"""
+            val schema = $$"""{"allOf": [{}], "type": "string", "$ref": "$$pointer"}"""
             withClue(pointer) { codesOf(schema) shouldBe listOf(DiagnosticCodes.REFERENCE_UNRESOLVED) }
         }
     }
 
     test("a dynamic reference is dynamic only to an anchor its target declares") {
         val targets = listOf(
-            """{"${'$'}defs": {"a": {"${'$'}id": "https://example.com/a", "type": "string"}}, """ +
-                """"${'$'}dynamicRef": "https://example.com/a"}""",
-            """{"${'$'}defs": {"a": {"${'$'}dynamicAnchor": {}, "type": "string"}}, """ +
-                """"${'$'}dynamicRef": "#/${'$'}defs/a"}""",
+            $$"""{"$defs": {"a": {"$id": "https://example.com/a", "type": "string"}}, """ +
+                $$""""$dynamicRef": "https://example.com/a"}""",
+            $$"""{"$defs": {"a": {"$dynamicAnchor": {}, "type": "string"}}, """ +
+                $$""""$dynamicRef": "#/$defs/a"}""",
         )
         targets.forEach { schema -> verify(schema = schema, valid = listOf(STRING_A), invalid = listOf("1")) }
     }
 
     test("a reference cycle through several schemas is found") {
         val schema =
-            """{"${'$'}defs": {"a": {"${'$'}ref": "#/${'$'}defs/b"}, "b": {"${'$'}ref": "#/${'$'}defs/c"}, """ +
-                """"c": {"${'$'}ref": "#/${'$'}defs/b"}}, "${'$'}ref": "#/${'$'}defs/a"}"""
+            $$"""{"$defs": {"a": {"$ref": "#/$defs/b"}, "b": {"$ref": "#/$defs/c"}, """ +
+                $$""""c": {"$ref": "#/$defs/b"}}, "$ref": "#/$defs/a"}"""
         schemaOf(schema).refusalOf(json("1")).reason shouldBe RefusalReason.ReferenceCycle
     }
 
     test("a custom meta-schema already loaded as a document is used as a dialect") {
-        val schema = """{"allOf": [{"${'$'}ref": "$META"}, {"${'$'}ref": "https://example.com/b"}]}"""
-        val b = """{"${'$'}schema": "$META", "minimum": 10}"""
+        val schema = $$"""{"allOf": [{"$ref": "$$META"}, {"$ref": "https://example.com/b"}]}"""
+        val b = $$"""{"$schema": "$$META", "minimum": 10}"""
         verify(schema = schema, valid = listOf("1"), invalid = emptyList()) {
             WITH_META()
             schema(DocumentUri("https://example.com/b"), json(b))
@@ -155,8 +155,8 @@ class ReferenceTest : FunSpec({
 
     test("a meta-schema found while references are pending discards what the first scan collected") {
         val schema =
-            """{"${'$'}ref": "https://example.com/a", "${'$'}defs": {"b": {"${'$'}id": "https://example.com/b", """ +
-                """"${'$'}schema": "$META", "minimum": 10}}}"""
+            $$"""{"$ref": "https://example.com/a", "$defs": {"b": {"$id": "https://example.com/b", """ +
+                $$""""$schema": "$$META", "minimum": 10}}}"""
         verify(schema = schema, valid = listOf("1"), invalid = emptyList()) {
             WITH_META()
             schema(DocumentUri("https://example.com/a"), json("{}"))
@@ -164,9 +164,9 @@ class ReferenceTest : FunSpec({
     }
 
     test("a relative, circular or unloadable meta-schema is unknown") {
-        codesOf("""{"${'$'}schema": "meta"}""") shouldBe listOf(DiagnosticCodes.DIALECT_UNKNOWN)
-        val circular = """{"${'$'}schema": "$META", "${'$'}id": "$META"}"""
-        codesOf("""{"${'$'}schema": "$META"}""") { schema(DocumentUri(META), json(circular)) } shouldContain
+        codesOf($$"""{"$schema": "meta"}""") shouldBe listOf(DiagnosticCodes.DIALECT_UNKNOWN)
+        val circular = $$"""{"$schema": "$$META", "$id": "$$META"}"""
+        codesOf($$"""{"$schema": "$$META"}""") { schema(DocumentUri(META), json(circular)) } shouldContain
             DiagnosticCodes.DIALECT_UNKNOWN
     }
 

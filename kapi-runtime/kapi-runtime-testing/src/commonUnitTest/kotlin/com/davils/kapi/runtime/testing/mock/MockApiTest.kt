@@ -48,6 +48,8 @@ import kotlinx.io.bytestring.encodeToByteString
 
 private const val HOST: String = "https://api.example.com"
 
+private const val ONE_HEADER: String = "X-One"
+
 private const val OK: Int = 200
 
 private const val NOT_FOUND: Int = 404
@@ -180,7 +182,7 @@ class MockApiTest : FunSpec({
                 }
                 get("/events") { respondEvents(listOf(ServerSentEvent(data = "a", id = "1"))) }
                 get("/bytes") {
-                    header(key = "X-One", value = "1")
+                    header(key = ONE_HEADER, value = "1")
                     respond(status = OK, content = "raw".encodeToByteString(), mediaType = MediaType.OctetStream)
                 }
             }
@@ -205,7 +207,7 @@ class MockApiTest : FunSpec({
             answers[FIFTH] shouldBe Triple(first = OK, second = "text/event-stream", third = EVENT)
             answers.last().third shouldBe "raw"
             val last = api.exchanges.last()
-            last.response.headers["X-One"] shouldBe "1"
+            last.response.headers[ONE_HEADER] shouldBe "1"
         }
 
         test("refuse a media type without a codec") {

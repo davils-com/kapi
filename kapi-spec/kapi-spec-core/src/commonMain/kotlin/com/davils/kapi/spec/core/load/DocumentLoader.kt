@@ -36,6 +36,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.text.LineMap
 import com.davils.kore.core.validation.violation.ViolationCode
+import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.primitive.Crypto
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
@@ -117,7 +118,9 @@ public class DocumentLoader(
         get() {
             val positions = KeyedMap<DocumentUri, Int>()
             val uris = attempts.keys.toList() + overlaid.map(LoadedDocument::uri)
-            uris.forEach { uri -> positions.getOrPut(uri) { positions.size } }
+            uris.forEach { uri ->
+                if (uri !in positions) positions[uri] = positions.size
+            }
             return positions.frozen()
         }
 
@@ -215,7 +218,7 @@ public class DocumentLoader(
 
     private suspend fun decoded(uri: DocumentUri, content: ByteString, from: Location?): LoadedDocument? {
         val text = SourceText.decode(content) ?: return rejected(uri, codes.encoding, from)
-        return parsed(text, SourceDocument(uri, content.size, crypto.digests.digest(content)))
+        return parsed(text, SourceDocument(uri, content.size, crypto.digests.digest(content, DigestAlgorithm.Sha256)))
     }
 
     private fun parsed(text: String, document: SourceDocument): LoadedDocument? {

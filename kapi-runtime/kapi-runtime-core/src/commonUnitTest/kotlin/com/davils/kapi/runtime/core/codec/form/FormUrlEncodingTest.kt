@@ -63,7 +63,7 @@ class FormUrlEncodingTest : FunSpec({
 
         test("refuses bytes above the limit before they are decoded") {
             FormUrlEncoding.decode("a=12".encodeToByteArray(), small) shouldBe failed(FormFailure.TooLong)
-            FormUrlEncoding.decode(byteArrayOf(INVALID_BYTE.toByte()).plus(ByteArray(SHORT)), small) shouldBe
+            FormUrlEncoding.decode(byteArrayOf(INVALID_BYTE.toByte()) + ByteArray(SHORT), small) shouldBe
                 failed(FormFailure.TooLong)
         }
 

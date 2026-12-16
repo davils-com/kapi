@@ -16,7 +16,7 @@
 
 package com.davils.kapi.spec.openapi.fixture
 
-private val everything: String = """
+private const val EVERYTHING: String = $$"""
     |openapi: 3.1.0
     |info:
     |  title: Everything
@@ -60,7 +60,7 @@ private val everything: String = """
     |    servers:
     |      - url: https://pets.example.com
     |    parameters:
-    |      - ${'$'}ref: '#/components/parameters/PetId'
+    |      - $ref: '#/components/parameters/PetId'
     |    get:
     |      operationId: getPet
     |      summary: Get a pet
@@ -94,7 +94,7 @@ private val everything: String = """
     |            external:
     |              externalValue: https://example.com/examples/fields.json
     |            shared:
-    |              ${'$'}ref: '#/components/examples/Fields'
+    |              $ref: '#/components/examples/Fields'
     |        - name: filter
     |          in: query
     |          content:
@@ -127,11 +127,11 @@ private val everything: String = """
     |                type: string
     |              example: abc
     |            X-Shared:
-    |              ${'$'}ref: '#/components/headers/Shared'
+    |              $ref: '#/components/headers/Shared'
     |          content:
     |            application/json:
     |              schema:
-    |                ${'$'}ref: '#/components/schemas/Pet'
+    |                $ref: '#/components/schemas/Pet'
     |              examples:
     |                rex:
     |                  value:
@@ -153,7 +153,7 @@ private val everything: String = """
     |            owner:
     |              operationId: putPet
     |              parameters:
-    |                ownerId: ${'$'}response.body#/ownerId
+    |                ownerId: $response.body#/ownerId
     |              requestBody: none
     |              description: The owner of the pet
     |              server:
@@ -161,20 +161,20 @@ private val everything: String = """
     |            other:
     |              operationRef: '#/paths/~1owners/get'
     |            shared:
-    |              ${'$'}ref: '#/components/links/Toys'
+    |              $ref: '#/components/links/Toys'
     |        4XX:
-    |          ${'$'}ref: '#/components/responses/Problem'
+    |          $ref: '#/components/responses/Problem'
     |        default:
     |          description: Anything else
     |      callbacks:
     |        onChange:
-    |          '{${'$'}request.body#/url}':
+    |          '{$request.body#/url}':
     |            post:
     |              responses:
     |                '204':
     |                  description: Received
     |        shared:
-    |          ${'$'}ref: '#/components/callbacks/Shared'
+    |          $ref: '#/components/callbacks/Shared'
     |    put:
     |      operationId: putPet
     |      requestBody:
@@ -183,14 +183,14 @@ private val everything: String = """
     |        content:
     |          application/json:
     |            schema:
-    |              ${'$'}ref: '#/components/schemas/Pet'
+    |              $ref: '#/components/schemas/Pet'
     |      responses:
     |        '204':
     |          description: Stored
     |    post:
     |      operationId: postPet
     |      requestBody:
-    |        ${'$'}ref: '#/components/requestBodies/Pet'
+    |        $ref: '#/components/requestBodies/Pet'
     |      responses:
     |        '201':
     |          description: Created
@@ -220,7 +220,7 @@ private val everything: String = """
     |        '204':
     |          description: Traced
     |  /shared:
-    |    ${'$'}ref: '#/components/pathItems/Shared'
+    |    $ref: '#/components/pathItems/Shared'
     |webhooks:
     |  petChanged:
     |    post:
@@ -232,12 +232,12 @@ private val everything: String = """
     |  x-generated: false
     |  schemas:
     |    Pet:
-    |      ${'$'}id: https://example.com/schemas/pet
-    |      ${'$'}schema: https://json-schema.org/draft/2020-12/schema
-    |      ${'$'}anchor: pet
-    |      ${'$'}dynamicAnchor: node
-    |      ${'$'}comment: A pet
-    |      ${'$'}defs:
+    |      $id: https://example.com/schemas/pet
+    |      $schema: https://json-schema.org/draft/2020-12/schema
+    |      $anchor: pet
+    |      $dynamicAnchor: node
+    |      $comment: A pet
+    |      $defs:
     |        Name:
     |          type: string
     |      title: Pet
@@ -251,7 +251,7 @@ private val everything: String = """
     |          type: string
     |          minLength: 1
     |          maxLength: 64
-    |          pattern: '^[A-Za-z]+${'$'}'
+    |          pattern: '^[A-Za-z]+$'
     |          format: name
     |          default: Rex
     |          examples: [Rex]
@@ -289,15 +289,15 @@ private val everything: String = """
     |        fixed:
     |          const: pet
     |        parent:
-    |          ${'$'}dynamicRef: '#node'
+    |          $dynamicRef: '#node'
     |        friend:
-    |          ${'$'}ref: '#/components/schemas/Pet'
+    |          $ref: '#/components/schemas/Pet'
     |      patternProperties:
     |        '^x-':
     |          type: string
     |      additionalProperties: false
     |      propertyNames:
-    |        pattern: '^[a-z]+${'$'}'
+    |        pattern: '^[a-z]+$'
     |      dependentRequired:
     |        age: [name]
     |      dependentSchemas:
@@ -349,7 +349,7 @@ private val everything: String = """
     |      content:
     |        application/json:
     |          schema:
-    |            ${'$'}ref: '#/components/schemas/Pet'
+    |            $ref: '#/components/schemas/Pet'
     |  headers:
     |    Shared:
     |      schema:
@@ -398,7 +398,7 @@ private val everything: String = """
     |      operationId: deletePet
     |  callbacks:
     |    Shared:
-    |      '{${'$'}request.body#/url}':
+    |      '{$request.body#/url}':
     |        post:
     |          responses:
     |            '204':
@@ -414,7 +414,7 @@ private val everything: String = """
 
 internal object Resources {
     private val texts: Map<String, String> = mapOf(
-        "everything.yaml" to everything,
+        "everything.yaml" to EVERYTHING,
     )
 
     fun text(name: String): String = requireNotNull(texts[name]) { "There is no resource $name" }

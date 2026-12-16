@@ -77,8 +77,8 @@ class DecimalTest : FunSpec({
             "246913578024691357802" to "123456789012345678901" to true,
             "40" to "8" to true, "1e3" to "16" to false, "1e4" to "16" to true, "125" to "25" to true,
         )
-        cases.forEach { (operands, expected) ->
-            val (value, divisor) = operands
+        cases.forEach { [operands, expected] ->
+            val [value, divisor] = operands
             Divisibility.isMultiple(value = decimal(value), divisor = decimal(divisor), meter = FREE) shouldBe expected
         }
     }

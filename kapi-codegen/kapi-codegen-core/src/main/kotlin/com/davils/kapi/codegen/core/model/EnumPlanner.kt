@@ -77,9 +77,9 @@ internal class EnumPlanner(private val scope: PlanScope) {
         val names = declared ?: literals.map { literal -> derived(literal, isNumbered) }
         val table = NameTable(scope.findings)
         val entries = literals.zip(names) { literal, name -> EnumEntryPlan(name, literal) }
-        entries.forEach { entry ->
-            val origin = "The entry ${shown(entry.literal)}"
-            table.claim(NameClaim(name = entry.name, origin = origin, location = definition.location))
+        entries.forEach { [name, literal] ->
+            val origin = "The entry ${shown(literal)}"
+            table.claim(NameClaim(name = name, origin = origin, location = definition.location))
         }
         return entries
     }

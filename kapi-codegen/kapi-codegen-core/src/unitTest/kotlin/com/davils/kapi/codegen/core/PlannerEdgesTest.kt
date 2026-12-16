@@ -145,18 +145,18 @@ private val cases: Map<String, Pair<List<String>, List<String>>> = mapOf(
         ) to emptyList()
         ),
     "a property that refers into another schema" to (
-        models("Owner: {type: object, properties: {name: {\$ref: '#/components/schemas/Pet/properties/name'}}}") to
+        models($$"Owner: {type: object, properties: {name: {$ref: '#/components/schemas/Pet/properties/name'}}}") to
             listOf("codegen.reference.unsupported@/components/schemas/Owner/properties/name")
         ),
     "a union with a member that refers into another schema" to (
-        models("Tag: {oneOf: [{\$ref: '#/components/schemas/Pet/properties/name'}, {type: integer}]}") to
+        models($$"Tag: {oneOf: [{$ref: '#/components/schemas/Pet/properties/name'}, {type: integer}]}") to
             listOf(
                 "codegen.schema.unsupported@/components/schemas/Tag/oneOf/0",
                 "codegen.schema.unsupported@/components/schemas/Tag/oneOf/1",
             )
         ),
     "a composition with a member that refers into another schema" to (
-        models("Named: {allOf: [{\$ref: '#/components/schemas/Pet/properties/name'}]}") to
+        models($$"Named: {allOf: [{$ref: '#/components/schemas/Pet/properties/name'}]}") to
             listOf("codegen.schema.unsupported@/components/schemas/Named/allOf/0")
         ),
     "a body that is a map" to (
@@ -172,8 +172,8 @@ private fun models(declared: String): List<String> =
 
 class PlannerEdgesTest : FunSpec({
     context("an operation at the edge of what the generator supports") {
-        cases.forEach { (name, case) ->
-            val (lines, expected) = case
+        cases.forEach { [name, case] ->
+            val [lines, expected] = case
 
             test("with $name is generated or refused with every finding where it is") {
                 val text = textOf(lines).replace(oldValue = "openapi: 3.1.0", newValue = "openapi: 3.2.0")

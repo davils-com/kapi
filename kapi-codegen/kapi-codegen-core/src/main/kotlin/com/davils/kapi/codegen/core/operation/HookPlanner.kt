@@ -46,24 +46,24 @@ internal class HookPlanner(
 
     private fun webhooks(): List<OperationPlan> {
         val sorted = scope.document.webhooks.entries
-            .sortedBy { (key, _) -> key }
-        return sorted.flatMap { (key, item) -> deliveries(item = item, group = prefix + WEBHOOKS, label = key) }
+            .sortedBy { [key, _] -> key }
+        return sorted.flatMap { [key, item] -> deliveries(item = item, group = prefix + WEBHOOKS, label = key) }
     }
 
     private fun callbacks(): List<OperationPlan> {
         val paths = scope.document.paths
         val items = paths?.items.orEmpty()
-        val sorted = items.entries.sortedBy { (template, _) -> template.value }
-        return sorted.flatMap { (template, item) ->
-            planner.methodsOf(item).flatMap { (method, operation) ->
+        val sorted = items.entries.sortedBy { [template, _] -> template.value }
+        return sorted.flatMap { [template, item] ->
+            planner.methodsOf(item).flatMap { [method, operation] ->
                 callbacksOf(planner.nameOf(method, template.value, operation), operation)
             }
         }
     }
 
     private fun callbacksOf(parent: String, operation: Operation): List<OperationPlan> {
-        val sorted = operation.callbacks.entries.sortedBy { (key, _) -> key }
-        return sorted.flatMap { (key, referable) ->
+        val sorted = operation.callbacks.entries.sortedBy { [key, _] -> key }
+        return sorted.flatMap { [key, referable] ->
             val resolved = listOfNotNull(scope.document.resolve(referable))
             resolved.flatMap { callback -> expressions(parent + SEPARATOR + key, callback) }
         }
@@ -82,8 +82,9 @@ internal class HookPlanner(
     }
 
     private fun deliveries(item: PathItem, group: String, label: String): List<OperationPlan> =
-        planner.methodsOf(item).map { (method, operation) ->
-            val declared = planner.declaredName(operation) ?: label + SEPARATOR + method.lowercase()
+        planner.methodsOf(item).map { [method, operation] ->
+            val fallback = label + SEPARATOR + method.lowercase()
+            val declared = planner.declaredName(operation) ?: fallback
             val site = OperationSite(
                 name = Identifiers.member(declared),
                 group = group,
@@ -104,7 +105,12 @@ internal class HookPlanner(
         val pages = listOfNotNull(plan.pages).map { "pagination on a webhook or a callback" }
         val streamed = plan.responses.filter { response -> response.stream != null }
         val streams = streamed.map { "a streamed response of a webhook or a callback" }
-        (paths + pages + streams).forEach { what ->
+        val unsupported = buildList {
+            addAll(paths)
+            addAll(pages)
+            addAll(streams)
+        }
+        unsupported.forEach { what ->
             scope.findings.error(
                 CodegenCodes.OPERATION_UNSUPPORTED,
                 "The generator has no Kotlin for $what yet",

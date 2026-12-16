@@ -139,7 +139,7 @@ internal class ChannelEngine<S, R : Any>(
     private suspend fun sessionClose(): ChannelClose? {
         val owned = session as? DefaultWebSocketSession ?: return null
         val reason = withTimeoutOrNull(settings.closeTimeout) { owned.closeReason.await() }
-        return reason?.let { found -> ChannelClose(code = found.code.toInt(), reason = found.message) }
+        return reason?.let { [code, message] -> ChannelClose(code = code.toInt(), reason = message) }
     }
 
     private suspend fun registered(id: String): CompletableDeferred<R?>? = lock.withLock {
@@ -158,8 +158,9 @@ internal class ChannelEngine<S, R : Any>(
     }
 
     private fun peerClose(frame: Frame): ChannelClose {
-        val reason = Frame.Close(frame.data).readReason() ?: return ChannelClose(code = CloseKind.NoStatus.code)
-        return ChannelClose(code = reason.code.toInt(), reason = reason.message)
+        val [code, message] = Frame.Close(frame.data).readReason()
+            ?: return ChannelClose(code = CloseKind.NoStatus.code)
+        return ChannelClose(code = code.toInt(), reason = message)
     }
 
     private suspend fun data(frame: Frame): ChannelClose? {
@@ -228,7 +229,7 @@ internal class ChannelEngine<S, R : Any>(
         closing.complete(reason ?: ChannelClose(code = CloseKind.Abnormal.code))
         received.close()
         val waiting = lock.withLock {
-            val all = pending.entries.map { (_, waiter) -> waiter }
+            val all = pending.entries.map { [_, waiter] -> waiter }
             pending.clear()
             all
         }

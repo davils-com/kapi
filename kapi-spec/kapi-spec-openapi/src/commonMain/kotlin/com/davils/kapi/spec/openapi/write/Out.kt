@@ -59,7 +59,7 @@ internal class Out {
     }
 
     fun build(element: Element): YamlNode {
-        element.extensions.entries.forEach { (name, value) -> node(name.value, Nodes.of(value)) }
+        element.extensions.entries.forEach { [name, value] -> node(name.value, Nodes.of(value)) }
         return yamlMapping(entries)
     }
 }

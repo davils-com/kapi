@@ -69,7 +69,7 @@ internal class RuleCode(private val patterns: PatternTable) {
     }
 
     private fun bound(rule: RulePlan.Bound, kind: ScalarKind, subject: Subject): CodeBlock {
-        val (operator, word) = bounds.getValue(rule.isMinimum to rule.isExclusive)
+        val [operator, word] = bounds.getValue(rule.isMinimum to rule.isExclusive)
         return failure(
             condition = CodeBlock.of("%L $operator %L", operand(kind, rule.value, subject), literal(kind, rule.value)),
             subject = subject,

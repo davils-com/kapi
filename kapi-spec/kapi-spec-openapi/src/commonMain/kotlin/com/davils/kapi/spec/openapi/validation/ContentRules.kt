@@ -70,7 +70,13 @@ internal object ContentRules {
         val media = scope.all<MediaType>().filter { type ->
             type.example != null && type.examples.isNotEmpty()
         }
-        (doubled + parameters + headers + media).forEach { element ->
+        val repeated = buildList {
+            addAll(doubled)
+            addAll(parameters)
+            addAll(headers)
+            addAll(media)
+        }
+        repeated.forEach { element ->
             val message = "An example is given once: as a value or elsewhere, and as example or as examples"
             scope.report(DiagnosticCodes.EXAMPLE_SHAPE, message, element)
         }

@@ -24,7 +24,6 @@ import com.davils.kapi.codegen.core.options.GeneratorOptions
 import com.davils.kapi.spec.core.source.SourceDocument
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.toHexString
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import java.security.MessageDigest
 
@@ -36,7 +35,6 @@ private const val SEPARATOR: Char = '/'
 
 private const val SHA_256: String = "SHA-256"
 
-@OptIn(ExperimentalSerializationApi::class)
 private val readable: Json = Json {
     encodeDefaults = true
     prettyPrint = true

@@ -51,7 +51,7 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
     private fun servers() {
         val old = context.baseline.servers.associateKeyed { server -> server.url to server }
         val new = context.candidate.servers.associateKeyed { server -> server.url to server }
-        old.forEach { (url, server) ->
+        old.forEach { [url, server] ->
             val message = "The server ${shown(url)} is removed"
             if (url !in new) {
                 report(
@@ -63,7 +63,7 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
                 )
             }
         }
-        new.forEach { (url, server) ->
+        new.forEach { [url, server] ->
             val message = "The server ${shown(url)} is added"
             if (url !in old) {
                 report(
@@ -80,12 +80,12 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
     private fun paths() {
         val old = shapesOf(context.baseline)
         val new = shapesOf(context.candidate)
-        old.forEach { (shape, before) ->
+        old.forEach { [shape, before] ->
             val after = new[shape]
             if (after == null) removed(before)
             after?.let { found -> path(Both(before = before, after = found)) }
         }
-        new.forEach { (shape, after) -> if (shape !in old) added(after) }
+        new.forEach { [shape, after] -> if (shape !in old) added(after) }
     }
 
     private fun removed(path: Path) {
@@ -99,8 +99,7 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
     }
 
     private fun path(paths: Both<Path>) {
-        val before = paths.before
-        val after = paths.after
+        val [before, after] = paths
         if (before.template != after.template) {
             val message = "The path ${shown(before.template.value)} names its parameters differently as " +
                 shown(after.template.value)
@@ -114,28 +113,28 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
         }
         val old = operationsOf(before.item)
         val new = operationsOf(after.item)
-        old.forEach { (method, operation) ->
+        old.forEach { [method, operation] ->
             val name = "$method ${shown(after.template.value)}"
             val found = new[method]
             if (found == null) operations.removed(name = name, operation = operation)
             found?.let { candidate -> operations.compare(name, paths, Both(before = operation, after = candidate)) }
         }
-        new.forEach { (method, operation) ->
+        new.forEach { [method, operation] ->
             if (method !in old) operations.added(name = "$method ${shown(after.template.value)}", operation = operation)
         }
     }
 
     private fun shapesOf(document: Document): Map<String, Path> {
         val items = document.paths?.items.orEmpty()
-        return items.entries.associateKeyed { (template, item) ->
+        return items.entries.associateKeyed { [template, item] ->
             val target = item.reference?.let { reference -> document.resolve(reference) as? PathItem }
             shapeOf(template) to Path(template = template, item = target ?: item)
         }
     }
 
     private fun operationsOf(item: PathItem): Map<String, Operation> {
-        val fixed = item.operations.entries.map { (method, operation) -> method.keyword.uppercase() to operation }
-        val additional = item.additionalOperations.entries.map { (method, operation) -> method to operation }
+        val fixed = item.operations.entries.map { [method, operation] -> method.keyword.uppercase() to operation }
+        val additional = item.additionalOperations.entries.map { [method, operation] -> method to operation }
         return (fixed + additional).associateKeyed { pair -> pair }
     }
 

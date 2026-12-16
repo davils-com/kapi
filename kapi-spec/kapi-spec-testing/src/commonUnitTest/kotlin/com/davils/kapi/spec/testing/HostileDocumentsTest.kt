@@ -114,8 +114,8 @@ class HostileDocumentsTest : FunSpec({
             val chain = HostileDocuments.referenceChain(2)
             val responses = rootOf(chain)["components"]["responses"]
 
-            responses["R1"]["\$ref"].string() shouldBe "#/components/responses/R2"
-            responses["R2"]["\$ref"].string() shouldBe "#/components/responses/R3"
+            responses["R1"][$$"$ref"].string() shouldBe "#/components/responses/R2"
+            responses["R2"][$$"$ref"].string() shouldBe "#/components/responses/R3"
             responses["R3"]["description"].string() shouldBe "The end"
         }
 

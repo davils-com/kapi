@@ -132,7 +132,7 @@ class ConditionalValuesTest : FunSpec({
     context("a list of entity tags") {
         test("is hashed by its tags") {
             tags.hashCode() shouldBe listOf(tag).hashCode()
-            tags.equals(EntityTagCondition.Any) shouldBe false
+            (tags == EntityTagCondition.Any) shouldBe false
         }
     }
 })

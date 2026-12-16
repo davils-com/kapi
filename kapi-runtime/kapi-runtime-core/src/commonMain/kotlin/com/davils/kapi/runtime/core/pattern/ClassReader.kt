@@ -41,7 +41,7 @@ internal class ClassReader(private val cursor: PatternCursor, private val escape
 
     private fun range(ranges: CodePointSet.Ranges) {
         val start = cursor.index
-        val (first, firstSet) = atom()
+        val [first, firstSet] = atom()
         val hasDash = cursor.isAt('-') && cursor.index + 1 < cursor.source.length
         val isRange = hasDash && cursor.source[cursor.index + 1] != ']'
         if (!isRange) {
@@ -50,7 +50,7 @@ internal class ClassReader(private val cursor: PatternCursor, private val escape
             return
         }
         cursor.index++
-        val (second, _) = atom()
+        val [second, _] = atom()
         val low = first ?: cursor.fail(start, "a range of a class cannot start at a class escape")
         val high = second ?: cursor.fail(start, "a range of a class cannot end at a class escape")
         if (low > high) cursor.fail(start, "the range of a class is out of order")

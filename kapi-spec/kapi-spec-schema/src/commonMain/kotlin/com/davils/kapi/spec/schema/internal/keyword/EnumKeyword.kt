@@ -24,6 +24,7 @@ internal class EnumKeyword(private val sorted: List<String>) : Keyword("enum") {
     override fun evaluate(frame: Frame): Boolean {
         val canonical = Canonical.of(frame.instance, frame.run)
         val isMatching = sorted.binarySearch(canonical) >= 0
-        return isMatching || failed(frame, "The value is none of the ${sorted.size} values of the enumeration")
+        if (!isMatching) failed(frame, "The value is none of the ${sorted.size} values of the enumeration")
+        return isMatching
     }
 }

@@ -33,6 +33,7 @@ internal class BoundKeyword(
         val isWithin = order < 0 || (order == 0 && !isExclusive)
         val relation =
             ("less than".takeIf { isMaximum } ?: "greater than") + " or equal to".takeIf { !isExclusive }.orEmpty()
-        return isWithin || failed(frame, "The number $number must be $relation $limit")
+        if (!isWithin) failed(frame, "The number $number must be $relation $limit")
+        return isWithin
     }
 }

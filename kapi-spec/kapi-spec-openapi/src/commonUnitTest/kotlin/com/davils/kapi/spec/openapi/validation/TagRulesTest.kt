@@ -67,7 +67,12 @@ class TagRulesTest : FunSpec({
 
         test("is checked for a long chain of tags without a cycle") {
             val chain = (0 until 2000).map { index -> "  - {name: t$index, parent: t${index + 1}}" }
-            val reading = reading32(listOf(TAGS) + chain + "  - {name: t2000}")
+            val lines = buildList {
+                add(TAGS)
+                addAll(chain)
+                add("  - {name: t2000}")
+            }
+            val reading = reading32(lines)
 
             reading.diagnostics.shouldBeEmpty()
         }

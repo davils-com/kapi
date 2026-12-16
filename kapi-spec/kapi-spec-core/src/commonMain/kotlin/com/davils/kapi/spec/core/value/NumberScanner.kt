@@ -23,8 +23,7 @@ internal class NumberScanner(private val text: String) {
 
     fun scan(): NumberValue? {
         val isNegative = accept('-')
-        val parts = parts() ?: return null
-        val (integer, fraction, exponent) = parts
+        val [integer, fraction, exponent] = parts() ?: return null
         val value = NumberValue.of(
             literal = text,
             isNegative = isNegative,

@@ -76,9 +76,19 @@ private fun MeterRegistry.count(outcome: String): Double {
     return points.single { point -> point.labels.values == listOf(API, OPERATION, outcome) }.value
 }
 
+private suspend fun answersOf(isDefaultResilience: Boolean): Int {
+    var answers = 0
+    val exchanges = Exchanges(configure = { this.isDefaultResilience = isDefaultResilience }) {
+        answers += 1
+        answerOf(answers)
+    }
+    exchanges.execute(pets)
+    return answers
+}
+
 class ApiClientTelemetryTest : FunSpec({
     context("the meters of a client") {
-        statuses.forEach { (status, outcome) ->
+        statuses.forEach { [status, outcome] ->
             test("count a call answered with ${status.value} as $outcome") {
                 val registry = meterRegistry()
                 val exchanges = Exchanges(configure = {
@@ -113,27 +123,11 @@ class ApiClientTelemetryTest : FunSpec({
 
     context("the default resilience") {
         test("retries a retryable call that met a server error and reports through the client") {
-            var answers = 0
-            val exchanges = Exchanges {
-                answers += 1
-                answerOf(answers)
-            }
-
-            exchanges.execute(pets)
-
-            answers shouldBe 2
+            answersOf(isDefaultResilience = true) shouldBe 2
         }
 
         test("is off when the builder turns it off") {
-            var answers = 0
-            val exchanges = Exchanges(configure = { isDefaultResilience = false }) {
-                answers += 1
-                respond(content = "", status = HttpStatusCode.BadGateway)
-            }
-
-            exchanges.execute(pets)
-
-            answers shouldBe 1
+            answersOf(isDefaultResilience = false) shouldBe 1
         }
     }
 

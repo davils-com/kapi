@@ -44,7 +44,11 @@ internal class FakeSession : WebSocketSession {
 
     override suspend fun flush() = Unit
 
-    @Deprecated("Use cancel() instead.", level = DeprecationLevel.ERROR)
+    @Deprecated(
+        message = "Use cancel() instead.",
+        replaceWith = ReplaceWith("cancel()"),
+        level = DeprecationLevel.ERROR,
+    )
     override fun terminate() = Unit
 
     fun frames(): List<Frame> {

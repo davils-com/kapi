@@ -20,7 +20,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 
-private val schemes: String = """
+private const val SECURITY_SCHEMES: String = """
     |components:
     |  securitySchemes:
     |    key: {type: apiKey, name: X-Key, in: header}
@@ -35,7 +35,7 @@ private val schemes: String = """
     |    tls: {type: mutualTLS}
 """.trimMargin()
 
-private fun secured(security: String, components: String = schemes): String = """
+private fun secured(security: String, components: String = SECURITY_SCHEMES): String = """
     |paths:
     |  /pets:
     |    get:
@@ -67,7 +67,7 @@ class SecurityRulesTest : FunSpec({
 
     context("the security schemes of the components") {
         test("break both sides when they carry credentials differently") {
-            val renamed = schemes.replace(oldValue = "name: X-Key", newValue = "name: X-Api-Key")
+            val renamed = SECURITY_SCHEMES.replace(oldValue = "name: X-Key", newValue = "name: X-Api-Key")
             val basic = renamed.replace(oldValue = "scheme: bearer", newValue = "scheme: basic")
             val moved = basic.replace(oldValue = "com/token", newValue = "com/oauth/token")
             val changed = moved.replace(oldValue = "example.com/.well-known", newValue = "example.org/.well-known")
@@ -75,7 +75,7 @@ class SecurityRulesTest : FunSpec({
             val rules = (secured("[]") to secured(security = "[]", components = changed)).rules()
 
             rules shouldBe List(SCHEMES) { "security-scheme-changed" }
-            val described = schemes.replace(oldValue = "Read", newValue = "Read all")
+            val described = SECURITY_SCHEMES.replace(oldValue = "Read", newValue = "Read all")
             (secured("[]") to secured(security = "[]", components = described)).rules().shouldBeEmpty()
         }
     }

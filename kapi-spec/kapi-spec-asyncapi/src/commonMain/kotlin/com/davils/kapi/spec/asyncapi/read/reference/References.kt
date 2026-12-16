@@ -44,7 +44,7 @@ internal object References {
 
     fun required(cursor: Cursor, kind: ReferenceKind, subject: String): Reference? {
         if (!isReference(cursor)) {
-            val message = "$subject must be a reference to ${kind.label}, such as {${'$'}ref: '#/channels/chat'}"
+            val message = $$"$$subject must be a reference to $${kind.label}, such as {$ref: '#/channels/chat'}"
             cursor.report(DiagnosticCodes.REFERENCE_REQUIRED, message)
             return null
         }

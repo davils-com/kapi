@@ -35,7 +35,7 @@ private const val V31: String = "3.1.0"
 private const val FILTER: String = "parameters/filter"
 
 private val fieldsOf32: List<String> = listOf(
-    "\$self:",
+    $$"$self:",
     "summary: Catalog",
     "parent:",
     "kind: nav",
@@ -70,8 +70,8 @@ private val querystrings: List<String> = listOf(
     "      - {name: session, in: cookie, style: cookie, schema: {type: string}}",
     "    get:",
     "      parameters:",
-    "        - {\$ref: '#/components/parameters/filter'}",
-    "        - {\$ref: '#/components/parameters/page'}",
+    $$"        - {$ref: '#/components/parameters/filter'}",
+    $$"        - {$ref: '#/components/parameters/page'}",
     "      responses: {'200': {description: The items}}",
     "components:",
     "  parameters:",

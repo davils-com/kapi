@@ -28,8 +28,10 @@ internal object SchemaUpgrade {
     private val lists: Set<String> = setOf(Keys.ALL_OF, Keys.ANY_OF, Keys.ONE_OF)
 
     private val transforms: Map<String, (YamlNode) -> YamlNode> by lazy {
-        val schemas = nested.associateWith { _ -> ::schemaOrItems }
-        val alternatives = lists.associateWith { _ -> ::each }
+        val nestedTransform: (YamlNode) -> YamlNode = ::schemaOrItems
+        val listTransform: (YamlNode) -> YamlNode = ::each
+        val schemas = nested.associateWith { _ -> nestedTransform }
+        val alternatives = lists.associateWith { _ -> listTransform }
         val keywords = mapOf(
             Keys.PROPERTIES to ::properties,
             Keys.REFERENCE to ::reference,

@@ -364,9 +364,9 @@ private val cases: List<Pair<String, List<Pair<String, Boolean>>>> = listOf(
 
 class FormatsTest : FunSpec({
     context("every format answers its cases") {
-        cases.forEach { (format, formatCases) ->
+        cases.forEach { [format, formatCases] ->
             test("$format answers its cases") {
-                val wrong = formatCases.filter { (value, isValid) ->
+                val wrong = formatCases.filter { [value, isValid] ->
                     isValid != (Formats.check(format = format, value = value) == Valid)
                 }
 

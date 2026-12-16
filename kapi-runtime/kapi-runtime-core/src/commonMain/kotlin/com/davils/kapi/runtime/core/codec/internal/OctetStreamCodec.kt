@@ -37,9 +37,9 @@ internal class OctetStreamCodec(private val json: Json) : Codec {
     override fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString {
         val primitive = json.encodeToJsonElement(serializer, value) as? JsonPrimitive
         require(primitive != null && primitive.isString) { NOT_BYTES }
-        return ByteString(Base64.Default.decode(primitive.content))
+        return ByteString(Base64.decode(primitive.content))
     }
 
     override fun <T> decode(deserializer: DeserializationStrategy<T>, content: ByteString): Decoding<T> =
-        trees.decodeTree(deserializer, JsonPrimitive(Base64.Default.encode(content.toByteArray())))
+        trees.decodeTree(deserializer, JsonPrimitive(Base64.encode(content.toByteArray())))
 }

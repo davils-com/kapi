@@ -40,8 +40,7 @@ internal class ResponseCheck(
     private val side: ExchangeSide = ExchangeSide.Response
 
     suspend fun check() {
-        val entry = entryOf(response.status)
-        if (entry == null) return undocumented()
+        val entry = entryOf(response.status) ?: return undocumented()
         val declared = resolve(entry, "status ${response.status}") ?: return
         headers(declared)
         body(declared)
@@ -76,7 +75,7 @@ internal class ResponseCheck(
             invalid = ContractCodes.HEADER_INVALID,
         )
         val headers = declared.headers.filterKeys { name -> name.lowercase() != CONTENT_TYPE }
-        headers.forEach { (name, referable) ->
+        headers.forEach { [name, referable] ->
             val header = resolve(referable, "header $name")
             header?.let { found -> header(shape = ParameterShape.of(name, found), values = values) }
         }

@@ -52,12 +52,12 @@ private val date: HttpDate = HttpDate(DATE)
 
 private fun answered(status: Int, vararg headers: Pair<String, String>): Exchange.Answered = Exchange.Answered(
     status = status,
-    headers = headersOf(headers.associate { (name, value) -> name to listOf(value) }),
+    headers = headersOf(headers.associate { [name, value] -> name to listOf(value) }),
     content = ByteString(),
 )
 
 private fun entries(vararg pairs: Pair<String, String>): List<ParameterEntry> =
-    pairs.map { (name, value) -> ParameterEntry(name = name, value = value) }
+    pairs.map { [name, value] -> ParameterEntry(name = name, value = value) }
 
 class ConditionalsTest : FunSpec({
     context("the conditions of a call") {

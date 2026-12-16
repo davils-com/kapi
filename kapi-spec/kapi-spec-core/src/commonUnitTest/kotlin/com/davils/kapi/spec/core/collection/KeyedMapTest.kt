@@ -72,8 +72,10 @@ class KeyedMapTest : FunSpec({
             first.equals("a=10") shouldBe false
             val renamed = mapOf("b" to TEN)
             val changed = mapOf("a" to 1)
-            first.equals(renamed.entries.first()) shouldBe false
-            first.equals(changed.entries.first()) shouldBe false
+            val isRenamedEqual = first == renamed.entries.first()
+            val isChangedEqual = first == changed.entries.first()
+            isRenamedEqual shouldBe false
+            isChangedEqual shouldBe false
             map.entries.size shouldBe 2
         }
 
@@ -115,7 +117,7 @@ class KeyedMapTest : FunSpec({
 
             keys.map { key -> key.hashCode() }.distinct().size shouldBe 1
             map.size shouldBe COLLIDING
-            keys.withIndex().all { (index, key) -> map[key] == index } shouldBe true
+            keys.withIndex().all { [index, key] -> map[key] == index } shouldBe true
             map.keys.toList() shouldBe keys
         }
     }

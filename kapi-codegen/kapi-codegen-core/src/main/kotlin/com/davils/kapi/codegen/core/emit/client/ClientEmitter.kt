@@ -75,7 +75,7 @@ internal class ClientEmitter(
 
     fun emit(operations: List<OperationPlan>): List<GeneratedFile> {
         val groups = operations.groupBy(OperationPlan::group).toSortedMap()
-        val clients = groups.map { (group, members) ->
+        val clients = groups.map { [group, members] ->
             file(packageName = clientPackage, name = group + kind.suffix, type = client(group + kind.suffix, members))
         }
         val outcomes = operations.sortedBy(OperationPlan::result).map { operation ->
@@ -120,7 +120,7 @@ internal class ClientEmitter(
         function.addModifiers(visibility, KModifier.SUSPEND)
         Docs.on(function, operation.summary, operation.description)
         if (operation.isDelivery) function.addParameter(CallCode.DESTINATION, STRING)
-        signatures.taken(operation).forEach { (name, type) ->
+        signatures.taken(operation).forEach { [name, type] ->
             function.addParameter(signatures.parameter(name, type))
         }
         if (Conditionals.isConditional(operation)) function.addParameter(validators())

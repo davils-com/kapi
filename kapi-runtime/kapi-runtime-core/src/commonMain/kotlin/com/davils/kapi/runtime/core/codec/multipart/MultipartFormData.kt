@@ -76,7 +76,7 @@ public object MultipartFormData {
             val window = ByteWindow()
             window.append(content)
             require(window.indexOf(delimiter) < 0) { "The content of a part holds the delimiter of its boundary" }
-            val head = part.headers.joinToString("") { (name, value) -> "$name: $value$LINE" }
+            val head = part.headers.joinToString("") { [name, value] -> "$name: $value$LINE" }
             out.append("$DASHES${boundary.value}$LINE$head$LINE".encodeToByteArray())
             out.append(content)
             out.append(LINE.encodeToByteArray())

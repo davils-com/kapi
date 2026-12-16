@@ -32,7 +32,7 @@ private const val LEFT_TO_RIGHT: Int = 0x200E
 
 private const val TYPE: String = "type"
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val QUOTE: String = "\""
 
@@ -111,8 +111,8 @@ class TranslationTest : FunSpec({
 
         test("drops what only addresses its definitions and keeps the extensions") {
             val schema = mapping(
-                "\$schema" to text("http://json-schema.org/draft-07/schema#"),
-                "\$id" to text("urn:x"),
+                $$"$schema" to text("http://json-schema.org/draft-07/schema#"),
+                $$"$id" to text("urn:x"),
                 "definitions" to mapping("A" to mapping()),
                 "x-kapi-name" to text("Named"),
             )

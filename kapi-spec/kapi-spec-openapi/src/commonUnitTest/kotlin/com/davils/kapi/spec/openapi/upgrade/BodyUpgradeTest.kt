@@ -33,11 +33,11 @@ private const val CONTENT: String = "content:"
 
 private const val PARAMETERS: String = "parameters"
 
-private const val PET_CONTENT: String = "content: {application/json: {schema: {${'$'}ref: '#/components/schemas/Pet'}}}"
+private const val PET_CONTENT: String = $$"content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}"
 
 private const val FORM: String = "  application/x-www-form-urlencoded:"
 
-private const val PET: String = "{name: pet, in: body, schema: {${'$'}ref: '#/definitions/Pet'}}"
+private const val PET: String = $$"{name: pet, in: body, schema: {$ref: '#/definitions/Pet'}}"
 
 private const val PATHS: String = "paths:"
 
@@ -64,7 +64,7 @@ class BodyUpgradeTest : FunSpec({
                 "      consumes: [application/json, application/xml]",
                 "      parameters:",
                 "        - {name: pet, in: body, description: The pet, required: true, x-go-name: Pet, " +
-                    "schema: {${'$'}ref: '#/definitions/Pet'}}",
+                    $$"schema: {$ref: '#/definitions/Pet'}}",
                 "      responses: {}",
             )
 
@@ -73,8 +73,8 @@ class BodyUpgradeTest : FunSpec({
                 "required: true",
                 "x-go-name: Pet",
                 CONTENT,
-                "  application/json: {schema: {${'$'}ref: '#/components/schemas/Pet'}}",
-                "  application/xml: {schema: {${'$'}ref: '#/components/schemas/Pet'}}",
+                $$"  application/json: {schema: {$ref: '#/components/schemas/Pet'}}",
+                $$"  application/xml: {schema: {$ref: '#/components/schemas/Pet'}}",
             )
             upgrade.post[PARAMETERS].shouldBeNull()
             upgrade.post["consumes"].shouldBeNull()
@@ -82,7 +82,7 @@ class BodyUpgradeTest : FunSpec({
 
         test("consumes the types of the document and JSON when nobody names one") {
             postWith("consumes: [text/plain]", parameters = listOf(PET)).body shouldBe
-                nodeOf("content: {text/plain: {schema: {${'$'}ref: '#/components/schemas/Pet'}}}")
+                nodeOf($$"content: {text/plain: {schema: {$ref: '#/components/schemas/Pet'}}}")
             postWith(parameters = listOf("{name: pet, in: body, required: false}")).body shouldBe
                 nodeOf("content: {application/json: {}}")
         }
@@ -90,7 +90,7 @@ class BodyUpgradeTest : FunSpec({
         test("is inlined when it is a parameter the document shares") {
             val upgrade = postWith(
                 "parameters: {pet: $PET, limit: {name: limit, in: query, type: integer}}",
-                parameters = listOf("{${'$'}ref: '#/parameters/pet'}"),
+                parameters = listOf($$"{$ref: '#/parameters/pet'}"),
             )
 
             upgrade.body shouldBe nodeOf(
@@ -101,7 +101,7 @@ class BodyUpgradeTest : FunSpec({
         }
 
         test("is found through a shared name that escapes a slash") {
-            postWith("parameters: {a/b: $PET}", parameters = listOf("{${'$'}ref: '#/parameters/a~1b'}")).body shouldBe
+            postWith("parameters: {a/b: $PET}", parameters = listOf($$"{$ref: '#/parameters/a~1b'}")).body shouldBe
                 nodeOf(PET_CONTENT)
         }
 
@@ -111,11 +111,11 @@ class BodyUpgradeTest : FunSpec({
                 "'#/parameters/a/b'" to "'#/components/parameters/a/b'",
                 "'other.yaml#/parameters/pet'" to "'other.yaml#/components/parameters/pet'",
             )
-            references.forEach { (reference, upgraded) ->
-                val upgrade = postWith(parameters = listOf("{${'$'}ref: $reference}"))
+            references.forEach { [reference, upgraded] ->
+                val upgrade = postWith(parameters = listOf($$"{$ref: $$reference}"))
 
                 upgrade.body.shouldBeNull()
-                upgrade.post[PARAMETERS] shouldBe nodeOf("- {${'$'}ref: $upgraded}")
+                upgrade.post[PARAMETERS] shouldBe nodeOf($$"- {$ref: $$upgraded}")
             }
         }
     }

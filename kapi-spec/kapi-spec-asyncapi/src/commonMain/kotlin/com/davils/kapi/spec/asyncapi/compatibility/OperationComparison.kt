@@ -52,8 +52,8 @@ internal class OperationComparison(private val context: Context) {
         if (channelBefore != channelAfter) {
             report(rule = "operation-channel-changed", message = "$label moves to another channel", owners = owners)
         }
-        val bindings = context.resolved(before = before.bindings, after = after.bindings)
-        if (bindings.before != bindings.after) {
+        val [boundBefore, boundAfter] = context.resolved(before = before.bindings, after = after.bindings)
+        if (boundBefore != boundAfter) {
             report(
                 rule = "operation-bindings-changed",
                 message = "The bindings of $label change",
@@ -72,7 +72,7 @@ internal class OperationComparison(private val context: Context) {
         }
         val old = operations.before.messages.associateKeyed { reference -> keyOf(reference) to reference }
         val new = operations.after.messages.associateKeyed { reference -> keyOf(reference) to reference }
-        old.forEach { (key, reference) ->
+        old.forEach { [key, reference] ->
             val before = context.baseline.resolve(reference) as? Message
             val found = new[key]
             val after = found?.let { candidate -> context.candidate.resolve(candidate) as? Message }
@@ -93,7 +93,7 @@ internal class OperationComparison(private val context: Context) {
                 )
             }
         }
-        new.forEach { (key, reference) ->
+        new.forEach { [key, reference] ->
             if (key in old) return@forEach
             context.report(
                 rule = "message-added",
@@ -114,8 +114,8 @@ internal class OperationComparison(private val context: Context) {
         if (typeBefore != typeAfter) {
             report(rule = "message-content-type-changed", message = "$label changes its content type", owners = owners)
         }
-        val bindings = context.resolved(before = before.bindings, after = after.bindings)
-        if (bindings.before != bindings.after) {
+        val [boundBefore, boundAfter] = context.resolved(before = before.bindings, after = after.bindings)
+        if (boundBefore != boundAfter) {
             report(
                 rule = "message-bindings-changed",
                 message = "The bindings of $label change",

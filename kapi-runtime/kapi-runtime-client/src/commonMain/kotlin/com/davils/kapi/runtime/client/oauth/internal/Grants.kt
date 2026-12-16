@@ -136,7 +136,7 @@ internal class Grants(
             "code_challenge" to pkce.challenge,
             "code_challenge_method" to Pkce.METHOD,
         )
-        (parameters + scope).forEach { (name, value) -> builder.parameters.append(name = name, value = value) }
+        (parameters + scope).forEach { [name, value] -> builder.parameters.append(name = name, value = value) }
         return builder.buildString()
     }
 
@@ -148,8 +148,7 @@ internal class Grants(
     }
 
     private suspend fun deviceAuthorized(url: String, grant: Grant.DeviceCode): Answer {
-        val shown = shownOf(grant) ?: return Answer.Refused(NOT_AUTHORIZED)
-        val (response, authorization) = shown
+        val [response, authorization] = shownOf(grant) ?: return Answer.Refused(NOT_AUTHORIZED)
         return polled(url = url, grant = grant, response = response, authorization = authorization)
     }
 
@@ -216,12 +215,14 @@ internal class Grants(
             "resource" to grant.resource,
             "requested_token_type" to grant.requestedTokenType,
         )
-        val present = optional.mapNotNull { (name, value) -> value?.let { found -> name to found } }
-        val fields = listOf(
-            GRANT_TYPE to grant.name,
-            "subject_token" to token.reveal(),
-            "subject_token_type" to grant.subjectTokenType,
-        )
-        return endpoint.request(url, fields + present + scope)
+        val present = optional.mapNotNull { [name, value] -> value?.let { found -> name to found } }
+        val fields = buildList {
+            add(GRANT_TYPE to grant.name)
+            add("subject_token" to token.reveal())
+            add("subject_token_type" to grant.subjectTokenType)
+            addAll(present)
+            addAll(scope)
+        }
+        return endpoint.request(url, fields)
     }
 }

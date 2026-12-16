@@ -130,7 +130,7 @@ internal class CallCode(private val serializers: SerializerCode) {
 
     private fun limits(plan: TimeoutPlan): CodeBlock {
         val parts = listOf("request" to plan.request, "connect" to plan.connect, "socket" to plan.socket)
-        val set = parts.mapNotNull { (name, millis) ->
+        val set = parts.mapNotNull { [name, millis] ->
             millis?.let { value -> CodeBlock.of("%L = %L.%M", name, value, ClientTypes.milliseconds) }
         }
         return set.joinToCode(", ")

@@ -75,7 +75,7 @@ private fun body(content: String): List<String> = get(LIST_PETS, "requestBody: {
 
 class BodyPlannerTest : FunSpec({
     context("the body of a request") {
-        whole.forEach { (body, code) ->
+        whole.forEach { [body, code] ->
             test("is sent as the document declares it: $body") {
                 clientOf(get(LIST_PETS, body)) shouldContain code
             }
@@ -93,7 +93,7 @@ class BodyPlannerTest : FunSpec({
         }
 
         test("is the shape to write of a model that is read differently") {
-            val content = "application/json: {schema: {\$ref: '#/components/schemas/Account'}}"
+            val content = $$"application/json: {schema: {$ref: '#/components/schemas/Account'}}"
             val kotlin = clientOf(body(content) + schemas(listOf(ACCOUNT)))
 
             kotlin shouldContain "listPets(body: PetstoreAccountWrite)"
@@ -101,7 +101,7 @@ class BodyPlannerTest : FunSpec({
         }
 
         test("is taken from the request body the components declare") {
-            val lines = get(LIST_PETS, "requestBody: {\$ref: '#/components/requestBodies/Text'}") +
+            val lines = get(LIST_PETS, $$"requestBody: {$ref: '#/components/requestBodies/Text'}") +
                 listOf("components:", "  requestBodies:", "    Text: {required: true, content: {$JSON}}")
 
             clientOf(lines) shouldContain "listPets(body: String)"
@@ -113,7 +113,7 @@ class BodyPlannerTest : FunSpec({
     }
 
     context("the media type of a body") {
-        preferred.forEach { (content, code) ->
+        preferred.forEach { [content, code] ->
             test("is JSON before parts, parts before a form and a form before bytes: $content") {
                 clientOf(body(content)) shouldContain code
             }

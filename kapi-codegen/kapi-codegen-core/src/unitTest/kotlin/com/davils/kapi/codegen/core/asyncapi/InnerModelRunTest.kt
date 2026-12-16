@@ -25,7 +25,7 @@ import com.davils.kapi.spec.core.source.Source
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val PAYLOAD: String = "/channels/room/messages/a/payload"
 
@@ -70,7 +70,7 @@ private val payloads: List<Pair<String, List<String>>> = listOf(
 
 class InnerModelRunTest : FunSpec({
     context("a payload that only the OpenAPI reading of its models refuses") {
-        payloads.forEach { (payload, expected) ->
+        payloads.forEach { [payload, expected] ->
             test("$payload is refused where the AsyncAPI document wrote it") {
                 findingsOf(payload) shouldBe expected
             }

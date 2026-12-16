@@ -32,13 +32,10 @@ import java.nio.file.Paths
 import kotlin.io.path.extension
 import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isRegularFile
-import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.io.path.relativeTo
 
 internal object TestSuite {
-    const val COMMIT: String = "245a45abc90190c0bff04d97e6d2b541b4bb9f12"
-
     private const val REMOTE_BASE: String = "http://localhost:1234/"
 
     private const val TESTS: String = "tests"
@@ -61,7 +58,7 @@ internal object TestSuite {
 
     fun compiler(draft: SuiteDraft): Compiler = JsonSchema.compiler {
         defaultDialect = draft.dialect
-        remotes.forEach { (uri, json) -> schema(uri, json) }
+        remotes.forEach { [uri, json] -> schema(uri, json) }
     }
 
     fun files(draft: SuiteDraft): List<Path> {

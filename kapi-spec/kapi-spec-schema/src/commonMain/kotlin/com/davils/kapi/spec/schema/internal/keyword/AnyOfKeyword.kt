@@ -23,7 +23,7 @@ internal class AnyOfKeyword(private val children: List<Int>) : Keyword("anyOf") 
     override fun evaluate(frame: Frame): Boolean {
         val failures = frame.temporarySink()
         var isMatched = false
-        for ((index, child) in children.withIndex()) {
+        for ([index, child] in children.withIndex()) {
             if (isMatched && !frame.run.isTrackingAnnotations) break
             val result = frame.inPlace(
                 index = child,
@@ -34,6 +34,7 @@ internal class AnyOfKeyword(private val children: List<Int>) : Keyword("anyOf") 
             isMatched = isMatched || result != null
         }
         if (!isMatched) frame.failAll(failures)
-        return isMatched || failed(frame, "The value matches none of the ${children.size} subschemas")
+        if (!isMatched) failed(frame, "The value matches none of the ${children.size} subschemas")
+        return isMatched
     }
 }

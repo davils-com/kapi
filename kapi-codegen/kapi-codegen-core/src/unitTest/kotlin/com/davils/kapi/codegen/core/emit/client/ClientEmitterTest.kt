@@ -50,7 +50,7 @@ private val serializers: Map<String, String> = mapOf(
     "{type: object, additionalProperties: {type: integer}}" to "MapSerializer(String.serializer(), Long.serializer())",
     "{type: [string, 'null']}" to "String.serializer().nullable",
     "{type: array, items: {type: [boolean, 'null']}}" to "ListSerializer(Boolean.serializer().nullable)",
-    "{\$ref: '#/components/schemas/Pet'}" to "PetstorePet.serializer()",
+    $$"{$ref: '#/components/schemas/Pet'}" to "PetstorePet.serializer()",
     "{type: string, x-kapi-type: kotlin.uuid.Uuid}" to "Uuid.serializer()",
     "{x-kapi-type: $MONEY}" to "client.decode(MoneySerializer, exchange)",
 )
@@ -127,7 +127,7 @@ class ClientEmitterTest : FunSpec({
     }
 
     context("the serializer of a body") {
-        serializers.forEach { (schema, serializer) ->
+        serializers.forEach { [schema, serializer] ->
             test("is $serializer for $schema") {
                 clientOf(body(schema)) shouldContain serializer
             }

@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kapi.codegen.core.operation
 
 import com.davils.kapi.codegen.core.CodegenCodes
@@ -38,7 +36,6 @@ import com.davils.kapi.spec.core.value.ExtensionName
 import com.davils.kapi.spec.openapi.model.path.Operation
 import com.davils.kapi.spec.openapi.model.path.PathItem
 import com.davils.kapi.spec.openapi.model.path.PathTemplate
-import com.davils.kore.core.annotation.DavilsInternal
 
 private const val DEFAULT_GROUP: String = "Default"
 
@@ -74,21 +71,22 @@ internal class OperationPlanner(
     fun plan(): List<OperationPlan> {
         val paths = scope.document.paths
         val items = paths?.items.orEmpty()
-        val sorted = items.entries.sortedBy { (template, _) -> template.value }
-        return sorted.flatMap { (template, item) -> operations(template, item) }
+        val sorted = items.entries.sortedBy { [template, _] -> template.value }
+        return sorted.flatMap { [template, item] -> operations(template, item) }
     }
 
     fun nameOf(method: String, path: String, operation: Operation): String {
-        val declared = declaredName(operation) ?: method.lowercase() + " " + path
+        val fallback = method.lowercase() + " " + path
+        val declared = declaredName(operation) ?: fallback
         return Identifiers.member(declared)
     }
 
     fun methodsOf(item: PathItem): List<Pair<String, Operation>> {
-        val standard = item.operations.entries.sortedBy { (method, _) -> method.ordinal }
-        val named = standard.map { (method, operation) -> method.keyword.uppercase() to operation }
-        val additional = item.additionalOperations.entries.sortedBy { (method, _) -> method }
-        val all = named + additional.map { (method, operation) -> method to operation }
-        return all.filterNot { (_, operation) -> isIgnored(operation) }
+        val standard = item.operations.entries.sortedBy { [method, _] -> method.ordinal }
+        val named = standard.map { [method, operation] -> method.keyword.uppercase() to operation }
+        val additional = item.additionalOperations.entries.sortedBy { [method, _] -> method }
+        val all = named + additional.map { [method, operation] -> method to operation }
+        return all.filterNot { [_, operation] -> isIgnored(operation) }
     }
 
     fun declaredName(operation: Operation): String? = text(operation, Keywords.NAME) ?: operation.operationId
@@ -165,7 +163,7 @@ internal class OperationPlanner(
     }
 
     private fun operations(template: PathTemplate, item: PathItem): List<OperationPlan> =
-        methodsOf(item).map { (method, operation) ->
+        methodsOf(item).map { [method, operation] ->
             val site = OperationSite(
                 name = nameOf(method, template.value, operation),
                 group = groupOf(item, operation),
@@ -203,13 +201,13 @@ internal class OperationPlanner(
 
     private fun claim(operation: Operation, parameters: List<ParameterPlan>, body: BodyPlan?) {
         val names = NameTable(scope.findings)
-        parameters.forEach { plan ->
-            val origin = "The parameter ${plan.wireName}"
-            names.claim(NameClaim(name = plan.name, origin = origin, location = operation.location))
+        parameters.forEach { [name, wireName] ->
+            val origin = "The parameter $wireName"
+            names.claim(NameClaim(name = name, origin = origin, location = operation.location))
         }
-        body?.fields.orEmpty().forEach { field ->
-            val origin = "The field ${field.wireName}"
-            names.claim(NameClaim(name = field.name, origin = origin, location = operation.location))
+        body?.fields.orEmpty().forEach { [name, wireName] ->
+            val origin = "The field $wireName"
+            names.claim(NameClaim(name = name, origin = origin, location = operation.location))
         }
     }
 

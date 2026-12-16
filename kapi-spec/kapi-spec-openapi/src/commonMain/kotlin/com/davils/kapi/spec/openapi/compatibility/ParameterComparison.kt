@@ -36,12 +36,12 @@ internal class ParameterComparison(private val context: Context) {
     fun compare(name: String, paths: Both<DocumentComparison.Path>, operations: Both<Operation>) {
         val old = effective(path = paths.before, operation = operations.before, document = context.baseline)
         val new = effective(path = paths.after, operation = operations.after, document = context.candidate)
-        old.forEach { (key, parameter) ->
+        old.forEach { [key, parameter] ->
             val found = new[key]
             if (found == null) removed(name, parameter)
             found?.let { candidate -> common(name, Both(before = parameter, after = candidate)) }
         }
-        new.forEach { (key, parameter) -> if (key !in old) added(name, parameter) }
+        new.forEach { [key, parameter] -> if (key !in old) added(name, parameter) }
     }
 
     private fun removed(name: String, parameter: Parameter) {

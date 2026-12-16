@@ -45,7 +45,7 @@ private const val SHARED: String = "shared.yaml"
 
 private const val SHARED_URI: String = "file:/work/specs/shared.yaml"
 
-private const val PET: String = "{\$ref: '#/components/schemas/Pet'}"
+private const val PET: String = $$"{$ref: '#/components/schemas/Pet'}"
 
 private const val FLAT: String = "Pet: {type: object, properties: {name: {type: string}}}"
 
@@ -56,7 +56,7 @@ private const val MODEL: String = "/PetstorePet.kt"
 private const val ROOT: String = "@SerialName(\"Pet\")"
 
 private const val UNION: String = "Pet: {type: object, properties: {kind: {oneOf: " +
-    "[{\$ref: '#/components/schemas/A'}, {\$ref: '#/components/schemas/B'}]}}}"
+    $$"[{$ref: '#/components/schemas/A'}, {$ref: '#/components/schemas/B'}]}}}"
 
 private val unsupported: List<Any> = listOf(CodegenCodes.XML_UNSUPPORTED)
 
@@ -78,7 +78,7 @@ private val refused: Map<String, List<String>> = mapOf(
     "a namespace" to listOf("Pet: {type: object, xml: {namespace: 'urn:pets'}, properties: {a: {type: string}}}"),
     "a prefix" to listOf("Pet: {type: object, xml: {prefix: p}, properties: {a: {type: string}}}"),
     "a name of its own" to listOf("Pet: {type: object, xml: {name: animal}, properties: {a: {type: string}}}"),
-    "an xml object deep below" to property(name = "owner", schema = "{\$ref: '#/components/schemas/Owner'}") +
+    "an xml object deep below" to property(name = "owner", schema = $$"{$ref: '#/components/schemas/Owner'}") +
         listOf("Owner: {type: object, properties: {id: {type: string, xml: {attribute: true}}}}"),
     "a map" to property(name = "labels", schema = "{type: object, additionalProperties: {type: string}}"),
     "a free-form value" to property(name = "extra", schema = "{}"),
@@ -98,7 +98,7 @@ private val refused: Map<String, List<String>> = mapOf(
     "a property that is empty" to property(name = "''"),
     "a property that accepts anything" to property(name = "extra", schema = "true"),
     "a property of another document" to
-        property(name = "price", schema = "{\$ref: '$SHARED#/components/schemas/Money'}"),
+        property(name = "price", schema = $$"{$ref: '$$SHARED#/components/schemas/Money'}"),
     "an enumeration" to listOf("Pet: {enum: [a, b]}"),
 )
 
@@ -108,8 +108,8 @@ private val sharedLines: List<String> =
 private val accepted: List<String> = schemas(
     listOf(
         "Pet: {type: object, xml: {}, properties: {_id: {type: string}, Sku-2.x: {type: string}, " +
-            "kind: {\$ref: '#/components/schemas/Kind'}, child: {\$ref: '#/components/schemas/Pet'}, " +
-            "twin: {\$ref: '#/components/schemas/Pet'}, tags: {type: array, items: {type: string}}}}",
+            $$"kind: {$ref: '#/components/schemas/Kind'}, child: {$ref: '#/components/schemas/Pet'}, " +
+            $$"twin: {$ref: '#/components/schemas/Pet'}, tags: {type: array, items: {type: string}}}}",
         "Kind: {enum: [cat, dog]}",
     ),
 )
@@ -170,7 +170,7 @@ class XmlBodiesTest : FunSpec({
         }
 
         test("is refused as the root when its model belongs to another document") {
-            val generation = refusal(sent(type = XML, schema = "{\$ref: '$SHARED#/components/schemas/Money'}"))
+            val generation = refusal(sent(type = XML, schema = $$"{$ref: '$$SHARED#/components/schemas/Money'}"))
 
             generation.diagnostics.single().message shouldContain "root element"
         }
@@ -212,11 +212,11 @@ class XmlBodiesTest : FunSpec({
             listed.codes() shouldBe unsupported
         }
 
-        refused.forEach { (case, components) ->
+        refused.forEach { [case, components] ->
             test("is refused with a located diagnostic for $case") {
                 val declared = components.first().substringBefore(':')
                 val root = declared.trim('\'')
-                val schema = "{\$ref: '#/components/schemas/$root'}"
+                val schema = $$"{$ref: '#/components/schemas/$$root'}"
                 val generation = refusal(sent(type = XML, schema = schema) + schemas(components))
                 val diagnostic = generation.diagnostics.first { found -> found.code == CodegenCodes.XML_UNSUPPORTED }
 

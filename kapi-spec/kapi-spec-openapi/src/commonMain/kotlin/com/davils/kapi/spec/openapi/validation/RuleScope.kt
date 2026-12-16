@@ -44,7 +44,7 @@ internal class RuleScope(
 
     val elements: List<Element> by lazy {
         val walked = document.walk().toList()
-        val distinct = walked.withIndex().distinctByKeyed { (index, element) -> placeOf(index, element) }
+        val distinct = walked.withIndex().distinctByKeyed { [index, element] -> placeOf(index, element) }
         distinct.map(IndexedValue<Element>::value)
     }
 

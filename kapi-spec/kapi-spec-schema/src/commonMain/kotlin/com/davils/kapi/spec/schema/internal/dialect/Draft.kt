@@ -18,10 +18,10 @@ package com.davils.kapi.spec.schema.internal.dialect
 
 internal enum class Draft(val idKeyword: String?) {
     Draft04("id"),
-    Draft06("\$id"),
-    Draft07("\$id"),
-    Draft201909("\$id"),
-    Draft202012("\$id"),
+    Draft06($$"$id"),
+    Draft07($$"$id"),
+    Draft201909($$"$id"),
+    Draft202012($$"$id"),
     OpenApi30(null),
     ;
 

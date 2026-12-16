@@ -92,12 +92,12 @@ public class CompiledSchema internal constructor(
     }
 
     private fun invalid(failures: List<Failure>): Validation {
-        val units = failures.map { failure ->
+        val units = failures.map { [keyword, absolute, instance, message] ->
             OutputUnit(
-                keywordLocation = Trail.pointerOf(failure.keyword),
-                absoluteKeywordLocation = failure.absolute,
-                instanceLocation = Trail.pointerOf(failure.instance),
-                error = failure.message,
+                keywordLocation = Trail.pointerOf(keyword),
+                absoluteKeywordLocation = absolute,
+                instanceLocation = Trail.pointerOf(instance),
+                error = message,
             )
         }
         return Validation.Invalid(units)

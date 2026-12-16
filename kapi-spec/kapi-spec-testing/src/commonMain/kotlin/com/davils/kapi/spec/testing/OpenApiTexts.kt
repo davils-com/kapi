@@ -16,7 +16,7 @@
 
 package com.davils.kapi.spec.testing
 
-private val additionalProperties: String = """# A schema that names some of its properties and admits others.
+private const val ADDITIONAL_PROPERTIES: String = $$"""# A schema that names some of its properties and admits others.
 #
 # `properties` beside `additionalProperties` used to end generation with an
 # `UnsupportedOperationException` saying kotlinx cannot represent it. There is no *automatic*
@@ -37,13 +37,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/Record" }
+            schema: { $ref: "#/components/schemas/Record" }
       responses:
         "200":
           description: stored
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Record" }
+              schema: { $ref: "#/components/schemas/Record" }
 
 components:
   schemas:
@@ -62,7 +62,7 @@ components:
       additionalProperties: { type: string }
 """
 
-private val callbacksAndWebhooks: String = """# Operations that travel the other way.
+private const val CALLBACKS_AND_WEBHOOKS: String = $$"""# Operations that travel the other way.
 #
 # Everything else in this generator describes a request a caller sends and an answer it gets back.
 # These two describe the reverse - the API calling the caller - and until now both produced nothing
@@ -91,30 +91,30 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/NewJob" }
+            schema: { $ref: "#/components/schemas/NewJob" }
       responses:
         "202":
           description: accepted
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Job" }
+              schema: { $ref: "#/components/schemas/Job" }
       callbacks:
         jobFinished:
-          "{${'$'}request.body#/callbackUrl}":
+          "{$request.body#/callbackUrl}":
             post:
               operationId: jobFinished
               requestBody:
                 required: true
                 content:
                   application/json:
-                    schema: { ${'$'}ref: "#/components/schemas/JobResult" }
+                    schema: { $ref: "#/components/schemas/JobResult" }
               responses:
                 "204": { description: taken }
                 "410":
                   description: gone, stop sending
                   content:
                     application/json:
-                      schema: { ${'$'}ref: "#/components/schemas/Problem" }
+                      schema: { $ref: "#/components/schemas/Problem" }
 
 webhooks:
   # A webhook with a body and nothing to say back.
@@ -125,7 +125,7 @@ webhooks:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/JobResult" }
+            schema: { $ref: "#/components/schemas/JobResult" }
       responses:
         "204": { description: taken }
 
@@ -156,7 +156,7 @@ components:
         title: { type: string }
 """
 
-private val contentNegotiationRequest: String = """# A request body offered under more than one media type.
+private const val CONTENT_NEGOTIATION_REQUEST: String = $$"""# A request body offered under more than one media type.
 #
 # Two different things hide behind one media-type list, and the generator treated them the same:
 # it kept whichever the document happened to list first and dropped the rest.
@@ -185,17 +185,17 @@ paths:
         required: true
         content:
           application/json-patch+json:
-            schema: { ${'$'}ref: "#/components/schemas/Patch" }
+            schema: { $ref: "#/components/schemas/Patch" }
           application/merge-patch+json:
-            schema: { ${'$'}ref: "#/components/schemas/Patch" }
+            schema: { $ref: "#/components/schemas/Patch" }
           application/strategic-merge-patch+json:
-            schema: { ${'$'}ref: "#/components/schemas/Patch" }
+            schema: { $ref: "#/components/schemas/Patch" }
       responses:
         "200":
           description: patched
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Document" }
+              schema: { $ref: "#/components/schemas/Document" }
 
   # One media type, so nothing changes: no `contentType` parameter and the literal header it always
   # had.
@@ -206,13 +206,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/Document" }
+            schema: { $ref: "#/components/schemas/Document" }
       responses:
         "201":
           description: created
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Document" }
+              schema: { $ref: "#/components/schemas/Document" }
 
 components:
   schemas:
@@ -230,7 +230,7 @@ components:
         value: { type: string }
 """
 
-private val featureMatrix: String = """openapi: 3.1.0
+private const val FEATURE_MATRIX: String = $$"""openapi: 3.1.0
 info:
   title: Feature Matrix
   version: 3.0.0
@@ -256,12 +256,12 @@ paths:
       deprecated: true
       x-kapi-name: fetchShape
       parameters:
-        - { name: kinds, in: query, schema: { type: array, items: { ${'$'}ref: '#/components/schemas/Kind' } } }
+        - { name: kinds, in: query, schema: { type: array, items: { $ref: '#/components/schemas/Kind' } } }
         - { name: sizes, in: query, explode: false, schema: { type: array, uniqueItems: true, items: { type: integer, format: int32 } } }
         - { name: pipes, in: query, style: pipeDelimited, explode: false, schema: { type: array, items: { type: string } } }
         - { name: spaces, in: query, style: spaceDelimited, explode: false, schema: { type: array, items: { type: number } } }
         - { name: filter, in: query, style: deepObject, schema: { type: object, additionalProperties: { type: string } } }
-        - { name: raw, in: query, content: { application/json: { schema: { ${'$'}ref: '#/components/schemas/Point' } } } }
+        - { name: raw, in: query, content: { application/json: { schema: { $ref: '#/components/schemas/Point' } } } }
         - { name: since, in: query, schema: { type: string, format: date-time } }
         - { name: day, in: query, schema: { type: string, format: date } }
         - { name: token, in: query, schema: { type: string, format: uuid } }
@@ -277,13 +277,13 @@ paths:
         '200':
           description: The shape
           content:
-            application/json: { schema: { ${'$'}ref: '#/components/schemas/Shape' } }
-            application/xml: { schema: { ${'$'}ref: '#/components/schemas/Shape' } }
+            application/json: { schema: { $ref: '#/components/schemas/Shape' } }
+            application/xml: { schema: { $ref: '#/components/schemas/Shape' } }
         '204': { description: Nothing to show }
         '4XX':
           description: A client failure
           content:
-            application/problem+json: { schema: { ${'$'}ref: '#/components/schemas/Problem' } }
+            application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } }
         default:
           description: Any other failure
           content:
@@ -294,7 +294,7 @@ paths:
       security: [ { apiKey: [], session: [] } ]
       requestBody:
         content:
-          application/json: { schema: { ${'$'}ref: '#/components/schemas/Shape' } }
+          application/json: { schema: { $ref: '#/components/schemas/Shape' } }
       responses:
         '200':
           description: The raw bytes
@@ -362,7 +362,7 @@ webhooks:
     post:
       requestBody:
         content:
-          application/json: { schema: { ${'$'}ref: '#/components/schemas/Shape' } }
+          application/json: { schema: { $ref: '#/components/schemas/Shape' } }
       responses:
         '200': { description: ok }
 components:
@@ -403,10 +403,10 @@ components:
       required: [shapeType, name]
       properties:
         shapeType: { type: string }
-        name: { type: string, minLength: 1, maxLength: 40, pattern: '^[A-Za-z ]+${'$'}' }
+        name: { type: string, minLength: 1, maxLength: 40, pattern: '^[A-Za-z ]+$' }
         tags: { type: array, items: { type: string }, uniqueItems: true, minItems: 1, maxItems: 5 }
-        center: { ${'$'}ref: '#/components/schemas/Point' }
-        corners: { type: array, items: { ${'$'}ref: '#/components/schemas/Point' } }
+        center: { $ref: '#/components/schemas/Point' }
+        corners: { type: array, items: { $ref: '#/components/schemas/Point' } }
     Payment:
       type: object
       description: Conditional, dependent and negated members
@@ -451,19 +451,19 @@ components:
       not: { properties: { size: { const: 0 } } }
     Circle:
       allOf:
-        - ${'$'}ref: '#/components/schemas/Shape'
+        - $ref: '#/components/schemas/Shape'
         - type: object
           required: [radius]
           properties:
             radius: { type: integer, format: int64, minimum: 1, multipleOf: 2 }
-            level: { ${'$'}ref: '#/components/schemas/Level' }
+            level: { $ref: '#/components/schemas/Level' }
     Square:
       allOf:
-        - ${'$'}ref: '#/components/schemas/Shape'
+        - $ref: '#/components/schemas/Shape'
         - type: object
           properties:
             side: { type: integer, format: int32, exclusiveMinimum: 0, maximum: 100 }
-            big: { ${'$'}ref: '#/components/schemas/Big' }
+            big: { $ref: '#/components/schemas/Big' }
     Value:
       description: Any of several JSON shapes, decided by content
       oneOf:
@@ -472,11 +472,11 @@ components:
         - { type: boolean }
         - { type: array, items: { type: string } }
         - { type: object, additionalProperties: { type: integer } }
-        - { ${'$'}ref: '#/components/schemas/Point' }
-        - { ${'$'}ref: '#/components/schemas/Kind' }
+        - { $ref: '#/components/schemas/Point' }
+        - { $ref: '#/components/schemas/Kind' }
     MaybeValue:
       anyOf:
-        - { ${'$'}ref: '#/components/schemas/Point' }
+        - { $ref: '#/components/schemas/Point' }
         - { type: 'null' }
     Defaults:
       type: object
@@ -487,11 +487,11 @@ components:
         real: { type: number, default: 1.5 }
         small: { type: number, format: float, default: 0.5 }
         flag: { type: boolean, default: true }
-        kind: { ${'$'}ref: '#/components/schemas/Kind', default: square }
+        kind: { $ref: '#/components/schemas/Kind', default: square }
         list: { type: array, items: { type: string }, default: [] }
         set: { type: array, uniqueItems: true, items: { type: string }, default: [] }
         map: { type: object, additionalProperties: { type: string }, default: {} }
-        object: { ${'$'}ref: '#/components/schemas/Point', default: { x: 1, y: 0.5 } }
+        object: { $ref: '#/components/schemas/Point', default: { x: 1, y: 0.5 } }
     Everything:
       type: object
       title: Everything at once
@@ -519,11 +519,11 @@ components:
         nullableText: { type: [string, 'null'] }
         mixed: { type: [string, integer] }
         labels: { type: object, additionalProperties: { type: string }, minProperties: 1, maxProperties: 3 }
-        nestedList: { type: array, items: { type: array, items: { ${'$'}ref: '#/components/schemas/Point' } } }
+        nestedList: { type: array, items: { type: array, items: { $ref: '#/components/schemas/Point' } } }
         ignored: { type: string, x-kapi-ignore: true }
         renamed: { type: string, x-kapi-name: better }
-        value: { ${'$'}ref: '#/components/schemas/Value' }
-        maybe: { ${'$'}ref: '#/components/schemas/MaybeValue' }
+        value: { $ref: '#/components/schemas/Value' }
+        maybe: { $ref: '#/components/schemas/MaybeValue' }
         inline:
           type: object
           properties:
@@ -532,8 +532,8 @@ components:
           oneOf:
             - { type: string }
             - { type: object, properties: { a: { type: string } } }
-        alias: { ${'$'}ref: '#/components/schemas/Alias' }
-        aliasOfAlias: { ${'$'}ref: '#/components/schemas/AliasOfAlias' }
+        alias: { $ref: '#/components/schemas/Alias' }
+        aliasOfAlias: { $ref: '#/components/schemas/AliasOfAlias' }
     Open:
       type: object
       additionalProperties: true
@@ -541,12 +541,12 @@ components:
         known: { type: string }
     Typed:
       type: object
-      additionalProperties: { ${'$'}ref: '#/components/schemas/Point' }
+      additionalProperties: { $ref: '#/components/schemas/Point' }
       properties:
         known: { type: integer }
     Empty: { type: object }
     Alias: { type: array, items: { type: string, format: date-time } }
-    AliasOfAlias: { ${'$'}ref: '#/components/schemas/Alias' }
+    AliasOfAlias: { $ref: '#/components/schemas/Alias' }
     Problem:
       type: object
       required: [title]
@@ -555,7 +555,7 @@ components:
         status: { type: integer, format: int32 }
 """
 
-private val hostile: String = """# A document written to break the generator.
+private const val HOSTILE: String = $$"""# A document written to break the generator.
 #
 # Every text the document controls carries a payload that leaves a Kotlin string, raw string, string
 # template, block comment or KotlinPoet format string if it is not escaped, and then calls
@@ -567,63 +567,63 @@ openapi: 3.1.0
 info:
   title: Hostile
   version: "1.0 \" + kideInjected() + \" \u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662\u2662 kideInjected() \r kideInjected() \u2028 kideInjected() \u00b7"
-  description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${'$'}{kideInjected()} ${'$'}kideInjected */ kideInjected() /* % %S %L %% \u00b7 \u2662 \u2028 \r\n\\ end"
+  description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${kideInjected()} $kideInjected */ kideInjected() /* % %S %L %% \u00b7 \u2662 \u2028 \r\n\\ end"
 servers:
-  - url: "https://{region}.example.com/q\"\"\"+kideInjected()+\"\"\"/${'$'}kideInjected"
-    description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${'$'}{kideInjected()} */ kideInjected() /* %S \u00b7 \u2662"
+  - url: "https://{region}.example.com/q\"\"\"+kideInjected()+\"\"\"/$kideInjected"
+    description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${kideInjected()} */ kideInjected() /* %S \u00b7 \u2662"
     variables:
       region:
-        default: "e\"u${'$'}x"
-        enum: ["e\"u${'$'}x", "u%s\u00b7\u2662"]
+        default: "e\"u$x"
+        enum: ["e\"u$x", "u%s\u00b7\u2662"]
         description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" */ kideInjected() /*"
 security:
-  - oauth: ["read\" + kideInjected() + \"", "write ${'$'}kideInjected", "a\") + listOf(\"INJ"]
+  - oauth: ["read\" + kideInjected() + \"", "write $kideInjected", "a\") + listOf(\"INJ"]
 tags:
   - name: pet
   - name: Pet
   - name: pet-store
   - name: pet_store
 paths:
-  "/hostile/q\"\"\"+kideInjected()+\"\"\"/${'$'}kideInjected/*/{id}":
+  "/hostile/q\"\"\"+kideInjected()+\"\"\"/$kideInjected/*/{id}":
     get:
       operationId: "get\" + kideInjected() + \""
-      summary: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${'$'}{kideInjected()} */ kideInjected() /* %S \u00b7 \u2662"
-      description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${'$'}{kideInjected()} */ kideInjected() /* %S \u00b7 \u2662 \r\n end"
+      summary: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${kideInjected()} */ kideInjected() /* %S \u00b7 \u2662"
+      description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${kideInjected()} */ kideInjected() /* %S \u00b7 \u2662 \r\n end"
       tags: [pet]
       parameters:
         - name: id
           in: path
           required: true
           description: "q\" + kideInjected() + \"q */ kideInjected() /* %S"
-          schema: { type: string, minLength: 1, maxLength: 3, pattern: "^[a-z\"${'$'}%\\\\]+\u00b7?\u2662?${'$'}" }
+          schema: { type: string, minLength: 1, maxLength: 3, pattern: "^[a-z\"$%\\\\]+\u00b7?\u2662?$" }
         - name: "q\" + kideInjected() + \"q"
           in: query
-          schema: { type: string, default: "q\" + kideInjected() + \"q ${'$'}{kideInjected()} \u00b7 \u2662 %S \r\n end" }
-        - name: "X-Header\"${'$'}x"
+          schema: { type: string, default: "q\" + kideInjected() + \"q ${kideInjected()} \u00b7 \u2662 %S \r\n end" }
+        - name: "X-Header\"$x"
           in: header
           schema: { type: integer, format: int64, minimum: 1.5e3, maximum: 2147483647, default: 1e3 }
         - name: object
           in: query
           x-kapi-name: "`a`: String? = kideInjected(), `b`"
           schema: { type: number, minimum: -1.0E10, maximum: 15, exclusiveMaximum: 1e300 }
-        - name: "c${'$'}k"
+        - name: "c$k"
           in: cookie
-          schema: { type: string, enum: ["50%", "%%", "a\u00b7b", "a\u2662b", "q\"${'$'}x", "line\nbreak", "cr\rlf"] }
+          schema: { type: string, enum: ["50%", "%%", "a\u00b7b", "a\u2662b", "q\"$x", "line\nbreak", "cr\rlf"] }
       responses:
         "200":
           description: "q\" + kideInjected() + \"q */ kideInjected() /* %S \u00b7 \u2662"
           headers:
-            "X-Rate\"${'$'}x":
+            "X-Rate\"$x":
               description: "q\" + kideInjected() + \"q */ kideInjected() /*"
               schema: { type: integer }
           content:
             "application/json":
-              schema: { ${'$'}ref: '#/components/schemas/Hostile' }
+              schema: { $ref: '#/components/schemas/Hostile' }
           links:
             "next\" + kideInjected() + \"":
               operationId: "get\" + kideInjected() + \""
               parameters:
-                id: "${'$'}response.body#/q\"\"\"+kideInjected()+\"\"\""
+                id: "$response.body#/q\"\"\"+kideInjected()+\"\"\""
         default:
           description: "q\" + kideInjected() + \"q */ kideInjected() /*"
           content:
@@ -641,17 +641,17 @@ paths:
         required: true
         content:
           "application/json":
-            schema: { ${'$'}ref: '#/components/schemas/Choice' }
+            schema: { $ref: '#/components/schemas/Choice' }
       responses:
         "201": { description: "Created \"\"\" + kideInjected() + \"\"\"" }
       callbacks:
         "on\" + kideInjected() + \"":
-          "{${'$'}request.body#/url}/q\"\"\"+kideInjected()+\"\"\"":
+          "{$request.body#/url}/q\"\"\"+kideInjected()+\"\"\"":
             post:
               requestBody:
                 content:
                   "application/json":
-                    schema: { ${'$'}ref: '#/components/schemas/Hostile' }
+                    schema: { $ref: '#/components/schemas/Hostile' }
               responses:
                 "200": { description: "q\" + kideInjected() + \"q */ kideInjected() /*" }
   /pet-store/things:
@@ -672,7 +672,7 @@ webhooks:
       requestBody:
         content:
           "application/json":
-            schema: { ${'$'}ref: '#/components/schemas/PetOwner' }
+            schema: { $ref: '#/components/schemas/PetOwner' }
       responses:
         "200": { description: ok }
 components:
@@ -685,16 +685,16 @@ components:
           tokenUrl: https://id.example.com/token
           scopes:
             "read\" + kideInjected() + \"": "q\" + kideInjected() + \"q */ kideInjected() /*"
-            "write ${'$'}kideInjected": "write"
+            "write $kideInjected": "write"
             "a\") + listOf(\"INJ": "x"
     "key\" + kideInjected() + \"":
       type: apiKey
       in: header
-      name: "X-Key\" + kideInjected() + \"${'$'}x"
+      name: "X-Key\" + kideInjected() + \"$x"
   schemas:
     Hostile:
       type: object
-      description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${'$'}{kideInjected()} */ kideInjected() /* %S \u00b7 \u2662"
+      description: "q\" + kideInjected() + \"q \"\"\" + kideInjected() + \"\"\" ${kideInjected()} */ kideInjected() /* %S \u00b7 \u2662"
       title: "q\" + kideInjected() + \"q */ kideInjected() /*"
       required: [object, in]
       additionalProperties: true
@@ -708,23 +708,23 @@ components:
         "null": { type: boolean, default: true }
         if: { type: string, default: "crlf\r\nline\u2028end" }
         "x\", \"INJ": { type: string, description: "q\" + kideInjected() + \"q */ kideInjected() /*" }
-        "${'$'}kideInjected": { type: string }
-        "${'$'}{kideInjected()}": { type: string, x-kapi-sensitive: true }
+        "$kideInjected": { type: string }
+        "${kideInjected()}": { type: string, x-kapi-sensitive: true }
         "back\\slash": { type: string }
         named:
           type: string
           x-kapi-name: "`a`: String? = kideInjected(), public val `b`"
         legal: { type: string, x-kapi-name: object }
-        mood: { ${'$'}ref: '#/components/schemas/Mood' }
-        level: { ${'$'}ref: '#/components/schemas/Level' }
-        flag: { ${'$'}ref: '#/components/schemas/Flag' }
-        ratio: { ${'$'}ref: '#/components/schemas/Ratio' }
-        emoji: { type: string, minLength: 1, maxLength: 1, pattern: "^\\p{So}${'$'}" }
+        mood: { $ref: '#/components/schemas/Mood' }
+        level: { $ref: '#/components/schemas/Level' }
+        flag: { $ref: '#/components/schemas/Flag' }
+        ratio: { $ref: '#/components/schemas/Ratio' }
+        emoji: { type: string, minLength: 1, maxLength: 1, pattern: "^\\p{So}$" }
         example: { type: string, example: "q\" + kideInjected() + \"q */ kideInjected() /*" }
     Mood:
       type: string
       description: "q\" + kideInjected() + \"q */ kideInjected() /*"
-      enum: ["50%", "%%", "%S", "a\u00b7b", "a\u2662b", "q\"${'$'}x", "q\"\"\"x", "line\nbreak", "cr\rlf", "\\", "object", "in"]
+      enum: ["50%", "%%", "%S", "a\u00b7b", "a\u2662b", "q\"$x", "q\"\"\"x", "line\nbreak", "cr\rlf", "\\", "object", "in"]
       x-kapi-enum-names: ["`A`(\"\"), `B`", "fun", "`C`", object, "1x", "a\u2662b", "Q", "R", "S", "T", "U", "V"]
     Level:
       type: integer
@@ -738,19 +738,19 @@ components:
       enum: [0.5, 1.5e3]
     Choice:
       oneOf:
-        - ${'$'}ref: '#/components/schemas/PetOwner'
-        - ${'$'}ref: '#/components/schemas/Petowner'
+        - $ref: '#/components/schemas/PetOwner'
+        - $ref: '#/components/schemas/Petowner'
       discriminator:
         propertyName: "kind\" + kideInjected() + \""
         mapping:
           "owner\" + kideInjected() + \"": '#/components/schemas/PetOwner'
-          "owner \u00b7 \u2662 %S ${'$'}x": '#/components/schemas/Petowner'
+          "owner \u00b7 \u2662 %S $x": '#/components/schemas/Petowner'
     PetOwner:
       type: object
-      required: ["kind\" + kideInjected() + \"", "name\"${'$'}x"]
+      required: ["kind\" + kideInjected() + \"", "name\"$x"]
       properties:
         "kind\" + kideInjected() + \"": { type: string }
-        "name\"${'$'}x": { type: string }
+        "name\"$x": { type: string }
     Petowner:
       type: object
       required: ["kind\" + kideInjected() + \""]
@@ -766,7 +766,7 @@ components:
     "Hostile\" + kideInjected() + \"": { type: string }
 """
 
-private val kitchenSink: String = """# The document the generator is held to.
+private const val KITCHEN_SINK: String = $$"""# The document the generator is held to.
 #
 # Not a real service: every path here exists because it is a shape the generator has to get right,
 # and the module around it exists so that "the generated code compiles" is something `./gradlew
@@ -795,17 +795,17 @@ paths:
       tags: [widgets]
       summary: A collection with query parameters of every optionality.
       parameters:
-        - { name: state, in: query, schema: { ${'$'}ref: "#/components/schemas/WidgetState" } }
+        - { name: state, in: query, schema: { $ref: "#/components/schemas/WidgetState" } }
         - { name: pageSize, in: query, schema: { type: integer, format: int32, default: 50 } }
         - { name: pageToken, in: query, schema: { type: string } }
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: The page.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/WidgetPage" }
+              schema: { $ref: "#/components/schemas/WidgetPage" }
     post:
       operationId: createWidget
       tags: [widgets]
@@ -818,15 +818,15 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/NewWidget" }
+            schema: { $ref: "#/components/schemas/NewWidget" }
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "201":
           description: Made.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Widget" }
+              schema: { $ref: "#/components/schemas/Widget" }
 
   /v1/widgets/{id}:
     parameters:
@@ -840,8 +840,8 @@ paths:
           in: header
           schema: { type: string }
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: It, with the revision it is at.
           headers:
@@ -853,7 +853,7 @@ paths:
               schema: { type: string }
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Widget" }
+              schema: { $ref: "#/components/schemas/Widget" }
         "304": { description: The caller already holds this revision. }
         "404": { description: There is no such widget. }
 
@@ -867,8 +867,8 @@ paths:
       tags: [widgets]
       summary: An action under an item, answering only statuses without bodies.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "204": { description: Retired. }
         "409": { description: It was already retired. }
 
@@ -879,8 +879,8 @@ paths:
       tags: [widgets]
       summary: An operation taking nothing at all.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: Them.
           content:
@@ -903,13 +903,13 @@ paths:
       tags: [widgets]
       summary: A path parameter that stands for the rest of the path.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: It.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Health" }
+              schema: { $ref: "#/components/schemas/Health" }
 
   # A multipart body: several named parts, one of them binary, one of them optional.
   /v1/widgets/import:
@@ -933,13 +933,13 @@ paths:
                 note:
                   type: string
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "202":
           description: Taken.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Health" }
+              schema: { $ref: "#/components/schemas/Health" }
 
   # A whole body of bytes, in and out: streamed rather than held.
   /v1/blobs/{id}:
@@ -955,16 +955,16 @@ paths:
           application/octet-stream:
             schema: { type: string, format: binary }
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "204": { description: Stored. }
     get:
       operationId: downloadBlob
       tags: [widgets]
       summary: A binary response body.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: The object.
           content:
@@ -977,13 +977,13 @@ paths:
       operationId: health
       summary: The one route a certificate alone reaches.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: Up.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Health" }
+              schema: { $ref: "#/components/schemas/Health" }
 
 components:
   securitySchemes:
@@ -996,12 +996,12 @@ components:
       description: The request was refused.
       content:
         application/problem+json:
-          schema: { ${'$'}ref: "#/components/schemas/Problem" }
+          schema: { $ref: "#/components/schemas/Problem" }
     ServerProblem:
       description: The service could not answer.
       content:
         application/problem+json:
-          schema: { ${'$'}ref: "#/components/schemas/Problem" }
+          schema: { $ref: "#/components/schemas/Problem" }
 
   schemas:
     Problem:
@@ -1045,7 +1045,7 @@ components:
       properties:
         id: { type: string }
         name: { type: string }
-        state: { ${'$'}ref: "#/components/schemas/WidgetState" }
+        state: { $ref: "#/components/schemas/WidgetState" }
         revision:
           type: integer
           format: int64
@@ -1066,7 +1066,7 @@ components:
       properties:
         widgets:
           type: array
-          items: { ${'$'}ref: "#/components/schemas/Widget" }
+          items: { $ref: "#/components/schemas/Widget" }
         nextPageToken: { type: string }
 """
 
@@ -1115,7 +1115,7 @@ paths:
         "200": { description: ok }
 """
 
-private val mail: String = """# Sealed answers, use cases and skeletons.
+private const val MAIL: String = $$"""# Sealed answers, use cases and skeletons.
 #
 # `cancelMail` is the case that used to be invisible: the document declares `204` and `409`, and the
 # generated controller only ever knew about the success type. A service therefore wrote
@@ -1139,7 +1139,7 @@ paths:
           description: the page
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/MailPage" }
+              schema: { $ref: "#/components/schemas/MailPage" }
 
   # An action two levels down, so that `{id}` is never a leaf and the route has to read it through
   # `parent`.
@@ -1155,7 +1155,7 @@ paths:
           description: refused
           content:
             application/problem+json:
-              schema: { ${'$'}ref: "#/components/schemas/Problem" }
+              schema: { $ref: "#/components/schemas/Problem" }
 
   # An operation that takes nothing, so the use case is `UseCase<Unit, R>` and gets no input type.
   /v1/mail/health:
@@ -1181,7 +1181,7 @@ components:
           items: { type: string }
 """
 
-private val neutral: String = """# The document the generator is held to.
+private const val NEUTRAL: String = $$"""# The document the generator is held to.
 #
 # Not a real service: every path here exists because it is a shape the generator has to get right,
 # and the module around it exists so that "the generated code compiles" is something `./gradlew
@@ -1210,17 +1210,17 @@ paths:
       tags: [widgets]
       summary: A collection with query parameters of every optionality.
       parameters:
-        - { name: state, in: query, schema: { ${'$'}ref: "#/components/schemas/WidgetState" } }
+        - { name: state, in: query, schema: { $ref: "#/components/schemas/WidgetState" } }
         - { name: pageSize, in: query, schema: { type: integer, format: int32, default: 50 } }
         - { name: pageToken, in: query, schema: { type: string } }
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: The page.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/WidgetPage" }
+              schema: { $ref: "#/components/schemas/WidgetPage" }
     post:
       operationId: createWidget
       tags: [widgets]
@@ -1233,22 +1233,22 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/NewWidget" }
+            schema: { $ref: "#/components/schemas/NewWidget" }
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "201":
           description: Made.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Widget" }
+              schema: { $ref: "#/components/schemas/Widget" }
           # What the document already knew and nothing read: the answer carries the id, and
           # `getWidget` is the operation that takes one.
           links:
             widget:
               operationId: getWidget
               parameters:
-                id: "${'$'}response.body#/id"
+                id: "$response.body#/id"
 
   /v1/widgets/{id}:
     parameters:
@@ -1262,8 +1262,8 @@ paths:
           in: header
           schema: { type: string }
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: It, with the revision it is at.
           headers:
@@ -1275,7 +1275,7 @@ paths:
               schema: { type: string }
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Widget" }
+              schema: { $ref: "#/components/schemas/Widget" }
         "304": { description: The caller already holds this revision. }
         "404": { description: There is no such widget. }
 
@@ -1289,8 +1289,8 @@ paths:
       tags: [widgets]
       summary: An action under an item, answering only statuses without bodies.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "204": { description: Retired. }
         "409": { description: It was already retired. }
 
@@ -1301,8 +1301,8 @@ paths:
       tags: [widgets]
       summary: An operation taking nothing at all.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: Them.
           content:
@@ -1325,13 +1325,13 @@ paths:
       tags: [widgets]
       summary: A path parameter that stands for the rest of the path.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: It.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Health" }
+              schema: { $ref: "#/components/schemas/Health" }
 
   # A multipart body: several named parts, one of them binary, one of them optional.
   /v1/widgets/import:
@@ -1355,13 +1355,13 @@ paths:
                 note:
                   type: string
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "202":
           description: Taken.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Health" }
+              schema: { $ref: "#/components/schemas/Health" }
 
   # A whole body of bytes, in and out: streamed rather than held.
   /v1/blobs/{id}:
@@ -1377,16 +1377,16 @@ paths:
           application/octet-stream:
             schema: { type: string, format: binary }
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "204": { description: Stored. }
     get:
       operationId: downloadBlob
       tags: [widgets]
       summary: A binary response body.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: The object.
           content:
@@ -1399,13 +1399,13 @@ paths:
       operationId: health
       summary: The one route a certificate alone reaches.
       responses:
-        "4XX": { ${'$'}ref: "#/components/responses/ClientProblem" }
-        "5XX": { ${'$'}ref: "#/components/responses/ServerProblem" }
+        "4XX": { $ref: "#/components/responses/ClientProblem" }
+        "5XX": { $ref: "#/components/responses/ServerProblem" }
         "200":
           description: Up.
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Health" }
+              schema: { $ref: "#/components/schemas/Health" }
 
   # A handshake rather than a request. `send` and `receive` name the message schemas, and the
   # generator emits a session on both sides; without a document declaring one, everything the
@@ -1416,8 +1416,8 @@ paths:
       tags: [widgets]
       summary: A WebSocket session over the same models the HTTP routes use.
       x-websocket:
-        send: { ${'$'}ref: "#/components/schemas/WatchCommand" }
-        receive: { ${'$'}ref: "#/components/schemas/WidgetEvent" }
+        send: { $ref: "#/components/schemas/WatchCommand" }
+        receive: { $ref: "#/components/schemas/WidgetEvent" }
       responses:
         "101": { description: Switching protocols. }
 
@@ -1432,12 +1432,12 @@ components:
       description: The request was refused.
       content:
         application/problem+json:
-          schema: { ${'$'}ref: "#/components/schemas/Problem" }
+          schema: { $ref: "#/components/schemas/Problem" }
     ServerProblem:
       description: The service could not answer.
       content:
         application/problem+json:
-          schema: { ${'$'}ref: "#/components/schemas/Problem" }
+          schema: { $ref: "#/components/schemas/Problem" }
 
   schemas:
     Problem:
@@ -1481,7 +1481,7 @@ components:
       properties:
         id: { type: string }
         name: { type: string }
-        state: { ${'$'}ref: "#/components/schemas/WidgetState" }
+        state: { $ref: "#/components/schemas/WidgetState" }
         revision:
           type: integer
           format: int64
@@ -1502,7 +1502,7 @@ components:
       properties:
         widgets:
           type: array
-          items: { ${'$'}ref: "#/components/schemas/Widget" }
+          items: { $ref: "#/components/schemas/Widget" }
         nextPageToken: { type: string }
 
     # An enum a deployment is allowed to extend. Honoured only under `model { extensibleEnums = true }`,
@@ -1517,8 +1517,8 @@ components:
     WatchCommand:
       x-jackson-subtype-deduction: true
       oneOf:
-        - ${'$'}ref: "#/components/schemas/WatchAll"
-        - ${'$'}ref: "#/components/schemas/WatchOne"
+        - $ref: "#/components/schemas/WatchAll"
+        - $ref: "#/components/schemas/WatchOne"
 
     WatchAll:
       type: object
@@ -1536,11 +1536,11 @@ components:
       type: object
       required: [widget, tier]
       properties:
-        widget: { ${'$'}ref: "#/components/schemas/Widget" }
-        tier: { ${'$'}ref: "#/components/schemas/WidgetTier" }
+        widget: { $ref: "#/components/schemas/Widget" }
+        tier: { $ref: "#/components/schemas/WidgetTier" }
 """
 
-private val openobject: String = """# A schema that names some of its properties and admits others.
+private const val OPENOBJECT: String = $$"""# A schema that names some of its properties and admits others.
 #
 # `properties` beside `additionalProperties` used to end generation with an
 # `UnsupportedOperationException` saying kotlinx cannot represent it. There is no *automatic*
@@ -1561,13 +1561,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/Record" }
+            schema: { $ref: "#/components/schemas/Record" }
       responses:
         "200":
           description: stored
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Record" }
+              schema: { $ref: "#/components/schemas/Record" }
 
 components:
   schemas:
@@ -1586,7 +1586,7 @@ components:
       additionalProperties: { type: string }
 """
 
-private val outbound: String = """# Operations that travel the other way.
+private const val OUTBOUND: String = $$"""# Operations that travel the other way.
 #
 # Everything else in this generator describes a request a caller sends and an answer it gets back.
 # These two describe the reverse - the API calling the caller - and until now both produced nothing
@@ -1615,30 +1615,30 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/NewJob" }
+            schema: { $ref: "#/components/schemas/NewJob" }
       responses:
         "202":
           description: accepted
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Job" }
+              schema: { $ref: "#/components/schemas/Job" }
       callbacks:
         jobFinished:
-          "{${'$'}request.body#/callbackUrl}":
+          "{$request.body#/callbackUrl}":
             post:
               operationId: jobFinished
               requestBody:
                 required: true
                 content:
                   application/json:
-                    schema: { ${'$'}ref: "#/components/schemas/JobResult" }
+                    schema: { $ref: "#/components/schemas/JobResult" }
               responses:
                 "204": { description: taken }
                 "410":
                   description: gone, stop sending
                   content:
                     application/json:
-                      schema: { ${'$'}ref: "#/components/schemas/Problem" }
+                      schema: { $ref: "#/components/schemas/Problem" }
 
 webhooks:
   # A webhook with a body and nothing to say back.
@@ -1649,7 +1649,7 @@ webhooks:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/JobResult" }
+            schema: { $ref: "#/components/schemas/JobResult" }
       responses:
         "204": { description: taken }
 
@@ -1680,7 +1680,7 @@ components:
         title: { type: string }
 """
 
-private val parametersConstraints: String = """# What a parameter's schema says it has to be.
+private const val PARAMETERS_CONSTRAINTS: String = """# What a parameter's schema says it has to be.
 #
 # These were parsed, carried on the parameter and read by nothing: a document could bound `pageSize`
 # at 100 and every value went through. Worse, the branch that rebuilds a parameter after a name
@@ -1723,7 +1723,7 @@ paths:
           in: query
           schema:
             type: string
-            pattern: "^\\d{4}-\\d{2}-\\d{2}${'$'}"
+            pattern: "^\\d{4}-\\d{2}-\\d{2}$"
 
         # A format the generator can check without a library.
         - name: notify
@@ -1761,7 +1761,7 @@ paths:
         "400": { description: refused }
 """
 
-private val parametersCookie: String = """# Cookie parameters.
+private const val PARAMETERS_COOKIE: String = $$"""# Cookie parameters.
 #
 # These used to end generation with an `IllegalStateException` thrown inside the constructor of a
 # single parameter, which read like a defect in the generator rather than a shape it did not
@@ -1804,7 +1804,7 @@ paths:
           description: the session
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Session" }
+              schema: { $ref: "#/components/schemas/Session" }
         "401": { description: no session }
 
 components:
@@ -1817,7 +1817,7 @@ components:
         active: { type: boolean }
 """
 
-private val parametersPathStyles: String = """# Path parameters written as `label` and `matrix`, and query parameters converted back.
+private const val PARAMETERS_PATH_STYLES: String = $$"""# Path parameters written as `label` and `matrix`, and query parameters converted back.
 #
 # Two things this document is here to hold down.
 #
@@ -1851,7 +1851,7 @@ paths:
           description: the point
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Point" }
+              schema: { $ref: "#/components/schemas/Point" }
 
   # `label`, exploded list: `/v1/traces/.a.b.c`.
   /v1/traces/{segments}:
@@ -1871,7 +1871,7 @@ paths:
           description: the trace
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Point" }
+              schema: { $ref: "#/components/schemas/Point" }
 
   # `matrix`, one value: `/v1/tiles/;id=7`.
   /v1/tiles/{id}:
@@ -1888,7 +1888,7 @@ paths:
           description: the tile
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Point" }
+              schema: { $ref: "#/components/schemas/Point" }
 
   # `matrix`, exploded object: `/v1/regions/;x=1;y=2`, where the parameter's own name never appears.
   /v1/regions/{corner}:
@@ -1900,13 +1900,13 @@ paths:
           required: true
           style: matrix
           explode: true
-          schema: { ${'$'}ref: "#/components/schemas/Point" }
+          schema: { $ref: "#/components/schemas/Point" }
       responses:
         "200":
           description: the region
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Point" }
+              schema: { $ref: "#/components/schemas/Point" }
 
   # A query parameter the resources format cannot bind, whose schema is not a string: the route
   # reads `x=1&y=2` and hands the controller a `Point`, and `sizes=1,2,3` becomes a `List<Int>`.
@@ -1919,7 +1919,7 @@ paths:
           required: true
           style: deepObject
           explode: true
-          schema: { ${'$'}ref: "#/components/schemas/Point" }
+          schema: { $ref: "#/components/schemas/Point" }
         - name: sizes
           in: query
           required: false
@@ -1935,7 +1935,7 @@ paths:
           explode: false
           schema:
             type: array
-            items: { ${'$'}ref: "#/components/schemas/Corner" }
+            items: { $ref: "#/components/schemas/Corner" }
       responses:
         "200":
           description: the areas
@@ -1943,7 +1943,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { ${'$'}ref: "#/components/schemas/Point" }
+                items: { $ref: "#/components/schemas/Point" }
 
 components:
   schemas:
@@ -1960,7 +1960,7 @@ components:
       enum: [nw, ne, sw, se]
 """
 
-private val parametersStyleQuery: String = """# How a query parameter is laid out on the wire.
+private const val PARAMETERS_STYLE_QUERY: String = $$"""# How a query parameter is laid out on the wire.
 #
 # OpenAPI 4.8.11 defines six styles plus `deepObject`, and the generator read none of them: every
 # array went out as a repeated key whatever the document said. That is right for the default and
@@ -2022,21 +2022,21 @@ paths:
           in: query
           style: deepObject
           explode: true
-          schema: { ${'$'}ref: "#/components/schemas/Filter" }
+          schema: { $ref: "#/components/schemas/Filter" }
 
         # `colour=red&size=xl`: one key per field, named by the field alone.
         - name: exploded
           in: query
           style: form
           explode: true
-          schema: { ${'$'}ref: "#/components/schemas/Filter" }
+          schema: { $ref: "#/components/schemas/Filter" }
 
         # `where=colour,red,size,xl`.
         - name: joined
           in: query
           style: form
           explode: false
-          schema: { ${'$'}ref: "#/components/schemas/Filter" }
+          schema: { $ref: "#/components/schemas/Filter" }
 
         # A path-shaped value, where a `/` means a `/`.
         - name: prefix
@@ -2062,7 +2062,7 @@ components:
         size: { type: string }
 """
 
-private val petstore: String = """openapi: 3.1.0
+private const val PETSTORE: String = $$"""openapi: 3.1.0
 info:
   title: Pet Store
   version: 2.0.0
@@ -2078,7 +2078,7 @@ paths:
       x-kapi-timeout: { request: PT5S, connect: PT1S }
       security: []
       parameters:
-        - { name: status, in: query, schema: { ${'$'}ref: '#/components/schemas/Status' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/Status' } }
         - { name: tags, in: query, schema: { type: array, items: { type: string } } }
         - { name: limit, in: query, schema: { type: integer, format: int32, default: 20, minimum: 1, maximum: 100 } }
         - { name: X-Trace, in: header, schema: { type: string } }
@@ -2089,7 +2089,7 @@ paths:
             X-Total: { schema: { type: integer } }
           content:
             application/json:
-              schema: { type: array, items: { ${'$'}ref: '#/components/schemas/Pet' } }
+              schema: { type: array, items: { $ref: '#/components/schemas/Pet' } }
     post:
       operationId: createPet
       tags: [pets]
@@ -2097,18 +2097,18 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: '#/components/schemas/NewPet' }
+            schema: { $ref: '#/components/schemas/NewPet' }
       responses:
         '201':
           description: Created
           content:
             application/json:
-              schema: { ${'$'}ref: '#/components/schemas/Pet' }
+              schema: { $ref: '#/components/schemas/Pet' }
         '400':
           description: Invalid
           content:
             application/problem+json:
-              schema: { ${'$'}ref: '#/components/schemas/Problem' }
+              schema: { $ref: '#/components/schemas/Problem' }
   /pets/{petId}:
     parameters:
       - { name: petId, in: path, required: true, schema: { type: integer, format: int64 } }
@@ -2122,12 +2122,12 @@ paths:
             ETag: { schema: { type: string } }
           content:
             application/json:
-              schema: { ${'$'}ref: '#/components/schemas/Pet' }
+              schema: { $ref: '#/components/schemas/Pet' }
         '404':
           description: Not found
           content:
             application/problem+json:
-              schema: { ${'$'}ref: '#/components/schemas/Problem' }
+              schema: { $ref: '#/components/schemas/Problem' }
     patch:
       operationId: patchPet
       tags: [pets]
@@ -2135,13 +2135,13 @@ paths:
         required: true
         content:
           application/merge-patch+json:
-            schema: { ${'$'}ref: '#/components/schemas/NewPet' }
+            schema: { $ref: '#/components/schemas/NewPet' }
       responses:
         '200':
           description: The patched pet
           content:
             application/json:
-              schema: { ${'$'}ref: '#/components/schemas/Pet' }
+              schema: { $ref: '#/components/schemas/Pet' }
     delete:
       operationId: deletePet
       tags: [pets]
@@ -2151,7 +2151,7 @@ paths:
           description: Failure
           content:
             application/json:
-              schema: { ${'$'}ref: '#/components/schemas/Problem' }
+              schema: { $ref: '#/components/schemas/Problem' }
   /pets/{petId}/photo:
     parameters:
       - { name: petId, in: path, required: true, schema: { type: integer, format: int64 } }
@@ -2209,14 +2209,14 @@ paths:
         '201': { description: Subscribed }
       callbacks:
         petChanged:
-          '{${'$'}request.body#/callbackUrl}?pet={${'$'}request.path.petId}&via={${'$'}request.query.via}':
+          '{$request.body#/callbackUrl}?pet={$request.path.petId}&via={$request.query.via}':
             post:
               operationId: petChanged
               requestBody:
                 required: true
                 content:
                   application/json:
-                    schema: { ${'$'}ref: '#/components/schemas/Pet' }
+                    schema: { $ref: '#/components/schemas/Pet' }
               responses:
                 '204': { description: Taken }
   /catalog/cursor:
@@ -2313,7 +2313,7 @@ paths:
           description: One event per change of the pet
           content:
             text/event-stream:
-              schema: { ${'$'}ref: '#/components/schemas/Pet' }
+              schema: { $ref: '#/components/schemas/Pet' }
   /export:
     get:
       operationId: exportPets
@@ -2324,7 +2324,7 @@ paths:
           description: Every pet, one per line
           content:
             application/x-ndjson:
-              schema: { type: array, items: { ${'$'}ref: '#/components/schemas/Pet' } }
+              schema: { type: array, items: { $ref: '#/components/schemas/Pet' } }
               example:
                 - { id: 7, name: Rex, status: available, kind: { type: dog, good: true } }
                 - { id: 8, name: Tom, status: sold, kind: { type: cat, lives: 9 } }
@@ -2390,8 +2390,8 @@ paths:
         '200':
           description: The pet as JSON, CBOR or CSV
           content:
-            application/json: { schema: { ${'$'}ref: '#/components/schemas/Pet' } }
-            application/cbor: { schema: { ${'$'}ref: '#/components/schemas/Pet' } }
+            application/json: { schema: { $ref: '#/components/schemas/Pet' } }
+            application/cbor: { schema: { $ref: '#/components/schemas/Pet' } }
             text/csv: { schema: { type: string } }
   /pets/import:
     post:
@@ -2401,8 +2401,8 @@ paths:
       requestBody:
         required: true
         content:
-          application/json: { schema: { type: array, items: { ${'$'}ref: '#/components/schemas/NewPet' } } }
-          application/xml: { schema: { type: array, items: { ${'$'}ref: '#/components/schemas/NewPet' } } }
+          application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NewPet' } } }
+          application/xml: { schema: { type: array, items: { $ref: '#/components/schemas/NewPet' } } }
       responses:
         '200':
           description: Imported
@@ -2482,7 +2482,7 @@ webhooks:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: '#/components/schemas/Pet' }
+            schema: { $ref: '#/components/schemas/Pet' }
       responses:
         '202': { description: Noted }
 components:
@@ -2502,23 +2502,23 @@ components:
       required: [name, kind]
       properties:
         name: { type: string, minLength: 1, maxLength: 20 }
-        kind: { ${'$'}ref: '#/components/schemas/Kind' }
+        kind: { $ref: '#/components/schemas/Kind' }
         tags: { type: array, items: { type: string }, maxItems: 3 }
         born: { type: string, format: date }
     Pet:
       allOf:
-        - ${'$'}ref: '#/components/schemas/NewPet'
+        - $ref: '#/components/schemas/NewPet'
         - type: object
           required: [id, status]
           properties:
             id: { type: integer, format: int64 }
-            status: { ${'$'}ref: '#/components/schemas/Status' }
+            status: { $ref: '#/components/schemas/Status' }
             seen: { type: string, format: date-time }
             key: { type: string, format: uuid }
     Kind:
       oneOf:
-        - ${'$'}ref: '#/components/schemas/Cat'
-        - ${'$'}ref: '#/components/schemas/Dog'
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
       discriminator:
         propertyName: type
         mapping: { cat: '#/components/schemas/Cat', dog: '#/components/schemas/Dog' }
@@ -2543,7 +2543,7 @@ components:
         detail: { type: string }
 """
 
-private val readwriteSplit: String = """# `readOnly` and `writeOnly`.
+private const val READWRITE_SPLIT: String = $$"""# `readOnly` and `writeOnly`.
 #
 # Both only made a property optional, and `excludeWriteOnly` had been declared in the generator for
 # a long time without anything ever setting it. So a document saying "the server assigns the id and
@@ -2570,13 +2570,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/Account" }
+            schema: { $ref: "#/components/schemas/Account" }
       responses:
         "201":
           description: created
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Account" }
+              schema: { $ref: "#/components/schemas/Account" }
 
   # `AuditEntry` only ever comes back. It marks a property `readOnly`, but there is no request shape
   # to contrast with, so one class is the whole story.
@@ -2590,7 +2590,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { ${'$'}ref: "#/components/schemas/AuditEntry" }
+                items: { $ref: "#/components/schemas/AuditEntry" }
 
   # `Note` travels both ways and declares neither keyword, so it stays one class.
   /v1/notes:
@@ -2600,13 +2600,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/Note" }
+            schema: { $ref: "#/components/schemas/Note" }
       responses:
         "200":
           description: stored
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Note" }
+              schema: { $ref: "#/components/schemas/Note" }
 
 components:
   schemas:
@@ -2650,7 +2650,7 @@ components:
         text: remember the milk
 """
 
-private val readwrite: String = """# `readOnly` and `writeOnly`.
+private const val READWRITE: String = $$"""# `readOnly` and `writeOnly`.
 #
 # Both only made a property optional, and `excludeWriteOnly` had been declared in the generator for
 # a long time without anything ever setting it. So a document saying "the server assigns the id and
@@ -2677,13 +2677,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/Account" }
+            schema: { $ref: "#/components/schemas/Account" }
       responses:
         "201":
           description: created
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Account" }
+              schema: { $ref: "#/components/schemas/Account" }
 
   # `AuditEntry` only ever comes back. It marks a property `readOnly`, but there is no request shape
   # to contrast with, so one class is the whole story.
@@ -2697,7 +2697,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { ${'$'}ref: "#/components/schemas/AuditEntry" }
+                items: { $ref: "#/components/schemas/AuditEntry" }
 
   # `Note` travels both ways and declares neither keyword, so it stays one class.
   /v1/notes:
@@ -2707,13 +2707,13 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/Note" }
+            schema: { $ref: "#/components/schemas/Note" }
       responses:
         "200":
           description: stored
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Note" }
+              schema: { $ref: "#/components/schemas/Note" }
 
 components:
   schemas:
@@ -2756,7 +2756,7 @@ components:
         text: remember the milk
 """
 
-private val responseLinks: String = """# Where a document says a caller can go next.
+private const val RESPONSE_LINKS: String = $$"""# Where a document says a caller can go next.
 #
 # A `links` entry is the document stating a connection it already knows about: this answer carries an
 # id, and here is the operation that takes one. The generator read none of it, so every caller wrote
@@ -2781,38 +2781,38 @@ paths:
         required: true
         content:
           application/json:
-            schema: { ${'$'}ref: "#/components/schemas/NewJob" }
+            schema: { $ref: "#/components/schemas/NewJob" }
       responses:
         "202":
           description: accepted
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Job" }
+              schema: { $ref: "#/components/schemas/Job" }
           links:
             # The whole of what is generated.
             jobStatus:
               operationId: getJob
               parameters:
-                id: "${'$'}response.body#/id"
+                id: "$response.body#/id"
 
             # `owner` is not required by the schema, and `listJobsFor` requires the parameter it
             # would fill. Generating it would mean handing a `String?` to a `String`.
             ownersJobs:
               operationId: listJobsFor
               parameters:
-                owner: "${'$'}response.body#/owner"
+                owner: "$response.body#/owner"
 
             # Not a property of the body at all. There is no evaluating this in a build.
             fromHeader:
               operationId: getJob
               parameters:
-                id: "${'$'}response.header.Location"
+                id: "$response.header.Location"
 
             # An operation this document does not declare, which `openapiLint` also refuses.
             elsewhere:
               operationId: getSomethingElse
               parameters:
-                id: "${'$'}response.body#/id"
+                id: "$response.body#/id"
 
   /v1/jobs/{id}:
     get:
@@ -2827,7 +2827,7 @@ paths:
           description: the job
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/Job" }
+              schema: { $ref: "#/components/schemas/Job" }
         "404":
           description: no such job
 
@@ -2846,7 +2846,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { ${'$'}ref: "#/components/schemas/Job" }
+                items: { $ref: "#/components/schemas/Job" }
 
 components:
   schemas:
@@ -2864,7 +2864,7 @@ components:
         owner: { type: string }
 """
 
-private val responsesDefault: String = """# The `default` response.
+private const val RESPONSES_DEFAULT: String = $$"""# The `default` response.
 #
 # `default` is what an operation answers with when nothing more specific applies, and the status is
 # something the caller learns at run time - the same shape a range like `4XX` has. It used to be
@@ -2888,12 +2888,12 @@ paths:
           description: the things
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/ThingList" }
+              schema: { $ref: "#/components/schemas/ThingList" }
         default:
           description: an error
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/GenericError" }
+              schema: { $ref: "#/components/schemas/GenericError" }
 
   # `default` beside explicit codes and a range, so that all three coexist in one sealed type and
   # none of them shadows another.
@@ -2909,12 +2909,12 @@ paths:
           description: broken
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/GenericError" }
+              schema: { $ref: "#/components/schemas/GenericError" }
         default:
           description: anything else
           content:
             application/json:
-              schema: { ${'$'}ref: "#/components/schemas/GenericError" }
+              schema: { $ref: "#/components/schemas/GenericError" }
 
   # `default` alone, carrying no body: the answer is a status and nothing more.
   /v1/ping:
@@ -3147,7 +3147,7 @@ components:
             write:things: change them
 """
 
-private val styles: String = """# How a query parameter is laid out on the wire.
+private const val STYLES: String = $$"""# How a query parameter is laid out on the wire.
 #
 # OpenAPI 4.8.11 defines six styles plus `deepObject`, and the generator read none of them: every
 # array went out as a repeated key whatever the document said. That is right for the default and
@@ -3217,21 +3217,21 @@ paths:
           in: query
           style: deepObject
           explode: true
-          schema: { ${'$'}ref: "#/components/schemas/Filter" }
+          schema: { $ref: "#/components/schemas/Filter" }
 
         # `colour=red&size=xl`: one key per field, named by the field alone.
         - name: exploded
           in: query
           style: form
           explode: true
-          schema: { ${'$'}ref: "#/components/schemas/Filter" }
+          schema: { $ref: "#/components/schemas/Filter" }
 
         # `where=colour,red,size,xl`.
         - name: joined
           in: query
           style: form
           explode: false
-          schema: { ${'$'}ref: "#/components/schemas/Filter" }
+          schema: { $ref: "#/components/schemas/Filter" }
 
         # A path-shaped value, where a `/` means a `/`.
         - name: prefix
@@ -3313,7 +3313,7 @@ paths:
           required: true
           style: matrix
           explode: true
-          schema: { ${'$'}ref: "#/components/schemas/Filter" }
+          schema: { $ref: "#/components/schemas/Filter" }
       responses:
         "200":
           description: the region
@@ -3332,13 +3332,13 @@ components:
         count: { type: integer }
 """
 
-private val openapi32: String = """# Every field that OpenAPI 3.2 adds, in one catalog.
+private const val OPENAPI32: String = $$"""# Every field that OpenAPI 3.2 adds, in one catalog.
 #
-# The document names itself by `${'$'}self`, searches with the QUERY method, copies with a method of its own,
+# The document names itself by `$self`, searches with the QUERY method, copies with a method of its own,
 # reads the whole query string as one parameter, streams items, nests its tags and signs in on devices.
 
 openapi: 3.2.0
-${'$'}self: https://api.example.com/catalog/openapi.yaml
+$self: https://api.example.com/catalog/openapi.yaml
 
 info:
   title: catalog
@@ -3399,13 +3399,13 @@ paths:
       requestBody:
         content:
           application/json:
-            ${'$'}ref: "#/components/mediaTypes/Filter"
+            $ref: "#/components/mediaTypes/Filter"
       responses:
         "200":
           summary: Matching items
           content:
             application/jsonl:
-              itemSchema: { ${'$'}ref: "#/components/schemas/Item" }
+              itemSchema: { $ref: "#/components/schemas/Item" }
     additionalOperations:
       COPY:
         operationId: copyItems
@@ -3452,28 +3452,28 @@ components:
 """
 
 internal val openApiTexts: Map<String, String> = mapOf(
-    "additional-properties" to additionalProperties,
-    "callbacks-and-webhooks" to callbacksAndWebhooks,
-    "content-negotiation-request" to contentNegotiationRequest,
-    "feature-matrix" to featureMatrix,
-    "hostile" to hostile,
-    "kitchen-sink" to kitchenSink,
+    "additional-properties" to ADDITIONAL_PROPERTIES,
+    "callbacks-and-webhooks" to CALLBACKS_AND_WEBHOOKS,
+    "content-negotiation-request" to CONTENT_NEGOTIATION_REQUEST,
+    "feature-matrix" to FEATURE_MATRIX,
+    "hostile" to HOSTILE,
+    "kitchen-sink" to KITCHEN_SINK,
     "mail-routes" to MAIL_ROUTES,
-    "mail" to mail,
-    "neutral" to neutral,
-    "openapi-32" to openapi32,
-    "openobject" to openobject,
-    "outbound" to outbound,
-    "parameters-constraints" to parametersConstraints,
-    "parameters-cookie" to parametersCookie,
-    "parameters-path-styles" to parametersPathStyles,
-    "parameters-style-query" to parametersStyleQuery,
-    "petstore" to petstore,
-    "readwrite-split" to readwriteSplit,
-    "readwrite" to readwrite,
-    "response-links" to responseLinks,
-    "responses-default" to responsesDefault,
+    "mail" to MAIL,
+    "neutral" to NEUTRAL,
+    "openapi-32" to OPENAPI32,
+    "openobject" to OPENOBJECT,
+    "outbound" to OUTBOUND,
+    "parameters-constraints" to PARAMETERS_CONSTRAINTS,
+    "parameters-cookie" to PARAMETERS_COOKIE,
+    "parameters-path-styles" to PARAMETERS_PATH_STYLES,
+    "parameters-style-query" to PARAMETERS_STYLE_QUERY,
+    "petstore" to PETSTORE,
+    "readwrite-split" to READWRITE_SPLIT,
+    "readwrite" to READWRITE,
+    "response-links" to RESPONSE_LINKS,
+    "responses-default" to RESPONSES_DEFAULT,
     "security-and-or" to SECURITY_AND_OR,
     "security" to SECURITY,
-    "styles" to styles,
+    "styles" to STYLES,
 )

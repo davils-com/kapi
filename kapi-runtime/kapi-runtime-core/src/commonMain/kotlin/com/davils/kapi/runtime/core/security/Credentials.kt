@@ -38,7 +38,7 @@ import com.davils.kore.core.validation.ValidationScope
 public class Credentials internal constructor(builder: CredentialsBuilder) : Validatable {
     private val peers: Set<String> = builder.peers.toSet()
 
-    private val declared: List<String> = builder.sources.map { (name, _) -> name } + builder.peers
+    private val declared: List<String> = builder.sources.map { [name, _] -> name } + builder.peers
 
     private val sources: Map<String, TokenSource> = builder.sources.toMap()
 

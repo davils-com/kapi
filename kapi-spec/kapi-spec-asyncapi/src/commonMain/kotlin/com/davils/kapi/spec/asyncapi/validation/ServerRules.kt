@@ -34,11 +34,11 @@ internal object ServerRules {
     private fun server(scope: RuleScope, server: Server) {
         val written = listOfNotNull(server.host, server.pathname)
         val templates = written.map { text -> text to Templates.names(text) }
-        templates.filter { (_, names) -> names == null }.forEach { (text, _) ->
+        templates.filter { [_, names] -> names == null }.forEach { [text, _] ->
             val message = "${shown(text)} is no valid template, every { needs a name and a closing }"
             scope.report(DiagnosticCodes.SERVER_TEMPLATE, message, server)
         }
-        val named = templates.flatMap { (_, names) -> names.orEmpty() }
+        val named = templates.flatMap { [_, names] -> names.orEmpty() }
         val undeclared = OrderedSet(named).filterNot { name -> name in server.variables }
         undeclared.forEach { name ->
             val message = "The server names the variable ${shown(name)}, which it does not declare"

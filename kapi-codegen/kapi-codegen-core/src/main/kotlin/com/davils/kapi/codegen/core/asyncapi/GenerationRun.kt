@@ -42,7 +42,7 @@ internal class GenerationRun(private val options: GeneratorOptions) {
         val report = Findings()
         val emitted = emitted(document, report)
         if (emitted == null || report.hasErrors) return Generation.Refused(report.sorted())
-        val (files, catalog) = emitted
+        val [files, catalog] = emitted
         val provenance = Provenances.of(options, sources, files)
         return Generation.Generated(
             files = files + Provenances.file(provenance),
@@ -54,19 +54,25 @@ internal class GenerationRun(private val options: GeneratorOptions) {
 
     private suspend fun emitted(document: Document, report: Findings): Pair<List<GeneratedFile>, ModelCatalog>? {
         val plans = ChannelPlanner(document, report, options.typePrefix + options.apiName).plan()
-        val messages = plans.flatMap { plan -> plan.upstream.messages + plan.downstream.messages }
+        val messages = plans.flatMap(ChannelPlan::messages)
         val hoist = SchemaHoist(document, report)
         val hoisted = hoist.hoist(messages.mapNotNull { message -> message.payload as? PayloadSource.Declared })
         val isPlanned = !report.hasErrors
-        val models = hoisted.takeIf { isPlanned }?.let { found -> ModelRun(options, report).run(document, found) }
-            ?: return null
-        val payloads = PayloadTypes(hoist = hoist, hoisted = hoisted, catalog = models.catalog, report = report)
+        val modelRun = ModelRun(options, report)
+        val models = hoisted.takeIf { isPlanned }?.let { found -> modelRun.run(document, found) }
+        val [modelFiles, catalog] = models ?: return null
+        val payloads = PayloadTypes(hoist = hoist, hoisted = hoisted, catalog = catalog, report = report)
         messages.forEach(payloads::typeOf)
         val uri = document.place.document.value
         val origin = uri.substringAfterLast('/')
         val emission = Emission(options, origin, payloads)
-        val files = models.files + channels(emission, plans) + clients(emission, plans) + servers(emission, plans)
-        return files to models.catalog
+        val files = buildList {
+            addAll(modelFiles)
+            addAll(channels(emission, plans))
+            addAll(clients(emission, plans))
+            addAll(servers(emission, plans))
+        }
+        return files to catalog
     }
 
     private fun channels(emission: Emission, plans: List<ChannelPlan>): List<GeneratedFile> {

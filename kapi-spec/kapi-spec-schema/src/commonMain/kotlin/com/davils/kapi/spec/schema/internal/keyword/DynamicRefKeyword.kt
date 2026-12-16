@@ -22,7 +22,7 @@ import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 import com.davils.kore.core.annotation.DavilsInternal
 
-internal class DynamicRefKeyword(private val initial: Int, private val anchor: String) : Keyword("\$dynamicRef") {
+internal class DynamicRefKeyword(private val initial: Int, private val anchor: String) : Keyword($$"$dynamicRef") {
     override fun evaluate(frame: Frame): Boolean {
         val scope = frame.visit.outermostFirst()
         frame.run.charge(scope.size.toLong())

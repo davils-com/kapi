@@ -53,10 +53,10 @@ internal class SamplePlanner(private val scope: PlanScope, private val prefix: S
 
     private fun named(values: List<Pair<ModelPlan, SampleValue>>): List<SamplePlan> {
         val table = NameTable(scope.findings)
-        val plans = values.map { (plan, value) ->
+        val plans = values.map { [plan, value] ->
             SamplePlan(model = plan.name, name = nameOf(plan.name), value = value)
         }
-        values.zip(plans).forEach { (value, plan) ->
+        values.zip(plans).forEach { [value, plan] ->
             val origin = "The sample of ${plan.model}"
             table.claim(NameClaim(plan.name, origin, scope.locationOf(value.first.origin)))
         }

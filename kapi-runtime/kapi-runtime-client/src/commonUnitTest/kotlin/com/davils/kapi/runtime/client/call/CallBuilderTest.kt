@@ -79,7 +79,7 @@ private fun form(name: String): ParameterFormat =
 private fun text(value: String): ParameterValue = ParameterValue.Text(value)
 
 private fun entries(vararg pairs: Pair<String, String>): List<ParameterEntry> =
-    pairs.map { (name, value) -> ParameterEntry(name = name, value = value) }
+    pairs.map { [name, value] -> ParameterEntry(name = name, value = value) }
 
 private fun multipart(configure: MultipartBuilder.() -> Unit): Call =
     apiCall(operation = "upload", method = "POST") { multipart(Boundary(BOUNDARY), configure) }

@@ -66,7 +66,7 @@ private val examples: Map<Any, List<String>> = mapOf(
     CodegenCodes.SCHEMA_UNCHECKED to schema("not: {maxLength: 3}"),
     CodegenCodes.REFERENCE_UNSUPPORTED to schemas(
         listOf("Pet:", "  type: object", "  properties:", "    name:", "      type: string") +
-            listOf("Tag:", "  \$ref: '#/components/schemas/Pet/properties/name'"),
+            listOf("Tag:", $$"  $ref: '#/components/schemas/Pet/properties/name'"),
     ),
     CodegenCodes.ENUM_VALUES to schema("enum: [a, 1]"),
     CodegenCodes.PROPERTY_IGNORED to schemas(
@@ -105,7 +105,7 @@ class GeneratorTest : FunSpec({
             examples.keys.toList() shouldBe CodegenCodes.all
         }
 
-        examples.forEach { (code, lines) ->
+        examples.forEach { [code, lines] ->
             test("$code is the one finding of its document") {
                 provoked(code, lines).codes() shouldBe listOf(code)
             }

@@ -63,11 +63,11 @@ class ParameterValuesTest : FunSpec({
             val items = ParameterValue.Items(listOf(BLUE))
             val fields = ParameterValue.Fields(mapOf(NAME to BLUE))
 
-            items.equals(blue) shouldBe false
+            (items == blue) shouldBe false
             items shouldNotBe ParameterValue.Items(emptyList())
             fields.equals(items) shouldBe false
             fields shouldNotBe ParameterValue.Fields(emptyMap())
-            blue.equals(items) shouldBe false
+            (blue == items) shouldBe false
         }
     }
 

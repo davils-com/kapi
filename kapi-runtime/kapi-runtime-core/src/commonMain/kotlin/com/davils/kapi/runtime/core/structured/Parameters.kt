@@ -41,7 +41,7 @@ public class Parameters(entries: List<Pair<String, BareItem>>) {
     public val entries: List<Pair<String, BareItem>> = entries.toList()
 
     init {
-        val keys = entries.map { (key, _) -> key }
+        val keys = entries.map { [key, _] -> key }
         require(keys.all(StructuredGrammar::isKey)) { "${keys.map(SafeText::quoted)} holds a key that is no key" }
         require(keys.toSet().size == keys.size) { "A key of the parameters is named twice" }
     }
@@ -60,7 +60,7 @@ public class Parameters(entries: List<Pair<String, BareItem>>) {
      * @return the value, or `null` if there is no such parameter.
      * @since 1.0.0
      */
-    public operator fun get(key: String): BareItem? = entries.firstOrNull { (candidate, _) -> candidate == key }?.second
+    public operator fun get(key: String): BareItem? = entries.firstOrNull { [candidate, _] -> candidate == key }?.second
 
     override fun equals(other: Any?): Boolean = other is Parameters && entries == other.entries
 

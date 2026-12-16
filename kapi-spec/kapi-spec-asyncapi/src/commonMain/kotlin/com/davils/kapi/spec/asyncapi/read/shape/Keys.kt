@@ -71,7 +71,7 @@ internal object Keys {
     const val PROTOCOL_VERSION: String = "protocolVersion"
     const val PUBLISH: String = "publish"
     const val QUERY: String = "query"
-    const val REFERENCE: String = "${'$'}ref"
+    const val REFERENCE: String = $$"$ref"
     const val REFRESH_URL: String = "refreshUrl"
     const val REPLIES: String = "replies"
     const val REPLY: String = "reply"

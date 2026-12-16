@@ -78,7 +78,7 @@ internal class UnionPlanner(private val scope: PlanScope, private val compositio
             val property = shown(discriminator.propertyName)
             scope.unsupported(definition, "a union whose member ${shown(key)} does not require $property")
         }
-        val mapped = discriminator.mapping.mapValues { (_, target) -> target.substringAfterLast(SEPARATOR) }
+        val mapped = discriminator.mapping.mapValues { [_, target] -> target.substringAfterLast(SEPARATOR) }
         val foreign = mapped.filterValues { key -> key !in shapes }
         foreign.keys.forEach { value ->
             scope.unsupported(definition, "a discriminator that maps ${shown(value)} to no member")

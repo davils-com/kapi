@@ -24,7 +24,7 @@ internal class PropertiesKeyword(private val entries: List<Pair<String, Int>>) :
     override fun evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
         var isValid = true
-        for ((property, child) in entries) {
+        for ([property, child] in entries) {
             val isPassed = checked(frame = frame, members = members, property = property, child = child)
             isValid = isValid && isPassed
             if (!isValid && !frame.isCollecting) break

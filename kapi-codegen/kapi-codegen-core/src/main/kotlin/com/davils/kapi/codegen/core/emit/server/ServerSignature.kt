@@ -30,12 +30,12 @@ internal class ServerSignature(private val types: TypeNames) {
 
     fun taken(operation: OperationPlan): List<Pair<String, TypeName>> {
         val isUpload = operation.body?.kind == BodyKind.Upload
-        return signatures.taken(operation).map { (name, use) ->
+        return signatures.taken(operation).map { [name, use] ->
             val type = ServerTypes.upload.copy(nullable = use.isNullable).takeIf { isUpload && name == BODY }
             name to (type ?: types.of(use))
         }
     }
 
     fun parameters(operation: OperationPlan): List<ParameterSpec> =
-        taken(operation).map { (name, type) -> ParameterSpec.builder(name, type).build() }
+        taken(operation).map { [name, type] -> ParameterSpec.builder(name, type).build() }
 }

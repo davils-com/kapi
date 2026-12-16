@@ -71,7 +71,7 @@ internal object SecurityComparison {
         val after = context.candidate.components
             ?.securitySchemes
             .orEmpty()
-        before.forEach { (name, referable) ->
+        before.forEach { [name, referable] ->
             val old = context.baseline.resolve<SecurityScheme>(referable)
             val new = after[name]?.let { found -> context.candidate.resolve<SecurityScheme>(found) }
             if (old == null || new == null || signatureOf(old) == signatureOf(new)) return@forEach
@@ -93,7 +93,7 @@ internal object SecurityComparison {
     ) {
         val old = requirements.before.associateKeyed { requirement -> keyOf(requirement) to requirement }
         val new = requirements.after.associateKeyed { requirement -> keyOf(requirement) to requirement }
-        old.forEach { (key, requirement) ->
+        old.forEach { [key, requirement] ->
             val found = new[key]
             if (found == null) {
                 context.report(
@@ -109,7 +109,7 @@ internal object SecurityComparison {
                 scopes(context = context, label = label, requirements = Both(before = requirement, after = candidate))
             }
         }
-        new.forEach { (key, requirement) ->
+        new.forEach { [key, requirement] ->
             if (key in old) return@forEach
             context.report(
                 rule = "security-requirement-added",

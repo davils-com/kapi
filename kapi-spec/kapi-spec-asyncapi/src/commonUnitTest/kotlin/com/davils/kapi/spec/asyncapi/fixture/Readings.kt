@@ -56,11 +56,6 @@ internal suspend fun readingOfText(text: String): Reading = AsyncApi.reader().re
 
 internal fun Reading.codes(): List<ViolationCode> = diagnostics.map(Diagnostic::code)
 
-internal fun Reading.errors(): List<ViolationCode> {
-    val errors = diagnostics.filter(Diagnostic::isError)
-    return errors.map(Diagnostic::code)
-}
-
 internal fun Reading.document(): Document {
     val read = shouldBeInstanceOf<Reading.Read>()
     return read.document

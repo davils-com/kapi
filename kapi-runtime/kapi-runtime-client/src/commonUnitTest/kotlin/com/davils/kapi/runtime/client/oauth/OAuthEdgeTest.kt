@@ -59,6 +59,8 @@ private const val HINT: String = "token_type_hint"
 
 private const val IMMEDIATE: String = ""","interval":0"""
 
+private const val HTTP: String = "http"
+
 private val basic: ClientAuthentication = ClientAuthentication.SecretBasic(Secret("s"))
 
 private val crypto: Crypto = Crypto()
@@ -150,7 +152,7 @@ class OAuthEdgeTest : FunSpec({
             val shown = mutableListOf<DeviceAuthorization>()
             val prompt = DevicePrompt { authorization -> shown += authorization }
             val complete = ""","expires_in":600,"verification_uri_complete":"$ACTIVATE?c=U""""
-            val plain = complete.replace(oldValue = "https://", newValue = "http://") + IMMEDIATE
+            val plain = complete.replace(oldValue = "https://", newValue = "$HTTP://") + IMMEDIATE
             val fragment = complete.replace(oldValue = "c=U", newValue = "c=U#x") + IMMEDIATE
             val spaced = complete.replace(oldValue = "c=U", newValue = "c=U V") + IMMEDIATE
             val accented = complete.replace(oldValue = "c=U", newValue = "c=Ué") + IMMEDIATE

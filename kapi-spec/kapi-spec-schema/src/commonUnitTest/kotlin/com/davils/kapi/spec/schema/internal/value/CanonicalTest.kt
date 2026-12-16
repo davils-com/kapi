@@ -17,7 +17,6 @@
 package com.davils.kapi.spec.schema.internal.value
 
 import com.davils.kapi.spec.schema.RefusalReason
-import com.davils.kapi.spec.schema.internal.Meter
 import com.davils.kapi.spec.schema.internal.Refusal
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -27,10 +26,10 @@ import kotlinx.serialization.json.Json
 
 private const val DEPTH: Int = 64
 
-private fun canonical(text: String): String = Canonical.of(
-    InstanceReader(DEPTH).read(Json.parseToJsonElement(text)),
-    Meter { },
-)
+private fun canonical(text: String): String {
+    val instance = InstanceReader(DEPTH).read(Json.parseToJsonElement(text))
+    return Canonical.of(instance) { }
+}
 
 class CanonicalTest : FunSpec({
     test("equal JSON values have the same canonical form") {

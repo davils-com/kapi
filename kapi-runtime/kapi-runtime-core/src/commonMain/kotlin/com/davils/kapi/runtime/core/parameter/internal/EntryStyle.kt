@@ -53,7 +53,7 @@ internal object EntryStyle {
     private fun fields(format: ParameterFormat, value: ParameterValue.Fields): List<ParameterEntry> {
         val isDeep = format.style == ParameterStyle.DeepObject
         if (!isDeep && !format.isExploded) return joined(format, Delimited.parts(value, isExploded = false))
-        return value.values.map { (key, item) -> ParameterEntry(name = keyOf(format, key, isDeep), value = item) }
+        return value.values.map { [key, item] -> ParameterEntry(name = keyOf(format, key, isDeep), value = item) }
     }
 
     private fun keyOf(format: ParameterFormat, key: String, isDeep: Boolean): String {
@@ -121,13 +121,13 @@ internal object EntryStyle {
         if (!isDeep) return entries.filterKeys { key -> key in names }
         val prefix = format.name + OPEN
         val deep = entries.filterKeys { key -> key.startsWith(prefix) && key.endsWith(CLOSE) }
-        return deep.mapKeys { (key, _) -> key.substring(startIndex = prefix.length, endIndex = key.length - 1) }
+        return deep.mapKeys { [key, _] -> key.substring(startIndex = prefix.length, endIndex = key.length - 1) }
     }
 
     private fun spread(members: Map<String, List<String>>): ParameterReading {
         if (members.isEmpty()) return ParameterReading.Absent
-        val isPlain = members.all { (key, values) -> values.size == 1 && OPEN !in key && CLOSE !in key }
-        val fields = members.takeIf { isPlain }?.mapValues { (_, values) -> values.first() }
+        val isPlain = members.all { [key, values] -> values.size == 1 && OPEN !in key && CLOSE !in key }
+        val fields = members.takeIf { isPlain }?.mapValues { [_, values] -> values.first() }
         return fields?.let(ParameterValue::Fields).toReading()
     }
 }

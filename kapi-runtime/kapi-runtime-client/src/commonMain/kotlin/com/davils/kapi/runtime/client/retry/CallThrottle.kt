@@ -61,7 +61,7 @@ public class CallThrottle internal constructor(
         try {
             return throttle.execute(criticality) { refused(block(), refusals) }
         } catch (refusal: RefusedAnswer) {
-            val held = refusals.firstOrNull { (marker, _) -> marker === refusal } ?: throw refusal
+            val held = refusals.firstOrNull { [marker, _] -> marker === refusal } ?: throw refusal
             return held.second
         }
     }

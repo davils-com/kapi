@@ -86,7 +86,7 @@ private val unsupported: List<String> = listOf(
 
 class ParameterPlannerTest : FunSpec({
     context("a parameter") {
-        placed.forEach { (parameter, code) ->
+        placed.forEach { [parameter, code] ->
             test("is placed where the document says: $parameter") {
                 clientOf(parameters(parameter)) shouldContain code
             }
@@ -116,7 +116,7 @@ class ParameterPlannerTest : FunSpec({
         }
 
         test("named by a schema of the components takes its type") {
-            val lines = parameters("name: state, in: query, schema: {\$ref: '#/components/schemas/Pet'}") +
+            val lines = parameters($$"name: state, in: query, schema: {$ref: '#/components/schemas/Pet'}") +
                 schemas(listOf("Pet: {type: string, enum: [open, closed]}"))
 
             clientOf(lines) shouldContain "state: PetstorePet? = null"
@@ -124,14 +124,14 @@ class ParameterPlannerTest : FunSpec({
     }
 
     context("a parameter that is an object") {
-        objects.forEach { (parameter, code) ->
+        objects.forEach { [parameter, code] ->
             test("is written as its fields: $parameter") {
                 clientOf(parameters(parameter)) shouldContain code
             }
         }
 
         test("named by a schema of the components is written with the serializer of that model") {
-            val lines = parameters("name: filter, in: query, schema: {\$ref: '#/components/schemas/Pet'}") +
+            val lines = parameters($$"name: filter, in: query, schema: {$ref: '#/components/schemas/Pet'}") +
                 schemas(listOf("Pet: {type: object, properties: {name: {type: string}, age: {type: integer}}}"))
 
             clientOf(lines) shouldContain "client.fields(PetstorePet.serializer(), filter))"

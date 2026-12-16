@@ -125,7 +125,7 @@ public object Links {
         var isValid = true
         while (isValid && startsParameter(scanner)) {
             val parameter = parameter(scanner)
-            val isNew = parameter != null && parameters.none { (name, _) -> name == parameter.first }
+            val isNew = parameter != null && parameters.none { [name, _] -> name == parameter.first }
             parameter?.takeIf { isNew }?.let(parameters::add)
             isValid = parameter != null && parameters.size <= limits.maxParameters
         }

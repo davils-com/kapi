@@ -36,7 +36,8 @@ private val defaultJson: Json = Json {
  */
 @DavilsDsl
 public class CodecsBuilder internal constructor() : ValidatingBuilder<Codecs>() {
-    private val added: MutableList<Codec> = mutableListOf()
+    internal val codecs: List<Codec>
+        field = mutableListOf()
 
     override val subject: String get() = "codecs"
 
@@ -86,8 +87,6 @@ public class CodecsBuilder internal constructor() : ValidatingBuilder<Codecs>() 
             field = value
         }
 
-    internal val codecs: List<Codec> get() = added
-
     /**
      * Adds a codec of the application, which is asked before the built-in ones and before codecs added later.
      *
@@ -96,7 +95,7 @@ public class CodecsBuilder internal constructor() : ValidatingBuilder<Codecs>() 
      */
     public fun codec(codec: Codec) {
         checkOpen()
-        added += codec
+        codecs += codec
     }
 
     override fun assemble(): Codecs = Codecs(this)

@@ -163,7 +163,7 @@ internal object ValidationRules {
                 keyword = DEPENDENT_REQUIRED,
                 message = "The keyword dependentRequired must be an object",
             )
-        val entries = members.mapNotNull { (name, value) ->
+        val entries = members.mapNotNull { [name, value] ->
             context.texts(DEPENDENT_REQUIRED, value)?.let { Dependency(name, it, schema = null) }
         }
         return DependenciesKeyword(DEPENDENT_REQUIRED, entries)

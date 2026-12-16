@@ -220,7 +220,7 @@ class EverythingTest : FunSpec({
             val inline = document.resolve(callbacks.getValue("onChange")).shouldNotBeNull()
             val shared = document.resolve(callbacks.getValue(SHARED)).shouldNotBeNull()
 
-            inline.expressions.keys.single() shouldBe "{\$request.body#/url}"
+            inline.expressions.keys.single() shouldBe $$"{$request.body#/url}"
             shared.expressions shouldBe inline.expressions
         }
     }
@@ -279,7 +279,7 @@ class EverythingTest : FunSpec({
             val shared = document.resolve(links.getValue(SHARED)).shouldNotBeNull()
 
             owner.operationId shouldBe "putPet"
-            owner.parameters shouldBe mapOf("ownerId" to Value.Text("\$response.body#/ownerId"))
+            owner.parameters shouldBe mapOf("ownerId" to Value.Text($$"$response.body#/ownerId"))
             owner.requestBody shouldBe Value.Text("none")
             owner.description shouldBe "The owner of the pet"
             owner.server?.url shouldBe "https://owners.example.com"

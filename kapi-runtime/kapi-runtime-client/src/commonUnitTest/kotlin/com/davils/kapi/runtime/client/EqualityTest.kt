@@ -78,7 +78,8 @@ private fun answered(status: Int = OK, tag: String = "a", content: String = "x")
 private fun distinct(base: Any, same: Any, vararg others: Any?) {
     base shouldBe same
     base.hashCode() shouldBe same.hashCode()
-    base.equals("other") shouldBe false
+    val isOther = base == "other"
+    isOther shouldBe false
     others.forEach { other -> base shouldNotBe other }
 }
 
@@ -172,7 +173,7 @@ class EqualityTest : FunSpec({
                     CallFailure.HandshakeRefused(1),
                     CallFailure.HandshakeRefused(2),
                 ),
-            ).forEach { (base, same, other) -> distinct(base, same, other) }
+            ).forEach { [base, same, other] -> distinct(base, same, other) }
         }
     }
 

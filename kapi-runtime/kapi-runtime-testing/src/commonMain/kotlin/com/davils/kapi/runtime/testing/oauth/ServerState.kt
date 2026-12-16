@@ -75,7 +75,7 @@ internal class ServerState(private val server: FakeAuthorizationServer, private 
 
     suspend fun token(request: EndpointRequest): ServerReply {
         val grant = request.grantType.orEmpty()
-        val refusal = refusals.firstOrNull { (name, _) -> name == grant }
+        val refusal = refusals.firstOrNull { [name, _] -> name == grant }
         if (refusal != null) return refused(refusal)
         val handler = grants[grant] ?: unsupported
         return handler(request)

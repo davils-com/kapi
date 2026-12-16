@@ -16,9 +16,9 @@
 
 package com.davils.kapi.spec.openapi.structure
 
-internal const val SCHEMA_31: String = """{
-  "${'$'}id": "https://spec.openapis.org/oas/3.1/schema/2026-11-05",
-  "${'$'}schema": "https://json-schema.org/draft/2020-12/schema",
+internal const val SCHEMA_31: String = $$"""{
+  "$id": "https://spec.openapis.org/oas/3.1/schema/2026-11-05",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "The description of OpenAPI v3.1.x Documents without Schema Object validation",
   "type": "object",
   "properties": {
@@ -27,7 +27,7 @@ internal const val SCHEMA_31: String = """{
       "pattern": "^3\\.1\\.[0-9]+(-.+)?$"
     },
     "info": {
-      "${'$'}ref": "#/${'$'}defs/info"
+      "$ref": "#/$defs/info"
     },
     "jsonSchemaDialect": {
       "type": "string",
@@ -37,7 +37,7 @@ internal const val SCHEMA_31: String = """{
     "servers": {
       "type": "array",
       "items": {
-        "${'$'}ref": "#/${'$'}defs/server"
+        "$ref": "#/$defs/server"
       },
       "default": [
         {
@@ -46,31 +46,31 @@ internal const val SCHEMA_31: String = """{
       ]
     },
     "paths": {
-      "${'$'}ref": "#/${'$'}defs/paths"
+      "$ref": "#/$defs/paths"
     },
     "webhooks": {
       "type": "object",
       "additionalProperties": {
-        "${'$'}ref": "#/${'$'}defs/path-item"
+        "$ref": "#/$defs/path-item"
       }
     },
     "components": {
-      "${'$'}ref": "#/${'$'}defs/components"
+      "$ref": "#/$defs/components"
     },
     "security": {
       "type": "array",
       "items": {
-        "${'$'}ref": "#/${'$'}defs/security-requirement"
+        "$ref": "#/$defs/security-requirement"
       }
     },
     "tags": {
       "type": "array",
       "items": {
-        "${'$'}ref": "#/${'$'}defs/tag"
+        "$ref": "#/$defs/tag"
       }
     },
     "externalDocs": {
-      "${'$'}ref": "#/${'$'}defs/external-documentation"
+      "$ref": "#/$defs/external-documentation"
     }
   },
   "required": [
@@ -94,11 +94,11 @@ internal const val SCHEMA_31: String = """{
       ]
     }
   ],
-  "${'$'}ref": "#/${'$'}defs/specification-extensions",
+  "$ref": "#/$defs/specification-extensions",
   "unevaluatedProperties": false,
-  "${'$'}defs": {
+  "$defs": {
     "info": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#info-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#info-object",
       "type": "object",
       "properties": {
         "title": {
@@ -115,10 +115,10 @@ internal const val SCHEMA_31: String = """{
           "format": "uri-reference"
         },
         "contact": {
-          "${'$'}ref": "#/${'$'}defs/contact"
+          "$ref": "#/$defs/contact"
         },
         "license": {
-          "${'$'}ref": "#/${'$'}defs/license"
+          "$ref": "#/$defs/license"
         },
         "version": {
           "type": "string"
@@ -128,11 +128,11 @@ internal const val SCHEMA_31: String = """{
         "title",
         "version"
       ],
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "contact": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#contact-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#contact-object",
       "type": "object",
       "properties": {
         "name": {
@@ -147,11 +147,11 @@ internal const val SCHEMA_31: String = """{
           "format": "email"
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "license": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#license-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#license-object",
       "type": "object",
       "properties": {
         "name": {
@@ -177,11 +177,11 @@ internal const val SCHEMA_31: String = """{
           }
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "server": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#server-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#server-object",
       "type": "object",
       "properties": {
         "url": {
@@ -193,18 +193,18 @@ internal const val SCHEMA_31: String = """{
         "variables": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/server-variable"
+            "$ref": "#/$defs/server-variable"
           }
         }
       },
       "required": [
         "url"
       ],
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "server-variable": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#server-variable-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#server-variable-object",
       "type": "object",
       "properties": {
         "enum": {
@@ -224,101 +224,101 @@ internal const val SCHEMA_31: String = """{
       "required": [
         "default"
       ],
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "components": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#components-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#components-object",
       "type": "object",
       "properties": {
         "schemas": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}dynamicRef": "#meta"
+            "$dynamicRef": "#meta"
           }
         },
         "responses": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/response-or-reference"
+            "$ref": "#/$defs/response-or-reference"
           }
         },
         "parameters": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/parameter-or-reference"
+            "$ref": "#/$defs/parameter-or-reference"
           }
         },
         "examples": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/example-or-reference"
+            "$ref": "#/$defs/example-or-reference"
           }
         },
         "requestBodies": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/request-body-or-reference"
+            "$ref": "#/$defs/request-body-or-reference"
           }
         },
         "headers": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/header-or-reference"
+            "$ref": "#/$defs/header-or-reference"
           }
         },
         "securitySchemes": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/security-scheme-or-reference"
+            "$ref": "#/$defs/security-scheme-or-reference"
           }
         },
         "links": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/link-or-reference"
+            "$ref": "#/$defs/link-or-reference"
           }
         },
         "callbacks": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/callbacks-or-reference"
+            "$ref": "#/$defs/callbacks-or-reference"
           }
         },
         "pathItems": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/path-item"
+            "$ref": "#/$defs/path-item"
           }
         }
       },
       "patternProperties": {
         "^(?:schemas|responses|parameters|examples|requestBodies|headers|securitySchemes|links|callbacks|pathItems)$": {
-          "${'$'}comment": "Enumerating all of the property names in the regex above is necessary for unevaluatedProperties to work as expected",
+          "$comment": "Enumerating all of the property names in the regex above is necessary for unevaluatedProperties to work as expected",
           "propertyNames": {
             "pattern": "^[a-zA-Z0-9._-]+$"
           }
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "paths": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#paths-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#paths-object",
       "type": "object",
       "patternProperties": {
         "^/": {
-          "${'$'}ref": "#/${'$'}defs/path-item"
+          "$ref": "#/$defs/path-item"
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "path-item": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#path-item-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#path-item-object",
       "type": "object",
       "properties": {
-        "${'$'}ref": {
+        "$ref": {
           "type": "string",
           "format": "uri-reference"
         },
@@ -331,45 +331,45 @@ internal const val SCHEMA_31: String = """{
         "servers": {
           "type": "array",
           "items": {
-            "${'$'}ref": "#/${'$'}defs/server"
+            "$ref": "#/$defs/server"
           }
         },
         "parameters": {
           "type": "array",
           "items": {
-            "${'$'}ref": "#/${'$'}defs/parameter-or-reference"
+            "$ref": "#/$defs/parameter-or-reference"
           }
         },
         "get": {
-          "${'$'}ref": "#/${'$'}defs/operation"
+          "$ref": "#/$defs/operation"
         },
         "put": {
-          "${'$'}ref": "#/${'$'}defs/operation"
+          "$ref": "#/$defs/operation"
         },
         "post": {
-          "${'$'}ref": "#/${'$'}defs/operation"
+          "$ref": "#/$defs/operation"
         },
         "delete": {
-          "${'$'}ref": "#/${'$'}defs/operation"
+          "$ref": "#/$defs/operation"
         },
         "options": {
-          "${'$'}ref": "#/${'$'}defs/operation"
+          "$ref": "#/$defs/operation"
         },
         "head": {
-          "${'$'}ref": "#/${'$'}defs/operation"
+          "$ref": "#/$defs/operation"
         },
         "patch": {
-          "${'$'}ref": "#/${'$'}defs/operation"
+          "$ref": "#/$defs/operation"
         },
         "trace": {
-          "${'$'}ref": "#/${'$'}defs/operation"
+          "$ref": "#/$defs/operation"
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "operation": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#operation-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#operation-object",
       "type": "object",
       "properties": {
         "tags": {
@@ -385,7 +385,7 @@ internal const val SCHEMA_31: String = """{
           "type": "string"
         },
         "externalDocs": {
-          "${'$'}ref": "#/${'$'}defs/external-documentation"
+          "$ref": "#/$defs/external-documentation"
         },
         "operationId": {
           "type": "string"
@@ -393,19 +393,19 @@ internal const val SCHEMA_31: String = """{
         "parameters": {
           "type": "array",
           "items": {
-            "${'$'}ref": "#/${'$'}defs/parameter-or-reference"
+            "$ref": "#/$defs/parameter-or-reference"
           }
         },
         "requestBody": {
-          "${'$'}ref": "#/${'$'}defs/request-body-or-reference"
+          "$ref": "#/$defs/request-body-or-reference"
         },
         "responses": {
-          "${'$'}ref": "#/${'$'}defs/responses"
+          "$ref": "#/$defs/responses"
         },
         "callbacks": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/callbacks-or-reference"
+            "$ref": "#/$defs/callbacks-or-reference"
           }
         },
         "deprecated": {
@@ -415,21 +415,21 @@ internal const val SCHEMA_31: String = """{
         "security": {
           "type": "array",
           "items": {
-            "${'$'}ref": "#/${'$'}defs/security-requirement"
+            "$ref": "#/$defs/security-requirement"
           }
         },
         "servers": {
           "type": "array",
           "items": {
-            "${'$'}ref": "#/${'$'}defs/server"
+            "$ref": "#/$defs/server"
           }
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "external-documentation": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#external-documentation-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#external-documentation-object",
       "type": "object",
       "properties": {
         "description": {
@@ -443,11 +443,11 @@ internal const val SCHEMA_31: String = """{
       "required": [
         "url"
       ],
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "parameter": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#parameter-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#parameter-object",
       "type": "object",
       "properties": {
         "name": {
@@ -473,10 +473,10 @@ internal const val SCHEMA_31: String = """{
           "type": "boolean"
         },
         "schema": {
-          "${'$'}dynamicRef": "#meta"
+          "$dynamicRef": "#meta"
         },
         "content": {
-          "${'$'}ref": "#/${'$'}defs/content",
+          "$ref": "#/$defs/content",
           "minProperties": 1,
           "maxProperties": 1
         }
@@ -524,22 +524,22 @@ internal const val SCHEMA_31: String = """{
           },
           "allOf": [
             {
-              "${'$'}ref": "#/${'$'}defs/examples"
+              "$ref": "#/$defs/examples"
             },
             {
-              "${'$'}ref": "#/${'$'}defs/parameter/dependentSchemas/schema/${'$'}defs/styles-for-path"
+              "$ref": "#/$defs/parameter/dependentSchemas/schema/$defs/styles-for-path"
             },
             {
-              "${'$'}ref": "#/${'$'}defs/parameter/dependentSchemas/schema/${'$'}defs/styles-for-header"
+              "$ref": "#/$defs/parameter/dependentSchemas/schema/$defs/styles-for-header"
             },
             {
-              "${'$'}ref": "#/${'$'}defs/parameter/dependentSchemas/schema/${'$'}defs/styles-for-query"
+              "$ref": "#/$defs/parameter/dependentSchemas/schema/$defs/styles-for-query"
             },
             {
-              "${'$'}ref": "#/${'$'}defs/parameter/dependentSchemas/schema/${'$'}defs/styles-for-cookie"
+              "$ref": "#/$defs/parameter/dependentSchemas/schema/$defs/styles-for-cookie"
             }
           ],
-          "${'$'}defs": {
+          "$defs": {
             "styles-for-path": {
               "if": {
                 "properties": {
@@ -617,7 +617,7 @@ internal const val SCHEMA_31: String = """{
                     "type": "boolean"
                   }
                 },
-                "${'$'}ref": "#/${'$'}defs/explode-for-form"
+                "$ref": "#/$defs/explode-for-form"
               }
             },
             "styles-for-cookie": {
@@ -635,38 +635,38 @@ internal const val SCHEMA_31: String = """{
                     "const": "form"
                   }
                 },
-                "${'$'}ref": "#/${'$'}defs/explode-for-form"
+                "$ref": "#/$defs/explode-for-form"
               }
             }
           }
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "parameter-or-reference": {
       "if": {
         "type": "object",
         "required": [
-          "${'$'}ref"
+          "$ref"
         ]
       },
       "then": {
-        "${'$'}ref": "#/${'$'}defs/reference"
+        "$ref": "#/$defs/reference"
       },
       "else": {
-        "${'$'}ref": "#/${'$'}defs/parameter"
+        "$ref": "#/$defs/parameter"
       }
     },
     "request-body": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#request-body-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#request-body-object",
       "type": "object",
       "properties": {
         "description": {
           "type": "string"
         },
         "content": {
-          "${'$'}ref": "#/${'$'}defs/content"
+          "$ref": "#/$defs/content"
         },
         "required": {
           "default": false,
@@ -676,69 +676,69 @@ internal const val SCHEMA_31: String = """{
       "required": [
         "content"
       ],
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "request-body-or-reference": {
       "if": {
         "type": "object",
         "required": [
-          "${'$'}ref"
+          "$ref"
         ]
       },
       "then": {
-        "${'$'}ref": "#/${'$'}defs/reference"
+        "$ref": "#/$defs/reference"
       },
       "else": {
-        "${'$'}ref": "#/${'$'}defs/request-body"
+        "$ref": "#/$defs/request-body"
       }
     },
     "content": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#fixed-fields-10",
+      "$comment": "https://spec.openapis.org/oas/v3.1#fixed-fields-10",
       "type": "object",
       "additionalProperties": {
-        "${'$'}ref": "#/${'$'}defs/media-type"
+        "$ref": "#/$defs/media-type"
       },
       "propertyNames": {
         "format": "media-range"
       }
     },
     "media-type": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#media-type-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#media-type-object",
       "type": "object",
       "properties": {
         "schema": {
-          "${'$'}dynamicRef": "#meta"
+          "$dynamicRef": "#meta"
         },
         "encoding": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/encoding"
+            "$ref": "#/$defs/encoding"
           }
         }
       },
       "allOf": [
         {
-          "${'$'}ref": "#/${'$'}defs/specification-extensions"
+          "$ref": "#/$defs/specification-extensions"
         },
         {
-          "${'$'}ref": "#/${'$'}defs/examples"
+          "$ref": "#/$defs/examples"
         }
       ],
       "unevaluatedProperties": false
     },
     "encoding": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#encoding-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#encoding-object",
       "type": "object",
       "properties": {
         "contentType": {
-          "${'$'}comment": "one or more comma-separated media-ranges",
+          "$comment": "one or more comma-separated media-ranges",
           "type": "string"
         },
         "headers": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/header-or-reference"
+            "$ref": "#/$defs/header-or-reference"
           }
         },
         "style": {
@@ -763,7 +763,7 @@ internal const val SCHEMA_31: String = """{
               "default": false
             }
           },
-          "${'$'}ref": "#/${'$'}defs/explode-for-form"
+          "$ref": "#/$defs/explode-for-form"
         },
         "explode": {
           "properties": {
@@ -781,30 +781,30 @@ internal const val SCHEMA_31: String = """{
               "default": "form"
             }
           },
-          "${'$'}ref": "#/${'$'}defs/explode-for-form"
+          "$ref": "#/$defs/explode-for-form"
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "responses": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#responses-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#responses-object",
       "type": "object",
       "properties": {
         "default": {
-          "${'$'}ref": "#/${'$'}defs/response-or-reference"
+          "$ref": "#/$defs/response-or-reference"
         }
       },
       "patternProperties": {
         "^[1-5](?:[0-9]{2}|XX)$": {
-          "${'$'}ref": "#/${'$'}defs/response-or-reference"
+          "$ref": "#/$defs/response-or-reference"
         }
       },
       "minProperties": 1,
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false,
       "if": {
-        "${'$'}comment": "either default, or at least one response code property must exist",
+        "$comment": "either default, or at least one response code property must exist",
         "patternProperties": {
           "^[1-5](?:[0-9]{2}|XX)$": false
         }
@@ -816,7 +816,7 @@ internal const val SCHEMA_31: String = """{
       }
     },
     "response": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#response-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#response-object",
       "type": "object",
       "properties": {
         "description": {
@@ -825,63 +825,63 @@ internal const val SCHEMA_31: String = """{
         "headers": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/header-or-reference"
+            "$ref": "#/$defs/header-or-reference"
           }
         },
         "content": {
-          "${'$'}ref": "#/${'$'}defs/content"
+          "$ref": "#/$defs/content"
         },
         "links": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/link-or-reference"
+            "$ref": "#/$defs/link-or-reference"
           }
         }
       },
       "required": [
         "description"
       ],
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "response-or-reference": {
       "if": {
         "type": "object",
         "required": [
-          "${'$'}ref"
+          "$ref"
         ]
       },
       "then": {
-        "${'$'}ref": "#/${'$'}defs/reference"
+        "$ref": "#/$defs/reference"
       },
       "else": {
-        "${'$'}ref": "#/${'$'}defs/response"
+        "$ref": "#/$defs/response"
       }
     },
     "callbacks": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#callback-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#callback-object",
       "type": "object",
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "additionalProperties": {
-        "${'$'}ref": "#/${'$'}defs/path-item"
+        "$ref": "#/$defs/path-item"
       }
     },
     "callbacks-or-reference": {
       "if": {
         "type": "object",
         "required": [
-          "${'$'}ref"
+          "$ref"
         ]
       },
       "then": {
-        "${'$'}ref": "#/${'$'}defs/reference"
+        "$ref": "#/$defs/reference"
       },
       "else": {
-        "${'$'}ref": "#/${'$'}defs/callbacks"
+        "$ref": "#/$defs/callbacks"
       }
     },
     "example": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#example-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#example-object",
       "type": "object",
       "properties": {
         "summary": {
@@ -902,25 +902,25 @@ internal const val SCHEMA_31: String = """{
           "externalValue"
         ]
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "example-or-reference": {
       "if": {
         "type": "object",
         "required": [
-          "${'$'}ref"
+          "$ref"
         ]
       },
       "then": {
-        "${'$'}ref": "#/${'$'}defs/reference"
+        "$ref": "#/$defs/reference"
       },
       "else": {
-        "${'$'}ref": "#/${'$'}defs/example"
+        "$ref": "#/$defs/example"
       }
     },
     "link": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#link-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#link-object",
       "type": "object",
       "properties": {
         "operationRef": {
@@ -931,14 +931,14 @@ internal const val SCHEMA_31: String = """{
           "type": "string"
         },
         "parameters": {
-          "${'$'}ref": "#/${'$'}defs/map-of-strings"
+          "$ref": "#/$defs/map-of-strings"
         },
         "requestBody": true,
         "description": {
           "type": "string"
         },
         "server": {
-          "${'$'}ref": "#/${'$'}defs/server"
+          "$ref": "#/$defs/server"
         }
       },
       "oneOf": [
@@ -953,25 +953,25 @@ internal const val SCHEMA_31: String = """{
           ]
         }
       ],
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "link-or-reference": {
       "if": {
         "type": "object",
         "required": [
-          "${'$'}ref"
+          "$ref"
         ]
       },
       "then": {
-        "${'$'}ref": "#/${'$'}defs/reference"
+        "$ref": "#/$defs/reference"
       },
       "else": {
-        "${'$'}ref": "#/${'$'}defs/link"
+        "$ref": "#/$defs/link"
       }
     },
     "header": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#header-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#header-object",
       "type": "object",
       "properties": {
         "description": {
@@ -986,10 +986,10 @@ internal const val SCHEMA_31: String = """{
           "type": "boolean"
         },
         "schema": {
-          "${'$'}dynamicRef": "#meta"
+          "$dynamicRef": "#meta"
         },
         "content": {
-          "${'$'}ref": "#/${'$'}defs/content",
+          "$ref": "#/$defs/content",
           "minProperties": 1,
           "maxProperties": 1
         }
@@ -1018,28 +1018,28 @@ internal const val SCHEMA_31: String = """{
               "type": "boolean"
             }
           },
-          "${'$'}ref": "#/${'$'}defs/examples"
+          "$ref": "#/$defs/examples"
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "header-or-reference": {
       "if": {
         "type": "object",
         "required": [
-          "${'$'}ref"
+          "$ref"
         ]
       },
       "then": {
-        "${'$'}ref": "#/${'$'}defs/reference"
+        "$ref": "#/$defs/reference"
       },
       "else": {
-        "${'$'}ref": "#/${'$'}defs/header"
+        "$ref": "#/$defs/header"
       }
     },
     "tag": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#tag-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#tag-object",
       "type": "object",
       "properties": {
         "name": {
@@ -1049,20 +1049,20 @@ internal const val SCHEMA_31: String = """{
           "type": "string"
         },
         "externalDocs": {
-          "${'$'}ref": "#/${'$'}defs/external-documentation"
+          "$ref": "#/$defs/external-documentation"
         }
       },
       "required": [
         "name"
       ],
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false
     },
     "reference": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#reference-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#reference-object",
       "type": "object",
       "properties": {
-        "${'$'}ref": {
+        "$ref": {
           "type": "string",
           "format": "uri-reference"
         },
@@ -1075,15 +1075,15 @@ internal const val SCHEMA_31: String = """{
       }
     },
     "schema": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#schema-object",
-      "${'$'}dynamicAnchor": "meta",
+      "$comment": "https://spec.openapis.org/oas/v3.1#schema-object",
+      "$dynamicAnchor": "meta",
       "type": [
         "object",
         "boolean"
       ]
     },
     "security-scheme": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#security-scheme-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#security-scheme-object",
       "type": "object",
       "properties": {
         "type": {
@@ -1104,26 +1104,26 @@ internal const val SCHEMA_31: String = """{
       ],
       "allOf": [
         {
-          "${'$'}ref": "#/${'$'}defs/specification-extensions"
+          "$ref": "#/$defs/specification-extensions"
         },
         {
-          "${'$'}ref": "#/${'$'}defs/security-scheme/${'$'}defs/type-apikey"
+          "$ref": "#/$defs/security-scheme/$defs/type-apikey"
         },
         {
-          "${'$'}ref": "#/${'$'}defs/security-scheme/${'$'}defs/type-http"
+          "$ref": "#/$defs/security-scheme/$defs/type-http"
         },
         {
-          "${'$'}ref": "#/${'$'}defs/security-scheme/${'$'}defs/type-http-bearer"
+          "$ref": "#/$defs/security-scheme/$defs/type-http-bearer"
         },
         {
-          "${'$'}ref": "#/${'$'}defs/security-scheme/${'$'}defs/type-oauth2"
+          "$ref": "#/$defs/security-scheme/$defs/type-oauth2"
         },
         {
-          "${'$'}ref": "#/${'$'}defs/security-scheme/${'$'}defs/type-oidc"
+          "$ref": "#/$defs/security-scheme/$defs/type-oidc"
         }
       ],
       "unevaluatedProperties": false,
-      "${'$'}defs": {
+      "$defs": {
         "type-apikey": {
           "if": {
             "properties": {
@@ -1205,7 +1205,7 @@ internal const val SCHEMA_31: String = """{
           "then": {
             "properties": {
               "flows": {
-                "${'$'}ref": "#/${'$'}defs/oauth-flows"
+                "$ref": "#/$defs/oauth-flows"
               }
             },
             "required": [
@@ -1239,35 +1239,35 @@ internal const val SCHEMA_31: String = """{
       "if": {
         "type": "object",
         "required": [
-          "${'$'}ref"
+          "$ref"
         ]
       },
       "then": {
-        "${'$'}ref": "#/${'$'}defs/reference"
+        "$ref": "#/$defs/reference"
       },
       "else": {
-        "${'$'}ref": "#/${'$'}defs/security-scheme"
+        "$ref": "#/$defs/security-scheme"
       }
     },
     "oauth-flows": {
       "type": "object",
       "properties": {
         "implicit": {
-          "${'$'}ref": "#/${'$'}defs/oauth-flows/${'$'}defs/implicit"
+          "$ref": "#/$defs/oauth-flows/$defs/implicit"
         },
         "password": {
-          "${'$'}ref": "#/${'$'}defs/oauth-flows/${'$'}defs/password"
+          "$ref": "#/$defs/oauth-flows/$defs/password"
         },
         "clientCredentials": {
-          "${'$'}ref": "#/${'$'}defs/oauth-flows/${'$'}defs/client-credentials"
+          "$ref": "#/$defs/oauth-flows/$defs/client-credentials"
         },
         "authorizationCode": {
-          "${'$'}ref": "#/${'$'}defs/oauth-flows/${'$'}defs/authorization-code"
+          "$ref": "#/$defs/oauth-flows/$defs/authorization-code"
         }
       },
-      "${'$'}ref": "#/${'$'}defs/specification-extensions",
+      "$ref": "#/$defs/specification-extensions",
       "unevaluatedProperties": false,
-      "${'$'}defs": {
+      "$defs": {
         "implicit": {
           "type": "object",
           "properties": {
@@ -1280,14 +1280,14 @@ internal const val SCHEMA_31: String = """{
               "format": "uri-reference"
             },
             "scopes": {
-              "${'$'}ref": "#/${'$'}defs/map-of-strings"
+              "$ref": "#/$defs/map-of-strings"
             }
           },
           "required": [
             "authorizationUrl",
             "scopes"
           ],
-          "${'$'}ref": "#/${'$'}defs/specification-extensions",
+          "$ref": "#/$defs/specification-extensions",
           "unevaluatedProperties": false
         },
         "password": {
@@ -1302,14 +1302,14 @@ internal const val SCHEMA_31: String = """{
               "format": "uri-reference"
             },
             "scopes": {
-              "${'$'}ref": "#/${'$'}defs/map-of-strings"
+              "$ref": "#/$defs/map-of-strings"
             }
           },
           "required": [
             "tokenUrl",
             "scopes"
           ],
-          "${'$'}ref": "#/${'$'}defs/specification-extensions",
+          "$ref": "#/$defs/specification-extensions",
           "unevaluatedProperties": false
         },
         "client-credentials": {
@@ -1324,14 +1324,14 @@ internal const val SCHEMA_31: String = """{
               "format": "uri-reference"
             },
             "scopes": {
-              "${'$'}ref": "#/${'$'}defs/map-of-strings"
+              "$ref": "#/$defs/map-of-strings"
             }
           },
           "required": [
             "tokenUrl",
             "scopes"
           ],
-          "${'$'}ref": "#/${'$'}defs/specification-extensions",
+          "$ref": "#/$defs/specification-extensions",
           "unevaluatedProperties": false
         },
         "authorization-code": {
@@ -1350,7 +1350,7 @@ internal const val SCHEMA_31: String = """{
               "format": "uri-reference"
             },
             "scopes": {
-              "${'$'}ref": "#/${'$'}defs/map-of-strings"
+              "$ref": "#/$defs/map-of-strings"
             }
           },
           "required": [
@@ -1358,13 +1358,13 @@ internal const val SCHEMA_31: String = """{
             "tokenUrl",
             "scopes"
           ],
-          "${'$'}ref": "#/${'$'}defs/specification-extensions",
+          "$ref": "#/$defs/specification-extensions",
           "unevaluatedProperties": false
         }
       }
     },
     "security-requirement": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#security-requirement-object",
+      "$comment": "https://spec.openapis.org/oas/v3.1#security-requirement-object",
       "type": "object",
       "additionalProperties": {
         "type": "array",
@@ -1374,7 +1374,7 @@ internal const val SCHEMA_31: String = """{
       }
     },
     "specification-extensions": {
-      "${'$'}comment": "https://spec.openapis.org/oas/v3.1#specification-extensions",
+      "$comment": "https://spec.openapis.org/oas/v3.1#specification-extensions",
       "patternProperties": {
         "^x-": true
       }
@@ -1385,7 +1385,7 @@ internal const val SCHEMA_31: String = """{
         "examples": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/${'$'}defs/example-or-reference"
+            "$ref": "#/$defs/example-or-reference"
           }
         }
       },
@@ -1403,7 +1403,7 @@ internal const val SCHEMA_31: String = """{
       }
     },
     "explode-for-form": {
-      "${'$'}comment": "for encoding objects, and query and cookie parameters, style=form is the default",
+      "$comment": "for encoding objects, and query and cookie parameters, style=form is the default",
       "if": {
         "properties": {
           "style": {

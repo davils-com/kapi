@@ -31,7 +31,7 @@ internal fun webhook(key: String, vararg fields: String): List<String> {
     return listOf("webhooks:", "  $key: {post: {${all.joinToString()}}}")
 }
 
-internal fun callback(vararg fields: String, expressions: String = "'{\$request.body#/url}'"): List<String> {
+internal fun callback(vararg fields: String, expressions: String = $$"'{$request.body#/url}'"): List<String> {
     val all = fields.toList() + TAKEN
     val items = expressions.split(" ").joinToString { expression -> "$expression: {post: {${all.joinToString()}}}" }
     return paths("/subscriptions: {post: {operationId: subscribe, $OK, callbacks: {petChanged: {$items}}}}")

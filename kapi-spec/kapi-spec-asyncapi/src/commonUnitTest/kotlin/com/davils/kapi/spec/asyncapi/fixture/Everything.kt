@@ -16,8 +16,8 @@
 
 package com.davils.kapi.spec.asyncapi.fixture
 
-internal val everything: String =
-    """
+internal const val EVERYTHING: String =
+    $$"""
         |asyncapi: 3.0.0
         |id: 'urn:example:everything'
         |x-owner: platform
@@ -39,7 +39,7 @@ internal val everything: String =
         |      description: Every object
         |      externalDocs:
         |        url: https://example.com/tags
-        |    - ${'$'}ref: '#/components/tags/shared'
+        |    - $ref: '#/components/tags/shared'
         |  externalDocs:
         |    description: More
         |    url: https://example.com/docs
@@ -60,21 +60,21 @@ internal val everything: String =
         |        description: The region
         |        examples: [eu]
         |      stage:
-        |        ${'$'}ref: '#/components/serverVariables/stage'
+        |        $ref: '#/components/serverVariables/stage'
         |    security:
-        |      - ${'$'}ref: '#/components/securitySchemes/user'
+        |      - $ref: '#/components/securitySchemes/user'
         |      - type: X509
         |        description: A certificate
         |    tags:
         |      - name: production
         |    externalDocs:
-        |      ${'$'}ref: '#/components/externalDocs/docs'
+        |      $ref: '#/components/externalDocs/docs'
         |    bindings:
         |      ws: {}
         |      http:
         |        bindingVersion: 0.3.0
         |  shared:
-        |    ${'$'}ref: '#/components/servers/shared'
+        |    $ref: '#/components/servers/shared'
         |channels:
         |  room:
         |    address: rooms.{roomId}
@@ -82,17 +82,17 @@ internal val everything: String =
         |    summary: A room
         |    description: The messages of a room
         |    servers:
-        |      - ${'$'}ref: '#/servers/production'
+        |      - $ref: '#/servers/production'
         |    parameters:
         |      roomId:
         |        enum: [general, random]
         |        default: general
         |        description: The room
         |        examples: [general]
-        |        location: ${'$'}message.payload#/room
+        |        location: $message.payload#/room
         |    messages:
         |      said:
-        |        ${'$'}ref: '#/components/messages/Said'
+        |        $ref: '#/components/messages/Said'
         |      left:
         |        payload:
         |          type: string
@@ -109,22 +109,22 @@ internal val everything: String =
         |            token:
         |              type: string
         |        headers:
-        |          ${'$'}ref: '#/components/schemas/Headers'
+        |          $ref: '#/components/schemas/Headers'
         |        bindingVersion: 0.1.0
         |      kafka:
         |        topic: rooms
         |  shared:
-        |    ${'$'}ref: '#/components/channels/shared'
+        |    $ref: '#/components/channels/shared'
         |operations:
         |  say:
         |    action: send
         |    channel:
-        |      ${'$'}ref: '#/channels/room'
+        |      $ref: '#/channels/room'
         |    title: Say
         |    summary: Say something
         |    description: Sends a message to the room
         |    security:
-        |      - ${'$'}ref: '#/components/securitySchemes/oauth'
+        |      - $ref: '#/components/securitySchemes/oauth'
         |    tags:
         |      - name: speaking
         |    externalDocs:
@@ -134,19 +134,19 @@ internal val everything: String =
         |      amqp:
         |        ack: true
         |    traits:
-        |      - ${'$'}ref: '#/components/operationTraits/audited'
+        |      - $ref: '#/components/operationTraits/audited'
         |      - title: Inline trait
         |    messages:
-        |      - ${'$'}ref: '#/channels/room/messages/said'
+        |      - $ref: '#/channels/room/messages/said'
         |    reply:
         |      address:
-        |        ${'$'}ref: '#/components/replyAddresses/back'
+        |        $ref: '#/components/replyAddresses/back'
         |      channel:
-        |        ${'$'}ref: '#/components/channels/replies'
+        |        $ref: '#/components/channels/replies'
         |      messages:
-        |        - ${'$'}ref: '#/components/channels/replies/messages/ack'
+        |        - $ref: '#/components/channels/replies/messages/ack'
         |  listen:
-        |    ${'$'}ref: '#/components/operations/listen'
+        |    $ref: '#/components/operations/listen'
         |components:
         |  x-generated: false
         |  schemas:
@@ -180,18 +180,18 @@ internal val everything: String =
         |      address: null
         |      messages:
         |        said:
-        |          ${'$'}ref: '#/components/messages/Said'
+        |          $ref: '#/components/messages/Said'
         |    replies:
         |      messages:
         |        ack:
-        |          ${'$'}ref: '#/components/messages/Ack'
+        |          $ref: '#/components/messages/Ack'
         |  operations:
         |    listen:
         |      action: receive
         |      channel:
-        |        ${'$'}ref: '#/channels/shared'
+        |        $ref: '#/channels/shared'
         |      reply:
-        |        ${'$'}ref: '#/components/replies/none'
+        |        $ref: '#/components/replies/none'
         |  messages:
         |    Said:
         |      headers:
@@ -200,10 +200,10 @@ internal val everything: String =
         |          traceId:
         |            type: string
         |      payload:
-        |        ${'$'}ref: '#/components/schemas/Said'
+        |        $ref: '#/components/schemas/Said'
         |      correlationId:
         |        description: The trace
-        |        location: ${'$'}message.header#/traceId
+        |        location: $message.header#/traceId
         |      contentType: application/json
         |      name: said
         |      title: Said
@@ -226,7 +226,7 @@ internal val everything: String =
         |          name: hello
         |          summary: A greeting
         |      traits:
-        |        - ${'$'}ref: '#/components/messageTraits/traced'
+        |        - $ref: '#/components/messageTraits/traced'
         |    Ack:
         |      payload:
         |        type: boolean
@@ -302,18 +302,18 @@ internal val everything: String =
         |      description: A user
         |  correlationIds:
         |    trace:
-        |      location: ${'$'}message.header#/traceId
+        |      location: $message.header#/traceId
         |  replies:
         |    channelOnly:
         |      channel:
-        |        ${'$'}ref: '#/components/channels/replies'
+        |        $ref: '#/components/channels/replies'
         |    none:
         |      address:
-        |        location: ${'$'}message.header#/replyTo
+        |        location: $message.header#/replyTo
         |  replyAddresses:
         |    back:
         |      description: Back to the sender
-        |      location: ${'$'}message.header#/replyTo
+        |      location: $message.header#/replyTo
         |  externalDocs:
         |    docs:
         |      url: https://example.com/shared
@@ -326,19 +326,19 @@ internal val everything: String =
         |      summary: An audited operation
         |      description: Every call is audited
         |      security:
-        |        - ${'$'}ref: '#/components/securitySchemes/bearer'
+        |        - $ref: '#/components/securitySchemes/bearer'
         |      tags:
         |        - name: audit
         |      externalDocs:
         |        url: https://example.com/audit
         |      bindings:
-        |        ${'$'}ref: '#/components/operationBindings/audit'
+        |        $ref: '#/components/operationBindings/audit'
         |  messageTraits:
         |    traced:
         |      headers:
         |        type: object
         |      correlationId:
-        |        ${'$'}ref: '#/components/correlationIds/trace'
+        |        $ref: '#/components/correlationIds/trace'
         |      contentType: application/json
         |      name: traced
         |      title: Traced
@@ -349,7 +349,7 @@ internal val everything: String =
         |      externalDocs:
         |        url: https://example.com/trace
         |      bindings:
-        |        ${'$'}ref: '#/components/messageBindings/traced'
+        |        $ref: '#/components/messageBindings/traced'
         |      examples:
         |        - payload: {}
         |  serverBindings:

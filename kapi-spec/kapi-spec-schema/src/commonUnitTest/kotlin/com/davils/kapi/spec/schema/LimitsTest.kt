@@ -87,7 +87,7 @@ class LimitsTest : FunSpec({
             SchemaLimits.CEILING_ENUM_VALUES.toLong(),
             SchemaLimits.CEILING_LITERAL_NODES.toLong(),
         )
-        setters.zip(ceilings).forEach { (set, ceiling) ->
+        setters.zip(ceilings).forEach { [set, ceiling] ->
             JsonSchema.compiler(limited { set(ceiling) }).limits.toString() shouldContain "SchemaLimits"
             shouldThrow<ValidationException> { JsonSchema.compiler(limited { set(ceiling + 1) }) }
             shouldThrow<ValidationException> { JsonSchema.compiler(limited { set(0) }) }
@@ -116,7 +116,7 @@ class LimitsTest : FunSpec({
     }
 
     test("the number of documents") {
-        val schema = """{"allOf": [{"${'$'}ref": "https://example.com/a"}, {"${'$'}ref": "https://example.com/b"}]}"""
+        val schema = $$"""{"allOf": [{"$ref": "https://example.com/a"}, {"$ref": "https://example.com/b"}]}"""
         val documents: (Int) -> CompilerBuilder.() -> Unit = { maximum ->
             {
                 schema(DocumentUri("https://example.com/a"), json("{}"))
@@ -137,7 +137,7 @@ class LimitsTest : FunSpec({
     }
 
     test("the evaluation depth") {
-        val schema = """{"items": {"${'$'}ref": "#"}}"""
+        val schema = $$"""{"items": {"$ref": "#"}}"""
         schemaOf(schema, limited { maximumEvaluationDepth = REFERENCE_DEPTH }).validate(arrays(2)).isValid shouldBe true
         val strict = schemaOf(schema, limited { maximumEvaluationDepth = REFERENCE_DEPTH - 1 })
         strict.refusalOf(arrays(2)).reason shouldBe
@@ -145,7 +145,7 @@ class LimitsTest : FunSpec({
     }
 
     test("the evaluation depth at its ceiling stays within the stack") {
-        val compiled = schemaOf("""{"items": {"${'$'}ref": "#"}}""") {
+        val compiled = schemaOf($$"""{"items": {"$ref": "#"}}""") {
             limits {
                 maximumEvaluationDepth = SchemaLimits.CEILING_EVALUATION_DEPTH
                 maximumInstanceDepth = SchemaLimits.CEILING_INSTANCE_DEPTH

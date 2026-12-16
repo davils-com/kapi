@@ -60,8 +60,8 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
             val address = after.protocol + "://" + after.host + after.pathname.orEmpty()
             report(rule = "server-address-changed", message = "$label moves to ${shown(address)}", owners = owners)
         }
-        val bindings = context.resolved(before = before.bindings, after = after.bindings)
-        if (bindings.before != bindings.after) {
+        val [boundBefore, boundAfter] = context.resolved(before = before.bindings, after = after.bindings)
+        if (boundBefore != boundAfter) {
             report(
                 rule = "server-bindings-changed",
                 message = "The bindings of $label change",
@@ -81,8 +81,8 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
             val message = "$label moves to ${shown(after.address.orEmpty())}"
             report(rule = "channel-address-changed", message = message, owners = owners)
         }
-        val bindings = context.resolved(before = before.bindings, after = after.bindings)
-        if (bindings.before != bindings.after) {
+        val [boundBefore, boundAfter] = context.resolved(before = before.bindings, after = after.bindings)
+        if (boundBefore != boundAfter) {
             report(
                 rule = "channel-bindings-changed",
                 message = "The bindings of $label change",
@@ -115,14 +115,14 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
         ) {
             val old = entries.before
             val new = entries.after
-            old.forEach { (key, referable) ->
+            old.forEach { [key, referable] ->
                 val before = context.baseline.resolve(referable)
                 val found = new[key]
                 val after = found?.let { candidate -> context.candidate.resolve(candidate) }
                 if (found == null) removed(kind = kind, key = key, element = before)
                 if (before != null && after != null) common(key, Both(before = before, after = after))
             }
-            new.forEach { (key, referable) ->
+            new.forEach { [key, referable] ->
                 if (key !in old) added(kind = kind, key = key, element = context.candidate.resolve(referable))
             }
         }

@@ -27,6 +27,7 @@ internal class TypeKeyword(
     override fun evaluate(frame: Frame): Boolean {
         val isMatching = Types.bitsOf(frame.instance, isIntegerStrict) and types != 0
         val expected = names.joinToString(" or ")
-        return isMatching || failed(frame, "The value is of type ${frame.instance.type} but must be $expected")
+        if (!isMatching) failed(frame, "The value is of type ${frame.instance.type} but must be $expected")
+        return isMatching
     }
 }

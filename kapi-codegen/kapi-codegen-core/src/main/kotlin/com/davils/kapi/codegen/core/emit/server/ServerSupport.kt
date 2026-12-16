@@ -50,13 +50,18 @@ internal class ServerSupport(private val findings: Findings) {
         val headers = operation.responses
             .flatMap { response -> response.headers }
             .filterNot { header -> FieldSyntax.isToken(header.wireName) }
-        return maps.map { parameter ->
+        val spread = maps.map { parameter ->
             "the parameter ${shown(parameter.wireName)}, a map spread over the query, on a server"
-        } +
-            upgrades.map { "a connection that is upgraded on a server" } +
-            headers.map { header ->
-                "the response header ${shown(header.wireName)}, whose name is no token of HTTP, on a server"
-            }
+        }
+        val upgraded = upgrades.map { "a connection that is upgraded on a server" }
+        val untokened = headers.map { header ->
+            "the response header ${shown(header.wireName)}, whose name is no token of HTTP, on a server"
+        }
+        return buildList {
+            addAll(spread)
+            addAll(upgraded)
+            addAll(untokened)
+        }
     }
 
     private fun isSpreadMap(parameter: ParameterPlan): Boolean {

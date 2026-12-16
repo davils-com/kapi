@@ -32,7 +32,7 @@ internal class ResponseWriter(
 
     fun responses(responses: Responses): YamlNode {
         val out = Out()
-        responses.entries.forEach { (status, response) ->
+        responses.entries.forEach { [status, response] ->
             out.node(status.value, ReferenceWriter.referable(response, ::response))
         }
         return out.build(responses)

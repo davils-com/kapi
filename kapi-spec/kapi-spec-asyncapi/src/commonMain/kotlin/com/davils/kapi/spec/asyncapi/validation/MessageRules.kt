@@ -41,9 +41,13 @@ internal object MessageRules {
         val parameters = scope.all<Parameter>().mapNotNull { parameter ->
             parameter.expression?.let { expression -> parameter to expression }
         }
-        val written: List<Pair<Element, String>> = correlations + addresses + parameters
-        written.filterNot { (_, text) -> Grammars.isRuntimeExpression(text) }.forEach { (element, text) ->
-            val message = "${shown(text)} is no runtime expression such as ${'$'}message.header#/correlationId"
+        val written: List<Pair<Element, String>> = buildList {
+            addAll(correlations)
+            addAll(addresses)
+            addAll(parameters)
+        }
+        written.filterNot { [_, text] -> Grammars.isRuntimeExpression(text) }.forEach { [element, text] ->
+            val message = $$"$${shown(text)} is no runtime expression such as $message.header#/correlationId"
             scope.report(DiagnosticCodes.RUNTIME_EXPRESSION, message, element)
         }
     }
@@ -52,8 +56,12 @@ internal object MessageRules {
         val messages = scope.all<Message>().map { message -> message to message.contentType }
         val traits = scope.all<MessageTrait>().map { trait -> trait to trait.contentType }
         val document = listOf(scope.document to scope.document.defaultContentType)
-        val written: List<Pair<Element, String?>> = document + messages + traits
-        written.forEach { (element, text) ->
+        val written: List<Pair<Element, String?>> = buildList {
+            addAll(document)
+            addAll(messages)
+            addAll(traits)
+        }
+        written.forEach { [element, text] ->
             val isValid = text == null || Grammars.isMediaType(text)
             if (!isValid) {
                 val message = "${shown(text)} is no media type such as application/json"

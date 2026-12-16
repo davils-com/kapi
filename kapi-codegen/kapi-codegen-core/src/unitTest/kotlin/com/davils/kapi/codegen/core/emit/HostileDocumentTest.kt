@@ -30,7 +30,7 @@ private const val WHEN_VALUES: String = "com.example.petstore.model.PetstoreWhen
 
 private val hidden: List<Char> = listOf('\u202E', '\u2066', '\u0000', '\u2028', '\uFEFF')
 
-private val values: List<String> = listOf("\"\"\"", "\${pwned}", "x*/y", "a\u202Eb", "c\\d", "fun", "VALUE")
+private val values: List<String> = listOf("\"\"\"", $$"${pwned}", "x*/y", "a\u202Eb", "c\\d", "fun", "VALUE")
 
 class HostileDocumentTest : FunSpec({
     context("a document whose names and texts try to break out of where they are written") {

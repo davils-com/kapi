@@ -56,7 +56,7 @@ internal class SampleCode(private val types: TypeNames, private val reference: (
         if (arguments.isEmpty()) return CodeBlock.of("%L()", callee)
         val code = CodeBlock.builder()
         code.add("%L(\n⇥", callee)
-        arguments.forEach { (name, argument) -> code.add("%N = %L,\n", name, of(argument)) }
+        arguments.forEach { [name, argument] -> code.add("%N = %L,\n", name, of(argument)) }
         code.add("⇤)")
         return code.build()
     }
@@ -68,7 +68,7 @@ internal class SampleCode(private val types: TypeNames, private val reference: (
 
     private fun entries(value: SampleValue.Entries): CodeBlock {
         if (value.values.isEmpty()) return CodeBlock.of("emptyMap()")
-        val pairs = value.values.map { (key, entry) -> CodeBlock.of("%S to %L", key, of(entry)) }
+        val pairs = value.values.map { [key, entry] -> CodeBlock.of("%S to %L", key, of(entry)) }
         return CodeBlock.of("mapOf(%L)", pairs.joinToCode(", "))
     }
 }

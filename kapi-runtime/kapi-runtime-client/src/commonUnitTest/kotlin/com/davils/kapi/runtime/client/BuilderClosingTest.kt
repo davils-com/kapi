@@ -19,7 +19,6 @@ package com.davils.kapi.runtime.client
 import com.davils.kapi.runtime.client.channel.ChannelSettingsBuilder
 import com.davils.kapi.runtime.client.oauth.OAuthSettingsBuilder
 import com.davils.kapi.runtime.client.pipeline.CallPhase
-import com.davils.kapi.runtime.client.pipeline.Interceptor
 import com.davils.kapi.runtime.client.redirect.RedirectPolicyBuilder
 import com.davils.kapi.runtime.client.stream.ReconnectionBuilder
 import io.kotest.assertions.throwables.shouldThrow
@@ -52,7 +51,7 @@ class BuilderClosingTest : FunSpec({
             client.build()
 
             shouldThrow<IllegalStateException> {
-                client.intercept(CallPhase.Prepare, "late", Interceptor { trip -> trip })
+                client.intercept(CallPhase.Prepare, "late") { trip -> trip }
             }
         }
     }

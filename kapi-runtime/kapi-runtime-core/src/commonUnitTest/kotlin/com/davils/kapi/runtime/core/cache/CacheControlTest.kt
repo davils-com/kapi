@@ -38,7 +38,7 @@ private const val TEN: Long = 10L
 
 private const val FIVE: Long = 5L
 
-private fun quoted(text: String): String = "\"$text\""
+private const val QUOTE: String = "\""
 
 private fun control(text: String): CacheControl = CacheControl.parseOrNull(text).shouldNotBeNull()
 
@@ -110,7 +110,7 @@ class CacheControlTest : FunSpec({
         }
 
         test("refuses malformed values and values above the limits") {
-            listOf("max-age=1=2", "max age", "=1", """a="open""", "a=" + quoted("x\ny"), "a; b").forEach { text ->
+            listOf("max-age=1=2", "max age", "=1", """a="open""", "a=${QUOTE}x\ny$QUOTE", "a; b").forEach { text ->
                 CacheControl.parseOrNull(text).shouldBeNull()
             }
             CacheControl.parseOrNull("a, b", fieldLimits { maxMembers = 2 }).shouldNotBeNull()

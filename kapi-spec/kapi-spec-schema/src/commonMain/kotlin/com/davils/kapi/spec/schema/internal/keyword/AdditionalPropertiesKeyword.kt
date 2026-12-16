@@ -29,7 +29,7 @@ internal class AdditionalPropertiesKeyword(
     override fun evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
         var isValid = true
-        for ((index, property) in members.keys.withIndex()) {
+        for ([index, property] in members.keys.withIndex()) {
             val isPassed = isCovered(frame, property) ||
                 checked(frame = frame, members = members, index = index, property = property)
             isValid = isValid && isPassed

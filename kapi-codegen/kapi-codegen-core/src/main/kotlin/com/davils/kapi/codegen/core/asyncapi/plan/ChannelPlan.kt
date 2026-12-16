@@ -42,4 +42,6 @@ internal data class ChannelPlan(
     val parameters: List<PathPart.Parameter> get() = path.filterIsInstance<PathPart.Parameter>()
 
     val hasCorrelation: Boolean get() = requests.isNotEmpty()
+
+    val messages: List<MessagePlan> get() = upstream.messages + downstream.messages
 }

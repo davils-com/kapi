@@ -22,7 +22,7 @@ package com.davils.kapi.spec.openapi.model.schema
  * @property keyword the name of the type in a document.
  * @since 1.0.0
  */
-public enum class SchemaType(public val keyword: kotlin.String) {
+public enum class SchemaType(public val keyword: String) {
     /**
      * The JSON `null`. In OpenAPI 3.0 a schema allows it by `nullable`, which a reading turns into this type.
      *
@@ -86,6 +86,6 @@ public enum class SchemaType(public val keyword: kotlin.String) {
          * @return the type, or `null` if [keyword] names none.
          * @since 1.0.0
          */
-        public fun fromKeyword(keyword: kotlin.String): SchemaType? = entries.firstOrNull { it.keyword == keyword }
+        public fun fromKeyword(keyword: String): SchemaType? = entries.firstOrNull { it.keyword == keyword }
     }
 }

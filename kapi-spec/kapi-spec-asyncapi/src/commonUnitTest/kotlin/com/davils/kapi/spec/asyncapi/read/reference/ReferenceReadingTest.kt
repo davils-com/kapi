@@ -46,26 +46,25 @@ private val models: DocumentUri = DocumentUri("memory:/api/models.yaml")
 private val modelsText: String = yamlOf(
     "Event:",
     "  payload:",
-    "    ${'$'}ref: '#/Payload'",
+    $$"    $ref: '#/Payload'",
     "Payload:",
     "  type: object",
 )
 
-private val TO_MODELS: String =
-    """
+private const val TO_MODELS: String =
+    $$"""
         |components:
         |  messages:
         |    Event:
-        |      ${'$'}ref: 'models.yaml#/Event'
+        |      $ref: 'models.yaml#/Event'
     """.trimMargin()
 
-private fun messagesTo(pointer: String): String =
-    """
-        |components:
-        |  messages:
-        |    Event:
-        |      ${'$'}ref: '$pointer'
-    """.trimMargin()
+private fun messagesTo(pointer: String): String = $$"""
+    |components:
+    |  messages:
+    |    Event:
+    |      $ref: '$$pointer'
+""".trimMargin()
 
 private const val FINDINGS: Int = 3
 
@@ -96,7 +95,7 @@ class ReferenceReadingTest : FunSpec({
                 .shouldNotBeNull()
 
             reading.codes() shouldBe listOf(DiagnosticCodes.LOAD_MISSING)
-            location.pointer.toString() shouldBe "/components/messages/Event/\$ref"
+            location.pointer.toString() shouldBe $$"/components/messages/Event/$ref"
         }
 
         test("is refused when the resolver refuses it, fails or the document is no UTF-8") {
@@ -139,11 +138,11 @@ class ReferenceReadingTest : FunSpec({
 
         test("is an error when it is no string") {
             readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    Event:
-                    |      ${'$'}ref: 1
+                    |      $ref: 1
                 """.trimMargin(),
             ).codes() shouldBe
                 listOf(DiagnosticCodes.REFERENCE_SYNTAX)
@@ -161,11 +160,11 @@ class ReferenceReadingTest : FunSpec({
 
         test("decodes the escapes of its fragment") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    Event:
-                    |      ${'$'}ref: '#/components/messages/Plain%20Event'
+                    |      $ref: '#/components/messages/Plain%20Event'
                     |    Plain Event:
                     |      name: plain
                 """.trimMargin(),
@@ -185,13 +184,13 @@ class ReferenceReadingTest : FunSpec({
     context("a chain of references") {
         test("is followed to its end") {
             val document = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    First:
-                    |      ${'$'}ref: '#/components/messages/Second'
+                    |      $ref: '#/components/messages/Second'
                     |    Second:
-                    |      ${'$'}ref: '#/components/messages/Third'
+                    |      $ref: '#/components/messages/Third'
                     |    Third:
                     |      name: third
                 """.trimMargin(),
@@ -206,13 +205,13 @@ class ReferenceReadingTest : FunSpec({
 
         test("is an error when it leads back to itself") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    First:
-                    |      ${'$'}ref: '#/components/messages/Second'
+                    |      $ref: '#/components/messages/Second'
                     |    Second:
-                    |      ${'$'}ref: '#/components/messages/First'
+                    |      $ref: '#/components/messages/First'
                 """.trimMargin(),
             )
 
@@ -221,13 +220,13 @@ class ReferenceReadingTest : FunSpec({
 
         test("is an error when it is longer than a reading follows") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    First:
-                    |      ${'$'}ref: '#/components/messages/Second'
+                    |      $ref: '#/components/messages/Second'
                     |    Second:
-                    |      ${'$'}ref: '#/components/messages/Third'
+                    |      $ref: '#/components/messages/Third'
                     |    Third:
                     |      name: third
                 """.trimMargin(),
@@ -240,11 +239,11 @@ class ReferenceReadingTest : FunSpec({
     context("a reference") {
         test("warns about the fields beside it") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    Event:
-                    |      ${'$'}ref: '#/components/messages/Plain'
+                    |      $ref: '#/components/messages/Plain'
                     |      name: ignored
                     |    Plain:
                     |      name: plain
@@ -257,14 +256,14 @@ class ReferenceReadingTest : FunSpec({
 
         test("is an error when one place is read as two different objects") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    Event:
-                    |      ${'$'}ref: '#/components/schemas/Shared'
+                    |      $ref: '#/components/schemas/Shared'
                     |  schemas:
                     |    Plain:
-                    |      ${'$'}ref: '#/components/schemas/Shared'
+                    |      $ref: '#/components/schemas/Shared'
                     |    Shared:
                     |      type: object
                 """.trimMargin(),
@@ -297,7 +296,7 @@ class ReferenceReadingTest : FunSpec({
 
         test("of an operation leads to the channel and the messages it names") {
             val document = readingOf(
-                """
+                $$"""
                     |channels:
                     |  chat:
                     |    address: chat
@@ -308,9 +307,9 @@ class ReferenceReadingTest : FunSpec({
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    messages:
-                    |      - ${'$'}ref: '#/channels/chat/messages/said'
+                    |      - $ref: '#/channels/chat/messages/said'
                 """.trimMargin(),
             ).document()
             val operation = document.resolve(document.operations.getValue("send")).shouldNotBeNull()

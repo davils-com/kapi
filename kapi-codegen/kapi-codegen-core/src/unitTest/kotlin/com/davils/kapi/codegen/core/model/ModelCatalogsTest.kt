@@ -101,7 +101,7 @@ class ModelCatalogsTest : FunSpec({
 
     context("a reference into a document that has a catalogue") {
         test("uses the model that document already generated and validates it") {
-            val kotlin = kotlinOf("a: {\$ref: '${TO_SHARED}Money'}")
+            val kotlin = kotlinOf($$"a: {$ref: '$${TO_SHARED}Money'}")
 
             kotlin shouldContain "import com.example.shared.model.SharedMoney"
             kotlin shouldContain "public val a: SharedMoney? = null"
@@ -109,11 +109,11 @@ class ModelCatalogsTest : FunSpec({
         }
 
         test("checks an enumeration of that document as its own") {
-            kotlinOf("a: {\$ref: '${TO_SHARED}Currency'}") shouldContain "if (!a.isKnown) fail("
+            kotlinOf($$"a: {$ref: '$${TO_SHARED}Currency'}") shouldContain "if (!a.isKnown) fail("
         }
 
         test("gets a shape to write when the model it uses has one") {
-            val write = kotlinOf(property = "a: {\$ref: '${TO_SHARED}Account'}", name = "PetstorePetWrite")
+            val write = kotlinOf(property = $$"a: {$ref: '$${TO_SHARED}Account'}", name = "PetstorePetWrite")
 
             write shouldContain "import com.example.shared.model.SharedAccountWrite"
             write shouldContain "public val a: SharedAccountWrite? = null"
@@ -123,14 +123,14 @@ class ModelCatalogsTest : FunSpec({
             val refused = listOf(CodegenCodes.REFERENCE_UNSUPPORTED)
             val catalogs = listOf(catalog())
 
-            generationOf("a: {\$ref: '${TO_SHARED}Code'}", catalogs).codes() shouldBe refused
-            generationOf("a: {\$ref: '${TO_SHARED}Money/properties/amount'}", catalogs).codes() shouldBe refused
+            generationOf($$"a: {$ref: '$${TO_SHARED}Code'}", catalogs).codes() shouldBe refused
+            generationOf($$"a: {$ref: '$${TO_SHARED}Money/properties/amount'}", catalogs).codes() shouldBe refused
         }
     }
 
     context("a reference into a document without a catalogue") {
         test("is refused") {
-            generationOf("a: {\$ref: '${TO_SHARED}Money'}", emptyList()).codes() shouldBe
+            generationOf($$"a: {$ref: '$${TO_SHARED}Money'}", emptyList()).codes() shouldBe
                 listOf(CodegenCodes.REFERENCE_UNSUPPORTED)
         }
     }

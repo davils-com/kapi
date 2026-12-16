@@ -24,7 +24,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 
-private const val TARGET_INFO: String = "  - target: ${'$'}.info"
+private const val TARGET_INFO: String = "  - target: $.info"
 
 private const val PATHS: String = "paths"
 

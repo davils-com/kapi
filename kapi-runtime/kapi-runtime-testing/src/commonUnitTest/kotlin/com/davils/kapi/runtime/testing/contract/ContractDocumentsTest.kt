@@ -54,42 +54,42 @@ private const val ACCEPTED: Int = 202
 
 private const val NO_CONTENT: Int = 204
 
-private val BROKEN: String =
-    """
+private const val BROKEN: String =
+    $$"""
         |openapi: 3.2.0
         |info:
         |  title: Broken
         |  version: 1.0.0
         |paths:
         |  /things:
-        |    ${'$'}ref: "other.yaml#/Item"
+        |    $ref: "other.yaml#/Item"
         |  /broken:
         |    parameters:
-        |      - ${'$'}ref: "other.yaml#/Param"
+        |      - $ref: "other.yaml#/Param"
         |    post:
         |      requestBody:
-        |        ${'$'}ref: "other.yaml#/Body"
+        |        $ref: "other.yaml#/Body"
         |      responses:
         |        "200":
-        |          ${'$'}ref: "other.yaml#/Response"
+        |          $ref: "other.yaml#/Response"
         |        "201":
         |          description: Headers
         |          headers:
         |            X-A:
-        |              ${'$'}ref: "other.yaml#/Header"
+        |              $ref: "other.yaml#/Header"
         |          content:
         |            application/json:
-        |              ${'$'}ref: "other.yaml#/Media"
+        |              $ref: "other.yaml#/Media"
         |        "202":
         |          description: Schema
         |          content:
         |            application/json:
         |              schema:
-        |                ${'$'}ref: "other.yaml#/Schema"
+        |                $ref: "other.yaml#/Schema"
     """.trimMargin()
 
-private val SHAPES: String =
-    """
+private const val SHAPES: String =
+    $$"""
         |openapi: 3.2.0
         |info:
         |  title: Shapes
@@ -106,7 +106,7 @@ private val SHAPES: String =
         |          content:
         |            application/xml: {}
         |            application/json:
-        |              schema: { ${'$'}ref: "#/components/schemas/Everything" }
+        |              schema: { $ref: "#/components/schemas/Everything" }
         |  /upload:
         |    put:
         |      requestBody:
@@ -122,13 +122,13 @@ private val SHAPES: String =
         |      - name: id
         |        in: path
         |        required: true
-        |        schema: { ${'$'}ref: "#/components/schemas/Id" }
+        |        schema: { $ref: "#/components/schemas/Id" }
         |    get:
         |      parameters:
         |        - name: strict
         |          in: query
         |          schema:
-        |            ${'$'}ref: "#/components/schemas/Id"
+        |            $ref: "#/components/schemas/Id"
         |            type: integer
         |        - name: words
         |          in: query
@@ -145,11 +145,11 @@ private val SHAPES: String =
         |          description: Fine
         |components:
         |  schemas:
-        |    Id: { ${'$'}ref: "#/components/schemas/Count" }
+        |    Id: { $ref: "#/components/schemas/Count" }
         |    Count: { type: integer, minimum: 1 }
         |    Everything:
-        |      ${'$'}id: https://example.com/everything
-        |      ${'$'}comment: every keyword
+        |      $id: https://example.com/everything
+        |      $comment: every keyword
         |      title: Everything
         |      description: Every keyword at once
         |      type: object
@@ -162,11 +162,11 @@ private val SHAPES: String =
         |      patternProperties: { "^x-": { type: string } }
         |      additionalProperties: true
         |      unevaluatedProperties: true
-        |      ${'$'}defs:
+        |      $defs:
         |        Small: { type: integer, maximum: 10, exclusiveMinimum: 0 }
         |      properties:
         |        name: { type: string, minLength: 1, maxLength: 10, pattern: "^[a-z]+$", format: hostname, deprecated: true }
-        |        size: { ${'$'}ref: "#/components/schemas/Everything/${'$'}defs/Small" }
+        |        size: { $ref: "#/components/schemas/Everything/$defs/Small" }
         |        ratio: { type: number, multipleOf: 0.5, readOnly: true, default: 1.5, examples: [0.5] }
         |        kind: { enum: [cat, dog, null, 1, true, { a: [1] }] }
         |        fixed: { const: fixed, writeOnly: true }

@@ -75,11 +75,13 @@ public class LaunchVerdict(
             val isComplete = report.outcome in complete
             val unused = unmatched.takeIf { isComplete }.orEmpty()
             val blank = acknowledgements.filterValues(String::isBlank).keys
-            val failures = listOfNotNull(report.reason) +
-                errors.map(LaunchDiagnostic::render) +
-                open.map { warning -> warning.render() + " (acknowledge it with a reason or fix the document)" } +
-                blank.map { code -> "The acknowledgement of $code needs a reason" } +
-                unused.map { code -> "The acknowledgement of $code matches no warning and has to go" }
+            val failures = buildList {
+                addAll(listOfNotNull(report.reason))
+                addAll(errors.map(LaunchDiagnostic::render))
+                addAll(open.map { warning -> warning.render() + " (acknowledge it with a reason or fix the document)" })
+                addAll(blank.map { code -> "The acknowledgement of $code needs a reason" })
+                addAll(unused.map { code -> "The acknowledgement of $code matches no warning and has to go" })
+            }
             return LaunchVerdict(report.diagnostics.map(LaunchDiagnostic::render), failures)
         }
     }

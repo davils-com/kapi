@@ -47,11 +47,11 @@ internal class EndpointPost(private val transport: OAuthHttp, private val settin
     }
 
     private suspend fun posted(url: String, fields: List<Pair<String, String>>, isProven: Boolean): Reply {
-        val client = proof.of(audienceOf(url)) ?: return Reply.Failed(ASSERTION_FAILED)
+        val [clientFields, clientHeaders] = proof.of(audienceOf(url)) ?: return Reply.Failed(ASSERTION_FAILED)
         val proofs = settings.dpop?.takeIf { isProven }
         val dpop = proofs?.let { found -> attempted { found.proof(method = POST, url = url) }.getOrNull() }
-        val sent = client.headers + listOfNotNull(dpop?.let { found -> DPOP to found })
-        val reply = transport.post(url = url, fields = fields + client.fields, headers = sent)
+        val sent = clientHeaders + listOfNotNull(dpop?.let { found -> DPOP to found })
+        val reply = transport.post(url = url, fields = fields + clientFields, headers = sent)
         val nonce = (reply as? Reply.Answered)?.run { headers[DPOP_NONCE] }
         proofs?.acceptNonce(url = url, nonce = nonce)
         return reply

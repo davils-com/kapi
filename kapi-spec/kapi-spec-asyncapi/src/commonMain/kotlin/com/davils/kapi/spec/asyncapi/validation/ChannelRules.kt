@@ -50,8 +50,8 @@ internal object ChannelRules {
             )}, which the channel does not declare"
             scope.report(DiagnosticCodes.CHANNEL_PARAMETER_UNDECLARED, message, channel)
         }
-        val unused = channel.parameters.entries.filter { (name, _) -> name !in names }
-        unused.forEach { (name, parameter) ->
+        val unused = channel.parameters.entries.filter { [name, _] -> name !in names }
+        unused.forEach { [name, parameter] ->
             val message = "The channel declares the parameter ${shown(name)}, which its address does not name"
             scope.report(DiagnosticCodes.CHANNEL_PARAMETER_UNUSED, message, parameter)
         }

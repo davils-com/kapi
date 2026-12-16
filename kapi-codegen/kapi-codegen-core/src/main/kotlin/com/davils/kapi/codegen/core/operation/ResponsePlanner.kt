@@ -77,8 +77,8 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
 
     fun plan(context: String, operation: Operation): List<ResponsePlan> {
         val declared = operation.responses.entries
-        val entries = declared.entries.sortedBy { (status, _) -> status.value }
-        return entries.flatMap { (status, referable) ->
+        val entries = declared.entries.sortedBy { [status, _] -> status.value }
+        return entries.flatMap { [status, referable] ->
             val resolved = listOfNotNull(scope.document.resolve(referable))
             resolved.map { response -> response(context, status, response) }
         }
@@ -104,10 +104,10 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
 
     private fun forcedOf(context: String, response: Response): Pair<String, StreamPlan>? {
         val content = scope.contentOf(response.content)
-        val declared = content.entries.firstNotNullOfOrNull { (type, media) ->
+        val declared = content.entries.firstNotNullOfOrNull { [type, media] ->
             declaredKind(media)?.let { kind -> Triple(type, media, kind) }
         }
-        val (type, media, kind) = declared ?: return null
+        val [type, media, kind] = declared ?: return null
         val item = TypeUse(Chunks.item).takeIf { kind == StreamKind.Bytes } ?: itemOf(media, context + ITEM)
         return type to StreamPlan(kind, item)
     }
@@ -118,11 +118,11 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
     }
 
     private fun streamOf(context: String, response: Response): StreamPlan? {
-        val kinds = scope.contentOf(response.content).mapKeys { (type, _) -> MediaTypes.essenceOf(type) }
-        val streamed = kinds.entries.firstNotNullOfOrNull { (type, media) ->
+        val kinds = scope.contentOf(response.content).mapKeys { [type, _] -> MediaTypes.essenceOf(type) }
+        val streamed = kinds.entries.firstNotNullOfOrNull { [type, media] ->
             streams[type]?.let { kind -> Triple(kind, media, type == SEQUENCE) }
         }
-        return streamed?.let { (kind, media, isSequence) ->
+        return streamed?.let { [kind, media, isSequence] ->
             StreamPlan(kind = kind, item = itemOf(media, context + ITEM), isSequence = isSequence)
         }
     }
@@ -133,8 +133,8 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
     }
 
     private fun bodyOf(content: Map<String, MediaType>): Map.Entry<String, MediaType>? {
-        val json = content.entries.firstOrNull { (type, _) -> MediaTypes.isJson(type) }
-        return json ?: content.entries.firstOrNull { (type, media) -> isXml(type, media) }
+        val json = content.entries.firstOrNull { [type, _] -> MediaTypes.isJson(type) }
+        return json ?: content.entries.firstOrNull { [type, media] -> isXml(type, media) }
     }
 
     private fun isXml(type: String, media: MediaType): Boolean =

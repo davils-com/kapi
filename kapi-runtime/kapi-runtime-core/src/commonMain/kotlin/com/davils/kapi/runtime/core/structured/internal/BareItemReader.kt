@@ -41,13 +41,15 @@ private const val SPACE: Char = ' '
 
 private val placeholder: BareItem = BareItem.Flag(false)
 
-private val base64: Base64 = Base64.Default.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL)
+private val base64: Base64 = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL)
 
 internal class BareItemReader(private val cursor: StructuredCursor) {
     private val readers: Map<Char, () -> BareItem> = buildMap {
         for (digit in '0'..'9') this[digit] = ::number
         this['-'] = ::number
-        for (letter in ('a'..'z') + ('A'..'Z') + '*') this[letter] = ::token
+        for (letter in 'a'..'z') this[letter] = ::token
+        for (letter in 'A'..'Z') this[letter] = ::token
+        this['*'] = ::token
         this['"'] = ::string
         this[':'] = ::bytes
         this['?'] = ::flag

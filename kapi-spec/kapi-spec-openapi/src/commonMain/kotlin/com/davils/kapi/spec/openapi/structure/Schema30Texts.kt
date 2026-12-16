@@ -16,9 +16,9 @@
 
 package com.davils.kapi.spec.openapi.structure
 
-internal const val SCHEMA_30: String = """{
+internal const val SCHEMA_30: String = $$"""{
   "id": "https://spec.openapis.org/oas/3.0/schema/2024-10-18",
-  "${'$'}schema": "http://json-schema.org/draft-04/schema#",
+  "$schema": "http://json-schema.org/draft-04/schema#",
   "description": "The description of OpenAPI v3.0.x Documents",
   "type": "object",
   "required": [
@@ -32,35 +32,35 @@ internal const val SCHEMA_30: String = """{
       "pattern": "^3\\.0\\.\\d(-.+)?$"
     },
     "info": {
-      "${'$'}ref": "#/definitions/Info"
+      "$ref": "#/definitions/Info"
     },
     "externalDocs": {
-      "${'$'}ref": "#/definitions/ExternalDocumentation"
+      "$ref": "#/definitions/ExternalDocumentation"
     },
     "servers": {
       "type": "array",
       "items": {
-        "${'$'}ref": "#/definitions/Server"
+        "$ref": "#/definitions/Server"
       }
     },
     "security": {
       "type": "array",
       "items": {
-        "${'$'}ref": "#/definitions/SecurityRequirement"
+        "$ref": "#/definitions/SecurityRequirement"
       }
     },
     "tags": {
       "type": "array",
       "items": {
-        "${'$'}ref": "#/definitions/Tag"
+        "$ref": "#/definitions/Tag"
       },
       "uniqueItems": true
     },
     "paths": {
-      "${'$'}ref": "#/definitions/Paths"
+      "$ref": "#/definitions/Paths"
     },
     "components": {
-      "${'$'}ref": "#/definitions/Components"
+      "$ref": "#/definitions/Components"
     }
   },
   "patternProperties": {
@@ -71,10 +71,10 @@ internal const val SCHEMA_30: String = """{
     "Reference": {
       "type": "object",
       "required": [
-        "${'$'}ref"
+        "$ref"
       ],
       "patternProperties": {
-        "^\\${'$'}ref$": {
+        "^\\$ref$": {
           "type": "string",
           "format": "uri-reference"
         }
@@ -98,10 +98,10 @@ internal const val SCHEMA_30: String = """{
           "format": "uri-reference"
         },
         "contact": {
-          "${'$'}ref": "#/definitions/Contact"
+          "$ref": "#/definitions/Contact"
         },
         "license": {
-          "${'$'}ref": "#/definitions/License"
+          "$ref": "#/definitions/License"
         },
         "version": {
           "type": "string"
@@ -166,7 +166,7 @@ internal const val SCHEMA_30: String = """{
         "variables": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/definitions/ServerVariable"
+            "$ref": "#/definitions/ServerVariable"
           }
         }
       },
@@ -208,10 +208,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Schema"
+                  "$ref": "#/definitions/Schema"
                 },
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 }
               ]
             }
@@ -223,10 +223,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 },
                 {
-                  "${'$'}ref": "#/definitions/Response"
+                  "$ref": "#/definitions/Response"
                 }
               ]
             }
@@ -238,10 +238,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 },
                 {
-                  "${'$'}ref": "#/definitions/Parameter"
+                  "$ref": "#/definitions/Parameter"
                 }
               ]
             }
@@ -253,10 +253,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 },
                 {
-                  "${'$'}ref": "#/definitions/Example"
+                  "$ref": "#/definitions/Example"
                 }
               ]
             }
@@ -268,10 +268,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 },
                 {
-                  "${'$'}ref": "#/definitions/RequestBody"
+                  "$ref": "#/definitions/RequestBody"
                 }
               ]
             }
@@ -283,10 +283,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 },
                 {
-                  "${'$'}ref": "#/definitions/Header"
+                  "$ref": "#/definitions/Header"
                 }
               ]
             }
@@ -298,10 +298,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 },
                 {
-                  "${'$'}ref": "#/definitions/SecurityScheme"
+                  "$ref": "#/definitions/SecurityScheme"
                 }
               ]
             }
@@ -313,10 +313,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 },
                 {
-                  "${'$'}ref": "#/definitions/Link"
+                  "$ref": "#/definitions/Link"
                 }
               ]
             }
@@ -328,10 +328,10 @@ internal const val SCHEMA_30: String = """{
             "^[a-zA-Z0-9\\.\\-_]+$": {
               "oneOf": [
                 {
-                  "${'$'}ref": "#/definitions/Reference"
+                  "$ref": "#/definitions/Reference"
                 },
                 {
-                  "${'$'}ref": "#/definitions/Callback"
+                  "$ref": "#/definitions/Callback"
                 }
               ]
             }
@@ -431,10 +431,10 @@ internal const val SCHEMA_30: String = """{
         "not": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/Schema"
+              "$ref": "#/definitions/Schema"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             }
           ]
         },
@@ -443,10 +443,10 @@ internal const val SCHEMA_30: String = """{
           "items": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Schema"
+                "$ref": "#/definitions/Schema"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -456,10 +456,10 @@ internal const val SCHEMA_30: String = """{
           "items": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Schema"
+                "$ref": "#/definitions/Schema"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -469,10 +469,10 @@ internal const val SCHEMA_30: String = """{
           "items": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Schema"
+                "$ref": "#/definitions/Schema"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -480,10 +480,10 @@ internal const val SCHEMA_30: String = """{
         "items": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/Schema"
+              "$ref": "#/definitions/Schema"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             }
           ]
         },
@@ -492,10 +492,10 @@ internal const val SCHEMA_30: String = """{
           "additionalProperties": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Schema"
+                "$ref": "#/definitions/Schema"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -503,10 +503,10 @@ internal const val SCHEMA_30: String = """{
         "additionalProperties": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/Schema"
+              "$ref": "#/definitions/Schema"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             },
             {
               "type": "boolean"
@@ -526,7 +526,7 @@ internal const val SCHEMA_30: String = """{
           "default": false
         },
         "discriminator": {
-          "${'$'}ref": "#/definitions/Discriminator"
+          "$ref": "#/definitions/Discriminator"
         },
         "readOnly": {
           "type": "boolean",
@@ -538,14 +538,14 @@ internal const val SCHEMA_30: String = """{
         },
         "example": {},
         "externalDocs": {
-          "${'$'}ref": "#/definitions/ExternalDocumentation"
+          "$ref": "#/definitions/ExternalDocumentation"
         },
         "deprecated": {
           "type": "boolean",
           "default": false
         },
         "xml": {
-          "${'$'}ref": "#/definitions/XML"
+          "$ref": "#/definitions/XML"
         }
       },
       "patternProperties": {
@@ -611,10 +611,10 @@ internal const val SCHEMA_30: String = """{
           "additionalProperties": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Header"
+                "$ref": "#/definitions/Header"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -622,7 +622,7 @@ internal const val SCHEMA_30: String = """{
         "content": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/definitions/MediaType"
+            "$ref": "#/definitions/MediaType"
           }
         },
         "links": {
@@ -630,10 +630,10 @@ internal const val SCHEMA_30: String = """{
           "additionalProperties": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Link"
+                "$ref": "#/definitions/Link"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -650,10 +650,10 @@ internal const val SCHEMA_30: String = """{
         "schema": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/Schema"
+              "$ref": "#/definitions/Schema"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             }
           ]
         },
@@ -663,10 +663,10 @@ internal const val SCHEMA_30: String = """{
           "additionalProperties": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Example"
+                "$ref": "#/definitions/Example"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -674,7 +674,7 @@ internal const val SCHEMA_30: String = """{
         "encoding": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/definitions/Encoding"
+            "$ref": "#/definitions/Encoding"
           }
         }
       },
@@ -684,7 +684,7 @@ internal const val SCHEMA_30: String = """{
       "additionalProperties": false,
       "allOf": [
         {
-          "${'$'}ref": "#/definitions/ExampleXORExamples"
+          "$ref": "#/definitions/ExampleXORExamples"
         }
       ]
     },
@@ -743,17 +743,17 @@ internal const val SCHEMA_30: String = """{
         "schema": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/Schema"
+              "$ref": "#/definitions/Schema"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             }
           ]
         },
         "content": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/definitions/MediaType"
+            "$ref": "#/definitions/MediaType"
           },
           "minProperties": 1,
           "maxProperties": 1
@@ -764,10 +764,10 @@ internal const val SCHEMA_30: String = """{
           "additionalProperties": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Example"
+                "$ref": "#/definitions/Example"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -779,10 +779,10 @@ internal const val SCHEMA_30: String = """{
       "additionalProperties": false,
       "allOf": [
         {
-          "${'$'}ref": "#/definitions/ExampleXORExamples"
+          "$ref": "#/definitions/ExampleXORExamples"
         },
         {
-          "${'$'}ref": "#/definitions/SchemaXORContent"
+          "$ref": "#/definitions/SchemaXORContent"
         }
       ]
     },
@@ -790,7 +790,7 @@ internal const val SCHEMA_30: String = """{
       "type": "object",
       "patternProperties": {
         "^\\/": {
-          "${'$'}ref": "#/definitions/PathItem"
+          "$ref": "#/definitions/PathItem"
         },
         "^x-": {}
       },
@@ -799,7 +799,7 @@ internal const val SCHEMA_30: String = """{
     "PathItem": {
       "type": "object",
       "properties": {
-        "${'$'}ref": {
+        "$ref": {
           "type": "string"
         },
         "summary": {
@@ -809,33 +809,33 @@ internal const val SCHEMA_30: String = """{
           "type": "string"
         },
         "get": {
-          "${'$'}ref": "#/definitions/Operation"
+          "$ref": "#/definitions/Operation"
         },
         "put": {
-          "${'$'}ref": "#/definitions/Operation"
+          "$ref": "#/definitions/Operation"
         },
         "post": {
-          "${'$'}ref": "#/definitions/Operation"
+          "$ref": "#/definitions/Operation"
         },
         "delete": {
-          "${'$'}ref": "#/definitions/Operation"
+          "$ref": "#/definitions/Operation"
         },
         "options": {
-          "${'$'}ref": "#/definitions/Operation"
+          "$ref": "#/definitions/Operation"
         },
         "head": {
-          "${'$'}ref": "#/definitions/Operation"
+          "$ref": "#/definitions/Operation"
         },
         "patch": {
-          "${'$'}ref": "#/definitions/Operation"
+          "$ref": "#/definitions/Operation"
         },
         "trace": {
-          "${'$'}ref": "#/definitions/Operation"
+          "$ref": "#/definitions/Operation"
         },
         "servers": {
           "type": "array",
           "items": {
-            "${'$'}ref": "#/definitions/Server"
+            "$ref": "#/definitions/Server"
           }
         },
         "parameters": {
@@ -843,10 +843,10 @@ internal const val SCHEMA_30: String = """{
           "items": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Parameter"
+                "$ref": "#/definitions/Parameter"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           },
@@ -877,7 +877,7 @@ internal const val SCHEMA_30: String = """{
           "type": "string"
         },
         "externalDocs": {
-          "${'$'}ref": "#/definitions/ExternalDocumentation"
+          "$ref": "#/definitions/ExternalDocumentation"
         },
         "operationId": {
           "type": "string"
@@ -887,10 +887,10 @@ internal const val SCHEMA_30: String = """{
           "items": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Parameter"
+                "$ref": "#/definitions/Parameter"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           },
@@ -899,25 +899,25 @@ internal const val SCHEMA_30: String = """{
         "requestBody": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/RequestBody"
+              "$ref": "#/definitions/RequestBody"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             }
           ]
         },
         "responses": {
-          "${'$'}ref": "#/definitions/Responses"
+          "$ref": "#/definitions/Responses"
         },
         "callbacks": {
           "type": "object",
           "additionalProperties": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Callback"
+                "$ref": "#/definitions/Callback"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -929,13 +929,13 @@ internal const val SCHEMA_30: String = """{
         "security": {
           "type": "array",
           "items": {
-            "${'$'}ref": "#/definitions/SecurityRequirement"
+            "$ref": "#/definitions/SecurityRequirement"
           }
         },
         "servers": {
           "type": "array",
           "items": {
-            "${'$'}ref": "#/definitions/Server"
+            "$ref": "#/definitions/Server"
           }
         }
       },
@@ -950,10 +950,10 @@ internal const val SCHEMA_30: String = """{
         "default": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/Response"
+              "$ref": "#/definitions/Response"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             }
           ]
         }
@@ -962,10 +962,10 @@ internal const val SCHEMA_30: String = """{
         "^[1-5](?:\\d{2}|XX)$": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/Response"
+              "$ref": "#/definitions/Response"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             }
           ]
         },
@@ -996,7 +996,7 @@ internal const val SCHEMA_30: String = """{
           "type": "string"
         },
         "externalDocs": {
-          "${'$'}ref": "#/definitions/ExternalDocumentation"
+          "$ref": "#/definitions/ExternalDocumentation"
         }
       },
       "patternProperties": {
@@ -1128,17 +1128,17 @@ internal const val SCHEMA_30: String = """{
         "schema": {
           "oneOf": [
             {
-              "${'$'}ref": "#/definitions/Schema"
+              "$ref": "#/definitions/Schema"
             },
             {
-              "${'$'}ref": "#/definitions/Reference"
+              "$ref": "#/definitions/Reference"
             }
           ]
         },
         "content": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/definitions/MediaType"
+            "$ref": "#/definitions/MediaType"
           },
           "minProperties": 1,
           "maxProperties": 1
@@ -1149,10 +1149,10 @@ internal const val SCHEMA_30: String = """{
           "additionalProperties": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Example"
+                "$ref": "#/definitions/Example"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }
@@ -1168,24 +1168,24 @@ internal const val SCHEMA_30: String = """{
       ],
       "allOf": [
         {
-          "${'$'}ref": "#/definitions/ExampleXORExamples"
+          "$ref": "#/definitions/ExampleXORExamples"
         },
         {
-          "${'$'}ref": "#/definitions/SchemaXORContent"
+          "$ref": "#/definitions/SchemaXORContent"
         }
       ],
       "oneOf": [
         {
-          "${'$'}ref": "#/definitions/PathParameter"
+          "$ref": "#/definitions/PathParameter"
         },
         {
-          "${'$'}ref": "#/definitions/QueryParameter"
+          "$ref": "#/definitions/QueryParameter"
         },
         {
-          "${'$'}ref": "#/definitions/HeaderParameter"
+          "$ref": "#/definitions/HeaderParameter"
         },
         {
-          "${'$'}ref": "#/definitions/CookieParameter"
+          "$ref": "#/definitions/CookieParameter"
         }
       ]
     },
@@ -1278,7 +1278,7 @@ internal const val SCHEMA_30: String = """{
         "content": {
           "type": "object",
           "additionalProperties": {
-            "${'$'}ref": "#/definitions/MediaType"
+            "$ref": "#/definitions/MediaType"
           }
         },
         "required": {
@@ -1294,16 +1294,16 @@ internal const val SCHEMA_30: String = """{
     "SecurityScheme": {
       "oneOf": [
         {
-          "${'$'}ref": "#/definitions/APIKeySecurityScheme"
+          "$ref": "#/definitions/APIKeySecurityScheme"
         },
         {
-          "${'$'}ref": "#/definitions/HTTPSecurityScheme"
+          "$ref": "#/definitions/HTTPSecurityScheme"
         },
         {
-          "${'$'}ref": "#/definitions/OAuth2SecurityScheme"
+          "$ref": "#/definitions/OAuth2SecurityScheme"
         },
         {
-          "${'$'}ref": "#/definitions/OpenIdConnectSecurityScheme"
+          "$ref": "#/definitions/OpenIdConnectSecurityScheme"
         }
       ]
     },
@@ -1410,7 +1410,7 @@ internal const val SCHEMA_30: String = """{
           ]
         },
         "flows": {
-          "${'$'}ref": "#/definitions/OAuthFlows"
+          "$ref": "#/definitions/OAuthFlows"
         },
         "description": {
           "type": "string"
@@ -1451,16 +1451,16 @@ internal const val SCHEMA_30: String = """{
       "type": "object",
       "properties": {
         "implicit": {
-          "${'$'}ref": "#/definitions/ImplicitOAuthFlow"
+          "$ref": "#/definitions/ImplicitOAuthFlow"
         },
         "password": {
-          "${'$'}ref": "#/definitions/PasswordOAuthFlow"
+          "$ref": "#/definitions/PasswordOAuthFlow"
         },
         "clientCredentials": {
-          "${'$'}ref": "#/definitions/ClientCredentialsFlow"
+          "$ref": "#/definitions/ClientCredentialsFlow"
         },
         "authorizationCode": {
-          "${'$'}ref": "#/definitions/AuthorizationCodeOAuthFlow"
+          "$ref": "#/definitions/AuthorizationCodeOAuthFlow"
         }
       },
       "patternProperties": {
@@ -1600,7 +1600,7 @@ internal const val SCHEMA_30: String = """{
           "type": "string"
         },
         "server": {
-          "${'$'}ref": "#/definitions/Server"
+          "$ref": "#/definitions/Server"
         }
       },
       "patternProperties": {
@@ -1618,7 +1618,7 @@ internal const val SCHEMA_30: String = """{
     "Callback": {
       "type": "object",
       "additionalProperties": {
-        "${'$'}ref": "#/definitions/PathItem"
+        "$ref": "#/definitions/PathItem"
       },
       "patternProperties": {
         "^x-": {}
@@ -1635,10 +1635,10 @@ internal const val SCHEMA_30: String = """{
           "additionalProperties": {
             "oneOf": [
               {
-                "${'$'}ref": "#/definitions/Header"
+                "$ref": "#/definitions/Header"
               },
               {
-                "${'$'}ref": "#/definitions/Reference"
+                "$ref": "#/definitions/Reference"
               }
             ]
           }

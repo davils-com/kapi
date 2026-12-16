@@ -33,7 +33,7 @@ internal val head31: List<String> = listOf("openapi: 3.1.0", "info:", "  title: 
 
 internal const val EMPTY_PATHS: String = "paths: {}"
 
-internal val head30: List<String> = listOf("openapi: 3.0.3") + head31.drop(1) + EMPTY_PATHS
+internal val head30: List<String> = headOf("openapi: 3.0.3")
 
 private val sections: List<String> = listOf("paths:", "components:", "webhooks:")
 
@@ -60,11 +60,7 @@ internal suspend fun reading31(vararg lines: String): Reading = reading31(lines.
 
 internal suspend fun reading30(vararg lines: String): Reading = reading(head30 + lines)
 
-internal suspend fun reading31(lines: List<String>): Reading {
-    val hasSection = lines.any { line -> sections.any(line::startsWith) }
-    val completion = listOf(EMPTY_PATHS).filterNot { hasSection }
-    return reading(head31 + lines + completion)
-}
+internal suspend fun reading31(lines: List<String>): Reading = reading(completed(head31, lines))
 
 internal fun Reading.errors(): List<ViolationCode> {
     val errors = diagnostics.filter(Diagnostic::isError)
@@ -77,10 +73,21 @@ internal val head32: List<String> = listOf("openapi: 3.2.0") + head31.drop(1)
 
 internal suspend fun reading32(vararg lines: String): Reading = reading32(lines.asList())
 
-internal suspend fun reading32(lines: List<String>): Reading {
+internal suspend fun reading32(lines: List<String>): Reading = reading(completed(head32, lines))
+
+internal fun headOf(versionLine: String): List<String> = buildList {
+    add(versionLine)
+    addAll(head31.drop(1))
+    add(EMPTY_PATHS)
+}
+
+private fun completed(head: List<String>, lines: List<String>): List<String> {
     val hasSection = lines.any { line -> sections.any(line::startsWith) }
-    val completion = listOf(EMPTY_PATHS).filterNot { hasSection }
-    return reading(head32 + lines + completion)
+    return buildList {
+        addAll(head)
+        addAll(lines)
+        if (!hasSection) add(EMPTY_PATHS)
+    }
 }
 
 internal fun Reading.readable(): Document {

@@ -45,7 +45,12 @@ internal object SecurityUpgrade {
     private fun basic(scheme: YamlNode): YamlNode {
         val head = Trees.entries(Keys.TYPE to Trees.textOf(Keys.HTTP), Keys.SCHEME to Trees.textOf(SwaggerKeys.BASIC))
         val described = Trees.only(scheme, descriptionKeys)
-        return Trees.mappingAt(scheme, head + described + Trees.extensions(scheme))
+        val entries = buildList {
+            addAll(head)
+            addAll(described)
+            addAll(Trees.extensions(scheme))
+        }
+        return Trees.mappingAt(scheme, entries)
     }
 
     private fun oauth(scheme: YamlNode): YamlNode {
@@ -54,6 +59,11 @@ internal object SecurityUpgrade {
         val declared = Trees.mappingOf(Trees.entries(flow to settings))
         val head = Trees.entries(Keys.TYPE to Trees.textOf(SwaggerKeys.OAUTH2))
         val body = Trees.only(scheme, descriptionKeys) + Trees.entries(Keys.FLOWS to declared)
-        return Trees.mappingAt(scheme, head + body + Trees.extensions(scheme))
+        val entries = buildList {
+            addAll(head)
+            addAll(body)
+            addAll(Trees.extensions(scheme))
+        }
+        return Trees.mappingAt(scheme, entries)
     }
 }

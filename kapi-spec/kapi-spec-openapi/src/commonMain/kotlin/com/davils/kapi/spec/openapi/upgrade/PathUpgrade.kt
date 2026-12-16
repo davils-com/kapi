@@ -37,7 +37,7 @@ internal class PathUpgrade(private val context: UpgradeContext) {
     fun upgraded(place: Located): YamlNode {
         val item = place.node as? YamlNode.Mapping ?: return place.node
         val declared = Located.items(item[Keys.PARAMETERS], place.pointer.child(Keys.PARAMETERS))
-        val (bodies, plain) = declared.partition { parameter -> context.isBody(parameter.node) }
+        val [bodies, plain] = declared.partition { parameter -> context.isBody(parameter.node) }
         val parameters = Trees.sequenceOf(plain.map(context.parameters::upgraded)).takeIf { plain.isNotEmpty() }
         val others = item.entries.filterNot { entry -> Trees.keyOf(entry) == Keys.PARAMETERS }
         val entries = others.map { entry -> entryOf(entry, place, bodies) }

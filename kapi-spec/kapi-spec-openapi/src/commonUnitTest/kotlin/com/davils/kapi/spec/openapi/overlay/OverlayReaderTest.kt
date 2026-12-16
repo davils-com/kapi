@@ -27,7 +27,7 @@ private const val UNKNOWN_FIELDS: Int = 3
 
 private const val INFO: String = "info: {title: Fixes, version: '1'}"
 
-private const val ACTIONS: String = "actions: [{target: ${'$'}, update: {}}]"
+private const val ACTIONS: String = "actions: [{target: $, update: {}}]"
 
 private const val VERSION: String = "overlay: 1.0.0"
 

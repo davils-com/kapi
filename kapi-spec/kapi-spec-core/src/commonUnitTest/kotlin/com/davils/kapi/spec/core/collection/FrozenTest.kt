@@ -58,8 +58,10 @@ class FrozenTest : FunSpec({
             entry.equals("a=1") shouldBe false
             entry.toString() shouldBe "a=1"
             val renamed = mapOf("b" to 1)
-            entry.equals(renamed.entries.first()) shouldBe false
-            entry.equals(changed.entries.first()) shouldBe false
+            val isRenamedEqual = entry == renamed.entries.first()
+            val isChangedEqual = entry == changed.entries.first()
+            isRenamedEqual shouldBe false
+            isChangedEqual shouldBe false
         }
 
         test("keeps the last value of a key its source holds twice") {
@@ -93,7 +95,7 @@ class FrozenTest : FunSpec({
             val frozen = source.frozen()
 
             frozen.size shouldBe COLLIDING
-            keys.withIndex().all { (index, key) -> frozen[key] == index } shouldBe true
+            keys.withIndex().all { [index, key] -> frozen[key] == index } shouldBe true
             frozen shouldBe source
         }
     }

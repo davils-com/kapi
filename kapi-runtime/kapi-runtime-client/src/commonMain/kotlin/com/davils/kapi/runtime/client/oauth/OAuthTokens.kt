@@ -130,7 +130,7 @@ public class OAuthTokens internal constructor(
 
     private suspend fun revokedAt(token: Pair<Secret, String>): Revocation {
         val url = discoverer.revocationUrl() ?: return Revocation.Unsupported
-        val (secret, hint) = token
+        val [secret, hint] = token
         val fields = listOf("token" to secret.reveal(), "token_type_hint" to hint)
         val reply = post.post(url = url, fields = fields, isProven = false)
         val isRevoked = (reply as? Reply.Answered)?.status == OK

@@ -36,8 +36,8 @@ internal class SchemaReferences(private val scope: PlanScope, private val types:
     }
 
     private fun resolved(reference: Reference): TypeUse {
-        val located = scope.located(reference) ?: return foreign(reference)
-        return component(reference, located.first, located.second)
+        val [key, schema] = scope.located(reference) ?: return foreign(reference)
+        return component(reference, key, schema)
     }
 
     private fun foreign(reference: Reference): TypeUse {

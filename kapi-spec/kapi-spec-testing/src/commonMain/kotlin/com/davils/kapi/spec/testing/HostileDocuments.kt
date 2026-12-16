@@ -73,9 +73,15 @@ public object HostileDocuments {
      * @since 1.0.0
      */
     public fun referenceChain(length: Int): String {
-        val links = (1..length).map { index -> "    R$index: {\$ref: '#/components/responses/R${index + 1}'}" }
+        val links = (1..length).map { index -> $$"    R$$index: {$ref: '#/components/responses/R$${index + 1}'}" }
         val end = "    R${length + 1}: {description: The end}"
-        return document(listOf("components:", "  responses:") + links + end)
+        val lines = buildList {
+            add("components:")
+            add("  responses:")
+            addAll(links)
+            add(end)
+        }
+        return document(lines)
     }
 
     /**
@@ -107,7 +113,15 @@ public object HostileDocuments {
         val extensions = keys.map { key -> "      x-$key: $key" }
         val values = keys.joinToString(prefix = "[", postfix = "]")
         val colliding = listOf("    Colliding:", "      type: object", "      enum: $values", "      properties:")
-        return document(listOf("components:", "  schemas:") + schemas + colliding + properties + extensions)
+        val lines = buildList {
+            add("components:")
+            add("  schemas:")
+            addAll(schemas)
+            addAll(colliding)
+            addAll(properties)
+            addAll(extensions)
+        }
+        return document(lines)
     }
 
     private fun document(lines: List<String>): String =

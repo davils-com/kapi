@@ -25,7 +25,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 
 private fun frozenLists(source: Map<String, List<String>>): Map<String, List<String>> {
     val copy = KeyedMap<String, List<String>>()
-    source.forEach { (key, value) -> copy[key] = value.frozen() }
+    source.forEach { [key, value] -> copy[key] = value.frozen() }
     return copy.frozen()
 }
 

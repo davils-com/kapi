@@ -16,8 +16,8 @@
 
 package com.davils.kapi.spec.asyncapi.structure
 
-internal const val SCHEMA_300_PART_1: String = """{
-    "${'$'}schema": "http://json-schema.org/draft-07/schema",
+internal const val SCHEMA_300_PART_1: String = $$"""{
+    "$schema": "http://json-schema.org/draft-07/schema",
     "title": "AsyncAPI 3.0.0 schema.",
     "type": "object",
     "required": [
@@ -26,8 +26,8 @@ internal const val SCHEMA_300_PART_1: String = """{
     ],
     "additionalProperties": false,
     "patternProperties": {
-        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-            "${'$'}ref": "#/definitions/specificationExtension"
+        "^x-[\\w\\d\\.\\x2d_]+$": {
+            "$ref": "#/definitions/specificationExtension"
         }
     },
     "properties": {
@@ -42,23 +42,23 @@ internal const val SCHEMA_300_PART_1: String = """{
             "format": "uri"
         },
         "info": {
-            "${'$'}ref": "#/definitions/info"
+            "$ref": "#/definitions/info"
         },
         "servers": {
-            "${'$'}ref": "#/definitions/servers"
+            "$ref": "#/definitions/servers"
         },
         "defaultContentType": {
             "type": "string",
             "description": "Default content type to use when encoding/decoding a message's payload."
         },
         "channels": {
-            "${'$'}ref": "#/definitions/channels"
+            "$ref": "#/definitions/channels"
         },
         "operations": {
-            "${'$'}ref": "#/definitions/operations"
+            "$ref": "#/definitions/operations"
         },
         "components": {
-            "${'$'}ref": "#/definitions/components"
+            "$ref": "#/definitions/components"
         }
     },
     "definitions": {
@@ -78,8 +78,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                     ],
                     "additionalProperties": false,
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -101,10 +101,10 @@ internal const val SCHEMA_300_PART_1: String = """{
                             "format": "uri"
                         },
                         "contact": {
-                            "${'$'}ref": "#/definitions/contact"
+                            "$ref": "#/definitions/contact"
                         },
                         "license": {
-                            "${'$'}ref": "#/definitions/license"
+                            "$ref": "#/definitions/license"
                         },
                         "tags": {
                             "type": "array",
@@ -112,10 +112,10 @@ internal const val SCHEMA_300_PART_1: String = """{
                             "items": {
                                 "oneOf": [
                                     {
-                                        "${'$'}ref": "#/definitions/Reference"
+                                        "$ref": "#/definitions/Reference"
                                     },
                                     {
-                                        "${'$'}ref": "#/definitions/tag"
+                                        "$ref": "#/definitions/tag"
                                     }
                                 ]
                             },
@@ -124,17 +124,17 @@ internal const val SCHEMA_300_PART_1: String = """{
                         "externalDocs": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/externalDocs"
+                                    "$ref": "#/definitions/externalDocs"
                                 }
                             ]
                         }
                     }
                 },
                 {
-                    "${'$'}ref": "#/definitions/infoExtensions"
+                    "$ref": "#/definitions/infoExtensions"
                 }
             ],
             "examples": [
@@ -185,8 +185,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "examples": [
@@ -215,8 +215,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "examples": [
@@ -230,17 +230,17 @@ internal const val SCHEMA_300_PART_1: String = """{
             "type": "object",
             "description": "A simple object to allow referencing other components in the specification, internally and externally.",
             "required": [
-                "${'$'}ref"
+                "$ref"
             ],
             "properties": {
-                "${'$'}ref": {
+                "$ref": {
                     "description": "The reference string.",
-                    "${'$'}ref": "#/definitions/ReferenceObject"
+                    "$ref": "#/definitions/ReferenceObject"
                 }
             },
             "examples": [
                 {
-                    "${'$'}ref": "#/components/schemas/Pet"
+                    "$ref": "#/components/schemas/Pet"
                 }
             ]
         },
@@ -267,17 +267,17 @@ internal const val SCHEMA_300_PART_1: String = """{
                 "externalDocs": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/externalDocs"
+                            "$ref": "#/definitions/externalDocs"
                         }
                     ]
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "examples": [
@@ -306,8 +306,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "examples": [
@@ -322,10 +322,10 @@ internal const val SCHEMA_300_PART_1: String = """{
             "description": "The object that lists all the extensions of Info",
             "properties": {
                 "x-x": {
-                    "${'$'}ref": "#/definitions/extensions-x-0.1.0-schema"
+                    "$ref": "#/definitions/extensions-x-0.1.0-schema"
                 },
                 "x-linkedin": {
-                    "${'$'}ref": "#/definitions/extensions-linkedin-0.1.0-schema"
+                    "$ref": "#/definitions/extensions-linkedin-0.1.0-schema"
                 }
             }
         },
@@ -339,7 +339,7 @@ internal const val SCHEMA_300_PART_1: String = """{
         },
         "extensions-linkedin-0.1.0-schema": {
             "type": "string",
-            "pattern": "^http(s)?://(www\\.)?linkedin\\.com.*${'$'}",
+            "pattern": "^http(s)?://(www\\.)?linkedin\\.com.*$",
             "description": "This extension allows you to provide the Linkedin profile URL of the account representing the team/company of the API.",
             "example": [
                 "https://www.linkedin.com/company/asyncapi/",
@@ -352,10 +352,10 @@ internal const val SCHEMA_300_PART_1: String = """{
             "additionalProperties": {
                 "oneOf": [
                     {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     },
                     {
-                        "${'$'}ref": "#/definitions/server"
+                        "$ref": "#/definitions/server"
                     }
                 ]
             },
@@ -409,8 +409,8 @@ internal const val SCHEMA_300_PART_1: String = """{
             ],
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -443,20 +443,20 @@ internal const val SCHEMA_300_PART_1: String = """{
                     "description": "An optional string describing the server. CommonMark syntax MAY be used for rich text representation."
                 },
                 "variables": {
-                    "${'$'}ref": "#/definitions/serverVariables"
+                    "$ref": "#/definitions/serverVariables"
                 },
                 "security": {
-                    "${'$'}ref": "#/definitions/securityRequirements"
+                    "$ref": "#/definitions/securityRequirements"
                 },
                 "tags": {
                     "type": "array",
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/Reference"
+                                "$ref": "#/definitions/Reference"
                             },
                             {
-                                "${'$'}ref": "#/definitions/tag"
+                                "$ref": "#/definitions/tag"
                             }
                         ]
                     },
@@ -465,20 +465,20 @@ internal const val SCHEMA_300_PART_1: String = """{
                 "externalDocs": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/externalDocs"
+                            "$ref": "#/definitions/externalDocs"
                         }
                     ]
                 },
                 "bindings": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/serverBindingsObject"
+                            "$ref": "#/definitions/serverBindingsObject"
                         }
                     ]
                 }
@@ -503,10 +503,10 @@ internal const val SCHEMA_300_PART_1: String = """{
             "additionalProperties": {
                 "oneOf": [
                     {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     },
                     {
-                        "${'$'}ref": "#/definitions/serverVariable"
+                        "$ref": "#/definitions/serverVariable"
                     }
                 ]
             }
@@ -516,8 +516,8 @@ internal const val SCHEMA_300_PART_1: String = """{
             "description": "An object representing a Server Variable for server URL template substitution.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -569,10 +569,10 @@ internal const val SCHEMA_300_PART_1: String = """{
             "items": {
                 "oneOf": [
                     {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     },
                     {
-                        "${'$'}ref": "#/definitions/SecurityScheme"
+                        "$ref": "#/definitions/SecurityScheme"
                     }
                 ]
             }
@@ -581,31 +581,31 @@ internal const val SCHEMA_300_PART_1: String = """{
             "description": "Defines a security scheme that can be used by the operations.",
             "oneOf": [
                 {
-                    "${'$'}ref": "#/definitions/userPassword"
+                    "$ref": "#/definitions/userPassword"
                 },
                 {
-                    "${'$'}ref": "#/definitions/apiKey"
+                    "$ref": "#/definitions/apiKey"
                 },
                 {
-                    "${'$'}ref": "#/definitions/X509"
+                    "$ref": "#/definitions/X509"
                 },
                 {
-                    "${'$'}ref": "#/definitions/symmetricEncryption"
+                    "$ref": "#/definitions/symmetricEncryption"
                 },
                 {
-                    "${'$'}ref": "#/definitions/asymmetricEncryption"
+                    "$ref": "#/definitions/asymmetricEncryption"
                 },
                 {
-                    "${'$'}ref": "#/definitions/HTTPSecurityScheme"
+                    "$ref": "#/definitions/HTTPSecurityScheme"
                 },
                 {
-                    "${'$'}ref": "#/definitions/oauth2Flows"
+                    "$ref": "#/definitions/oauth2Flows"
                 },
                 {
-                    "${'$'}ref": "#/definitions/openIdConnect"
+                    "$ref": "#/definitions/openIdConnect"
                 },
                 {
-                    "${'$'}ref": "#/definitions/SaslSecurityScheme"
+                    "$ref": "#/definitions/SaslSecurityScheme"
                 }
             ],
             "examples": [
@@ -631,8 +631,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -670,8 +670,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -699,8 +699,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -727,8 +727,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -757,8 +757,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false
@@ -766,13 +766,13 @@ internal const val SCHEMA_300_PART_1: String = """{
         "HTTPSecurityScheme": {
             "oneOf": [
                 {
-                    "${'$'}ref": "#/definitions/NonBearerHTTPSecurityScheme"
+                    "$ref": "#/definitions/NonBearerHTTPSecurityScheme"
                 },
                 {
-                    "${'$'}ref": "#/definitions/BearerHTTPSecurityScheme"
+                    "$ref": "#/definitions/BearerHTTPSecurityScheme"
                 },
                 {
-                    "${'$'}ref": "#/definitions/APIKeyHTTPSecurityScheme"
+                    "$ref": "#/definitions/APIKeyHTTPSecurityScheme"
                 }
             ]
         },
@@ -812,8 +812,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false
@@ -849,8 +849,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false
@@ -889,8 +889,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -928,7 +928,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                             "description": "Configuration for the OAuth Implicit flow.",
                             "allOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/oauth2Flow"
+                                    "$ref": "#/definitions/oauth2Flow"
                                 },
                                 {
                                     "required": [
@@ -949,7 +949,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                             "description": "Configuration for the OAuth Resource Owner Protected Credentials flow.",
                             "allOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/oauth2Flow"
+                                    "$ref": "#/definitions/oauth2Flow"
                                 },
                                 {
                                     "required": [
@@ -970,7 +970,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                             "description": "Configuration for the OAuth Client Credentials flow.",
                             "allOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/oauth2Flow"
+                                    "$ref": "#/definitions/oauth2Flow"
                                 },
                                 {
                                     "required": [
@@ -991,7 +991,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                             "description": "Configuration for the OAuth Authorization Code flow.",
                             "allOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/oauth2Flow"
+                                    "$ref": "#/definitions/oauth2Flow"
                                 },
                                 {
                                     "required": [
@@ -1014,8 +1014,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             }
         },
@@ -1039,13 +1039,13 @@ internal const val SCHEMA_300_PART_1: String = """{
                     "description": "The URL to be used for obtaining refresh tokens. This MUST be in the form of an absolute URL."
                 },
                 "availableScopes": {
-                    "${'$'}ref": "#/definitions/oauth2Scopes",
+                    "$ref": "#/definitions/oauth2Scopes",
                     "description": "The available scopes for the OAuth2 security scheme. A map between the scope name and a short description for it."
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -1098,8 +1098,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false
@@ -1107,13 +1107,13 @@ internal const val SCHEMA_300_PART_1: String = """{
         "SaslSecurityScheme": {
             "oneOf": [
                 {
-                    "${'$'}ref": "#/definitions/SaslPlainSecurityScheme"
+                    "$ref": "#/definitions/SaslPlainSecurityScheme"
                 },
                 {
-                    "${'$'}ref": "#/definitions/SaslScramSecurityScheme"
+                    "$ref": "#/definitions/SaslScramSecurityScheme"
                 },
                 {
-                    "${'$'}ref": "#/definitions/SaslGssapiSecurityScheme"
+                    "$ref": "#/definitions/SaslGssapiSecurityScheme"
                 }
             ]
         },
@@ -1136,8 +1136,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -1167,8 +1167,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -1197,8 +1197,8 @@ internal const val SCHEMA_300_PART_1: String = """{
                 }
             },
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "additionalProperties": false,
@@ -1213,8 +1213,8 @@ internal const val SCHEMA_300_PART_1: String = """{
             "description": "Map describing protocol-specific definitions for a server.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -1241,7 +1241,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-mqtt-0.2.0-server"
+                                "$ref": "#/definitions/bindings-mqtt-0.2.0-server"
                             }
                         },
                         {
@@ -1256,7 +1256,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-mqtt-0.2.0-server"
+                                "$ref": "#/definitions/bindings-mqtt-0.2.0-server"
                             }
                         }
                     ]
@@ -1282,7 +1282,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.5.0-server"
+                                "$ref": "#/definitions/bindings-kafka-0.5.0-server"
                             }
                         },
                         {
@@ -1297,7 +1297,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.5.0-server"
+                                "$ref": "#/definitions/bindings-kafka-0.5.0-server"
                             }
                         },
                         {
@@ -1312,7 +1312,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.4.0-server"
+                                "$ref": "#/definitions/bindings-kafka-0.4.0-server"
                             }
                         },
                         {
@@ -1327,7 +1327,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.3.0-server"
+                                "$ref": "#/definitions/bindings-kafka-0.3.0-server"
                             }
                         }
                     ]
@@ -1353,7 +1353,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-jms-0.0.1-server"
+                                "$ref": "#/definitions/bindings-jms-0.0.1-server"
                             }
                         },
                         {
@@ -1368,7 +1368,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-jms-0.0.1-server"
+                                "$ref": "#/definitions/bindings-jms-0.0.1-server"
                             }
                         }
                     ]
@@ -1396,7 +1396,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-ibmmq-0.1.0-server"
+                                "$ref": "#/definitions/bindings-ibmmq-0.1.0-server"
                             }
                         },
                         {
@@ -1411,7 +1411,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-ibmmq-0.1.0-server"
+                                "$ref": "#/definitions/bindings-ibmmq-0.1.0-server"
                             }
                         }
                     ]
@@ -1437,7 +1437,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-solace-0.4.0-server"
+                                "$ref": "#/definitions/bindings-solace-0.4.0-server"
                             }
                         },
                         {
@@ -1452,7 +1452,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-solace-0.4.0-server"
+                                "$ref": "#/definitions/bindings-solace-0.4.0-server"
                             }
                         },
                         {
@@ -1467,7 +1467,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-solace-0.3.0-server"
+                                "$ref": "#/definitions/bindings-solace-0.3.0-server"
                             }
                         },
                         {
@@ -1482,7 +1482,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-solace-0.2.0-server"
+                                "$ref": "#/definitions/bindings-solace-0.2.0-server"
                             }
                         }
                     ]
@@ -1507,7 +1507,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-pulsar-0.1.0-server"
+                                "$ref": "#/definitions/bindings-pulsar-0.1.0-server"
                             }
                         },
                         {
@@ -1522,7 +1522,7 @@ internal const val SCHEMA_300_PART_1: String = """{
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-pulsar-0.1.0-server"
+                                "$ref": "#/definitions/bindings-pulsar-0.1.0-server"
                             }
                         }
                     ]
@@ -1535,8 +1535,8 @@ internal const val SCHEMA_300_PART_1: String = """{
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -1586,10 +1586,10 @@ internal const val SCHEMA_300_PART_1: String = """{
                             "minimum": 0
                         },
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         }
                     ],
                     "description": "Interval time in seconds or a Schema Object containing the definition of the interval.  The broker maintains a session for a disconnected client until this interval expires."
@@ -1601,13 +1601,13 @@ internal const val SCHEMA_300_PART_1: String = """{
                             "minimum": 1,
 """
 
-internal const val SCHEMA_300_PART_2: String = """                            "maximum": 4294967295
+internal const val SCHEMA_300_PART_2: String = $$"""                            "maximum": 4294967295
                         },
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         }
                     ],
                     "description": "Number of bytes or a Schema Object representing the Maximum Packet Size the Client is willing to accept."
@@ -1641,19 +1641,19 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "description": "The Schema Object allows the definition of input and output data types. These types can be objects, but also primitives and arrays. This object is a superset of the JSON Schema Specification Draft 07. The empty schema (which allows any instance to validate) MAY be represented by the boolean value true and a schema which allows no instance to validate MAY be represented by the boolean value false.",
             "allOf": [
                 {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 },
                 {
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
                         "additionalProperties": {
                             "anyOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/schema"
+                                    "$ref": "#/definitions/schema"
                                 },
                                 {
                                     "type": "boolean"
@@ -1664,13 +1664,13 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                         "items": {
                             "anyOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/schema"
+                                    "$ref": "#/definitions/schema"
                                 },
                                 {
                                     "type": "array",
                                     "minItems": 1,
                                     "items": {
-                                        "${'$'}ref": "#/definitions/schema"
+                                        "$ref": "#/definitions/schema"
                                     }
                                 }
                             ],
@@ -1680,45 +1680,45 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                             "type": "array",
                             "minItems": 1,
                             "items": {
-                                "${'$'}ref": "#/definitions/schema"
+                                "$ref": "#/definitions/schema"
                             }
                         },
                         "oneOf": {
                             "type": "array",
                             "minItems": 1,
                             "items": {
-                                "${'$'}ref": "#/definitions/schema"
+                                "$ref": "#/definitions/schema"
                             }
                         },
                         "anyOf": {
                             "type": "array",
                             "minItems": 1,
                             "items": {
-                                "${'$'}ref": "#/definitions/schema"
+                                "$ref": "#/definitions/schema"
                             }
                         },
                         "not": {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         "properties": {
                             "type": "object",
                             "additionalProperties": {
-                                "${'$'}ref": "#/definitions/schema"
+                                "$ref": "#/definitions/schema"
                             },
                             "default": {}
                         },
                         "patternProperties": {
                             "type": "object",
                             "additionalProperties": {
-                                "${'$'}ref": "#/definitions/schema"
+                                "$ref": "#/definitions/schema"
                             },
                             "default": {}
                         },
                         "propertyNames": {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         "contains": {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         "discriminator": {
                             "type": "string",
@@ -1727,10 +1727,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                         "externalDocs": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/externalDocs"
+                                    "$ref": "#/definitions/externalDocs"
                                 }
                             ]
                         },
@@ -1750,7 +1750,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "type": "array",
                     "minItems": 1,
                     "items": {
-                        "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                        "$ref": "#/definitions/json-schema-draft-07-schema"
                     }
                 },
                 "nonNegativeInteger": {
@@ -1760,7 +1760,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 "nonNegativeIntegerDefault0": {
                     "allOf": [
                         {
-                            "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeInteger"
+                            "$ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeInteger"
                         },
                         {
                             "default": 0
@@ -1792,19 +1792,19 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 "boolean"
             ],
             "properties": {
-                "${'$'}id": {
+                "$id": {
                     "type": "string",
                     "format": "uri-reference"
                 },
-                "${'$'}schema": {
+                "$schema": {
                     "type": "string",
                     "format": "uri"
                 },
-                "${'$'}ref": {
+                "$ref": {
                     "type": "string",
                     "format": "uri-reference"
                 },
-                "${'$'}comment": {
+                "$comment": {
                     "type": "string"
                 },
                 "title": {
@@ -1843,72 +1843,72 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "type": "number"
                 },
                 "maxLength": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeInteger"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeInteger"
                 },
                 "minLength": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeIntegerDefault0"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeIntegerDefault0"
                 },
                 "pattern": {
                     "type": "string",
                     "format": "regex"
                 },
                 "additionalItems": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 },
                 "items": {
                     "anyOf": [
                         {
-                            "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                            "$ref": "#/definitions/json-schema-draft-07-schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/schemaArray"
+                            "$ref": "#/definitions/json-schema-draft-07-schema/definitions/schemaArray"
                         }
                     ],
                     "default": true
                 },
                 "maxItems": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeInteger"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeInteger"
                 },
                 "minItems": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeIntegerDefault0"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeIntegerDefault0"
                 },
                 "uniqueItems": {
                     "type": "boolean",
                     "default": false
                 },
                 "contains": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 },
                 "maxProperties": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeInteger"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeInteger"
                 },
                 "minProperties": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeIntegerDefault0"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/nonNegativeIntegerDefault0"
                 },
                 "required": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/stringArray"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/stringArray"
                 },
                 "additionalProperties": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 },
                 "definitions": {
                     "type": "object",
                     "additionalProperties": {
-                        "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                        "$ref": "#/definitions/json-schema-draft-07-schema"
                     },
                     "default": {}
                 },
                 "properties": {
                     "type": "object",
                     "additionalProperties": {
-                        "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                        "$ref": "#/definitions/json-schema-draft-07-schema"
                     },
                     "default": {}
                 },
                 "patternProperties": {
                     "type": "object",
                     "additionalProperties": {
-                        "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                        "$ref": "#/definitions/json-schema-draft-07-schema"
                     },
                     "propertyNames": {
                         "format": "regex"
@@ -1920,16 +1920,16 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "additionalProperties": {
                         "anyOf": [
                             {
-                                "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                                "$ref": "#/definitions/json-schema-draft-07-schema"
                             },
                             {
-                                "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/stringArray"
+                                "$ref": "#/definitions/json-schema-draft-07-schema/definitions/stringArray"
                             }
                         ]
                     }
                 },
                 "propertyNames": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 },
                 "const": true,
                 "enum": {
@@ -1941,12 +1941,12 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 "type": {
                     "anyOf": [
                         {
-                            "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/simpleTypes"
+                            "$ref": "#/definitions/json-schema-draft-07-schema/definitions/simpleTypes"
                         },
                         {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/simpleTypes"
+                                "$ref": "#/definitions/json-schema-draft-07-schema/definitions/simpleTypes"
                             },
                             "minItems": 1,
                             "uniqueItems": true
@@ -1963,25 +1963,25 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "type": "string"
                 },
                 "if": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 },
                 "then": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 },
                 "else": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 },
                 "allOf": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/schemaArray"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/schemaArray"
                 },
                 "anyOf": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/schemaArray"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/schemaArray"
                 },
                 "oneOf": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema/definitions/schemaArray"
+                    "$ref": "#/definitions/json-schema-draft-07-schema/definitions/schemaArray"
                 },
                 "not": {
-                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                    "$ref": "#/definitions/json-schema-draft-07-schema"
                 }
             },
             "default": true
@@ -1992,8 +1992,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2027,8 +2027,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2062,8 +2062,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2097,8 +2097,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "required": [
@@ -2112,7 +2112,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 "properties": {
                     "type": "array",
                     "items": {
-                        "${'$'}ref": "#/definitions/bindings-jms-0.0.1-server/definitions/property"
+                        "$ref": "#/definitions/bindings-jms-0.0.1-server/definitions/property"
                     },
                     "description": "Additional properties to set on the JMS ConnectionFactory implementation for the JMS Provider."
                 },
@@ -2172,8 +2172,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2228,8 +2228,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2264,8 +2264,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2294,8 +2294,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2324,8 +2324,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2354,10 +2354,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "additionalProperties": {
                 "oneOf": [
                     {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     },
                     {
-                        "${'$'}ref": "#/definitions/channel"
+                        "$ref": "#/definitions/channel"
                     }
                 ]
             },
@@ -2367,7 +2367,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                         "address": "user.signedup",
                         "messages": {
                             "userSignedUp": {
-                                "${'$'}ref": "#/components/messages/userSignedUp"
+                                "$ref": "#/components/messages/userSignedUp"
                             }
                         }
                     }
@@ -2379,8 +2379,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "description": "Describes a shared communication channel.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2392,10 +2392,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "description": "An optional string representation of this channel's address. The address is typically the \"topic name\", \"routing key\", \"event type\", or \"path\". When `null` or absent, it MUST be interpreted as unknown. This is useful when the address is generated dynamically at runtime or can't be known upfront. It MAY contain Channel Address Expressions."
                 },
                 "messages": {
-                    "${'$'}ref": "#/definitions/channelMessages"
+                    "$ref": "#/definitions/channelMessages"
                 },
                 "parameters": {
-                    "${'$'}ref": "#/definitions/parameters"
+                    "$ref": "#/definitions/parameters"
                 },
                 "title": {
                     "type": "string",
@@ -2413,7 +2413,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "type": "array",
                     "description": "The references of the servers on which this channel is available. If absent or empty then this channel must be available on all servers.",
                     "items": {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     },
                     "uniqueItems": true
                 },
@@ -2423,10 +2423,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/Reference"
+                                "$ref": "#/definitions/Reference"
                             },
                             {
-                                "${'$'}ref": "#/definitions/tag"
+                                "$ref": "#/definitions/tag"
                             }
                         ]
                     },
@@ -2435,20 +2435,20 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 "externalDocs": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/externalDocs"
+                            "$ref": "#/definitions/externalDocs"
                         }
                     ]
                 },
                 "bindings": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/channelBindingsObject"
+                            "$ref": "#/definitions/channelBindingsObject"
                         }
                     ]
                 }
@@ -2460,23 +2460,23 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "description": "This channel is used to exchange messages about user events.",
                     "messages": {
                         "userSignedUp": {
-                            "${'$'}ref": "#/components/messages/userSignedUp"
+                            "$ref": "#/components/messages/userSignedUp"
                         },
                         "userCompletedOrder": {
-                            "${'$'}ref": "#/components/messages/userCompletedOrder"
+                            "$ref": "#/components/messages/userCompletedOrder"
                         }
                     },
                     "parameters": {
                         "userId": {
-                            "${'$'}ref": "#/components/parameters/userId"
+                            "$ref": "#/components/parameters/userId"
                         }
                     },
                     "servers": [
                         {
-                            "${'$'}ref": "#/servers/rabbitmqInProd"
+                            "$ref": "#/servers/rabbitmqInProd"
                         },
                         {
-                            "${'$'}ref": "#/servers/rabbitmqInStaging"
+                            "$ref": "#/servers/rabbitmqInStaging"
                         }
                     ],
                     "bindings": {
@@ -2505,10 +2505,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "additionalProperties": {
                 "oneOf": [
                     {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     },
                     {
-                        "${'$'}ref": "#/definitions/messageObject"
+                        "$ref": "#/definitions/messageObject"
                     }
                 ]
             },
@@ -2519,8 +2519,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "description": "Describes a message received on a given channel and operation.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -2529,18 +2529,18 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "description": "The content type to use when encoding/decoding a message's payload. The value MUST be a specific media type (e.g. application/json). When omitted, the value MUST be the one specified on the defaultContentType field."
                 },
                 "headers": {
-                    "${'$'}ref": "#/definitions/anySchema"
+                    "$ref": "#/definitions/anySchema"
                 },
                 "payload": {
-                    "${'$'}ref": "#/definitions/anySchema"
+                    "$ref": "#/definitions/anySchema"
                 },
                 "correlationId": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/correlationId"
+                            "$ref": "#/definitions/correlationId"
                         }
                     ]
                 },
@@ -2549,10 +2549,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/Reference"
+                                "$ref": "#/definitions/Reference"
                             },
                             {
-                                "${'$'}ref": "#/definitions/tag"
+                                "$ref": "#/definitions/tag"
                             }
                         ]
                     },
@@ -2577,10 +2577,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 "externalDocs": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/externalDocs"
+                            "$ref": "#/definitions/externalDocs"
                         }
                     ]
                 },
@@ -2592,16 +2592,16 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "type": "array",
                     "description": "List of examples.",
                     "items": {
-                        "${'$'}ref": "#/definitions/messageExampleObject"
+                        "$ref": "#/definitions/messageExampleObject"
                     }
                 },
                 "bindings": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/messageBindingsObject"
+                            "$ref": "#/definitions/messageBindingsObject"
                         }
                     ]
                 },
@@ -2611,10 +2611,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/Reference"
+                                "$ref": "#/definitions/Reference"
                             },
                             {
-                                "${'$'}ref": "#/definitions/messageTrait"
+                                "$ref": "#/definitions/messageTrait"
                             },
                             {
                                 "type": "array",
@@ -2622,10 +2622,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                                     {
                                         "oneOf": [
                                             {
-                                                "${'$'}ref": "#/definitions/Reference"
+                                                "$ref": "#/definitions/Reference"
                                             },
                                             {
-                                                "${'$'}ref": "#/definitions/messageTrait"
+                                                "$ref": "#/definitions/messageTrait"
                                             }
                                         ]
                                     },
@@ -2675,20 +2675,20 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                         "type": "object",
                         "properties": {
                             "user": {
-                                "${'$'}ref": "#/components/schemas/userCreate"
+                                "$ref": "#/components/schemas/userCreate"
                             },
                             "signup": {
-                                "${'$'}ref": "#/components/schemas/signup"
+                                "$ref": "#/components/schemas/signup"
                             }
                         }
                     },
                     "correlationId": {
                         "description": "Default Correlation ID",
-                        "location": "${'$'}message.header#/correlationId"
+                        "location": "$message.header#/correlationId"
                     },
                     "traits": [
                         {
-                            "${'$'}ref": "#/components/messageTraits/commonHeaders"
+                            "$ref": "#/components/messageTraits/commonHeaders"
                         }
                     ],
                     "examples": [
@@ -2719,10 +2719,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 ]
             },
             "then": {
-                "${'$'}ref": "#/definitions/multiFormatSchema"
+                "$ref": "#/definitions/multiFormatSchema"
             },
             "else": {
-                "${'$'}ref": "#/definitions/schema"
+                "$ref": "#/definitions/schema"
             },
             "description": "An object representing either a schema or a multiFormatSchema based on the existence of the 'schema' property. If the property 'schema' is present, use the multi-format schema. Use the default AsyncAPI Schema otherwise."
         },
@@ -2730,8 +2730,8 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
             "description": "The Multi Format Schema Object represents a schema definition. It differs from the Schema Object in that it supports multiple schema formats or languages (e.g., JSON Schema, Avro, etc.).",
             "type": "object",
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "if": {
@@ -2740,7 +2740,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 }
             },
             "then": {
-                "${'$'}ref": "#/definitions/schema"
+                "$ref": "#/definitions/schema"
             },
             "else": {
                 "properties": {
@@ -2788,7 +2788,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                         "then": {
                             "properties": {
                                 "schema": {
-                                    "${'$'}ref": "#/definitions/schema"
+                                    "$ref": "#/definitions/schema"
                                 }
                             }
                         }
@@ -2833,7 +2833,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                         "then": {
                             "properties": {
                                 "schema": {
-                                    "${'$'}ref": "#/definitions/schema"
+                                    "$ref": "#/definitions/schema"
                                 }
                             }
                         }
@@ -2855,7 +2855,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                         "then": {
                             "properties": {
                                 "schema": {
-                                    "${'$'}ref": "#/definitions/json-schema-draft-07-schema"
+                                    "$ref": "#/definitions/json-schema-draft-07-schema"
                                 }
                             }
                         }
@@ -2880,10 +2880,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                                 "schema": {
                                     "oneOf": [
                                         {
-                                            "${'$'}ref": "#/definitions/Reference"
+                                            "$ref": "#/definitions/Reference"
                                         },
                                         {
-                                            "${'$'}ref": "#/definitions/openapiSchema_3_0"
+                                            "$ref": "#/definitions/openapiSchema_3_0"
                                         }
                                     ]
                                 }
@@ -2910,10 +2910,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                                 "schema": {
                                     "oneOf": [
                                         {
-                                            "${'$'}ref": "#/definitions/Reference"
+                                            "$ref": "#/definitions/Reference"
                                         },
                                         {
-                                            "${'$'}ref": "#/definitions/avroSchema_v1"
+                                            "$ref": "#/definitions/avroSchema_v1"
                                         }
                                     ]
                                 }
@@ -2965,10 +2965,10 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                 "Reference": {
                     "type": "object",
                     "required": [
-                        "${'$'}ref"
+                        "$ref"
                     ],
                     "patternProperties": {
-                        "^\\${'$'}ref${'$'}": {
+                        "^\\$ref$": {
                             "type": "string",
                             "format": "uri-reference"
                         }
@@ -2990,7 +2990,7 @@ internal const val SCHEMA_300_PART_2: String = """                            "m
                         "attribute": {
 """
 
-internal const val SCHEMA_300_PART_3: String = """                            "type": "boolean",
+internal const val SCHEMA_300_PART_3: String = $$"""                            "type": "boolean",
                             "default": false
                         },
                         "wrapped": {
@@ -3089,10 +3089,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 "not": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/openapiSchema_3_0"
+                            "$ref": "#/definitions/openapiSchema_3_0"
                         },
                         {
-                            "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
+                            "$ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
                         }
                     ]
                 },
@@ -3101,10 +3101,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/openapiSchema_3_0"
+                                "$ref": "#/definitions/openapiSchema_3_0"
                             },
                             {
-                                "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
+                                "$ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
                             }
                         ]
                     }
@@ -3114,10 +3114,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/openapiSchema_3_0"
+                                "$ref": "#/definitions/openapiSchema_3_0"
                             },
                             {
-                                "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
+                                "$ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
                             }
                         ]
                     }
@@ -3127,10 +3127,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/openapiSchema_3_0"
+                                "$ref": "#/definitions/openapiSchema_3_0"
                             },
                             {
-                                "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
+                                "$ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
                             }
                         ]
                     }
@@ -3138,10 +3138,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 "items": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/openapiSchema_3_0"
+                            "$ref": "#/definitions/openapiSchema_3_0"
                         },
                         {
-                            "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
+                            "$ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
                         }
                     ]
                 },
@@ -3150,10 +3150,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "additionalProperties": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/openapiSchema_3_0"
+                                "$ref": "#/definitions/openapiSchema_3_0"
                             },
                             {
-                                "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
+                                "$ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
                             }
                         ]
                     }
@@ -3161,10 +3161,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 "additionalProperties": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/openapiSchema_3_0"
+                            "$ref": "#/definitions/openapiSchema_3_0"
                         },
                         {
-                            "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
+                            "$ref": "#/definitions/openapiSchema_3_0/definitions/Reference"
                         },
                         {
                             "type": "boolean"
@@ -3184,7 +3184,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "default": false
                 },
                 "discriminator": {
-                    "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/Discriminator"
+                    "$ref": "#/definitions/openapiSchema_3_0/definitions/Discriminator"
                 },
                 "readOnly": {
                     "type": "boolean",
@@ -3196,14 +3196,14 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 },
                 "example": true,
                 "externalDocs": {
-                    "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/ExternalDocumentation"
+                    "$ref": "#/definitions/openapiSchema_3_0/definitions/ExternalDocumentation"
                 },
                 "deprecated": {
                     "type": "boolean",
                     "default": false
                 },
                 "xml": {
-                    "${'$'}ref": "#/definitions/openapiSchema_3_0/definitions/XML"
+                    "$ref": "#/definitions/openapiSchema_3_0/definitions/XML"
                 }
             },
             "patternProperties": {
@@ -3218,7 +3218,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "description": "Root Schema",
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/types"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/types"
                         }
                     ]
                 },
@@ -3227,31 +3227,31 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "description": "Allowed Avro types",
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/primitiveType"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/primitiveType"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/primitiveTypeWithMetadata"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/primitiveTypeWithMetadata"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/customTypeReference"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/customTypeReference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroRecord"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/avroRecord"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroEnum"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/avroEnum"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroArray"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/avroArray"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroMap"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/avroMap"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroFixed"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/avroFixed"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroUnion"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/avroUnion"
                         }
                     ]
                 },
@@ -3276,7 +3276,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "type": "object",
                     "properties": {
                         "type": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/primitiveType"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/primitiveType"
                         }
                     },
                     "required": [
@@ -3287,17 +3287,17 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "title": "Custom Type",
                     "description": "Reference to a ComplexType",
                     "not": {
-                        "${'$'}ref": "#/definitions/avroSchema_v1/definitions/primitiveType"
+                        "$ref": "#/definitions/avroSchema_v1/definitions/primitiveType"
                     },
                     "type": "string",
-                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*${'$'}"
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
                 },
                 "avroUnion": {
                     "title": "Union",
                     "description": "A Union of types",
                     "type": "array",
                     "items": {
-                        "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroSchema"
+                        "$ref": "#/definitions/avroSchema_v1/definitions/avroSchema"
                     },
                     "minItems": 1
                 },
@@ -3307,10 +3307,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                     "type": "object",
                     "properties": {
                         "name": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/name"
                         },
                         "type": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/types"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/types"
                         },
                         "doc": {
                             "type": "string"
@@ -3326,7 +3326,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                         "aliases": {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                                "$ref": "#/definitions/avroSchema_v1/definitions/name"
                             }
                         }
                     },
@@ -3345,10 +3345,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                             "const": "record"
                         },
                         "name": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/name"
                         },
                         "namespace": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/namespace"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/namespace"
                         },
                         "doc": {
                             "type": "string"
@@ -3356,13 +3356,13 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                         "aliases": {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                                "$ref": "#/definitions/avroSchema_v1/definitions/name"
                             }
                         },
                         "fields": {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroField"
+                                "$ref": "#/definitions/avroSchema_v1/definitions/avroField"
                             }
                         }
                     },
@@ -3382,10 +3382,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                             "const": "enum"
                         },
                         "name": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/name"
                         },
                         "namespace": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/namespace"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/namespace"
                         },
                         "doc": {
                             "type": "string"
@@ -3393,13 +3393,13 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                         "aliases": {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                                "$ref": "#/definitions/avroSchema_v1/definitions/name"
                             }
                         },
                         "symbols": {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                                "$ref": "#/definitions/avroSchema_v1/definitions/name"
                             }
                         }
                     },
@@ -3419,10 +3419,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                             "const": "array"
                         },
                         "name": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/name"
                         },
                         "namespace": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/namespace"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/namespace"
                         },
                         "doc": {
                             "type": "string"
@@ -3430,11 +3430,11 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                         "aliases": {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                                "$ref": "#/definitions/avroSchema_v1/definitions/name"
                             }
                         },
                         "items": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/types"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/types"
                         }
                     },
                     "required": [
@@ -3452,10 +3452,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                             "const": "map"
                         },
                         "name": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/name"
                         },
                         "namespace": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/namespace"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/namespace"
                         },
                         "doc": {
                             "type": "string"
@@ -3463,11 +3463,11 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                         "aliases": {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                                "$ref": "#/definitions/avroSchema_v1/definitions/name"
                             }
                         },
                         "values": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/types"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/types"
                         }
                     },
                     "required": [
@@ -3485,10 +3485,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                             "const": "fixed"
                         },
                         "name": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/name"
                         },
                         "namespace": {
-                            "${'$'}ref": "#/definitions/avroSchema_v1/definitions/namespace"
+                            "$ref": "#/definitions/avroSchema_v1/definitions/namespace"
                         },
                         "doc": {
                             "type": "string"
@@ -3496,7 +3496,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                         "aliases": {
                             "type": "array",
                             "items": {
-                                "${'$'}ref": "#/definitions/avroSchema_v1/definitions/name"
+                                "$ref": "#/definitions/avroSchema_v1/definitions/name"
                             }
                         },
                         "size": {
@@ -3511,17 +3511,17 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 },
                 "name": {
                     "type": "string",
-                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*${'$'}"
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
                 },
                 "namespace": {
                     "type": "string",
-                    "pattern": "^([A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*)*${'$'}"
+                    "pattern": "^([A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*)*$"
                 }
             },
             "description": "Json-Schema definition for Avro AVSC files.",
             "oneOf": [
                 {
-                    "${'$'}ref": "#/definitions/avroSchema_v1/definitions/avroSchema"
+                    "$ref": "#/definitions/avroSchema_v1/definitions/avroSchema"
                 }
             ],
             "title": "Avro Schema Definition"
@@ -3534,8 +3534,8 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             ],
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -3546,13 +3546,13 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 "location": {
                     "type": "string",
                     "description": "A runtime expression that specifies the location of the correlation ID",
-                    "pattern": "^\\${'$'}message\\.(header|payload)#(\\/(([^\\/~])|(~[01]))*)*"
+                    "pattern": "^\\$message\\.(header|payload)#(\\/(([^\\/~])|(~[01]))*)*"
                 }
             },
             "examples": [
                 {
                     "description": "Default Correlation ID",
-                    "location": "${'$'}message.header#/correlationId"
+                    "location": "$message.header#/correlationId"
                 }
             ]
         },
@@ -3602,8 +3602,8 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "description": "Map describing protocol-specific definitions for a message.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -3627,7 +3627,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-http-0.3.0-message"
+                                "$ref": "#/definitions/bindings-http-0.3.0-message"
                             }
                         },
                         {
@@ -3642,7 +3642,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-http-0.2.0-message"
+                                "$ref": "#/definitions/bindings-http-0.2.0-message"
                             }
                         },
                         {
@@ -3657,7 +3657,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-http-0.3.0-message"
+                                "$ref": "#/definitions/bindings-http-0.3.0-message"
                             }
                         }
                     ]
@@ -3682,7 +3682,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-amqp-0.3.0-message"
+                                "$ref": "#/definitions/bindings-amqp-0.3.0-message"
                             }
                         },
                         {
@@ -3697,7 +3697,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-amqp-0.3.0-message"
+                                "$ref": "#/definitions/bindings-amqp-0.3.0-message"
                             }
                         }
                     ]
@@ -3722,7 +3722,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-mqtt-0.2.0-message"
+                                "$ref": "#/definitions/bindings-mqtt-0.2.0-message"
                             }
                         },
                         {
@@ -3737,7 +3737,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-mqtt-0.2.0-message"
+                                "$ref": "#/definitions/bindings-mqtt-0.2.0-message"
                             }
                         }
                     ]
@@ -3763,7 +3763,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.5.0-message"
+                                "$ref": "#/definitions/bindings-kafka-0.5.0-message"
                             }
                         },
                         {
@@ -3778,7 +3778,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.5.0-message"
+                                "$ref": "#/definitions/bindings-kafka-0.5.0-message"
                             }
                         },
                         {
@@ -3793,7 +3793,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.4.0-message"
+                                "$ref": "#/definitions/bindings-kafka-0.4.0-message"
                             }
                         },
                         {
@@ -3808,7 +3808,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.3.0-message"
+                                "$ref": "#/definitions/bindings-kafka-0.3.0-message"
                             }
                         }
                     ]
@@ -3832,7 +3832,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-anypointmq-0.0.1-message"
+                                "$ref": "#/definitions/bindings-anypointmq-0.0.1-message"
                             }
                         },
                         {
@@ -3847,7 +3847,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-anypointmq-0.0.1-message"
+                                "$ref": "#/definitions/bindings-anypointmq-0.0.1-message"
                             }
                         }
                     ]
@@ -3872,7 +3872,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-jms-0.0.1-message"
+                                "$ref": "#/definitions/bindings-jms-0.0.1-message"
                             }
                         },
                         {
@@ -3887,7 +3887,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-jms-0.0.1-message"
+                                "$ref": "#/definitions/bindings-jms-0.0.1-message"
                             }
                         }
                     ]
@@ -3915,7 +3915,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-ibmmq-0.1.0-message"
+                                "$ref": "#/definitions/bindings-ibmmq-0.1.0-message"
                             }
                         },
                         {
@@ -3930,7 +3930,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-ibmmq-0.1.0-message"
+                                "$ref": "#/definitions/bindings-ibmmq-0.1.0-message"
                             }
                         }
                     ]
@@ -3955,7 +3955,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-googlepubsub-0.2.0-message"
+                                "$ref": "#/definitions/bindings-googlepubsub-0.2.0-message"
                             }
                         },
                         {
@@ -3970,7 +3970,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-googlepubsub-0.2.0-message"
+                                "$ref": "#/definitions/bindings-googlepubsub-0.2.0-message"
                             }
                         }
                     ]
@@ -3983,13 +3983,13 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "headers": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "\tA Schema object containing the definitions for HTTP-specific headers. This schema MUST be of type 'object' and have a 'properties' key."
                 },
                 "statusCode": {
@@ -4027,13 +4027,13 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "headers": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "\tA Schema object containing the definitions for HTTP-specific headers. This schema MUST be of type 'object' and have a 'properties' key."
                 },
                 "bindingVersion": {
@@ -4067,8 +4067,8 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -4102,8 +4102,8 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -4119,10 +4119,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 "correlationData": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         }
                     ],
                     "description": "Correlation Data is used by the sender of the request message to identify which request the response message is for when it is received."
@@ -4139,10 +4139,10 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                             "minLength": 1
                         },
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         }
                     ],
                     "description": "The topic (channel URI) to be used for a response message."
@@ -4175,18 +4175,18 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "key": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         }
                     ],
                     "description": "The message key."
@@ -4230,7 +4230,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 },
                 {
                     "key": {
-                        "${'$'}ref": "path/to/user-create.avsc#/UserCreate"
+                        "$ref": "path/to/user-create.avsc#/UserCreate"
                     },
                     "schemaIdLocation": "payload",
                     "schemaIdPayloadEncoding": "4",
@@ -4243,21 +4243,21 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "key": {
                     "anyOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/avroSchema_v1"
+                            "$ref": "#/definitions/avroSchema_v1"
                         }
                     ],
                     "description": "The message key."
@@ -4301,7 +4301,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 },
                 {
                     "key": {
-                        "${'$'}ref": "path/to/user-create.avsc#/UserCreate"
+                        "$ref": "path/to/user-create.avsc#/UserCreate"
                     },
                     "schemaIdLocation": "payload",
                     "schemaIdPayloadEncoding": "4",
@@ -4314,13 +4314,13 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "key": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "The message key."
                 },
                 "schemaIdLocation": {
@@ -4362,7 +4362,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                 },
                 {
                     "key": {
-                        "${'$'}ref": "path/to/user-create.avsc#/UserCreate"
+                        "$ref": "path/to/user-create.avsc#/UserCreate"
                     },
                     "schemaIdLocation": "payload",
                     "schemaIdPayloadEncoding": "4",
@@ -4376,18 +4376,18 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "headers": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         }
                     ],
                     "description": "A Schema object containing the definitions for Anypoint MQ-specific headers (protocol headers). This schema MUST be of type 'object' and have a 'properties' key. Examples of Anypoint MQ protocol headers are 'messageId' and 'messageGroupId'."
@@ -4420,13 +4420,13 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "headers": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "A Schema object containing the definitions for JMS headers (protocol headers). This schema MUST be of type 'object' and have a 'properties' key. Examples of JMS protocol headers are 'JMSMessageID', 'JMSTimestamp', and 'JMSCorrelationID'."
                 },
                 "bindingVersion": {
@@ -4481,7 +4481,7 @@ internal const val SCHEMA_300_PART_3: String = """                            "t
                                 ],
 """
 
-internal const val SCHEMA_300_PART_4: String = """                                "description": "The type of message. Some JMS providers use a message repository that contains the definitions of messages sent by applications. The 'JMSType' header field may reference a message's definition in the provider's repository. The JMS API does not define a standard message definition repository, nor does it define a naming policy for the definitions it contains. Some messaging systems require that a message type definition for each application message be created and that each message specify its type. In order to work with such JMS providers, JMS clients should assign a value to 'JMSType', whether the application makes use of it or not. This ensures that the field is properly set for those providers that require it."
+internal const val SCHEMA_300_PART_4: String = $$"""                                "description": "The type of message. Some JMS providers use a message repository that contains the definitions of messages sent by applications. The 'JMSType' header field may reference a message's definition in the provider's repository. The JMS API does not define a standard message definition repository, nor does it define a naming policy for the definitions it contains. Some messaging systems require that a message type definition for each application message be created and that each message specify its type. In order to work with such JMS providers, JMS clients should assign a value to 'JMSType', whether the application makes use of it or not. This ensures that the field is properly set for those providers that require it."
                             },
                             "JMSCorrelationID": {
                                 "type": [
@@ -4506,8 +4506,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -4594,8 +4594,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -4643,8 +4643,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "description": "Describes a trait that MAY be applied to a Message Object. This object MAY contain any property from the Message Object, except payload and traits.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -4653,15 +4653,15 @@ internal const val SCHEMA_300_PART_4: String = """                              
                     "description": "The content type to use when encoding/decoding a message's payload. The value MUST be a specific media type (e.g. application/json). When omitted, the value MUST be the one specified on the defaultContentType field."
                 },
                 "headers": {
-                    "${'$'}ref": "#/definitions/anySchema"
+                    "$ref": "#/definitions/anySchema"
                 },
                 "correlationId": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/correlationId"
+                            "$ref": "#/definitions/correlationId"
                         }
                     ]
                 },
@@ -4670,10 +4670,10 @@ internal const val SCHEMA_300_PART_4: String = """                              
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/Reference"
+                                "$ref": "#/definitions/Reference"
                             },
                             {
-                                "${'$'}ref": "#/definitions/tag"
+                                "$ref": "#/definitions/tag"
                             }
                         ]
                     },
@@ -4698,10 +4698,10 @@ internal const val SCHEMA_300_PART_4: String = """                              
                 "externalDocs": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/externalDocs"
+                            "$ref": "#/definitions/externalDocs"
                         }
                     ]
                 },
@@ -4713,16 +4713,16 @@ internal const val SCHEMA_300_PART_4: String = """                              
                     "type": "array",
                     "description": "List of examples.",
                     "items": {
-                        "${'$'}ref": "#/definitions/messageExampleObject"
+                        "$ref": "#/definitions/messageExampleObject"
                     }
                 },
                 "bindings": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/messageBindingsObject"
+                            "$ref": "#/definitions/messageBindingsObject"
                         }
                     ]
                 }
@@ -4738,10 +4738,10 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "additionalProperties": {
                 "oneOf": [
                     {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     },
                     {
-                        "${'$'}ref": "#/definitions/parameter"
+                        "$ref": "#/definitions/parameter"
                     }
                 ]
             },
@@ -4761,8 +4761,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "description": "Describes a parameter included in a channel address.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -4791,7 +4791,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                 "location": {
                     "type": "string",
                     "description": "A runtime expression that specifies the location of the parameter value",
-                    "pattern": "^\\${'$'}message\\.(header|payload)#(\\/(([^\\/~])|(~[01]))*)*"
+                    "pattern": "^\\$message\\.(header|payload)#(\\/(([^\\/~])|(~[01]))*)*"
                 }
             },
             "examples": [
@@ -4800,7 +4800,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                     "parameters": {
                         "userId": {
                             "description": "Id of the user.",
-                            "location": "${'$'}message.payload#/user/id"
+                            "location": "$message.payload#/user/id"
                         }
                     }
                 }
@@ -4811,8 +4811,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "description": "Map describing protocol-specific definitions for a channel.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -4836,7 +4836,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-websockets-0.1.0-channel"
+                                "$ref": "#/definitions/bindings-websockets-0.1.0-channel"
                             }
                         },
                         {
@@ -4851,7 +4851,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-websockets-0.1.0-channel"
+                                "$ref": "#/definitions/bindings-websockets-0.1.0-channel"
                             }
                         }
                     ]
@@ -4875,7 +4875,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-amqp-0.3.0-channel"
+                                "$ref": "#/definitions/bindings-amqp-0.3.0-channel"
                             }
                         },
                         {
@@ -4890,7 +4890,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-amqp-0.3.0-channel"
+                                "$ref": "#/definitions/bindings-amqp-0.3.0-channel"
                             }
                         }
                     ]
@@ -4918,7 +4918,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.5.0-channel"
+                                "$ref": "#/definitions/bindings-kafka-0.5.0-channel"
                             }
                         },
                         {
@@ -4933,7 +4933,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.5.0-channel"
+                                "$ref": "#/definitions/bindings-kafka-0.5.0-channel"
                             }
                         },
                         {
@@ -4948,7 +4948,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.4.0-channel"
+                                "$ref": "#/definitions/bindings-kafka-0.4.0-channel"
                             }
                         },
                         {
@@ -4963,7 +4963,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.3.0-channel"
+                                "$ref": "#/definitions/bindings-kafka-0.3.0-channel"
                             }
                         }
                     ]
@@ -4987,7 +4987,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-anypointmq-0.0.1-channel"
+                                "$ref": "#/definitions/bindings-anypointmq-0.0.1-channel"
                             }
                         },
                         {
@@ -5002,7 +5002,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-anypointmq-0.0.1-channel"
+                                "$ref": "#/definitions/bindings-anypointmq-0.0.1-channel"
                             }
                         }
                     ]
@@ -5027,7 +5027,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-jms-0.0.1-channel"
+                                "$ref": "#/definitions/bindings-jms-0.0.1-channel"
                             }
                         },
                         {
@@ -5042,7 +5042,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-jms-0.0.1-channel"
+                                "$ref": "#/definitions/bindings-jms-0.0.1-channel"
                             }
                         }
                     ]
@@ -5066,7 +5066,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-sns-0.1.0-channel"
+                                "$ref": "#/definitions/bindings-sns-0.1.0-channel"
                             }
                         },
                         {
@@ -5081,7 +5081,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-sns-0.1.0-channel"
+                                "$ref": "#/definitions/bindings-sns-0.1.0-channel"
                             }
                         }
                     ]
@@ -5105,7 +5105,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-channel"
+                                "$ref": "#/definitions/bindings-sqs-0.2.0-channel"
                             }
                         },
                         {
@@ -5120,7 +5120,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-channel"
+                                "$ref": "#/definitions/bindings-sqs-0.2.0-channel"
                             }
                         }
                     ]
@@ -5146,7 +5146,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-ibmmq-0.1.0-channel"
+                                "$ref": "#/definitions/bindings-ibmmq-0.1.0-channel"
                             }
                         },
                         {
@@ -5161,7 +5161,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-ibmmq-0.1.0-channel"
+                                "$ref": "#/definitions/bindings-ibmmq-0.1.0-channel"
                             }
                         }
                     ]
@@ -5186,7 +5186,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-googlepubsub-0.2.0-channel"
+                                "$ref": "#/definitions/bindings-googlepubsub-0.2.0-channel"
                             }
                         },
                         {
@@ -5201,7 +5201,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-googlepubsub-0.2.0-channel"
+                                "$ref": "#/definitions/bindings-googlepubsub-0.2.0-channel"
                             }
                         }
                     ]
@@ -5225,7 +5225,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-pulsar-0.1.0-channel"
+                                "$ref": "#/definitions/bindings-pulsar-0.1.0-channel"
                             }
                         },
                         {
@@ -5240,7 +5240,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-pulsar-0.1.0-channel"
+                                "$ref": "#/definitions/bindings-pulsar-0.1.0-channel"
                             }
                         }
                     ]
@@ -5253,8 +5253,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -5269,10 +5269,10 @@ internal const val SCHEMA_300_PART_4: String = """                              
                 "query": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         }
                     ],
                     "description": "A Schema object containing the definitions for each query parameter. This schema MUST be of type 'object' and have a 'properties' key."
@@ -5280,10 +5280,10 @@ internal const val SCHEMA_300_PART_4: String = """                              
                 "headers": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         }
                     ],
                     "description": "A Schema object containing the definitions of the HTTP headers to use when establishing the connection. This schema MUST be of type 'object' and have a 'properties' key."
@@ -5309,8 +5309,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -5456,8 +5456,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -5552,8 +5552,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -5632,8 +5632,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -5674,8 +5674,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -5715,8 +5715,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -5755,8 +5755,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -5765,10 +5765,10 @@ internal const val SCHEMA_300_PART_4: String = """                              
                     "description": "The name of the topic. Can be different from the channel name to allow flexibility around AWS resource naming limitations."
                 },
                 "ordering": {
-                    "${'$'}ref": "#/definitions/bindings-sns-0.1.0-channel/definitions/ordering"
+                    "$ref": "#/definitions/bindings-sns-0.1.0-channel/definitions/ordering"
                 },
                 "policy": {
-                    "${'$'}ref": "#/definitions/bindings-sns-0.1.0-channel/definitions/policy"
+                    "$ref": "#/definitions/bindings-sns-0.1.0-channel/definitions/policy"
                 },
                 "tags": {
                     "type": "object",
@@ -5788,8 +5788,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
                     "type": "object",
                     "description": "By default, we assume an unordered SNS topic. This field allows configuration of a FIFO SNS Topic.",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -5814,8 +5814,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
                     "type": "object",
                     "description": "The security policy for the SNS Topic.",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -5823,7 +5823,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                             "type": "array",
                             "description": "An array of statement objects, each of which controls a permission for this topic",
                             "items": {
-                                "${'$'}ref": "#/definitions/bindings-sns-0.1.0-channel/definitions/statement"
+                                "$ref": "#/definitions/bindings-sns-0.1.0-channel/definitions/statement"
                             }
                         }
                     },
@@ -5834,8 +5834,8 @@ internal const val SCHEMA_300_PART_4: String = """                              
                 "statement": {
                     "type": "object",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -5865,7 +5865,7 @@ internal const val SCHEMA_300_PART_4: String = """                              
                             "oneOf": [
 """
 
-internal const val SCHEMA_300_PART_5: String = """                                {
+internal const val SCHEMA_300_PART_5: String = $$"""                                {
                                     "type": "string"
                                 },
                                 {
@@ -5905,18 +5905,18 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "queue": {
                     "description": "A definition of the queue that will be used as the channel.",
-                    "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/queue"
+                    "$ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/queue"
                 },
                 "deadLetterQueue": {
                     "description": "A definition of the queue that will be used for un-processable messages.",
-                    "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/queue"
+                    "$ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/queue"
                 },
                 "bindingVersion": {
                     "type": "string",
@@ -5936,8 +5936,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "type": "object",
                     "description": "A definition of a queue.",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -5995,10 +5995,10 @@ internal const val SCHEMA_300_PART_5: String = """                              
                             "default": 345600
                         },
                         "redrivePolicy": {
-                            "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/redrivePolicy"
+                            "$ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/redrivePolicy"
                         },
                         "policy": {
-                            "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/policy"
+                            "$ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/policy"
                         },
                         "tags": {
                             "type": "object",
@@ -6014,13 +6014,13 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "type": "object",
                     "description": "Prevent poison pill messages by moving un-processable messages to an SQS dead letter queue.",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
                         "deadLetterQueue": {
-                            "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/identifier"
+                            "$ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/identifier"
                         },
                         "maxReceiveCount": {
                             "type": "integer",
@@ -6036,8 +6036,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "type": "object",
                     "description": "The SQS queue to use as a dead letter queue (DLQ).",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -6055,8 +6055,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "type": "object",
                     "description": "The security policy for the SQS Queue",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -6064,7 +6064,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                             "type": "array",
                             "description": "An array of statement objects, each of which controls a permission for this queue.",
                             "items": {
-                                "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/statement"
+                                "$ref": "#/definitions/bindings-sqs-0.2.0-channel/definitions/statement"
                             }
                         }
                     },
@@ -6075,8 +6075,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
                 "statement": {
                     "type": "object",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -6173,8 +6173,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -6304,8 +6304,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -6386,8 +6386,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "required": [
@@ -6476,10 +6476,10 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "additionalProperties": {
                 "oneOf": [
                     {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     },
                     {
-                        "${'$'}ref": "#/definitions/operation"
+                        "$ref": "#/definitions/operation"
                     }
                 ]
             },
@@ -6490,7 +6490,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                         "summary": "Action to sign a user up.",
                         "description": "A longer description",
                         "channel": {
-                            "${'$'}ref": "#/channels/userSignup"
+                            "$ref": "#/channels/userSignup"
                         },
                         "action": "send",
                         "tags": [
@@ -6511,7 +6511,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                         },
                         "traits": [
                             {
-                                "${'$'}ref": "#/components/operationTraits/kafka"
+                                "$ref": "#/components/operationTraits/kafka"
                             }
                         ]
                     }
@@ -6523,8 +6523,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "description": "Describes a specific operation.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "required": [
@@ -6541,22 +6541,22 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     ]
                 },
                 "channel": {
-                    "${'$'}ref": "#/definitions/Reference"
+                    "$ref": "#/definitions/Reference"
                 },
                 "messages": {
                     "type": "array",
-                    "description": "A list of ${'$'}ref pointers pointing to the supported Message Objects that can be processed by this operation. It MUST contain a subset of the messages defined in the channel referenced in this operation. Every message processed by this operation MUST be valid against one, and only one, of the message objects referenced in this list. Please note the messages property value MUST be a list of Reference Objects and, therefore, MUST NOT contain Message Objects. However, it is RECOMMENDED that parsers (or other software) dereference this property for a better development experience.",
+                    "description": "A list of $ref pointers pointing to the supported Message Objects that can be processed by this operation. It MUST contain a subset of the messages defined in the channel referenced in this operation. Every message processed by this operation MUST be valid against one, and only one, of the message objects referenced in this list. Please note the messages property value MUST be a list of Reference Objects and, therefore, MUST NOT contain Message Objects. However, it is RECOMMENDED that parsers (or other software) dereference this property for a better development experience.",
                     "items": {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     }
                 },
                 "reply": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/operationReply"
+                            "$ref": "#/definitions/operationReply"
                         }
                     ]
                 },
@@ -6566,10 +6566,10 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/Reference"
+                                "$ref": "#/definitions/Reference"
                             },
                             {
-                                "${'$'}ref": "#/definitions/operationTrait"
+                                "$ref": "#/definitions/operationTrait"
                             }
                         ]
                     }
@@ -6587,7 +6587,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "description": "A longer description of the operation. CommonMark is allowed."
                 },
                 "security": {
-                    "${'$'}ref": "#/definitions/securityRequirements"
+                    "$ref": "#/definitions/securityRequirements"
                 },
                 "tags": {
                     "type": "array",
@@ -6595,10 +6595,10 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "items": {
                         "oneOf": [
                             {
-                                "${'$'}ref": "#/definitions/Reference"
+                                "$ref": "#/definitions/Reference"
                             },
                             {
-                                "${'$'}ref": "#/definitions/tag"
+                                "$ref": "#/definitions/tag"
                             }
                         ]
                     },
@@ -6607,20 +6607,20 @@ internal const val SCHEMA_300_PART_5: String = """                              
                 "externalDocs": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/externalDocs"
+                            "$ref": "#/definitions/externalDocs"
                         }
                     ]
                 },
                 "bindings": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/operationBindingsObject"
+                            "$ref": "#/definitions/operationBindingsObject"
                         }
                     ]
                 }
@@ -6631,7 +6631,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "summary": "Action to sign a user up.",
                     "description": "A longer description",
                     "channel": {
-                        "${'$'}ref": "#/channels/userSignup"
+                        "$ref": "#/channels/userSignup"
                     },
                     "action": "send",
                     "security": [
@@ -6660,24 +6660,24 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     },
                     "traits": [
                         {
-                            "${'$'}ref": "#/components/operationTraits/kafka"
+                            "$ref": "#/components/operationTraits/kafka"
                         }
                     ],
                     "messages": [
                         {
-                            "${'$'}ref": "/components/messages/userSignedUp"
+                            "$ref": "/components/messages/userSignedUp"
                         }
                     ],
                     "reply": {
                         "address": {
-                            "location": "${'$'}message.header#/replyTo"
+                            "location": "$message.header#/replyTo"
                         },
                         "channel": {
-                            "${'$'}ref": "#/channels/userSignupReply"
+                            "$ref": "#/channels/userSignupReply"
                         },
                         "messages": [
                             {
-                                "${'$'}ref": "/components/messages/userSignedUpReply"
+                                "$ref": "/components/messages/userSignedUpReply"
                             }
                         ]
                     }
@@ -6689,29 +6689,29 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "description": "Describes the reply part that MAY be applied to an Operation Object. If an operation implements the request/reply pattern, the reply object represents the response message.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "address": {
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/operationReplyAddress"
+                            "$ref": "#/definitions/operationReplyAddress"
                         }
                     ]
                 },
                 "channel": {
-                    "${'$'}ref": "#/definitions/Reference"
+                    "$ref": "#/definitions/Reference"
                 },
                 "messages": {
                     "type": "array",
-                    "description": "A list of ${'$'}ref pointers pointing to the supported Message Objects that can be processed by this operation as reply. It MUST contain a subset of the messages defined in the channel referenced in this operation reply. Every message processed by this operation MUST be valid against one, and only one, of the message objects referenced in this list. Please note the messages property value MUST be a list of Reference Objects and, therefore, MUST NOT contain Message Objects. However, it is RECOMMENDED that parsers (or other software) dereference this property for a better development experience.",
+                    "description": "A list of $ref pointers pointing to the supported Message Objects that can be processed by this operation as reply. It MUST contain a subset of the messages defined in the channel referenced in this operation reply. Every message processed by this operation MUST be valid against one, and only one, of the message objects referenced in this list. Please note the messages property value MUST be a list of Reference Objects and, therefore, MUST NOT contain Message Objects. However, it is RECOMMENDED that parsers (or other software) dereference this property for a better development experience.",
                     "items": {
-                        "${'$'}ref": "#/definitions/Reference"
+                        "$ref": "#/definitions/Reference"
                     }
                 }
             }
@@ -6721,8 +6721,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "description": "An object that specifies where an operation has to send the reply",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "required": [
@@ -6732,7 +6732,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                 "location": {
                     "type": "string",
                     "description": "A runtime expression that specifies the location of the reply address.",
-                    "pattern": "^\\${'$'}message\\.(header|payload)#(\\/(([^\\/~])|(~[01]))*)*"
+                    "pattern": "^\\$message\\.(header|payload)#(\\/(([^\\/~])|(~[01]))*)*"
                 },
                 "description": {
                     "type": "string",
@@ -6742,7 +6742,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "examples": [
                 {
                     "description": "Consumer inbox",
-                    "location": "${'$'}message.header#/replyTo"
+                    "location": "$message.header#/replyTo"
                 }
             ]
         },
@@ -6751,43 +6751,43 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "description": "Describes a trait that MAY be applied to an Operation Object. This object MAY contain any property from the Operation Object, except the action, channel and traits ones.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "title": {
                     "description": "A human-friendly title for the operation.",
-                    "${'$'}ref": "#/definitions/operation/properties/title"
+                    "$ref": "#/definitions/operation/properties/title"
                 },
                 "summary": {
                     "description": "A short summary of what the operation is about.",
-                    "${'$'}ref": "#/definitions/operation/properties/summary"
+                    "$ref": "#/definitions/operation/properties/summary"
                 },
                 "description": {
                     "description": "A verbose explanation of the operation. CommonMark syntax can be used for rich text representation.",
-                    "${'$'}ref": "#/definitions/operation/properties/description"
+                    "$ref": "#/definitions/operation/properties/description"
                 },
                 "security": {
                     "description": "A declaration of which security schemes are associated with this operation. Only one of the security scheme objects MUST be satisfied to authorize an operation. In cases where Server Security also applies, it MUST also be satisfied.",
-                    "${'$'}ref": "#/definitions/operation/properties/security"
+                    "$ref": "#/definitions/operation/properties/security"
                 },
                 "tags": {
                     "description": "A list of tags for logical grouping and categorization of operations.",
-                    "${'$'}ref": "#/definitions/operation/properties/tags"
+                    "$ref": "#/definitions/operation/properties/tags"
                 },
                 "externalDocs": {
                     "description": "Additional external documentation for this operation.",
-                    "${'$'}ref": "#/definitions/operation/properties/externalDocs"
+                    "$ref": "#/definitions/operation/properties/externalDocs"
                 },
                 "bindings": {
                     "description": "A map where the keys describe the name of the protocol and the values describe protocol-specific definitions for the operation.",
                     "oneOf": [
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         },
                         {
-                            "${'$'}ref": "#/definitions/operationBindingsObject"
+                            "$ref": "#/definitions/operationBindingsObject"
                         }
                     ]
                 }
@@ -6807,8 +6807,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "description": "Map describing protocol-specific definitions for an operation.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -6832,7 +6832,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-http-0.3.0-operation"
+                                "$ref": "#/definitions/bindings-http-0.3.0-operation"
                             }
                         },
                         {
@@ -6847,7 +6847,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-http-0.2.0-operation"
+                                "$ref": "#/definitions/bindings-http-0.2.0-operation"
                             }
                         },
                         {
@@ -6862,7 +6862,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-http-0.3.0-operation"
+                                "$ref": "#/definitions/bindings-http-0.3.0-operation"
                             }
                         }
                     ]
@@ -6887,7 +6887,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-amqp-0.3.0-operation"
+                                "$ref": "#/definitions/bindings-amqp-0.3.0-operation"
                             }
                         },
                         {
@@ -6902,7 +6902,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-amqp-0.3.0-operation"
+                                "$ref": "#/definitions/bindings-amqp-0.3.0-operation"
                             }
                         }
                     ]
@@ -6927,7 +6927,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-mqtt-0.2.0-operation"
+                                "$ref": "#/definitions/bindings-mqtt-0.2.0-operation"
                             }
                         },
                         {
@@ -6942,7 +6942,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-mqtt-0.2.0-operation"
+                                "$ref": "#/definitions/bindings-mqtt-0.2.0-operation"
                             }
                         }
                     ]
@@ -6968,7 +6968,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.5.0-operation"
+                                "$ref": "#/definitions/bindings-kafka-0.5.0-operation"
                             }
                         },
                         {
@@ -6983,7 +6983,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.5.0-operation"
+                                "$ref": "#/definitions/bindings-kafka-0.5.0-operation"
                             }
                         },
                         {
@@ -6998,7 +6998,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.4.0-operation"
+                                "$ref": "#/definitions/bindings-kafka-0.4.0-operation"
                             }
                         },
                         {
@@ -7013,7 +7013,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-kafka-0.3.0-operation"
+                                "$ref": "#/definitions/bindings-kafka-0.3.0-operation"
                             }
                         }
                     ]
@@ -7038,7 +7038,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-nats-0.1.0-operation"
+                                "$ref": "#/definitions/bindings-nats-0.1.0-operation"
                             }
                         },
                         {
@@ -7053,7 +7053,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-nats-0.1.0-operation"
+                                "$ref": "#/definitions/bindings-nats-0.1.0-operation"
                             }
                         }
                     ]
@@ -7078,7 +7078,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation"
+                                "$ref": "#/definitions/bindings-sns-0.1.0-operation"
                             }
                         },
                         {
@@ -7093,7 +7093,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation"
+                                "$ref": "#/definitions/bindings-sns-0.1.0-operation"
                             }
                         }
                     ]
@@ -7117,7 +7117,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-operation"
+                                "$ref": "#/definitions/bindings-sqs-0.2.0-operation"
                             }
                         },
                         {
@@ -7132,7 +7132,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-operation"
+                                "$ref": "#/definitions/bindings-sqs-0.2.0-operation"
                             }
                         }
                     ]
@@ -7161,7 +7161,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-solace-0.4.0-operation"
+                                "$ref": "#/definitions/bindings-solace-0.4.0-operation"
                             }
                         },
                         {
@@ -7176,7 +7176,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-solace-0.4.0-operation"
+                                "$ref": "#/definitions/bindings-solace-0.4.0-operation"
                             }
                         },
                         {
@@ -7191,7 +7191,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-solace-0.3.0-operation"
+                                "$ref": "#/definitions/bindings-solace-0.3.0-operation"
                             }
                         },
                         {
@@ -7206,7 +7206,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 }
                             },
                             "then": {
-                                "${'$'}ref": "#/definitions/bindings-solace-0.2.0-operation"
+                                "$ref": "#/definitions/bindings-solace-0.2.0-operation"
                             }
                         }
                     ]
@@ -7220,8 +7220,8 @@ internal const val SCHEMA_300_PART_5: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -7241,7 +7241,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                     "description": "When 'type' is 'request', this is the HTTP method, otherwise it MUST be ignored. Its value MUST be one of 'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS', 'CONNECT', and 'TRACE'."
                 },
                 "query": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "A Schema object containing the definitions for each query parameter. This schema MUST be of type 'object' and have a properties key."
                 },
                 "bindingVersion": {
@@ -7283,7 +7283,7 @@ internal const val SCHEMA_300_PART_5: String = """                              
                                 "minimum": 1,
 """
 
-internal const val SCHEMA_300_PART_6: String = """                                "description": "The Id of the company."
+internal const val SCHEMA_300_PART_6: String = $$"""                                "description": "The Id of the company."
                             }
                         },
                         "additionalProperties": false
@@ -7298,8 +7298,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -7319,7 +7319,7 @@ internal const val SCHEMA_300_PART_6: String = """                              
                     "description": "When 'type' is 'request', this is the HTTP method, otherwise it MUST be ignored. Its value MUST be one of 'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS', 'CONNECT', and 'TRACE'."
                 },
                 "query": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "A Schema object containing the definitions for each query parameter. This schema MUST be of type 'object' and have a properties key."
                 },
                 "bindingVersion": {
@@ -7374,8 +7374,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -7459,8 +7459,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -7485,10 +7485,10 @@ internal const val SCHEMA_300_PART_6: String = """                              
                             "maximum": 4294967295
                         },
                         {
-                            "${'$'}ref": "#/definitions/schema"
+                            "$ref": "#/definitions/schema"
                         },
                         {
-                            "${'$'}ref": "#/definitions/Reference"
+                            "$ref": "#/definitions/Reference"
                         }
                     ],
                     "description": "Lifetime of the message in seconds"
@@ -7516,17 +7516,17 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "groupId": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "Id of the consumer group."
                 },
                 "clientId": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "Id of the consumer inside a consumer group."
                 },
                 "bindingVersion": {
@@ -7561,17 +7561,17 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "groupId": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "Id of the consumer group."
                 },
                 "clientId": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "Id of the consumer inside a consumer group."
                 },
                 "bindingVersion": {
@@ -7606,17 +7606,17 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "groupId": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "Id of the consumer group."
                 },
                 "clientId": {
-                    "${'$'}ref": "#/definitions/schema",
+                    "$ref": "#/definitions/schema",
                     "description": "Id of the consumer inside a consumer group."
                 },
                 "bindingVersion": {
@@ -7651,8 +7651,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -7682,25 +7682,25 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
                 "topic": {
-                    "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/identifier",
+                    "$ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/identifier",
                     "description": "Often we can assume that the SNS Topic is the channel name-we provide this field in case the you need to supply the ARN, or the Topic name is not the channel name in the AsyncAPI document."
                 },
                 "consumers": {
                     "type": "array",
                     "description": "The protocols that listen to this topic and their endpoints.",
                     "items": {
-                        "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/consumer"
+                        "$ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/consumer"
                     },
                     "minItems": 1
                 },
                 "deliveryPolicy": {
-                    "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/deliveryPolicy",
+                    "$ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/deliveryPolicy",
                     "description": "Policy for retries to HTTP. The field is the default for HTTP receivers of the SNS Topic which may be overridden by a specific consumer."
                 },
                 "bindingVersion": {
@@ -7716,8 +7716,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
                 "identifier": {
                     "type": "object",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -7739,15 +7739,15 @@ internal const val SCHEMA_300_PART_6: String = """                              
                         },
                         "name": {
                             "type": "string",
-                            "description": "The endpoint is identified by a name, which corresponds to an identifying field called 'name' of a binding for that protocol on this publish Operation Object. For example, if the protocol is 'sqs' then the name refers to the name field sqs binding. We don't use ${'$'}ref because we are referring, not including."
+                            "description": "The endpoint is identified by a name, which corresponds to an identifying field called 'name' of a binding for that protocol on this publish Operation Object. For example, if the protocol is 'sqs' then the name refers to the name field sqs binding. We don't use $ref because we are referring, not including."
                         }
                     }
                 },
                 "consumer": {
                     "type": "object",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -7768,14 +7768,14 @@ internal const val SCHEMA_300_PART_6: String = """                              
                         },
                         "endpoint": {
                             "description": "The endpoint messages are delivered to.",
-                            "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/identifier"
+                            "$ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/identifier"
                         },
                         "filterPolicy": {
                             "type": "object",
                             "description": "Only receive a subset of messages from the channel, determined by this policy. Depending on the FilterPolicyScope, a map of either a message attribute or message body to an array of possible matches. The match may be a simple string for an exact match, but it may also be an object that represents a constraint and values for that constraint.",
                             "patternProperties": {
-                                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                                    "${'$'}ref": "#/definitions/specificationExtension"
+                                "^x-[\\w\\d\\.\\x2d_]+$": {
+                                    "$ref": "#/definitions/specificationExtension"
                                 }
                             },
                             "additionalProperties": {
@@ -7809,10 +7809,10 @@ internal const val SCHEMA_300_PART_6: String = """                              
                             "description": "If true AWS SNS attributes are removed from the body, and for SQS, SNS message attributes are copied to SQS message attributes. If false the SNS attributes are included in the body."
                         },
                         "redrivePolicy": {
-                            "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/redrivePolicy"
+                            "$ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/redrivePolicy"
                         },
                         "deliveryPolicy": {
-                            "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/deliveryPolicy",
+                            "$ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/deliveryPolicy",
                             "description": "Policy for retries to HTTP. The parameter is for that SNS Subscription and overrides any policy on the SNS Topic."
                         },
                         "displayName": {
@@ -7829,8 +7829,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
                 "deliveryPolicy": {
                     "type": "object",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -7878,13 +7878,13 @@ internal const val SCHEMA_300_PART_6: String = """                              
                     "type": "object",
                     "description": "Prevent poison pill messages by moving un-processable messages to an SQS dead letter queue.",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
                         "deadLetterQueue": {
-                            "${'$'}ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/identifier",
+                            "$ref": "#/definitions/bindings-sns-0.1.0-operation/definitions/identifier",
                             "description": "The SQS queue to use as a dead letter queue (DLQ)."
                         },
                         "maxReceiveCount": {
@@ -7953,8 +7953,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "type": "object",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -7962,7 +7962,7 @@ internal const val SCHEMA_300_PART_6: String = """                              
                     "type": "array",
                     "description": "Queue objects that are either the endpoint for an SNS Operation Binding Object, or the deadLetterQueue of the SQS Operation Binding Object.",
                     "items": {
-                        "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/queue"
+                        "$ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/queue"
                     }
                 },
                 "bindingVersion": {
@@ -7983,12 +7983,12 @@ internal const val SCHEMA_300_PART_6: String = """                              
                     "type": "object",
                     "description": "A definition of a queue.",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
-                        "${'$'}ref": {
+                        "$ref": {
                             "type": "string",
                             "description": "Allows for an external definition of a queue. The referenced structure MUST be in the format of a Queue. If there are conflicts between the referenced definition and this Queue's definition, the behavior is undefined."
                         },
@@ -8046,10 +8046,10 @@ internal const val SCHEMA_300_PART_6: String = """                              
                             "default": 345600
                         },
                         "redrivePolicy": {
-                            "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/redrivePolicy"
+                            "$ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/redrivePolicy"
                         },
                         "policy": {
-                            "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/policy"
+                            "$ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/policy"
                         },
                         "tags": {
                             "type": "object",
@@ -8064,13 +8064,13 @@ internal const val SCHEMA_300_PART_6: String = """                              
                     "type": "object",
                     "description": "Prevent poison pill messages by moving un-processable messages to an SQS dead letter queue.",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
                         "deadLetterQueue": {
-                            "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/identifier"
+                            "$ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/identifier"
                         },
                         "maxReceiveCount": {
                             "type": "integer",
@@ -8086,8 +8086,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
                     "type": "object",
                     "description": "The SQS queue to use as a dead letter queue (DLQ).",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -8105,8 +8105,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
                     "type": "object",
                     "description": "The security policy for the SQS Queue",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -8114,7 +8114,7 @@ internal const val SCHEMA_300_PART_6: String = """                              
                             "type": "array",
                             "description": "An array of statement objects, each of which controls a permission for this queue.",
                             "items": {
-                                "${'$'}ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/statement"
+                                "$ref": "#/definitions/bindings-sqs-0.2.0-operation/definitions/statement"
                             }
                         }
                     },
@@ -8125,8 +8125,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
                 "statement": {
                     "type": "object",
                     "patternProperties": {
-                        "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/specificationExtension"
+                        "^x-[\\w\\d\\.\\x2d_]+$": {
+                            "$ref": "#/definitions/specificationExtension"
                         }
                     },
                     "properties": {
@@ -8556,8 +8556,8 @@ internal const val SCHEMA_300_PART_6: String = """                              
             "description": "An object to hold a set of reusable objects for different aspects of the AsyncAPI specification. All objects defined within the components object will have no effect on the API unless they are explicitly referenced from properties outside the components object.",
             "additionalProperties": false,
             "patternProperties": {
-                "^x-[\\w\\d\\.\\x2d_]+${'$'}": {
-                    "${'$'}ref": "#/definitions/specificationExtension"
+                "^x-[\\w\\d\\.\\x2d_]+$": {
+                    "$ref": "#/definitions/specificationExtension"
                 }
             },
             "properties": {
@@ -8565,10 +8565,10 @@ internal const val SCHEMA_300_PART_6: String = """                              
                     "type": "object",
 """
 
-internal const val SCHEMA_300_PART_7: String = """                    "description": "An object to hold reusable Schema Object. If this is a Schema Object, then the schemaFormat will be assumed to be 'application/vnd.aai.asyncapi+json;version=asyncapi' where the version is equal to the AsyncAPI Version String.",
+internal const val SCHEMA_300_PART_7: String = $$"""                    "description": "An object to hold reusable Schema Object. If this is a Schema Object, then the schemaFormat will be assumed to be 'application/vnd.aai.asyncapi+json;version=asyncapi' where the version is equal to the AsyncAPI Version String.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
-                            "${'$'}ref": "#/definitions/anySchema"
+                        "^[\\w\\d\\.\\-_]+$": {
+                            "$ref": "#/definitions/anySchema"
                         }
                     }
                 },
@@ -8576,13 +8576,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Server Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/server"
+                                    "$ref": "#/definitions/server"
                                 }
                             ]
                         }
@@ -8592,13 +8592,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Channel Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/channel"
+                                    "$ref": "#/definitions/channel"
                                 }
                             ]
                         }
@@ -8608,13 +8608,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Server Variable Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/serverVariable"
+                                    "$ref": "#/definitions/serverVariable"
                                 }
                             ]
                         }
@@ -8623,13 +8623,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                 "operations": {
                     "type": "object",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/operation"
+                                    "$ref": "#/definitions/operation"
                                 }
                             ]
                         }
@@ -8639,13 +8639,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Message Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/messageObject"
+                                    "$ref": "#/definitions/messageObject"
                                 }
                             ]
                         }
@@ -8655,13 +8655,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Security Scheme Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/SecurityScheme"
+                                    "$ref": "#/definitions/SecurityScheme"
                                 }
                             ]
                         }
@@ -8671,13 +8671,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Parameter Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/parameter"
+                                    "$ref": "#/definitions/parameter"
                                 }
                             ]
                         }
@@ -8687,13 +8687,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Correlation ID Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/correlationId"
+                                    "$ref": "#/definitions/correlationId"
                                 }
                             ]
                         }
@@ -8703,13 +8703,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Operation Trait Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/operationTrait"
+                                    "$ref": "#/definitions/operationTrait"
                                 }
                             ]
                         }
@@ -8719,13 +8719,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Message Trait Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/messageTrait"
+                                    "$ref": "#/definitions/messageTrait"
                                 }
                             ]
                         }
@@ -8735,13 +8735,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Operation Reply Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/operationReply"
+                                    "$ref": "#/definitions/operationReply"
                                 }
                             ]
                         }
@@ -8751,13 +8751,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Operation Reply Address Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/operationReplyAddress"
+                                    "$ref": "#/definitions/operationReplyAddress"
                                 }
                             ]
                         }
@@ -8767,13 +8767,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Server Bindings Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/serverBindingsObject"
+                                    "$ref": "#/definitions/serverBindingsObject"
                                 }
                             ]
                         }
@@ -8783,13 +8783,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Channel Bindings Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/channelBindingsObject"
+                                    "$ref": "#/definitions/channelBindingsObject"
                                 }
                             ]
                         }
@@ -8799,13 +8799,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Operation Bindings Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/operationBindingsObject"
+                                    "$ref": "#/definitions/operationBindingsObject"
                                 }
                             ]
                         }
@@ -8815,13 +8815,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Message Bindings Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/messageBindingsObject"
+                                    "$ref": "#/definitions/messageBindingsObject"
                                 }
                             ]
                         }
@@ -8831,13 +8831,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable Tag Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/tag"
+                                    "$ref": "#/definitions/tag"
                                 }
                             ]
                         }
@@ -8847,13 +8847,13 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                     "type": "object",
                     "description": "An object to hold reusable External Documentation Objects.",
                     "patternProperties": {
-                        "^[\\w\\d\\.\\-_]+${'$'}": {
+                        "^[\\w\\d\\.\\-_]+$": {
                             "oneOf": [
                                 {
-                                    "${'$'}ref": "#/definitions/Reference"
+                                    "$ref": "#/definitions/Reference"
                                 },
                                 {
-                                    "${'$'}ref": "#/definitions/externalDocs"
+                                    "$ref": "#/definitions/externalDocs"
                                 }
                             ]
                         }
@@ -8891,7 +8891,7 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                             "AvroExample": {
                                 "schemaFormat": "application/vnd.apache.avro+json;version=1.9.0",
                                 "schema": {
-                                    "${'$'}ref": "path/to/user-create.avsc#/UserCreate"
+                                    "$ref": "path/to/user-create.avsc#/UserCreate"
                                 }
                             }
                         },
@@ -8903,10 +8903,10 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                                 "protocolVersion": "0-9-1",
                                 "variables": {
                                     "stage": {
-                                        "${'$'}ref": "#/components/serverVariables/stage"
+                                        "$ref": "#/components/serverVariables/stage"
                                     },
                                     "port": {
-                                        "${'$'}ref": "#/components/serverVariables/port"
+                                        "$ref": "#/components/serverVariables/port"
                                     }
                                 }
                             }
@@ -8928,7 +8928,7 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                             "user/signedup": {
                                 "subscribe": {
                                     "message": {
-                                        "${'$'}ref": "#/components/messages/userSignUp"
+                                        "$ref": "#/components/messages/userSignUp"
                                     }
                                 }
                             }
@@ -8958,10 +8958,10 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                                     "type": "object",
                                     "properties": {
                                         "user": {
-                                            "${'$'}ref": "#/components/schemas/userCreate"
+                                            "$ref": "#/components/schemas/userCreate"
                                         },
                                         "signup": {
-                                            "${'$'}ref": "#/components/schemas/signup"
+                                            "$ref": "#/components/schemas/signup"
                                         }
                                     }
                                 }
@@ -8975,7 +8975,7 @@ internal const val SCHEMA_300_PART_7: String = """                    "descripti
                         "correlationIds": {
                             "default": {
                                 "description": "Default Correlation ID",
-                                "location": "${'$'}message.header#/correlationId"
+                                "location": "$message.header#/correlationId"
                             }
                         },
                         "messageTraits": {

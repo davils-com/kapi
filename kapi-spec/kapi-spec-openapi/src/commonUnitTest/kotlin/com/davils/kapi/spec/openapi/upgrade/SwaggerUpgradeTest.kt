@@ -37,7 +37,7 @@ private const val SERVERS: String = "servers"
 
 private const val UPGRADED: String = "3.1.1"
 
-private const val PET: String = "{${'$'}ref: '#/definitions/Pet'}"
+private const val PET: String = $$"{$ref: '#/definitions/Pet'}"
 
 private val info: List<String> = listOf("info:", "  title: Petstore", "  version: 1.0.0")
 
@@ -51,13 +51,13 @@ private val complete: List<String> = listOf(
     "        - {name: pet, in: body, required: true, schema: $PET}",
     "      responses:",
     "        '200': {description: The pet, schema: $PET}",
-    "        '404': {${'$'}ref: '#/responses/Missing'}",
+    $$"        '404': {$ref: '#/responses/Missing'}",
     "definitions:",
     "  Pet:",
     "    type: object",
     "    properties:",
     "      name: {type: string, x-nullable: true}",
-    "      owner: {${'$'}ref: '#/definitions/Pet', x-nullable: true, description: The owner}",
+    $$"      owner: {$ref: '#/definitions/Pet', x-nullable: true, description: The owner}",
     "responses:",
     "  Missing: {description: Not found}",
 )
@@ -145,7 +145,12 @@ class SwaggerUpgradeTest : FunSpec({
 
     context("a reading") {
         test("reads a complete Swagger document without a finding beyond the upgrade") {
-            val reading = reading(listOf(SWAGGER) + info + complete)
+            val lines = buildList {
+                add(SWAGGER)
+                addAll(info)
+                addAll(complete)
+            }
+            val reading = reading(lines)
 
             reading.shouldBeInstanceOf<Reading.Read>()
             reading.codes() shouldBe listOf(DiagnosticCodes.VERSION_UPGRADED)

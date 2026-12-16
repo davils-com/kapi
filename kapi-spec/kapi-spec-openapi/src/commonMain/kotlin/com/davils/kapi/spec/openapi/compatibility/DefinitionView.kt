@@ -87,7 +87,7 @@ internal class DefinitionView(
     override val maxProperties: NumberValue? get() = numberOf(definition.maxProperties)
 
     override val properties: Map<String, SchemaView> by lazy {
-        definition.properties.entries.associateKeyed { (name, property) -> name to viewOf(property, document) }
+        definition.properties.entries.associateKeyed { [name, property] -> name to viewOf(property, document) }
     }
 
     override val required: List<String> get() = definition.required

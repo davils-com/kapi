@@ -54,6 +54,17 @@ private const val SOCKET: Long = 3_000
 
 private val secured: List<SecurityUse> = listOf(SecurityUse(SCHEME, CredentialPlacement.Bearer))
 
+private fun rewound(): Exchanges {
+    var stashed: RoundTrip? = null
+    return Exchanges(configure = {
+        intercept(CallPhase.Prepare, "stash") { trip ->
+            stashed = trip
+            trip
+        }
+        intercept(CallPhase.Receive, "rewind") { trip -> stashed ?: trip }
+    })
+}
+
 class ClientEdgeTest : FunSpec({
     context("the time a connection or a read may take") {
         test("is handed to the engine when the call names only one of them") {
@@ -110,16 +121,7 @@ class ClientEdgeTest : FunSpec({
         }
 
         test("is unsent when an interceptor hands back a trip that was never sent") {
-            var stashed: RoundTrip? = null
-            val exchanges = Exchanges(configure = {
-                intercept(CallPhase.Prepare, "stash") { trip ->
-                    stashed = trip
-                    trip
-                }
-                intercept(CallPhase.Receive, "rewind") { trip -> stashed ?: trip }
-            })
-
-            exchanges.execute(pets) shouldBe Exchange.Failed(CallFailure.Unsent("rewind"))
+            rewound().execute(pets) shouldBe Exchange.Failed(CallFailure.Unsent("rewind"))
         }
     }
 })

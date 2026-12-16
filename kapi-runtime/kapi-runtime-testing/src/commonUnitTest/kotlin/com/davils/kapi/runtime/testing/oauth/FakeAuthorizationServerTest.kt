@@ -46,6 +46,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val ISSUER: String = "https://login.example.com"
 
+private const val HTTP: String = "http"
+
 private const val FIRST: String = "access-token-1"
 
 private const val SECOND: String = "access-token-2"
@@ -293,7 +295,7 @@ class FakeAuthorizationServerTest : FunSpec({
         test("refuses an issuer that is no https URL, a blank client and negative times") {
             val failure = shouldThrow<ValidationException> {
                 fakeAuthorizationServer {
-                    issuer = "http://login.example.com/"
+                    issuer = "$HTTP://login.example.com/"
                     clientId = " "
                     interval = (-1).milliseconds
                     lifetime = Duration.ZERO

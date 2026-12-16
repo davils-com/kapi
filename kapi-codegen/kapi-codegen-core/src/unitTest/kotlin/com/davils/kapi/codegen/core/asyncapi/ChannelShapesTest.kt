@@ -25,7 +25,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val NAME: String = "t.yaml"
 
@@ -35,7 +35,7 @@ private fun message(name: String): String = "{$REF: '#/channels/room/messages/$n
 
 private fun tagged(tag: String): String =
     "{payload: {type: object, required: [type, id], properties: {type: {type: string, const: $tag}, " +
-        "id: {type: string}}}, correlationId: {location: '\$message.payload#/id'}}"
+        $$"id: {type: string}}}, correlationId: {location: '$message.payload#/id'}}"
 
 private fun document(channel: String, operations: String, components: String = "{}"): String = listOf(
     "asyncapi: 3.0.0",

@@ -56,7 +56,7 @@ private val malformed: List<String> = listOf(
 
 class IpAddressTest : FunSpec({
     context("reading") {
-        canonical.forEach { (text, written) ->
+        canonical.forEach { [text, written] ->
             test("reads $text and writes it as $written") {
                 IpAddress.parse(text).toString() shouldBe written
             }

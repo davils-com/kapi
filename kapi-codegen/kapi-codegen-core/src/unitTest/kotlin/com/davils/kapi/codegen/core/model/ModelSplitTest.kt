@@ -41,7 +41,7 @@ private const val READ: String = "PetstoreAccount"
 
 private const val WRITE: String = "PetstoreAccountWrite"
 
-private const val TO_ACCOUNT: String = "{\$ref: '#/components/schemas/Account'}"
+private const val TO_ACCOUNT: String = $$"{$ref: '#/components/schemas/Account'}"
 
 private suspend fun paths(lines: List<String>): List<String> {
     val files = generatedOf(schemas(lines)).files
@@ -101,7 +101,7 @@ class ModelSplitTest : FunSpec({
         test("is a union with two shapes when it is a union") {
             val person = "Person: {type: object, required: [kind], properties: {kind: {type: string}, $ID}}"
             val robot = "Robot: {type: object, required: [kind], properties: {kind: {type: string}}}"
-            val refs = "[{\$ref: '#/components/schemas/Person'}, {\$ref: '#/components/schemas/Robot'}]"
+            val refs = $$"[{$ref: '#/components/schemas/Person'}, {$ref: '#/components/schemas/Robot'}]"
             val lines = listOf("Actor: {oneOf: $refs, discriminator: {propertyName: kind}}", person, robot)
 
             kotlinOf(lines, "PetstoreActorWrite") shouldContain "public sealed interface PetstoreActorWrite"

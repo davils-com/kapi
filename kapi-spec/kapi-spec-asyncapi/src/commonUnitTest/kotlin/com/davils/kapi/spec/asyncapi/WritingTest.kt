@@ -87,7 +87,7 @@ class WritingTest : FunSpec({
 
         test("reads back from JSON to the same document") {
             val head = """{"asyncapi": "3.0.0", "info": {"title": "Chat", "version": "1.0.0"}, """
-            val json = head + """"channels": {"chat": {"address": "chat", "messages": {"said": {"payload": {}}}}}}"""
+            val json = """$head"channels": {"chat": {"address": "chat", "messages": {"said": {"payload": {}}}}}}"""
             val document = readingOfText(json).document()
 
             document.rewritten() shouldBe document

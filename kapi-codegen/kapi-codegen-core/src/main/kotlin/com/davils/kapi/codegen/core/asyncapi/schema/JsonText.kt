@@ -50,7 +50,7 @@ private val invisible: Set<Int> = setOf(
 
 internal object JsonText {
     fun document(title: String, schemas: List<Hoisted>): String {
-        val components = Value.Mapping(schemas.associate { hoisted -> hoisted.key to hoisted.translated })
+        val components = Value.Mapping(schemas.associate { [key, _, _, translated] -> key to translated })
         val info = Value.Mapping(mapOf("title" to Value.Text(title), "version" to Value.Text("1")))
         val root = Value.Mapping(
             mapOf(
@@ -86,7 +86,7 @@ internal object JsonText {
 
     private fun StringBuilder.mapping(value: Value.Mapping) {
         append('{')
-        value.entries.entries.forEachIndexed { index, (key, item) ->
+        value.entries.entries.forEachIndexed { index, [key, item] ->
             if (index > 0) append(',')
             quoted(key)
             append(':')

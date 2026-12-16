@@ -40,7 +40,7 @@ internal class Fields(
 
     fun value(name: String): Value? = present[name]?.let(Values::of)
 
-    fun values(): Map<String, Value> = present.entries.associateKeyed { (name, field) -> name to Values.of(field) }
+    fun values(): Map<String, Value> = present.entries.associateKeyed { [name, field] -> name to Values.of(field) }
 
     fun items(name: String): List<Cursor> = present[name]?.items().orEmpty()
 

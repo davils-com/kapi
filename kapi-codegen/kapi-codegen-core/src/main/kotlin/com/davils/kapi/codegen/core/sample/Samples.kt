@@ -21,7 +21,7 @@ import com.davils.kapi.codegen.core.sample.plan.SamplePlan
 import com.davils.kapi.codegen.core.sample.plan.SampleValue
 
 internal class Samples(val plans: List<SamplePlan>, private val values: SampleValues) {
-    private val names: Map<String, String> = plans.associate { plan -> plan.model to plan.name }
+    private val names: Map<String, String> = plans.associate { [model, name] -> model to name }
 
     fun of(type: TypeUse): SampleValue? = values.of(type, isHard = true)
 

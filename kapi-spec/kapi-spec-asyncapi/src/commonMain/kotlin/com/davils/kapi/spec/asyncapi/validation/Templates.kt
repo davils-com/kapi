@@ -26,11 +26,11 @@ internal object Templates {
         val closes = text.indices.filter { index -> text[index] == CLOSE }
         val pairs = opens.zip(closes)
         val following = opens.drop(1)
-        val isNested = following.zip(closes).any { (open, close) -> open < close }
-        val isOrdered = pairs.all { (open, close) -> open < close }
+        val isNested = following.zip(closes).any { [open, close] -> open < close }
+        val isOrdered = pairs.all { [open, close] -> open < close }
         val isPaired = opens.size == closes.size && isOrdered && !isNested
         if (!isPaired) return null
-        val names = pairs.map { (open, close) -> text.substring(startIndex = open + 1, endIndex = close) }
+        val names = pairs.map { [open, close] -> text.substring(startIndex = open + 1, endIndex = close) }
         return names.takeIf { names.none(String::isEmpty) }
     }
 }

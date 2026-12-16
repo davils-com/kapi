@@ -36,7 +36,12 @@ private const val MAXIMUM_LABEL_LENGTH: Int = 63
 
 private const val HYPHEN: Char = '-'
 
-private val labelChars: Set<Char> = (('a'..'z') + ('0'..'9') + listOf(HYPHEN, '_')).toSet()
+private val labelChars: Set<Char> = buildSet {
+    addAll('a'..'z')
+    addAll('0'..'9')
+    add(HYPHEN)
+    add('_')
+}
 
 private val privateNames: List<String> = listOf(
     "localhost",

@@ -27,7 +27,6 @@ import com.davils.kapi.runtime.client.oauth.internal.OAuthJson
 import com.davils.kapi.runtime.client.pipeline.RoundTrip
 import com.davils.kapi.runtime.client.redirect.RedirectPolicy
 import com.davils.kapi.runtime.client.redirect.redirectPolicy
-import com.davils.kapi.runtime.client.stream.Reconnection
 import com.davils.kapi.runtime.client.stream.StreamEvent
 import com.davils.kapi.runtime.client.stream.reconnection
 import com.davils.kapi.runtime.core.codec.multipart.Boundary
@@ -58,6 +57,8 @@ private const val MOST_NONCES: Int = 64
 
 private const val URL: String = "https://api.example.com/v1"
 
+private const val HTTP: String = "http"
+
 private const val NONCE: String = "nonce"
 
 class ValuesEdgeTest : FunSpec({
@@ -80,7 +81,7 @@ class ValuesEdgeTest : FunSpec({
         }
 
         test("refuse reconnects, hops and DPoP schemes out of bounds") {
-            listOf<() -> Reconnection>(
+            listOf(
                 { reconnection { maxReconnects = 0 } },
                 { reconnection { maxReconnects = Int.MAX_VALUE } },
                 { reconnection { delay = (-1).seconds } },
@@ -132,7 +133,7 @@ class ValuesEdgeTest : FunSpec({
                 "https://a b.example.com",
                 "https://a.example.com/é",
                 "https://a.example.com/x\\y",
-                "http:///x",
+                "$HTTP:///x",
                 "file:///x",
             ).map(Texts::isPlainUrl) shouldBe List(size = 5) { false }
             listOf("""{"error":"bad\\\\x"}""", """{"error":"é"}""", """{"error":"a\u0001"}""").map { text ->

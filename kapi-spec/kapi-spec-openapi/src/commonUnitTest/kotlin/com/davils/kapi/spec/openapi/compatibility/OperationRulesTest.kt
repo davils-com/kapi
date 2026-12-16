@@ -22,7 +22,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 
-private val listing: String = """
+private const val LISTING: String = """
     |paths:
     |  /pets:
     |    get:
@@ -74,17 +74,17 @@ class OperationRulesTest : FunSpec({
 
     context("the operations of a path") {
         test("that are removed or added are reported with their method") {
-            val after = listing.replace(oldValue = "    get:", newValue = "    put:")
+            val after = LISTING.replace(oldValue = "    get:", newValue = "    put:")
 
-            (listing to after).rules() shouldBe listOf("operation-removed", "operation-added")
-            (listing to after).changes().first().message shouldContain "GET \"/pets\""
+            (LISTING to after).rules() shouldBe listOf("operation-removed", "operation-added")
+            (LISTING to after).changes().first().message shouldContain "GET \"/pets\""
         }
 
         test("report a new operation id and a deprecation") {
-            val after = listing.replace(oldValue = "operationId: listPets", newValue = RENAMED)
+            val after = LISTING.replace(oldValue = "operationId: listPets", newValue = RENAMED)
 
-            (listing to after).rules() shouldBe listOf("operation-deprecated", "operation-id-changed")
-            (listing to after).changes().first().client shouldBe Impact.Info
+            (LISTING to after).rules() shouldBe listOf("operation-deprecated", "operation-id-changed")
+            (LISTING to after).changes().first().client shouldBe Impact.Info
         }
 
         test("match additional operations by their method") {
@@ -99,32 +99,32 @@ class OperationRulesTest : FunSpec({
         test("is reported when it is declared, raised, lowered or removed, informing both sides") {
             val critical = marked(CRITICAL)
             val sheddable = marked("sheddable")
-            val changes = listOf(listing to critical, critical to sheddable, sheddable to critical, critical to listing)
+            val changes = listOf(LISTING to critical, critical to sheddable, sheddable to critical, critical to LISTING)
 
             changes.forEach { pair -> pair.rules() shouldBe listOf("operation-criticality") }
             changes.flatMap { pair -> pair.changes() }.forEach { change ->
                 (change.client to change.provider) shouldBe (Impact.Info to Impact.Info)
             }
             (critical to sheddable).changes().single().message shouldContain "from critical to sheddable"
-            (listing to critical).changes().single().message shouldContain "from undeclared to critical"
+            (LISTING to critical).changes().single().message shouldContain "from undeclared to critical"
         }
 
         test("is the same when it is unchanged or when neither side declares a criticality it knows") {
             (marked(CRITICAL) to marked(CRITICAL)).rules().shouldBeEmpty()
             (marked("Critical") to marked("bogus")).rules().shouldBeEmpty()
-            (listing to marked("critical-plus-")).rules().shouldBeEmpty()
+            (LISTING to marked("critical-plus-")).rules().shouldBeEmpty()
         }
     }
 })
 
 private const val CRITICAL: String = "critical"
 
-private fun marked(token: String): String = listing.replace(
+private fun marked(token: String): String = LISTING.replace(
     oldValue = "operationId: listPets",
     newValue = "operationId: listPets\n      x-kapi-criticality: $token",
 )
 
-private val PATH_ITEMS: String = """
+private const val PATH_ITEMS: String = """
     |components:
     |  pathItems:
     |    Pets:
@@ -132,18 +132,18 @@ private val PATH_ITEMS: String = """
     |        responses: {'200': {description: OK}}
 """.trimMargin()
 
-private val REFERENCED: String = """
+private const val REFERENCED: String = $$"""
     |paths:
-    |  /pets: {${'$'}ref: '#/components/pathItems/Pets'}
+    |  /pets: {$ref: '#/components/pathItems/Pets'}
     |
 """.trimMargin()
 
-private val DEPRECATED: String = """
+private const val DEPRECATED: String = """
     |
     |        deprecated: true
 """.trimMargin()
 
-private val RENAMED: String = """
+private const val RENAMED: String = """
     |operationId: findPets
     |      deprecated: true
 """.trimMargin()

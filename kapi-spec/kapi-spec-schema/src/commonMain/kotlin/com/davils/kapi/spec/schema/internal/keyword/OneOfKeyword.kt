@@ -25,7 +25,7 @@ internal class OneOfKeyword(private val children: List<Int>) : Keyword("oneOf") 
         val failures = frame.temporarySink()
         val matched = ArrayList<Int>()
         var first: Evaluated? = null
-        for ((index, child) in children.withIndex()) {
+        for ([index, child] in children.withIndex()) {
             val result = frame.inPlace(
                 index = child,
                 keywordTrail = frame.trail(name, index.toString()),
@@ -39,6 +39,8 @@ internal class OneOfKeyword(private val children: List<Int>) : Keyword("oneOf") 
         if (matched.isEmpty()) frame.failAll(failures)
         val message = "The value matches none of the ${children.size} subschemas".takeIf { matched.isEmpty() }
             ?: "The value matches the subschemas ${matched.joinToString(" and ")} but must match exactly one"
-        return matched.size == 1 || failed(frame, message)
+        val isSingle = matched.size == 1
+        if (!isSingle) failed(frame, message)
+        return isSingle
     }
 }

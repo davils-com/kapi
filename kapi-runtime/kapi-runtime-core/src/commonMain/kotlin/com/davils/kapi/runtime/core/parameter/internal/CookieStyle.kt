@@ -85,7 +85,7 @@ internal object CookieStyle {
         val isRaw = format.style == ParameterStyle.Cookie
         val grouped = OrderedMap<String, MutableList<String>>()
         var isValid = true
-        pairs.forEach { (name, value) ->
+        pairs.forEach { [name, value] ->
             val text = value.takeIf { isRaw } ?: PercentCoding.decode(value)
             isValid = isValid && text != null
             text?.let { found -> grouped.getOrPut(name) { ArrayList() } += found }

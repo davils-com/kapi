@@ -45,7 +45,7 @@ class SecurityUpgradeTest : FunSpec({
                 "application" to "clientCredentials: {tokenUrl: 'https://t', scopes: {}}",
                 "accessCode" to "authorizationCode: {authorizationUrl: 'https://a', tokenUrl: 'https://t', scopes: {}}",
             )
-            flows.forEach { (flow, upgraded) ->
+            flows.forEach { [flow, upgraded] ->
                 val settings = upgraded.substringAfter(": ").removeSurrounding(prefix = "{", suffix = "}")
 
                 schemeOf("{type: oauth2, flow: $flow, description: Tokens, x-vendor: kide, $settings}") shouldBe

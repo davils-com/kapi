@@ -44,7 +44,12 @@ private const val STREAMING: String = "isStreaming = true"
 private fun marked(value: String): List<String> = get(LIST_PETS, "x-kapi-criticality: $value")
 
 private fun watched(vararg fields: String): List<String> {
-    val watch = (listOf("operationId: watchPets") + fields + EVENTS).joinToString()
+    val parts = buildList {
+        add("operationId: watchPets")
+        addAll(fields)
+        add(EVENTS)
+    }
+    val watch = parts.joinToString()
     return paths(
         "/pets: {get: {$LIST_PETS, x-kapi-criticality: critical, responses: {'200': {description: ok}}}}",
         "/pets/events: {get: {$watch}}",
@@ -79,7 +84,7 @@ class CriticalityPlannerTest : FunSpec({
                 "sheddable-plus" to "SheddablePlus",
                 "sheddable" to "Sheddable",
             )
-            levels.forEach { (token, constant) ->
+            levels.forEach { [token, constant] ->
                 serverOf(marked(token)) shouldContain "criticality = Criticality.$constant,"
                 clientOf(marked(token)) shouldContain "criticality = Criticality.$constant"
             }

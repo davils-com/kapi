@@ -72,28 +72,38 @@ internal class InputCode(
         }
         val body = operation.body
         if (body != null) {
-            val reading = body(body, form)
-            code.add(reading.code)
-            checks += reading.checks
-            arguments += reading.arguments
+            val [decoding, refusals, passed] = body(body, form)
+            code.add(decoding)
+            checks += refusals
+            arguments += passed
         }
         code.add("if (%L) return %N.refused()\n", checks.joinToCode(" || "), INPUT)
         return Reading(code.build(), emptyList(), arguments)
     }
 
     private fun body(body: BodyPlan, form: ClassName): Reading = when (body.kind) {
-        BodyKind.Json, BodyKind.Xml -> whole(
-            body,
-            CodeBlock.of("%N.body(%L, %L, %L)", INPUT, serializer(body.type), required(body), ranges(body)),
-        )
+        BodyKind.Json, BodyKind.Xml -> {
+            whole(
+                body,
+                CodeBlock.of("%N.body(%L, %L, %L)", INPUT, serializer(body.type), required(body), ranges(body)),
+            )
+        }
 
-        BodyKind.Binary -> whole(body, CodeBlock.of("%N.bytes(%L, %L)", INPUT, required(body), ranges(body)))
+        BodyKind.Binary -> {
+            whole(body, CodeBlock.of("%N.bytes(%L, %L)", INPUT, required(body), ranges(body)))
+        }
 
-        BodyKind.Upload -> whole(body, CodeBlock.of("%N.upload(%L, %L)", INPUT, required(body), ranges(body)))
+        BodyKind.Upload -> {
+            whole(body, CodeBlock.of("%N.upload(%L, %L)", INPUT, required(body), ranges(body)))
+        }
 
-        BodyKind.Form -> form(body, form)
+        BodyKind.Form -> {
+            form(body, form)
+        }
 
-        BodyKind.Multipart -> multipart(body)
+        BodyKind.Multipart -> {
+            multipart(body)
+        }
     }
 
     private fun whole(body: BodyPlan, read: CodeBlock): Reading {

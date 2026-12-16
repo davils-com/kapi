@@ -74,7 +74,7 @@ class NegotiationTest : FunSpec({
                 "text/html;level=3" to "0.3",
             )
 
-            expected.forEach { (type, quality) ->
+            expected.forEach { [type, quality] ->
                 Negotiation.qualityOf(accepted, MediaType.parse(type)).toString() shouldBe quality
             }
         }

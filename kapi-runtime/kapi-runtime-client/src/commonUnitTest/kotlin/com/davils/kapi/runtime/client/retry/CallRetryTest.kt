@@ -68,7 +68,7 @@ private val clock: Clock = object : Clock {
 
 private fun answered(status: Int, vararg headers: Pair<String, String>): Exchange = Exchange.Answered(
     status = status,
-    headers = headersOf(headers.associate { (name, value) -> name to listOf(value) }),
+    headers = headersOf(headers.associate { [name, value] -> name to listOf(value) }),
     content = ByteString(),
 )
 

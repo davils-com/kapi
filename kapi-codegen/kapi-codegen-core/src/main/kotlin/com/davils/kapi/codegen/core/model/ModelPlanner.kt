@@ -47,7 +47,7 @@ internal class ModelPlanner(private val scope: PlanScope) {
         val schemas = scope.document.components
             ?.schemas
             .orEmpty()
-        schemas.toSortedMap().forEach { (key, schema) -> component(scope.names.getValue(key), schema) }
+        schemas.toSortedMap().forEach { [key, schema] -> component(scope.names.getValue(key), schema) }
         return scope.plans
     }
 
@@ -75,13 +75,13 @@ internal class ModelPlanner(private val scope: PlanScope) {
     private fun objectPlan(name: String, definition: SchemaDefinition): ModelPlan.ObjectPlan {
         val members = NameTable(scope.findings)
         val shape = composition.shapeOf(definition)
-        val kept = shape.properties.filterNot { (jsonName, schema) -> isIgnored(shape, jsonName, schema) }
-        val properties = kept.map { (jsonName, schema) -> property(name, shape, jsonName to schema) }
-        properties.forEach { property ->
-            val origin = "The property ${shown(property.jsonName)}"
-            members.claim(NameClaim(name = property.name, origin = origin, location = definition.location))
+        val kept = shape.properties.filterNot { [jsonName, schema] -> isIgnored(shape, jsonName, schema) }
+        val properties = kept.map { [jsonName, schema] -> property(name, shape, jsonName to schema) }
+        properties.forEach { [member, jsonName] ->
+            val origin = "The property ${shown(jsonName)}"
+            members.claim(NameClaim(name = member, origin = origin, location = definition.location))
         }
-        val dependencies = shape.dependencies.flatMap { (trigger, names) ->
+        val dependencies = shape.dependencies.flatMap { [trigger, names] ->
             dependencies(definition, properties, trigger to names)
         }
         return ModelPlan.ObjectPlan(
@@ -122,7 +122,7 @@ internal class ModelPlanner(private val scope: PlanScope) {
     }
 
     private fun property(owner: String, shape: ObjectShape, entry: Pair<String, Schema>): PropertyPlan {
-        val (jsonName, schema) = entry
+        val [jsonName, schema] = entry
         val name = schema.extensions.text(Keywords.NAME).valueOrNull() ?: Identifiers.member(jsonName)
         val use = types.typeOf(schema, owner + Identifiers.type(name))
         val isOptional = jsonName !in shape.required

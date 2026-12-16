@@ -50,8 +50,14 @@ internal class ResponseEmitter(private val types: TypeNames, private val visibil
         val isRaw = response.body == null && stream == null && response.accept.isNotEmpty()
         val content = listOf(CONTENT to Kotlin.byteString).filter { isRaw }
         val items = listOfNotNull(stream).map { found -> ITEMS to flow.parameterizedBy(types.of(found.item)) }
-        val headers = response.headers.map { header -> header.name to types.of(header.type) }
-        return status + body + content + items + headers
+        val headers = response.headers.map { [name, _, type] -> name to types.of(type) }
+        return buildList {
+            addAll(status)
+            addAll(body)
+            addAll(content)
+            addAll(items)
+            addAll(headers)
+        }
     }
 
     private fun variant(self: ClassName, response: ResponsePlan): TypeSpec {
@@ -61,7 +67,7 @@ internal class ResponseEmitter(private val types: TypeNames, private val visibil
         val builder = TypeSpec.classBuilder(response.name)
         builder.addModifiers(visibility, KModifier.DATA)
         builder.addSuperinterface(self)
-        fields.forEach { (field, type) ->
+        fields.forEach { [field, type] ->
             constructor.addParameter(field, type)
             val property = PropertySpec.builder(field, type, visibility)
             property.initializer("%N", field)

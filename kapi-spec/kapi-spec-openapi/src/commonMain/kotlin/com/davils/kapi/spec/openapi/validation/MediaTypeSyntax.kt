@@ -17,7 +17,7 @@
 package com.davils.kapi.spec.openapi.validation
 
 internal object MediaTypeSyntax {
-    private const val TOKEN_SYMBOLS: String = "!#\$&^_.+*-"
+    private const val TOKEN_SYMBOLS: String = "!#$&^_.+*-"
 
     private const val SPACES: String = " \t\n\u000B\u000C\r"
 

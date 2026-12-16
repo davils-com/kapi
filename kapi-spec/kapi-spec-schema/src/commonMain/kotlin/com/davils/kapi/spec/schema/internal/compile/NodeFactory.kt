@@ -57,7 +57,7 @@ internal class NodeFactory(private val session: Session) {
         drain()
         while (handled < session.locations.size) {
             val entries = session.locations.entries
-            entries.drop(handled).forEach { (_, entry) ->
+            entries.drop(handled).forEach { [_, entry] ->
                 if (isSchema(entry)) nodeAt(entry.target.document, entry.target.pointer)
             }
             handled = entries.size
@@ -79,7 +79,7 @@ internal class NodeFactory(private val session: Session) {
 
     private fun infoOf(resource: Resource): ResourceInfo {
         val anchors = OrderedMap<String, Int>()
-        resource.dynamicAnchors.entries.forEach { (name, pointer) ->
+        resource.dynamicAnchors.entries.forEach { [name, pointer] ->
             anchors[name] = nodeAt(
                 resource.document,
                 pointer,
@@ -107,7 +107,7 @@ internal class NodeFactory(private val session: Session) {
 
     private fun drain() {
         while (pending.isNotEmpty()) {
-            val (index, target) = pending.removeFirst()
+            val [index, target] = pending.removeFirst()
             nodes[index] = compiled(target)
         }
     }
@@ -130,8 +130,8 @@ internal class NodeFactory(private val session: Session) {
             resource = entry.resource,
             profile = entry.profile,
         )
-        val isOverridden = entry.profile.draft.hasRefOverridingSiblings && "\$ref" in members
-        val names = listOf("\$ref").takeIf { isOverridden } ?: members.keys
+        val isOverridden = entry.profile.draft.hasRefOverridingSiblings && $$"$ref" in members
+        val names = listOf($$"$ref").takeIf { isOverridden } ?: members.keys
         val keywords = names.mapNotNull { name ->
             val rule = KeywordRules.ruleOf(name, entry.profile)
             rule?.compile?.invoke(context, members.getValue(name))
@@ -166,21 +166,21 @@ internal class NodeFactory(private val session: Session) {
     }
 
     private fun detached(target: Target, element: JsonElement): LocationEntry {
-        val ancestor = ancestorOf(target)
+        val [_, resource, profile] = ancestorOf(target)
         val isStrict = session.isStrict
         session.isStrict = false
         val scanned = runCatching {
             Scanner(session, session.documents[target.document]).scan(
                 element = element,
                 pointer = target.pointer,
-                resource = ancestor.resource,
-                profile = ancestor.profile,
+                resource = resource,
+                profile = profile,
                 isRoot = false,
             )
         }
         session.isStrict = isStrict
         val failure = scanned.exceptionOrNull()
         failure?.takeIf { it !is MetaSchemaNeeded }?.let { throw it }
-        return session.locationOf(target) ?: LocationEntry(target, ancestor.resource, ancestor.profile)
+        return session.locationOf(target) ?: LocationEntry(target, resource, profile)
     }
 }

@@ -23,18 +23,18 @@ class GrammarsTest : FunSpec({
     context("a runtime expression") {
         test("reads a header or the payload, with an optional JSON pointer") {
             val valid = listOf(
-                "\$message.header",
-                "\$message.payload",
-                "\$message.header#/a/b",
-                "\$message.payload#",
-                "\$message.payload#/a~1b",
+                $$"$message.header",
+                $$"$message.payload",
+                $$"$message.header#/a/b",
+                $$"$message.payload#",
+                $$"$message.payload#/a~1b",
             )
             val invalid = listOf(
                 "",
-                "\$message.",
-                "\$message.body",
-                "\$message.header#a",
-                "\$message.header#/~2",
+                $$"$message.",
+                $$"$message.body",
+                $$"$message.header#a",
+                $$"$message.header#/~2",
                 "message.header",
             )
 

@@ -42,13 +42,13 @@ internal class ModelEmitter(options: GeneratorOptions) {
 
     fun emit(plans: List<ModelPlan>): List<GeneratedFile> {
         val types = plans.flatMap { plan -> types(plan).entries }
-        return types.map { (name, type) -> file(name, type) }
+        return types.map { [name, type] -> file(name, type) }
     }
 
     private fun types(plan: ModelPlan): Map<String, ModelFile> = when (plan) {
         is ModelPlan.ObjectPlan -> mapOf(plan.name to objects.type(plan))
         is ModelPlan.EnumPlan -> mapOf(plan.name to ModelFile(enums.type(plan)))
-        is ModelPlan.UnionPlan -> unions.types(plan).mapValues { (_, type) -> ModelFile(type) }
+        is ModelPlan.UnionPlan -> unions.types(plan).mapValues { [_, type] -> ModelFile(type) }
     }
 
     private fun file(name: String, model: ModelFile): GeneratedFile {

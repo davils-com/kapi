@@ -38,7 +38,7 @@ internal class Granted(
         val keyed = { name: String -> ParameterEntry(name = name, value = text) }
         return when (val placement = use.placement) {
             CredentialPlacement.Bearer -> bearer(remembered = remembered, secret = secret, proofs = proofs)
-            CredentialPlacement.Basic -> header(remembered, "Basic " + Base64.Default.encode(text.encodeToByteArray()))
+            CredentialPlacement.Basic -> header(remembered, "Basic " + Base64.encode(text.encodeToByteArray()))
             is CredentialPlacement.Header -> with(remembered, headers = headers + keyed(placement.name))
             is CredentialPlacement.Query -> with(remembered, query = query + keyed(placement.name))
             is CredentialPlacement.Cookie -> with(remembered, cookies = cookies + keyed(placement.name))

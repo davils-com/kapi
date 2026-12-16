@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalSerializationApi::class, DavilsInternal::class)
+@file:OptIn(DavilsInternal::class)
 
 package com.davils.kapi.spec.schema.internal.value
 
@@ -28,7 +28,6 @@ import com.davils.kapi.spec.schema.internal.Refusal
 import com.davils.kapi.spec.schema.internal.Trail
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -66,13 +65,19 @@ internal class YamlReader(private val maximumDepth: Int, private val maximumNode
             )
         }
         return when (node) {
-            is YamlNode.Scalar -> scalar(node, trail)
+            is YamlNode.Scalar -> {
+                scalar(node, trail)
+            }
 
-            is YamlNode.Sequence -> JsonArray(
-                node.items.mapIndexed { index, item -> read(item, Trail(trail, index.toString()), depth + 1) },
-            )
+            is YamlNode.Sequence -> {
+                JsonArray(
+                    node.items.mapIndexed { index, item -> read(item, Trail(trail, index.toString()), depth + 1) },
+                )
+            }
 
-            is YamlNode.Mapping -> mapping(node, trail, depth)
+            is YamlNode.Mapping -> {
+                mapping(node, trail, depth)
+            }
         }
     }
 

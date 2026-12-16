@@ -39,18 +39,18 @@ internal object PathTemplates {
     fun isTemplate(template: String): Boolean {
         val parts = template.split('/').flatMap(::partsOf)
         val isBalanced = template.count { char -> char == '{' } == template.count { char -> char == '}' }
-        return template.startsWith('/') && isBalanced && parts.none { part -> part.isName && part.text.isEmpty() }
+        return template.startsWith('/') && isBalanced && parts.none { [isName, text] -> isName && text.isEmpty() }
     }
 
     private fun segment(template: String, actual: String, values: MutableList<Pair<String, String>>): Boolean {
         val parts = partsOf(template)
         var position = 0
         val isMatching = parts.indices.all { index ->
-            val part = parts[index]
+            val [isName, literal] = parts[index]
             val end = endOf(parts = parts, index = index, actual = actual, position = position)
             val text = actual.substring(startIndex = position, endIndex = end.coerceAtLeast(position))
-            val isFitting = (part.isName && end > position) || (!part.isName && text == part.text)
-            if (part.isName && isFitting) values += part.text to decoded(text)
+            val isFitting = (isName && end > position) || (!isName && text == literal)
+            if (isName && isFitting) values += literal to decoded(text)
             position = end
             isFitting
         }
@@ -58,8 +58,8 @@ internal object PathTemplates {
     }
 
     private fun endOf(parts: List<Part>, index: Int, actual: String, position: Int): Int {
-        val part = parts[index]
-        if (!part.isName) return minOf(a = actual.length, b = position + part.text.length)
+        val [isName, text] = parts[index]
+        if (!isName) return minOf(a = actual.length, b = position + text.length)
         val next = parts.getOrNull(index + 1)?.takeUnless(Part::isName)
         return next?.let { literal -> actual.indexOf(literal.text, position) } ?: actual.length
     }

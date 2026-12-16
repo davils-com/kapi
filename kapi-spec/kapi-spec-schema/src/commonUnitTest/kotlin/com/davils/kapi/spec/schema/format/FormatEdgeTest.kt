@@ -103,9 +103,9 @@ private val edges: List<Pair<String, List<Pair<String, Boolean>>>> = listOf(
 )
 
 class FormatEdgeTest : FunSpec({
-    edges.forEach { (format, cases) ->
+    edges.forEach { [format, cases] ->
         test("$format decides its edge cases") {
-            val wrong = cases.filter { (value, isValid) ->
+            val wrong = cases.filter { [value, isValid] ->
                 isValid != (Formats.check(format = format, value = value) == FormatCheck.Valid)
             }
             wrong shouldBe emptyList()

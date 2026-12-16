@@ -40,7 +40,7 @@ internal class StreamCode(private val types: TypeNames, private val serializers:
     fun function(operation: OperationPlan, stream: StreamPlan, parts: StreamParts): FunSpec {
         val function = FunSpec.builder(operation.name + SUFFIX)
         function.addModifiers(parts.visibility)
-        parts.signatures.taken(operation).forEach { (name, type) ->
+        parts.signatures.taken(operation).forEach { [name, type] ->
             function.addParameter(parts.signatures.parameter(name, type))
         }
         if (operation.upgrade != null) function.addParameter(input())

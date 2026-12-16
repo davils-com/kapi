@@ -65,11 +65,11 @@ internal class ChannelPlanner(
     private val discriminators: Discriminators = Discriminators(document, report)
 
     fun plan(): List<ChannelPlan> {
-        val operations = document.operations.mapNotNull { (key, referable) ->
+        val operations = document.operations.mapNotNull { [key, referable] ->
             document.resolve(referable)?.let { operation -> key to document.effective(operation) }
         }
-        operations.forEach { (key, operation) -> auditChannel(key, operation) }
-        val plans = document.channels.mapNotNull { (key, referable) -> channel(key, referable, operations) }
+        operations.forEach { [key, operation] -> auditChannel(key, operation) }
+        val plans = document.channels.mapNotNull { [key, referable] -> channel(key, referable, operations) }
         ChannelNames(report).audit(plans)
         return plans
     }
@@ -94,7 +94,7 @@ internal class ChannelPlanner(
         operations: List<Pair<String, Operation>>,
     ): ChannelPlan? {
         val channel = document.resolve(referable) ?: return null
-        val own = operations.filter { (_, operation) -> isChannel(operation.channel?.target, key) }
+        val own = operations.filter { [_, operation] -> isChannel(operation.channel?.target, key) }
         val isServed = served(key, channel, own)
         return channel.takeIf { isServed }?.let { found -> planned(key, found, own) }
     }
@@ -146,14 +146,14 @@ internal class ChannelPlanner(
                 "is a GET"
             report.error(GenerationCodes.BINDING_METHOD, text, binding.location)
         }
-        val handshake = handshakes.plan(key, binding)
-        val flows = own.map { (name, operation) ->
+        val [fields, subprotocols] = handshakes.plan(key, binding)
+        val flows = own.map { [name, operation] ->
             flowOf(channelKey = key, channel = channel, name = name, operation = operation)
         }
         val sentByClient = keysOf(flows = flows, sending = OperationAction.Receive, replying = OperationAction.Send)
         val sentByServer = keysOf(flows = flows, sending = OperationAction.Send, replying = OperationAction.Receive)
         val used = sentByClient + sentByServer
-        val planned = channel.messages.filterKeys { name -> name in used }.mapNotNull { (name, referable) ->
+        val planned = channel.messages.filterKeys { name -> name in used }.mapNotNull { [name, referable] ->
             messages.plan(name, referable)
         }
         val upstream = direction(
@@ -168,7 +168,7 @@ internal class ChannelPlanner(
             flows = flows,
             action = OperationAction.Send,
         )
-        val operations = own.map { (_, operation) -> operation }
+        val operations = own.map { [_, operation] -> operation }
         val demanded = security.plan(
             channel = key,
             location = channel.place,
@@ -179,8 +179,8 @@ internal class ChannelPlanner(
             key = key,
             base = prefix + Identifiers.type(key),
             path = pathOf(key, channel),
-            handshake = handshake.fields,
-            subprotocols = handshake.subprotocols,
+            handshake = fields,
+            subprotocols = subprotocols,
             upstream = discriminators.distinguished(key, channel.location, upstream),
             downstream = discriminators.distinguished(key, channel.location, downstream),
             requests = flows.mapNotNull { flow -> requestOf(flow, planned) },

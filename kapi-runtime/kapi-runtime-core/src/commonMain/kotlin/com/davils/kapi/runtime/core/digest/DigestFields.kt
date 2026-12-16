@@ -48,7 +48,7 @@ public object DigestFields {
      */
     public fun parseDigests(text: String, limits: FieldLimits = FieldLimits.Default): List<Pair<String, ByteString>>? {
         val dictionary = StructuredFields.parseDictionaryOrNull(text, limits) ?: return null
-        return dictionary.entries.mapNotNull { (key, member) ->
+        return dictionary.entries.mapNotNull { [key, member] ->
             val bytes = ((member as? Item)?.value as? BareItem.Bytes)?.value
             bytes?.let { value -> key to value }
         }
@@ -63,7 +63,7 @@ public object DigestFields {
      * @since 1.0.0
      */
     public fun formatDigests(digests: List<Pair<String, ByteString>>): String =
-        Dictionary(digests.map { (key, value) -> key to Item(BareItem.Bytes(value)) }).toString()
+        Dictionary(digests.map { [key, value] -> key to Item(BareItem.Bytes(value)) }).toString()
 
     /**
      * Reads the value of `Want-Content-Digest` or `Want-Repr-Digest`.
@@ -76,7 +76,7 @@ public object DigestFields {
      */
     public fun parsePreferences(text: String, limits: FieldLimits = FieldLimits.Default): List<Pair<String, Int>>? {
         val dictionary = StructuredFields.parseDictionaryOrNull(text, limits) ?: return null
-        return dictionary.entries.mapNotNull { (key, member) ->
+        return dictionary.entries.mapNotNull { [key, member] ->
             val number = ((member as? Item)?.value as? BareItem.Integer)?.value
             val weight = number?.takeIf { value -> value in 0..MOST_WEIGHT }
             weight?.let { value -> key to value.toInt() }
@@ -92,9 +92,9 @@ public object DigestFields {
      * @since 1.0.0
      */
     public fun formatPreferences(preferences: List<Pair<String, Int>>): String {
-        require(preferences.all { (_, weight) -> weight in 0..MOST_WEIGHT }) { "A weight lies between 0 and 10" }
+        require(preferences.all { [_, weight] -> weight in 0..MOST_WEIGHT }) { "A weight lies between 0 and 10" }
         return Dictionary(
-            preferences.map { (key, weight) -> key to Item(BareItem.Integer(weight.toLong())) },
+            preferences.map { [key, weight] -> key to Item(BareItem.Integer(weight.toLong())) },
         ).toString()
     }
 
@@ -106,12 +106,12 @@ public object DigestFields {
      * @since 1.0.0
      */
     public fun strongest(digests: List<Pair<String, ByteString>>): Pair<DigestAlgorithm, ByteString>? {
-        val known = digests.mapNotNull { (key, value) ->
+        val known = digests.mapNotNull { [key, value] ->
             val algorithm = DigestAlgorithm.of(key)
             algorithm?.let { found -> found to value }
         }
-        val active = known.filter { (algorithm, _) -> algorithm.isActive }
-        return active.minByOrNull { (algorithm, _) -> algorithm.ordinal }
+        val active = known.filter { [algorithm, _] -> algorithm.isActive }
+        return active.minByOrNull { [algorithm, _] -> algorithm.ordinal }
     }
 
     /**
@@ -125,9 +125,9 @@ public object DigestFields {
      */
     public fun choose(preferences: List<Pair<String, Int>>, supported: List<DigestAlgorithm>): DigestAlgorithm? {
         val weighted = supported.map { algorithm ->
-            algorithm to (preferences.firstOrNull { (key, _) -> DigestAlgorithm.of(key) == algorithm }?.second ?: 0)
+            algorithm to (preferences.firstOrNull { [key, _] -> DigestAlgorithm.of(key) == algorithm }?.second ?: 0)
         }
-        val best = weighted.maxOfOrNull { (_, weight) -> weight } ?: 0
-        return weighted.firstOrNull { (_, weight) -> weight == best && weight > 0 }?.first
+        val best = weighted.maxOfOrNull { [_, weight] -> weight } ?: 0
+        return weighted.firstOrNull { [_, weight] -> weight == best && weight > 0 }?.first
     }
 }

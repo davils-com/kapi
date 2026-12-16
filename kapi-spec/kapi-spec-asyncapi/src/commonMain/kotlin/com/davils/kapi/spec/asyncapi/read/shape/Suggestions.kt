@@ -25,8 +25,8 @@ internal object Suggestions {
         val lowered = name.lowercase()
         val near = candidates.filter { candidate -> abs(candidate.length - name.length) <= MAXIMUM_DISTANCE }
         val distances = near.map { candidate -> candidate to distance(left = lowered, right = candidate.lowercase()) }
-        val best = distances.minByOrNull { (_, distance) -> distance }
-        return best?.takeIf { (_, distance) -> distance <= MAXIMUM_DISTANCE }?.first
+        val best = distances.minByOrNull { [_, distance] -> distance }
+        return best?.takeIf { [_, distance] -> distance <= MAXIMUM_DISTANCE }?.first
     }
 
     private fun distance(left: String, right: String): Int {

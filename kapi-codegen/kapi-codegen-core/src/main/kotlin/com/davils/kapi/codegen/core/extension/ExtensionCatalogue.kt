@@ -35,9 +35,17 @@ internal object ExtensionCatalogue {
 
     private val operationOrPath: Set<ExtensionSite> = setOf(ExtensionSite.Operation, ExtensionSite.PathItem)
 
-    private val named: Set<ExtensionSite> = schema + operation + ExtensionSite.Parameter
+    private val named: Set<ExtensionSite> = buildSet {
+        addAll(schema)
+        addAll(operation)
+        add(ExtensionSite.Parameter)
+    }
 
-    private val sensitive: Set<ExtensionSite> = schema + ExtensionSite.Parameter + ExtensionSite.Header
+    private val sensitive: Set<ExtensionSite> = buildSet {
+        addAll(schema)
+        add(ExtensionSite.Parameter)
+        add(ExtensionSite.Header)
+    }
 
     val keywords: List<ExtensionKeyword> = listOf(
         ExtensionKeyword(Keywords.NAME, ExtensionShape.Identifier, named),

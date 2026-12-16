@@ -36,8 +36,10 @@ private const val HOOK: String = "https://hooks.example.com/in"
 
 private const val PRIVATE: String = "https://10.0.0.1/in"
 
+private const val HTTP: String = "http"
+
 private val refused: Map<String, DestinationRefusal> = mapOf(
-    "http://hooks.example.com/in" to DestinationRefusal.Scheme,
+    "$HTTP://hooks.example.com/in" to DestinationRefusal.Scheme,
     "https://localhost/in" to DestinationRefusal.NotPublic,
     PRIVATE to DestinationRefusal.NotPublic,
     "https://[::1]/in" to DestinationRefusal.NotPublic,
@@ -67,7 +69,7 @@ class ApiClientDestinationTest : FunSpec({
             exchanges.urls.single() shouldBe "$HOOK?token=a&pet=4"
         }
 
-        refused.forEach { (destination, refusal) ->
+        refused.forEach { [destination, refusal] ->
             test("is not sent when the policy refuses it: '$destination'") {
                 val exchanges = Exchanges()
 

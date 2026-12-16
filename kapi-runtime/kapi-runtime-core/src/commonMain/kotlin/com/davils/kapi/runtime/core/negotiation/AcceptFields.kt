@@ -106,9 +106,9 @@ public object AcceptFields {
 
     private fun mediaRange(scanner: FieldScanner, limits: FieldLimits): Weighted<MediaRange>? {
         val parts = MediaTypeReader.read(scanner, limits.maxParameters) ?: return null
-        val weightAt = parts.parameters.indexOfFirst { (name, _) -> name == WEIGHT }
+        val weightAt = parts.parameters.indexOfFirst { [name, _] -> name == WEIGHT }
         val own = parts.parameters.takeIf { weightAt < 0 } ?: parts.parameters.take(weightAt)
-        val quality = parts.parameters.getOrNull(weightAt)?.let { (_, value) -> Quality.parseOrNull(value) }
+        val quality = parts.parameters.getOrNull(weightAt)?.let { [_, value] -> Quality.parseOrNull(value) }
         val range = MediaRange.rangeOf(parts.copyWith(own))
         val isWeightValid = weightAt < 0 || quality != null
         return range?.takeIf { isWeightValid }?.let { found -> Weighted(found, quality ?: Quality.Highest) }
@@ -116,8 +116,8 @@ public object AcceptFields {
 
     private fun <T : Any> weighted(scanner: FieldScanner, limits: FieldLimits, value: T?): Weighted<T>? {
         val parameters = value?.let { MediaTypeReader.parameters(scanner, limits.maxParameters) } ?: return null
-        val weight = parameters.singleOrNull()?.takeIf { (name, _) -> name == WEIGHT }
-        val quality = weight?.let { (_, text) -> Quality.parseOrNull(text) }
+        val weight = parameters.singleOrNull()?.takeIf { [name, _] -> name == WEIGHT }
+        val quality = weight?.let { [_, text] -> Quality.parseOrNull(text) }
         val isValid = parameters.isEmpty() || quality != null
         return Weighted(value, quality ?: Quality.Highest).takeIf { isValid }
     }

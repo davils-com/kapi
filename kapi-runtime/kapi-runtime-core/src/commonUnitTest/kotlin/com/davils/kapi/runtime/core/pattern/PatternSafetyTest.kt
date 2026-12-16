@@ -32,26 +32,26 @@ private const val MEDIUM_INPUT: Int = 5_000
 private const val WORD_COUNT: Int = 2_000
 private const val OPTIONAL_COUNT: Int = 30
 private const val FEW_STATES: Int = 50
-private const val NESTED_PLUS: String = "(a+)+\$"
-private const val COUNTED_OPTIONALS: String = "^(?:a?){30}a{30}\$"
+private const val NESTED_PLUS: String = "(a+)+$"
+private const val COUNTED_OPTIONALS: String = "^(?:a?){30}a{30}$"
 private const val GRINNING_FACE: String = "😀"
 private const val BETWEEN_AS: String = "aabba"
 
 private val catastrophic: List<Pair<String, String>> = listOf(
     NESTED_PLUS to "a".repeat(LONG_INPUT) + "!",
-    "^(a|a)*\$" to "a".repeat(LONG_INPUT) + "!",
-    "^(a|aa)+\$" to "a".repeat(LONG_INPUT) + "!",
+    "^(a|a)*$" to "a".repeat(LONG_INPUT) + "!",
+    "^(a|aa)+$" to "a".repeat(LONG_INPUT) + "!",
     "(a*)*b" to "a".repeat(LONG_INPUT),
     "(x+x+)+y" to "x".repeat(LONG_INPUT),
-    "^(([a-z])+.)+[A-Z]([a-z])+\$" to "a".repeat(LONG_INPUT) + "!",
-    "^(\\w+\\s?)*\$" to "word ".repeat(WORD_COUNT) + "!",
+    "^(([a-z])+.)+[A-Z]([a-z])+$" to "a".repeat(LONG_INPUT) + "!",
+    "^(\\w+\\s?)*$" to "word ".repeat(WORD_COUNT) + "!",
     "(.*a){20}" to "a".repeat(MEDIUM_INPUT),
     COUNTED_OPTIONALS to "a".repeat(OPTIONAL_COUNT),
 )
 
 class PatternSafetyTest : FunSpec({
     context("no input makes a pattern backtrack catastrophically") {
-        catastrophic.forEachIndexed { index, (source, input) ->
+        catastrophic.forEachIndexed { index, [source, input] ->
             test("pattern $index finishes well under a second") {
                 val pattern = compiled(source)
                 val start = TimeSource.Monotonic.markNow()
@@ -108,28 +108,28 @@ class PatternSafetyTest : FunSpec({
 
     context("surrogate pairs") {
         test("count as one code point in the source and the input") {
-            compiled("^.\$").containsMatchIn(GRINNING_FACE) shouldBe true
-            compiled("^..\$").containsMatchIn(GRINNING_FACE) shouldBe false
-            compiled("^\uD83D\uDE00{2}\$").containsMatchIn("\uD83D\uDE00\uD83D\uDE00") shouldBe true
-            compiled("^[\uD83D\uDE00-\uD83D\uDE4F]\$").containsMatchIn("\uD83D\uDE10") shouldBe true
+            compiled("^.$").containsMatchIn(GRINNING_FACE) shouldBe true
+            compiled("^..$").containsMatchIn(GRINNING_FACE) shouldBe false
+            compiled("^\uD83D\uDE00{2}$").containsMatchIn("\uD83D\uDE00\uD83D\uDE00") shouldBe true
+            compiled("^[\uD83D\uDE00-\uD83D\uDE4F]$").containsMatchIn("\uD83D\uDE10") shouldBe true
         }
 
         test("are never split by a lone surrogate of the pattern") {
             compiled("\\uD83D").containsMatchIn(GRINNING_FACE) shouldBe false
             compiled("\uD83D").containsMatchIn(GRINNING_FACE) shouldBe false
-            compiled("^\\uD83D\$").containsMatchIn("\uD83D") shouldBe true
+            compiled("^\\uD83D$").containsMatchIn("\uD83D") shouldBe true
         }
 
         test("leave a lone surrogate of the input a code point of its own") {
-            compiled("^\\uDE00\$").matchesEntirely("\uDE00") shouldBe true
-            compiled("^.x\$").matchesEntirely("\uD83Dx") shouldBe true
-            compiled("^\\p{Cs}+\$").matchesEntirely("\uDE00\uD83D") shouldBe true
+            compiled("^\\uDE00$").matchesEntirely("\uDE00") shouldBe true
+            compiled("^.x$").matchesEntirely("\uD83Dx") shouldBe true
+            compiled("^\\p{Cs}+$").matchesEntirely("\uDE00\uD83D") shouldBe true
         }
 
         test("combine escaped surrogate halves into one code point") {
-            compiled("^\\uD83D\\uDE00\$").matchesEntirely(GRINNING_FACE) shouldBe true
-            compiled("^[\\uD83D\\uDE00]\$").matchesEntirely(GRINNING_FACE) shouldBe true
-            compiled("^\\u{1F600}\$").matchesEntirely(GRINNING_FACE) shouldBe true
+            compiled("^\\uD83D\\uDE00$").matchesEntirely(GRINNING_FACE) shouldBe true
+            compiled("^[\\uD83D\\uDE00]$").matchesEntirely(GRINNING_FACE) shouldBe true
+            compiled("^\\u{1F600}$").matchesEntirely(GRINNING_FACE) shouldBe true
         }
     }
 
@@ -137,7 +137,7 @@ class PatternSafetyTest : FunSpec({
         test("a search finds a match anywhere unless anchored") {
             compiled("b+").containsMatchIn(BETWEEN_AS) shouldBe true
             compiled("^b+").containsMatchIn(BETWEEN_AS) shouldBe false
-            compiled("b+\$").containsMatchIn(BETWEEN_AS) shouldBe false
+            compiled("b+$").containsMatchIn(BETWEEN_AS) shouldBe false
         }
 
         test("a whole match needs the whole input") {
@@ -151,7 +151,7 @@ class PatternSafetyTest : FunSpec({
         }
 
         test("a lazy quantifier answers like a greedy one") {
-            compiled("^a+?\$").matchesEntirely("aaa") shouldBe true
+            compiled("^a+?$").matchesEntirely("aaa") shouldBe true
             compiled("a{2,}?").matchesEntirely("aaaa") shouldBe true
         }
     }
@@ -173,7 +173,7 @@ class PatternSafetyTest : FunSpec({
             compiled("a+").equals("a+") shouldBe false
             Pattern.compile("a+") shouldBe Pattern.compile("a+")
             Pattern.compile("a+").hashCode() shouldBe Pattern.compile("a+").hashCode()
-            Pattern.compile("a+").equals(Pattern.compile("(")) shouldBe false
+            (Pattern.compile("a+") == Pattern.compile("(")) shouldBe false
             Pattern.compile("a+").toString() shouldBe "Compiled(Pattern(\"a+\"))"
         }
 

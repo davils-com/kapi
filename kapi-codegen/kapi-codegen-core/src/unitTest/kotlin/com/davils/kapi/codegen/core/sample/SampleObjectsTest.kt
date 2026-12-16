@@ -26,7 +26,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private const val REF: String = "\$ref: '#/components/schemas/"
+private const val REF: String = $$"$ref: '#/components/schemas/"
 private const val MAPPING: String = "mapping: {cat: '#/components/schemas/Cat', hound: '#/components/schemas/Dog'}"
 
 private val animal: List<String> = listOf(
@@ -52,7 +52,12 @@ class SampleObjectsTest : FunSpec({
     context("a member of a union") {
         test("carries the value the discriminator maps to it") {
             val text = "{type: string}"
-            val samples = samplesOf(animal + member(name = "Cat", kind = text) + member(name = "Dog", kind = text))
+            val lines = buildList {
+                addAll(animal)
+                addAll(member(name = "Cat", kind = text))
+                addAll(member(name = "Dog", kind = text))
+            }
+            val samples = samplesOf(lines)
 
             samples shouldContain "kind = \"cat\","
             samples shouldContain "kind = \"hound\","
@@ -61,7 +66,12 @@ class SampleObjectsTest : FunSpec({
         test("carries that value as the entry of an enumeration") {
             val cat = member(name = "Cat", kind = "{type: string, enum: [tiger, cat]}")
             val dog = member(name = "Dog", kind = "{type: string, enum: [wolf]}")
-            val samples = samplesOf(animal + cat + dog)
+            val lines = buildList {
+                addAll(animal)
+                addAll(cat)
+                addAll(dog)
+            }
+            val samples = samplesOf(lines)
 
             samples shouldContain "kind = PetstoreCatKind.CAT,"
             samples shouldContain "kind = PetstoreDogKind.WOLF,"

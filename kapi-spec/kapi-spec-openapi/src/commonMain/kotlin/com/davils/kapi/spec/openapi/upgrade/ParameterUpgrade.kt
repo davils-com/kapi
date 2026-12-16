@@ -27,6 +27,11 @@ internal class ParameterUpgrade(
         if (ReferenceUpgrade.referenceOf(place.node) != null) return ReferenceUpgrade.upgradedNode(place.node)
         val kept = Trees.without(place.node, SimpleSchemaUpgrade.keys + SwaggerKeys.COLLECTION_FORMAT)
         val schema = Trees.entries(Keys.SCHEMA to schemas.schemaOf(place))
-        return Trees.mappingAt(place.node, kept + schema + styles.styleOf(place))
+        val entries = buildList {
+            addAll(kept)
+            addAll(schema)
+            addAll(styles.styleOf(place))
+        }
+        return Trees.mappingAt(place.node, entries)
     }
 }

@@ -91,7 +91,7 @@ internal class EventSource(private val client: ApiClient, private val call: Call
             interval { _, _, _ -> announced(reconnection) }
         }
         val replays = AtomicInt(0)
-        return retry.execute<Exchange> {
+        return retry.execute {
             val isFirst = replays.incrementAndFetch() == 1
             previous.takeIf { isFirst } ?: connect(deliver)
         }

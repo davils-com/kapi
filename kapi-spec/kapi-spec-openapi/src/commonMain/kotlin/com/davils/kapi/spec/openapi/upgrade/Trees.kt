@@ -32,7 +32,7 @@ internal object Trees {
     fun entry(key: String, value: YamlNode): YamlEntry = YamlEntry(yamlScalar(key), value)
 
     fun entries(vararg parts: Pair<String, YamlNode?>): List<YamlEntry> =
-        parts.mapNotNull { (key, value) -> value?.let { present -> entry(key, present) } }
+        parts.mapNotNull { [key, value] -> value?.let { present -> entry(key, present) } }
 
     fun mappingOf(entries: List<YamlEntry>): YamlNode.Mapping = yamlMapping(entries)
 

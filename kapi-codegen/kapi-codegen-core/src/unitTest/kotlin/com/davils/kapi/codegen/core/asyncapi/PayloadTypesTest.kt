@@ -22,7 +22,7 @@ import com.davils.kapi.spec.core.diagnostic.Diagnostic
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val SESSION: String = "com/example/t/client/TRoomClientSession.kt"
 
@@ -97,7 +97,7 @@ private val payloads: List<Pair<String, String>> = listOf(
 
 class PayloadTypesTest : FunSpec({
     context("the payload of a message") {
-        payloads.forEach { (payload, expected) ->
+        payloads.forEach { [payload, expected] ->
             test("$payload is sent as $expected") {
                 sentOf(payload) shouldBe expected
             }

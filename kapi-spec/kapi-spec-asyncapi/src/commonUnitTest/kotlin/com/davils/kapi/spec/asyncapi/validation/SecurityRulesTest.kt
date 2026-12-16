@@ -27,7 +27,7 @@ import io.kotest.matchers.shouldBe
 
 private const val PLACEMENTS: Int = 5
 
-private val schemes: String = """
+private const val SCHEMES: String = $$"""
     |components:
     |  securitySchemes:
     |    user:
@@ -35,7 +35,7 @@ private val schemes: String = """
     |  operationTraits:
     |    secured:
     |      security:
-    |        - ${'$'}ref: '#/components/schemes/user'
+    |        - $ref: '#/components/schemes/user'
     |  schemes:
     |    user:
     |      type: userPassword
@@ -45,13 +45,13 @@ class SecurityRulesTest : FunSpec({
     context("a security requirement") {
         test("may refer to a security scheme of components/securitySchemes or hold one inline") {
             val reading = readingOf(
-                """
+                $$"""
                     |servers:
                     |  broker:
                     |    host: broker.example.com
                     |    protocol: mqtt
                     |    security:
-                    |      - ${'$'}ref: '#/components/securitySchemes/user'
+                    |      - $ref: '#/components/securitySchemes/user'
                     |      - type: userPassword
                     |components:
                     |  securitySchemes:
@@ -65,15 +65,15 @@ class SecurityRulesTest : FunSpec({
 
         test("of a server, an operation or a trait refers to nothing else than a security scheme of the components") {
             val reading = readingOf(
-                """
+                $$"""
                     |servers:
                     |  broker:
                     |    host: broker.example.com
                     |    protocol: mqtt
                     |    security:
-                    |      - ${'$'}ref: '#/components/schemes/user'
-                    |      - ${'$'}ref: '#/x-vendor/securitySchemes/user'
-                    |      - ${'$'}ref: '#/x-user'
+                    |      - $ref: '#/components/schemes/user'
+                    |      - $ref: '#/x-vendor/securitySchemes/user'
+                    |      - $ref: '#/x-user'
                     |x-vendor:
                     |  securitySchemes:
                     |    user:
@@ -87,10 +87,10 @@ class SecurityRulesTest : FunSpec({
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    security:
-                    |      - ${'$'}ref: '#/components/schemes/user'
-                """.trimMargin() + "\n" + schemes,
+                    |      - $ref: '#/components/schemes/user'
+                """.trimMargin() + "\n" + SCHEMES,
             ) { structure = StructureCheck.Reader }
 
             val codes = reading.codes().filter { code -> code == DiagnosticCodes.SECURITY_REFERENCE_PLACEMENT }

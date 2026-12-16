@@ -25,7 +25,7 @@ import com.davils.kapi.spec.core.diagnostic.Location
 
 internal class ChannelNames(private val report: Findings) {
     fun audit(plans: List<ChannelPlan>) {
-        unique(plans.map { plan -> plan.base to plan.location }, "channels")
+        unique(plans.map(::named), "channels")
         plans.forEach(::auditChannel)
     }
 
@@ -40,11 +40,13 @@ internal class ChannelNames(private val report: Findings) {
     }
 
     private fun members(direction: DirectionPlan): List<Pair<String, Location?>> =
-        direction.messages.map { message -> message.member to message.location }
+        direction.messages.map { [_, member, _, _, _, location] -> member to location }
+
+    private fun named(plan: ChannelPlan): Pair<String, Location?> = plan.base to plan.location
 
     private fun unique(names: List<Pair<String, Location?>>, subject: String) {
         val seen = mutableSetOf<String>()
-        names.forEach { (name, location) ->
+        names.forEach { [name, location] ->
             val isNew = seen.add(name)
             if (!isNew) {
                 val text = "Two $subject become the Kotlin name ${shown(name)}"

@@ -73,11 +73,11 @@ public class AuthorizationResponse(
                 is Outcome.Success -> decoded.value
                 is Outcome.Failure -> emptyList()
             }
-            val code = fields.firstOrNull { (name, _) -> name == CODE }?.second
-            val state = fields.firstOrNull { (name, _) -> name == STATE }?.second
-            val issuer = fields.firstOrNull { (name, _) -> name == ISSUER }?.second
-            val isError = fields.any { (name, _) -> name == ERROR }
-            val isRepeated = unique.any { parameter -> fields.count { (name, _) -> name == parameter } > 1 }
+            val code = fields.firstOrNull { [name, _] -> name == CODE }?.second
+            val state = fields.firstOrNull { [name, _] -> name == STATE }?.second
+            val issuer = fields.firstOrNull { [name, _] -> name == ISSUER }?.second
+            val isError = fields.any { [name, _] -> name == ERROR }
+            val isRepeated = unique.any { parameter -> fields.count { [name, _] -> name == parameter } > 1 }
             val isIncomplete = code.isNullOrEmpty() || state == null
             if (isError || isRepeated || isIncomplete) return null
             return AuthorizationResponse(code = Secret(code), state = state, issuer = issuer)

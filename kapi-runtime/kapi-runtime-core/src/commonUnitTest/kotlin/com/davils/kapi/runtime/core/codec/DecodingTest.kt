@@ -37,7 +37,7 @@ class DecodingTest : FunSpec({
         }
 
         test("differs from a failure and from another value") {
-            nothing.equals(Decoding.Failed(REASON)) shouldBe false
+            (nothing == Decoding.Failed(REASON)) shouldBe false
             Decoding.Decoded(1) shouldNotBe Decoding.Decoded(2)
             Decoding.Decoded(REASON).hashCode() shouldBe REASON.hashCode()
         }
@@ -46,7 +46,7 @@ class DecodingTest : FunSpec({
     context("a failure") {
         test("is hashed by its reason and differs from a value") {
             Decoding.Failed(REASON).hashCode() shouldBe REASON.hashCode()
-            Decoding.Failed(REASON).equals(nothing) shouldBe false
+            (Decoding.Failed(REASON) == nothing) shouldBe false
         }
     }
 

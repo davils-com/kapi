@@ -108,8 +108,8 @@ public class GeneratorOptions internal constructor(builder: GeneratorBuilder) : 
         if (artifacts.isEmpty()) {
             fail(::artifacts, "must name at least one artifact", GeneratorViolationCodes.ARTIFACTS_EMPTY)
         }
-        val missing = requirements.filter { (artifact, needed) -> artifact in artifacts && needed !in artifacts }
-        missing.forEach { (artifact, needed) ->
+        val missing = requirements.filter { [artifact, needed] -> artifact in artifacts && needed !in artifacts }
+        missing.forEach { [artifact, needed] ->
             fail(
                 ::artifacts,
                 "names $artifact, which needs $needed",

@@ -64,7 +64,12 @@ internal object SampleNumbers {
         val factors = rules.filterIsInstance<RulePlan.MultipleOf>().map { rule -> rule.factor.toBigDecimal().abs() }
         val step = factors.firstOrNull { factor -> factor.signum() > 0 } ?: BigDecimal.ONE
         val middles = lows.flatMap { low -> highs.map { high -> (low + high).divide(two) } }
-        val anchors = listOf(BigDecimal.ZERO) + lows + highs + middles
+        val anchors = buildList {
+            add(BigDecimal.ZERO)
+            addAll(lows)
+            addAll(highs)
+            addAll(middles)
+        }
         val all = anchors + anchors.flatMap { anchor -> around(anchor, step) }
         return all.mapNotNull { value -> number(value, kind) }.distinct()
     }

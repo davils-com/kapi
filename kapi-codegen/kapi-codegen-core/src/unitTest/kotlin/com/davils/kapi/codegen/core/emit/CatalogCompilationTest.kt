@@ -36,7 +36,7 @@ private val head: String =
 
 private const val SHARED: String = "    Account: {type: object, properties: {id: {type: string, readOnly: true}}}"
 
-private const val TO_ACCOUNT: String = "{\$ref: 'shared.yaml#/components/schemas/Account'}"
+private const val TO_ACCOUNT: String = $$"{$ref: 'shared.yaml#/components/schemas/Account'}"
 
 private const val SHOP: String = "    Order: {type: object, properties: {buyer: $TO_ACCOUNT}}"
 

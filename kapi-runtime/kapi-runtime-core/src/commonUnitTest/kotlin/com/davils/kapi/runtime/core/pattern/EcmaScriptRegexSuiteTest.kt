@@ -30,15 +30,15 @@ private const val E_ACUTE: String = "é"
 private const val SYMBOLS: String = "-%#"
 
 private val suite: List<Pair<String, List<Pair<String, Boolean>>>> = listOf(
-    "^abc\$" to listOf("abc" to true, "abc\n" to false),
-    "^\\t\$" to listOf("\\t" to false, "\u0009" to true),
-    "^\\cC\$" to listOf("\\cC" to false, "\u0003" to true),
-    "^\\cc\$" to listOf("\\cc" to false, "\u0003" to true),
-    "^\\d\$" to listOf("0" to true, NKO_DIGIT_ZERO to false, "৪" to false),
-    "^\\D\$" to listOf(NKO_DIGIT_ZERO to true, "0" to false),
-    "^\\w\$" to listOf("a" to true, E_ACUTE to false),
-    "^\\W\$" to listOf(E_ACUTE to true, "a" to false),
-    "^\\s\$" to listOf(
+    "^abc$" to listOf("abc" to true, "abc\n" to false),
+    "^\\t$" to listOf("\\t" to false, "\u0009" to true),
+    "^\\cC$" to listOf("\\cC" to false, "\u0003" to true),
+    "^\\cc$" to listOf("\\cc" to false, "\u0003" to true),
+    "^\\d$" to listOf("0" to true, NKO_DIGIT_ZERO to false, "৪" to false),
+    "^\\D$" to listOf(NKO_DIGIT_ZERO to true, "0" to false),
+    "^\\w$" to listOf("a" to true, E_ACUTE to false),
+    "^\\W$" to listOf(E_ACUTE to true, "a" to false),
+    "^\\s$" to listOf(
         " " to true,
         "\t" to true,
         "\u000B" to true,
@@ -56,25 +56,25 @@ private val suite: List<Pair<String, List<Pair<String, Boolean>>>> = listOf(
         "\u0085" to false,
         "-" to false,
     ),
-    "^\\S\$" to listOf(EM_SPACE to false, ZERO_WIDTH_SPACE to true, "-" to true),
+    "^\\S$" to listOf(EM_SPACE to false, ZERO_WIDTH_SPACE to true, "-" to true),
     "\\p{Letter}cole" to listOf(FRENCH to true),
     "\\wcole" to listOf(FRENCH to false),
     "[a-z]cole" to listOf(FRENCH to false),
-    "^\\d+\$" to listOf("42" to true, SYMBOLS to false, BENGALI_DIGITS to false),
-    "^\\p{digit}+\$" to listOf("42" to true, SYMBOLS to false, BENGALI_DIGITS to true),
+    "^\\d+$" to listOf("42" to true, SYMBOLS to false, BENGALI_DIGITS to false),
+    "^\\p{digit}+$" to listOf("42" to true, SYMBOLS to false, BENGALI_DIGITS to true),
     "^\\p{L}" to listOf("${E_ACUTE}cole" to true),
-    "^🐲*\$" to listOf("🐲🐲" to true, "🐉" to false),
-    "^[a-zA-Z0-9_-]+\$" to listOf("Snake_case-word" to true),
-    "([abc])+\\s+\$" to listOf("abc  " to true),
+    "^🐲*$" to listOf("🐲🐲" to true, "🐉" to false),
+    "^[a-zA-Z0-9_-]+$" to listOf("Snake_case-word" to true),
+    "([abc])+\\s+$" to listOf("abc  " to true),
 )
 
 class EcmaScriptRegexSuiteTest : FunSpec({
     context("the cases of optional/ecmascript-regex.json of the JSON Schema Test Suite") {
-        suite.forEachIndexed { index, (source, inputs) ->
+        suite.forEachIndexed { index, [source, inputs] ->
             test("case $index") {
                 val pattern = compiled(source)
 
-                inputs.map { (input, _) -> pattern.containsMatchIn(input) } shouldBe inputs.map { it.second }
+                inputs.map { [input, _] -> pattern.containsMatchIn(input) } shouldBe inputs.map { it.second }
             }
         }
     }

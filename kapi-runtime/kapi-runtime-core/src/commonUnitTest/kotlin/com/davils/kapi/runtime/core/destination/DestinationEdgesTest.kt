@@ -114,9 +114,9 @@ class DestinationEdgesTest : FunSpec({
             val public = DestinationDecision.Allowed(listOf(IpAddress.parse(PUBLIC_ADDRESS)))
 
             public shouldNotBe DestinationDecision.Allowed()
-            public.equals(refused(DestinationRefusal.Host)) shouldBe false
+            (public == refused(DestinationRefusal.Host)) shouldBe false
             refused(DestinationRefusal.Host) shouldNotBe refused(DestinationRefusal.Url)
-            refused(DestinationRefusal.Host).equals(public) shouldBe false
+            (refused(DestinationRefusal.Host) == public) shouldBe false
         }
     }
 })

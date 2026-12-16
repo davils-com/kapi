@@ -40,7 +40,7 @@ private const val ADOPTED: String = "petAdopted"
 private const val HOOKS: String = "webhook/"
 private const val NAMED: String = "operationId: petAdopted"
 private const val PET_BODY: String =
-    "requestBody: {required: true, content: {application/json: {schema: {\$ref: '#/components/schemas/Pet'}}}}"
+    $$"requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}}"
 private const val KEY: String = "key: {type: apiKey, name: X-Hook-Key, in: header}"
 private const val UNSUPPORTED: String = "The generator has no Kotlin for"
 
@@ -65,7 +65,11 @@ class HookPlannerTest : FunSpec({
         }
 
         test("are left out of an api that asks for neither side, and of its clients and servers") {
-            val artifacts = models + Artifact.Client + Artifact.Server
+            val artifacts = buildSet {
+                addAll(models)
+                add(Artifact.Client)
+                add(Artifact.Server)
+            }
             val files = hookFilesOf(webhook(ADOPTED, NAMED), artifacts)
 
             files.none { path -> HOOKS in path || "PetAdopted" in path } shouldBe true
@@ -113,14 +117,23 @@ class HookPlannerTest : FunSpec({
 
     context("the security of a delivery") {
         test("is its own and never the one of the document") {
-            val lines = listOf("security: [{key: []}]") + webhook(ADOPTED, NAMED) + listOf("components:") + keyed
+            val lines = buildList {
+                add("security: [{key: []}]")
+                addAll(webhook(ADOPTED, NAMED))
+                add("components:")
+                addAll(keyed)
+            }
             val routes = hookFileOf(lines, WEBHOOKS_ROUTES)
 
             routes shouldContain "security = listOf(),"
         }
 
         test("names the scheme the receiver authenticates and the sender carries a credential for") {
-            val lines = webhook(ADOPTED, NAMED, "security: [{key: []}]") + listOf("components:") + keyed
+            val lines = buildList {
+                addAll(webhook(ADOPTED, NAMED, "security: [{key: []}]"))
+                add("components:")
+                addAll(keyed)
+            }
 
             hookFileOf(lines, WEBHOOKS_ROUTES) shouldContain "CredentialSource.Header(\"X-Hook-Key\")"
             hookFileOf(lines, WEBHOOKS_SENDER) shouldContain "CredentialPlacement.Header(\"X-Hook-Key\")"
@@ -141,7 +154,7 @@ class HookPlannerTest : FunSpec({
 
         test("are refused when one callback has more than one expression") {
             val generation = hookGenerationOf(
-                callback(expressions = "'{\$request.body#/url}' '{\$request.body#/other}'"),
+                callback(expressions = $$"'{$request.body#/url}' '{$request.body#/other}'"),
             )
 
             generation.codes() shouldBe listOf(CodegenCodes.OPERATION_UNSUPPORTED)
@@ -152,7 +165,7 @@ class HookPlannerTest : FunSpec({
             val lines = listOf(
                 "paths:",
                 "  /subscriptions: {post: {x-kapi-ignore: true, responses: {'200': {description: ok}}, " +
-                    "callbacks: {petChanged: {'{\$url}': {post: {responses: {'204': {description: taken}}}}}}}}",
+                    $$"callbacks: {petChanged: {'{$url}': {post: {responses: {'204': {description: taken}}}}}}}}",
             )
 
             hookFilesOf(lines, models + Artifact.Senders).none { path -> HOOKS in path } shouldBe true

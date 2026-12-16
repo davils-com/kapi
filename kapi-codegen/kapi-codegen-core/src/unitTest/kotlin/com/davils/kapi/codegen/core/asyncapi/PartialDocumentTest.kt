@@ -30,7 +30,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val ROOM: String = "{$REF: '#/channels/room'}"
 
@@ -124,8 +124,8 @@ private val partials: Map<String, Pair<String, List<ViolationCode>>> = mapOf(
 
 class PartialDocumentTest : FunSpec({
     context("the partial document of a reading that failed") {
-        partials.forEach { (name, case) ->
-            val (text, codes) = case
+        partials.forEach { [name, case] ->
+            val [text, codes] = case
 
             test("with $name is generated without a failure and reports the gap where it is") {
                 val generation = generationOf(text)

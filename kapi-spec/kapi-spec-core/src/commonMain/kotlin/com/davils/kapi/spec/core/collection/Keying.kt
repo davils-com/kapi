@@ -30,7 +30,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 @DavilsInternal
 public fun <K : Comparable<K>, V : Any> Iterable<Pair<K, V>>.toKeyedMap(): Map<K, V> {
     val map = KeyedMap<K, V>()
-    forEach { (key, value) -> map[key] = value }
+    forEach { [key, value] -> map[key] = value }
     return map.frozen()
 }
 
@@ -81,7 +81,7 @@ public fun <T : Any, K : Comparable<K>> Iterable<T>.groupByKeyed(key: (T) -> K):
         group += item
     }
     val frozen = KeyedMap<K, List<T>>()
-    groups.forEach { (name, items) -> frozen[name] = items.frozen() }
+    groups.forEach { [name, items] -> frozen[name] = items.frozen() }
     return frozen.frozen()
 }
 
@@ -97,7 +97,10 @@ public fun <T : Any, K : Comparable<K>> Iterable<T>.groupByKeyed(key: (T) -> K):
 @DavilsInternal
 public fun <T : Any, K : Comparable<K>> Iterable<T>.distinctByKeyed(key: (T) -> K): List<T> {
     val firsts = KeyedMap<K, T>()
-    forEach { item -> firsts.getOrPut(key(item)) { item } }
+    forEach { item ->
+        val itemKey = key(item)
+        if (itemKey !in firsts) firsts[itemKey] = item
+    }
     return firsts.values.frozen()
 }
 
@@ -113,6 +116,6 @@ public fun <T : Any, K : Comparable<K>> Iterable<T>.distinctByKeyed(key: (T) -> 
  */
 @DavilsInternal
 public fun <K : Comparable<K>, V : Any> Map<K, V>.filterKeyed(predicate: (K, V) -> Boolean): Map<K, V> {
-    val kept = entries.filter { (key, value) -> predicate(key, value) }
-    return kept.associateKeyed { (key, value) -> key to value }
+    val kept = entries.filter { [key, value] -> predicate(key, value) }
+    return kept.associateKeyed { [key, value] -> key to value }
 }

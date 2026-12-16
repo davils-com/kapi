@@ -489,7 +489,7 @@ public class PetstorePet(
         tags: List<String>? = this.tags,
         owner: PetstorePetOwner? = this.owner,
         friends: List<PetstorePet>? = this.friends,
-        photo: @Serializable(with = Base64Serializer::class) ByteString? = this.photo,
+        photo: ByteString? = this.photo,
         born: Instant? = this.born,
         meta: Map<String, Int>? = this.meta,
         `class`: PetstorePetClass? = this.`class`,

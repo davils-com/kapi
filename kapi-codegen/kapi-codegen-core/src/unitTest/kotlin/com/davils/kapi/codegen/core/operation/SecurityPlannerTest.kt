@@ -58,12 +58,16 @@ private val schemes: Map<String, String> = mapOf(
     "token: {type: openIdConnect, $DISCOVERY}" to BEARER_PLACEMENT,
 )
 
-private fun secured(schemes: String, security: String, vararg document: String): List<String> =
-    document.toList() + get(LIST_PETS, security) + listOf("components:", "  securitySchemes: {$schemes}")
+private fun secured(schemes: String, security: String, vararg document: String): List<String> = buildList {
+    addAll(document)
+    addAll(get(LIST_PETS, security))
+    add("components:")
+    add("  securitySchemes: {$schemes}")
+}
 
 class SecurityPlannerTest : FunSpec({
     context("the scheme an operation requires") {
-        schemes.forEach { (scheme, placement) ->
+        schemes.forEach { [scheme, placement] ->
             test("is placed as the document declares it: $scheme") {
                 val kotlin = clientOf(secured(schemes = scheme, security = REQUIRED))
 

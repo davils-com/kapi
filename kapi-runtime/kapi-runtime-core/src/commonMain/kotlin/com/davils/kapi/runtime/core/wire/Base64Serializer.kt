@@ -43,7 +43,7 @@ public object Base64Serializer : KSerializer<ByteString> {
      * @since 1.0.0
      */
     override fun serialize(encoder: Encoder, value: ByteString) {
-        encoder.encodeString(Base64.Default.encode(value.toByteArray()))
+        encoder.encodeString(Base64.encode(value.toByteArray()))
     }
 
     /**
@@ -55,7 +55,7 @@ public object Base64Serializer : KSerializer<ByteString> {
      * @since 1.0.0
      */
     override fun deserialize(decoder: Decoder): ByteString = try {
-        ByteString(Base64.Default.decode(decoder.decodeString()))
+        ByteString(Base64.decode(decoder.decodeString()))
     } catch (failure: IllegalArgumentException) {
         throw SerializationException("The text is no Base64", failure)
     }

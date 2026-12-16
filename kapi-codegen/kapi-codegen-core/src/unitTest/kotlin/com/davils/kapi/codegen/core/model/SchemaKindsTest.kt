@@ -27,7 +27,7 @@ private const val OPEN: String = "Open: {type: object}"
 private val kinds: Map<String, Boolean> = mapOf(
     OPEN to true,
     "Any: {}" to true,
-    "Referring: {\$ref: '#/components/schemas/Open'}" to false,
+    $$"Referring: {$ref: '#/components/schemas/Open'}" to false,
     "Listed: {type: object, enum: [{}]}" to false,
     "Itemed: {items: {type: string}}" to false,
     "Composed: {allOf: [{type: object}]}" to false,
@@ -39,7 +39,7 @@ private val kinds: Map<String, Boolean> = mapOf(
 
 class SchemaKindsTest : FunSpec({
     context("a schema that leaves its object open") {
-        kinds.forEach { (declared, isUnconstrained) ->
+        kinds.forEach { [declared, isUnconstrained] ->
             test("$declared is unconstrained: $isUnconstrained") {
                 val name = declared.substringBefore(':')
                 val declarations = listOf(OPEN, declared).distinct()

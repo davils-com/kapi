@@ -26,9 +26,9 @@ class TestSuiteTest : FunSpec({
             val compiler = TestSuite.compiler(draft)
             TestSuite.files(draft).forEach { file ->
                 test(TestSuite.nameOf(draft, file)) {
-                    val outcome = TestSuite.run(compiler, draft, file)
-                    withClue(outcome.unexpected.joinToString("\n")) { outcome.unexpected.size shouldBe 0 }
-                    withClue(outcome.staleSkips.joinToString("\n")) { outcome.staleSkips.size shouldBe 0 }
+                    val [_, _, unexpected, staleSkips] = TestSuite.run(compiler, draft, file)
+                    withClue(unexpected.joinToString("\n")) { unexpected.size shouldBe 0 }
+                    withClue(staleSkips.joinToString("\n")) { staleSkips.size shouldBe 0 }
                 }
             }
         }

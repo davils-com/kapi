@@ -48,7 +48,7 @@ internal object ReportFiles {
     }
 
     fun sarif(report: LaunchReport, version: String): JsonObject = buildJsonObject {
-        put(key = "\$schema", value = SARIF_SCHEMA)
+        put(key = $$"$schema", value = SARIF_SCHEMA)
         put(key = "version", value = SARIF_VERSION)
         putJsonArray("runs") {
             add(run(report, version))

@@ -57,7 +57,7 @@ private const val MAXIMUM_DIAGNOSTICS: Int = 100
 
 private const val QOS_POINTER: String = "/servers/broker/bindings/mqtt/qos"
 
-private val broker: String = """
+private const val BROKER: String = """
     |servers:
     |  broker:
     |    host: broker.example.com
@@ -94,7 +94,7 @@ private fun shallow(): ReadLimits {
 class StructureValidationTest : FunSpec({
     context("the check against the official schema") {
         test("finds what the reader has no rule for, at the place it is written") {
-            val reading = readingOf(broker)
+            val reading = readingOf(BROKER)
             val finding = reading.diagnostics.single()
             val location = finding.location.shouldNotBeNull()
 
@@ -110,14 +110,14 @@ class StructureValidationTest : FunSpec({
 
         test("leaves references, boolean schemas and schemas of other formats to the reader") {
             val reading = readingOf(
-                """
+                $$"""
                     |channels:
                     |  room:
                     |    address: room
                     |    bindings:
                     |      ws:
                     |        headers:
-                    |          ${'$'}ref: '#/components/schemas/Headers'
+                    |          $ref: '#/components/schemas/Headers'
                     |components:
                     |  schemas:
                     |    Headers:
@@ -142,18 +142,18 @@ class StructureValidationTest : FunSpec({
         test("says nothing beside, above or below a place the reader already reported") {
             val places = listOf(QOS_POINTER, "/servers/broker/bindings", "/servers/broker/bindings/mqtt/clientId")
             places.forEach { place ->
-                val diagnostics = checked(broker, ReadLimits.Default, JsonPointer.parse(place))
+                val diagnostics = checked(BROKER, ReadLimits.Default, JsonPointer.parse(place))
 
                 diagnostics.map(Diagnostic::code) shouldBe listOf(DiagnosticCodes.FIELD_UNKNOWN)
             }
         }
 
         test("can be switched off") {
-            readingOf(broker) { structure = StructureCheck.Reader }.diagnostics.shouldBeEmpty()
+            readingOf(BROKER) { structure = StructureCheck.Reader }.diagnostics.shouldBeEmpty()
         }
 
         test("can be accepted with a reason") {
-            val reading = readingOf(broker) {
+            val reading = readingOf(BROKER) {
                 severities { downgrade(DiagnosticCodes.STRUCTURE_SCHEMA, ACCEPTED) }
             }
 

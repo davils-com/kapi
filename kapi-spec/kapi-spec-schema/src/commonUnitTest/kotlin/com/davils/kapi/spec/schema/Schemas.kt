@@ -33,12 +33,14 @@ suspend fun compile(schema: String, block: CompilerBuilder.() -> Unit = {}): Com
 
 suspend fun schemaOf(schema: String, block: CompilerBuilder.() -> Unit = {}): CompiledSchema {
     val compilation = compile(schema, block)
-    return checkNotNull((compilation as? Compilation.Compiled)?.schema) { "The schema did not compile: $compilation" }
+    val compiled = checkNotNull(compilation as? Compilation.Compiled) { "The schema did not compile: $compilation" }
+    return compiled.schema
 }
 
 suspend fun diagnosticsOf(schema: String, block: CompilerBuilder.() -> Unit = {}): List<Diagnostic> {
     val compilation = compile(schema, block)
-    return checkNotNull((compilation as? Compilation.Invalid)?.diagnostics) { "The schema compiled: $compilation" }
+    val invalid = checkNotNull(compilation as? Compilation.Invalid) { "The schema compiled: $compilation" }
+    return invalid.diagnostics
 }
 
 suspend fun codesOf(schema: String, block: CompilerBuilder.() -> Unit = {}): List<ViolationCode> {
@@ -57,7 +59,8 @@ fun CompiledSchema.accepts(instance: String): Boolean = validate(json(instance))
 
 fun CompiledSchema.errorsOf(instance: String): List<OutputUnit> {
     val validation = validate(json(instance))
-    return checkNotNull((validation as? Validation.Invalid)?.errors) { "The value is not invalid: $validation" }
+    val invalid = checkNotNull(validation as? Validation.Invalid) { "The value is not invalid: $validation" }
+    return invalid.errors
 }
 
 fun CompiledSchema.refusalOf(instance: JsonElement): Validation.Refused {

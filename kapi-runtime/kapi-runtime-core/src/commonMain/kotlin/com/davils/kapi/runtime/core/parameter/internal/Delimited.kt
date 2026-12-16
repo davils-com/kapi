@@ -57,7 +57,7 @@ internal object Delimited {
 
     fun unique(pairs: List<Pair<String, String>>): Map<String, String>? {
         val seen = OrderedMap<String, String>()
-        pairs.forEach { (key, value) -> seen[key] = value }
+        pairs.forEach { [key, value] -> seen[key] = value }
         return seen.entries.toMap().takeIf { seen.size == pairs.size }
     }
 
@@ -68,13 +68,13 @@ internal object Delimited {
     }
 
     private fun fieldParts(fields: Map<String, String>, isExploded: Boolean, escape: (String) -> String): List<String> {
-        if (isExploded) return fields.map { (key, value) -> escape(key) + ASSIGN + escape(value) }
-        return fields.flatMap { (key, value) -> listOf(escape(key), escape(value)) }
+        if (isExploded) return fields.map { [key, value] -> escape(key) + ASSIGN + escape(value) }
+        return fields.flatMap { [key, value] -> listOf(escape(key), escape(value)) }
     }
 
     private fun alternating(parts: List<String>): List<Pair<String, String>>? {
         if (parts.size % 2 != 0) return null
-        return parts.chunked(2) { (key, value) -> key to value }
+        return parts.chunked(2) { [key, value] -> key to value }
     }
 
     private fun assigned(parts: List<String>): List<Pair<String, String>>? {

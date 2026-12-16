@@ -143,9 +143,9 @@ internal class EscapeReader(private val cursor: PatternCursor, private val scan:
     private fun unicodeEscape(start: Int): Int? {
         if (!cursor.isAt('u')) return null
         val scanned = readUnicodeEscape(cursor.source, cursor.index)
-        val escape = scanned ?: cursor.fail(start, "\\u needs four hexadecimal digits or a code point in braces")
-        cursor.index = escape.end
-        return escape.value
+        val [value, end] = scanned ?: cursor.fail(start, "\\u needs four hexadecimal digits or a code point in braces")
+        cursor.index = end
+        return value
     }
 
     private fun identityEscape(): Int? {

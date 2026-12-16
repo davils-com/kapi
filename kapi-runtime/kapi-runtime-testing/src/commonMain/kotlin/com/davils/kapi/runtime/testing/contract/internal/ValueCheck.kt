@@ -40,7 +40,7 @@ internal class ValueCheck(
         declared: Set<String>,
     ) {
         val content = shape.content.entries.firstOrNull()
-        if (content == null) return schemaCheck(shape = shape, raw = raw, query = query, declared = declared)
+            ?: return schemaCheck(shape = shape, raw = raw, query = query, declared = declared)
         contentCheck(shape = shape, key = content.key, referable = content.value, text = raw.first())
     }
 
@@ -51,8 +51,7 @@ internal class ValueCheck(
         text: String,
     ) {
         val schema = resolve(referable, shape.subject)?.schema ?: return
-        val value = valueOf(text = text, isJson = MediaTypes.isJson(MediaTypes.essenceOf(key)))
-        if (value == null) return report(shape)
+        val value = valueOf(text = text, isJson = MediaTypes.isJson(MediaTypes.essenceOf(key))) ?: return report(shape)
         validate(shape = shape, schema = schema, value = value)
     }
 
@@ -77,14 +76,14 @@ internal class ValueCheck(
 
     private suspend fun validate(shape: ParameterShape, schema: Schema, value: JsonElement) {
         val problems = context.schemas.validate(schema = schema, value = value, invalid = invalid)
-        problems.forEach { problem ->
+        problems.forEach { [code, message, instance] ->
             findings.add(
-                code = problem.code,
+                code = code,
                 side = side,
                 subject = shape.subject,
-                message = problem.message,
+                message = message,
                 location = shape.location,
-                instance = problem.instance,
+                instance = instance,
             )
         }
     }

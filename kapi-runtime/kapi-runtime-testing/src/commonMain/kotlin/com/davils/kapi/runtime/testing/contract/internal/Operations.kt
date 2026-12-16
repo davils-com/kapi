@@ -26,7 +26,7 @@ import com.davils.kapi.spec.openapi.resolve
 private const val SCHEME_END: String = "://"
 
 internal class Operations(document: Document, basePath: String) {
-    private val items: List<Pair<String, PathItem>> = document.paths?.items.orEmpty().map { (template, item) ->
+    private val items: List<Pair<String, PathItem>> = document.paths?.items.orEmpty().map { [template, item] ->
         val referenced = item.reference?.let { reference -> document.resolve(reference) as? PathItem }
         template.value to (referenced ?: item)
     }
@@ -39,13 +39,13 @@ internal class Operations(document: Document, basePath: String) {
     fun match(method: String, path: String): OperationMatch {
         val candidates = prefixes.mapNotNull { prefix -> below(path, prefix) }
         val matches = candidates.flatMap { candidate ->
-            items.mapNotNull { (template, item) ->
+            items.mapNotNull { [template, item] ->
                 val found = PathTemplates.match(template = template, path = candidate)
                 found?.let { match -> match to item }
             }
         }
-        val best = matches.maxByOrNull { (found, _) -> found.literals } ?: return OperationMatch.Unknown
-        return found(method = method, match = best.first, item = best.second)
+        val [matched, item] = matches.maxByOrNull { [found, _] -> found.literals } ?: return OperationMatch.Unknown
+        return found(method = method, match = matched, item = item)
     }
 
     private fun found(method: String, match: PathMatch, item: PathItem): OperationMatch {

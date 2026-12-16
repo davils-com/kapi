@@ -67,7 +67,7 @@ public value class HttpDate(public val epochSeconds: Long) : Comparable<HttpDate
 
     override fun toString(): String {
         val days = epochSeconds.floorDiv(SECONDS_PER_DAY)
-        val (year, month, day) = Calendar.civilFromDays(days)
+        val [year, month, day] = Calendar.civilFromDays(days)
         val secondOfDay = epochSeconds.mod(SECONDS_PER_DAY)
         val hour = two(secondOfDay / SECONDS_PER_HOUR)
         val minute = two(secondOfDay % SECONDS_PER_HOUR / SECONDS_PER_MINUTE)

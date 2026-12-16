@@ -343,15 +343,15 @@ class KeywordTest : FunSpec({
 
         test("unevaluatedItems sees prefixItems, items, contains and references") {
             verify(
-                schema = $$"""{"prefixItems": [true], "contains": {"type": "string"}, """ +
-                    $$""""unevaluatedItems": {"type": "integer"}}""",
+                schema = """{"prefixItems": [true], "contains": {"type": "string"}, """ +
+                    """"unevaluatedItems": {"type": "integer"}}""",
                 valid = listOf("[null, \"a\", 1]", "[null, \"a\"]"),
                 invalid = listOf("[null, \"a\", true]"),
             )
             verify(
                 schema =
                 $$"""{"$ref": "#/$defs/pair", "unevaluatedItems": false, "$defs": {"pair": {"prefixItems": [true, """ +
-                    $$"""true]}}}""",
+                    """true]}}}""",
                 valid = listOf(PAIR),
                 invalid = listOf("[1, 2, 3]"),
             )

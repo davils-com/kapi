@@ -60,7 +60,7 @@ private val types: Map<String, String> = mapOf(
     "a: {}" to ANY,
     "a: true" to ANY,
     "a: {anyOf: [true, {type: 'null'}]}" to ANY,
-    "a: {\$ref: '#/components/schemas/Anything'}" to ANY,
+    $$"a: {$ref: '#/components/schemas/Anything'}" to ANY,
     "a: {type: string, x-kapi-ignore: false, x-kapi-sensitive: false}" to TEXT,
     "a: {type: 'null'}" to ANY,
     "a: {type: object}" to "public val a: Map<String, JsonElement>? = null",
@@ -72,10 +72,10 @@ private val types: Map<String, String> = mapOf(
     "a: {x-kapi-type: {type: com.example.Money, serializer: com.example.MoneySerializer}}" to
         "public val a: @Serializable(with = MoneySerializer::class) Money? = null",
     "a: {type: string, x-kapi-name: label}" to "public val label: String? = null",
-    "a: {\$ref: '#/components/schemas/Status'}" to "public val a: PetstoreStatus? = null",
-    "a: {\$ref: '#/components/schemas/Id'}" to TEXT,
-    "a: {\$ref: '#/components/schemas/Ids'}" to "public val a: List<String>? = null",
-    "a: {\$ref: '#/components/schemas/Pet'}" to "public val a: PetstorePet? = null",
+    $$"a: {$ref: '#/components/schemas/Status'}" to "public val a: PetstoreStatus? = null",
+    $$"a: {$ref: '#/components/schemas/Id'}" to TEXT,
+    $$"a: {$ref: '#/components/schemas/Ids'}" to "public val a: List<String>? = null",
+    $$"a: {$ref: '#/components/schemas/Pet'}" to "public val a: PetstorePet? = null",
     "a: {type: object, properties: {b: {type: string}}}" to "public val a: PetstorePetA? = null",
     "a: {type: array, items: {enum: [x, y]}}" to "public val a: List<PetstorePetAItem>? = null",
     "a: {type: object, additionalProperties: {type: object, properties: {b: {type: string}}}}" to
@@ -84,7 +84,7 @@ private val types: Map<String, String> = mapOf(
 
 private val shared: List<String> = listOf(
     STATUS,
-    "Id: {\$ref: '#/components/schemas/Text'}",
+    $$"Id: {$ref: '#/components/schemas/Text'}",
     "Text: {type: string}",
     "Ids: {type: array, items: {type: string}}",
     "Anything: true",
@@ -100,8 +100,8 @@ private val unsupported: Map<String, String> = mapOf(
     "more than one type" to "a: {type: [string, integer]}",
     "a discriminator on a schema that nothing extends or chooses from" to
         "a: {type: object, discriminator: {propertyName: kind}}",
-    "\$dynamicRef" to "a: {\$dynamicRef: '#node'}",
-    "a reference next to properties" to "a: {\$ref: '#/components/schemas/Pet', properties: {b: {type: string}}}",
+    $$"$dynamicRef" to $$"a: {$dynamicRef: '#node'}",
+    "a reference next to properties" to $$"a: {$ref: '#/components/schemas/Pet', properties: {b: {type: string}}}",
     "a schema that accepts nothing" to "a: {type: array, items: false}",
 )
 
@@ -120,7 +120,7 @@ private val unchecked: Map<String, String> = mapOf(
 
 class ModelPlannerTest : FunSpec({
     context("the type of a property") {
-        types.forEach { (property, declaration) ->
+        types.forEach { [property, declaration] ->
             test("is written as '$declaration' for $property") {
                 kotlinOf(pet(property) + shared) shouldContain declaration
             }
@@ -141,7 +141,7 @@ class ModelPlannerTest : FunSpec({
         }
 
         test("may be null when one of two alternatives is null") {
-            val any = "a: {anyOf: [{\$ref: '#/components/schemas/Status'}, {type: 'null'}]}"
+            val any = $$"a: {anyOf: [{$ref: '#/components/schemas/Status'}, {type: 'null'}]}"
             val one = "b: {oneOf: [{type: 'null'}, {type: integer}]}"
             val kotlin = kotlinOf(pet(any, one, required = "a, b") + shared)
 
@@ -202,7 +202,7 @@ class ModelPlannerTest : FunSpec({
     }
 
     context("what the generator has no Kotlin for") {
-        unsupported.forEach { (keyword, property) ->
+        unsupported.forEach { [keyword, property] ->
             test("is refused for $keyword") {
                 val refused = refusedOf(schemas(pet(property)))
 
@@ -224,7 +224,7 @@ class ModelPlannerTest : FunSpec({
     }
 
     context("what validate() does not check") {
-        unchecked.forEach { (keyword, property) ->
+        unchecked.forEach { [keyword, property] ->
             test("is a warning for $keyword and no reason to refuse") {
                 val diagnostic = generatedOf(schemas(pet(property))).diagnostics.single()
 
@@ -237,7 +237,7 @@ class ModelPlannerTest : FunSpec({
 
     context("a reference") {
         test("is refused when it points into a schema") {
-            val refused = refusedOf(schemas(pet(STRING, "b: {\$ref: '#/components/schemas/Pet/properties/a'}")))
+            val refused = refusedOf(schemas(pet(STRING, $$"b: {$ref: '#/components/schemas/Pet/properties/a'}")))
 
             refused.codes() shouldBe listOf(CodegenCodes.REFERENCE_UNSUPPORTED)
             refused.diagnostics.single().message shouldContain "points at something other than a schema"
@@ -246,7 +246,7 @@ class ModelPlannerTest : FunSpec({
         test("is refused when it points into another document") {
             val shared = DocumentUri("file:/work/specs/shared.yaml")
             val other = listOf("components:", "  schemas:", "    Pet: {type: string}").joinToString("\n")
-            val lines = schemas(pet("a: {\$ref: 'shared.yaml#/components/schemas/Pet'}"))
+            val lines = schemas(pet($$"a: {$ref: 'shared.yaml#/components/schemas/Pet'}"))
             val reading = readWith(mapOf(shared to other), lines)
             val generation = generator().generate(reading.document)
 
@@ -254,7 +254,7 @@ class ModelPlannerTest : FunSpec({
         }
 
         test("is refused when it leads back to itself") {
-            val lines = listOf("A: {\$ref: '#/components/schemas/B'}", "B: {\$ref: '#/components/schemas/A'}")
+            val lines = listOf($$"A: {$ref: '#/components/schemas/B'}", $$"B: {$ref: '#/components/schemas/A'}")
             val partial = partialOf(schemas(lines))
             val generation = generator().generate(partial)
 

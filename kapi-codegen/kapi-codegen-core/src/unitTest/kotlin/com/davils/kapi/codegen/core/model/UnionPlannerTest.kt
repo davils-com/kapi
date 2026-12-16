@@ -26,7 +26,7 @@ private const val CAT: String = "Cat: {type: object, required: [kind], propertie
 
 private const val DOG: String = "Dog: {type: object, required: [kind], properties: {kind: {type: string}}}"
 
-private const val MEMBERS: String = "[{\$ref: '#/components/schemas/Cat'}, {\$ref: '#/components/schemas/Dog'}]"
+private const val MEMBERS: String = $$"[{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]"
 
 private const val ANIMAL: String = "Animal: {oneOf: $MEMBERS, discriminator: {propertyName: kind}}"
 
@@ -36,7 +36,7 @@ private const val ALL: String = "All: {type: object, required: [since], properti
 
 private const val ONE: String = "One: {type: object, required: [id], properties: {id: {type: string}}}"
 
-private const val WATCHES: String = "[{\$ref: '#/components/schemas/All'}, {\$ref: '#/components/schemas/One'}]"
+private const val WATCHES: String = $$"[{$ref: '#/components/schemas/All'}, {$ref: '#/components/schemas/One'}]"
 
 private const val UNION: String = "PetstoreAnimal"
 
@@ -77,7 +77,7 @@ class UnionPlannerTest : FunSpec({
         }
 
         test("is validated as the member it is where a property holds it") {
-            val owner = "Owner: {type: object, properties: {pet: {\$ref: '#/components/schemas/Animal'}}}"
+            val owner = $$"Owner: {type: object, properties: {pet: {$ref: '#/components/schemas/Animal'}}}"
             val kotlin = kotlinOf(listOf(ANIMAL, CAT, DOG, owner), "PetstoreOwner")
 
             kotlin shouldContain "public val pet: PetstoreAnimal? = null"
@@ -96,7 +96,7 @@ class UnionPlannerTest : FunSpec({
     context("a schema with a discriminator that others extend") {
         test("is the sealed interface of the schemas that are all of it") {
             val shape = "Shape: {type: object, required: [kind], properties: {kind: {type: string}}, $TAG}"
-            val base = "{\$ref: '#/components/schemas/Shape'}"
+            val base = $$"{$ref: '#/components/schemas/Shape'}"
             val circle = "Circle: {allOf: [$base], properties: {radius: {type: integer}}}"
             val loose = "Loose: {allOf: [{type: object, properties: {a: {type: string}}}]}"
             val lines = listOf(shape, circle, "Anything: true", loose)
@@ -142,10 +142,10 @@ class UnionPlannerTest : FunSpec({
 
             message(listOf("Animal: {oneOf: $inline, $TAG}")) shouldContain problem
             message(listOf("Animal: {oneOf: [true], $TAG}")) shouldContain problem
-            val anything = "[{\$ref: '#/components/schemas/Anything'}]"
+            val anything = $$"[{$ref: '#/components/schemas/Anything'}]"
 
             message(listOf("Animal: {oneOf: $anything, $TAG}", "Anything: true")) shouldContain problem
-            val text = "[{\$ref: '#/components/schemas/Text'}]"
+            val text = $$"[{$ref: '#/components/schemas/Text'}]"
 
             message(listOf("Animal: {oneOf: $text, $TAG}", "Text: {type: string}")) shouldContain problem
         }

@@ -85,7 +85,7 @@ public class MediaType private constructor(
      */
     public fun parameter(name: String): String? {
         val key = name.lowercase()
-        return parameters.firstOrNull { (candidate, _) -> candidate == key }?.second
+        return parameters.firstOrNull { [candidate, _] -> candidate == key }?.second
     }
 
     /**
@@ -100,7 +100,7 @@ public class MediaType private constructor(
      */
     public fun withParameter(name: String, value: String): MediaType {
         val key = name.lowercase()
-        val kept = parameters.filterNot { (candidate, _) -> candidate == key }
+        val kept = parameters.filterNot { [candidate, _] -> candidate == key }
         return of(type = type, subtype = subtype, parameters = kept + (key to value))
     }
 
@@ -120,7 +120,7 @@ public class MediaType private constructor(
         parameters.hashCode()
 
     override fun toString(): String {
-        val written = parameters.joinToString("") { (name, value) -> "; $name=${FieldGrammar.tokenOrQuoted(value)}" }
+        val written = parameters.joinToString("") { [name, value] -> "; $name=${FieldGrammar.tokenOrQuoted(value)}" }
         return essence + written
     }
 
@@ -249,13 +249,13 @@ public class MediaType private constructor(
          * @since 1.0.0
          */
         public fun of(type: String, subtype: String, parameters: List<Pair<String, String>> = emptyList()): MediaType {
-            val names = parameters.map { (name, _) -> name.lowercase() }
+            val names = parameters.map { [name, _] -> name.lowercase() }
             val isValid = isConcrete(type) && isConcrete(subtype) && names.all(FieldGrammar::isToken)
             require(isValid && names.toSet().size == names.size) {
                 "${SafeText.quoted("$type/$subtype")} with its parameters is no media type"
             }
-            parameters.forEach { (_, value) -> FieldGrammar.quote(value) }
-            val lowered = parameters.map { (name, value) -> normalized(name.lowercase(), value) }
+            parameters.forEach { [_, value] -> FieldGrammar.quote(value) }
+            val lowered = parameters.map { [name, value] -> normalized(name.lowercase(), value) }
             return MediaType(type = type.lowercase(), subtype = subtype.lowercase(), parameters = lowered)
         }
 

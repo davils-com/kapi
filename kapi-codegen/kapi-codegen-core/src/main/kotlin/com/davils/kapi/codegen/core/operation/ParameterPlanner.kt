@@ -57,11 +57,11 @@ internal class ParameterPlanner(private val scope: PlanScope, private val models
         val declared = item.parameters + operation.parameters
         val resolved = declared.mapNotNull { referable -> scope.document.resolve(referable) }
         val effective = resolved.associateBy { parameter -> parameter.placement to parameter.name }
-        val (whole, single) = effective.values.partition { parameter ->
+        val [whole, single] = effective.values.partition { parameter ->
             parameter.placement == ParameterPlacement.QueryString
         }
         val strings = whole.mapNotNull { parameter -> queryString(context, parameter) }
-        val (ignored, kept) = single.partition(::isOwned)
+        val [ignored, kept] = single.partition(::isOwned)
         ignored.forEach(::ignore)
         return kept.map { parameter -> parameter(context, parameter) } + strings
     }
@@ -83,7 +83,7 @@ internal class ParameterPlanner(private val scope: PlanScope, private val models
             return null
         }
         names.audit(name, "The parameter ${shown(parameter.name)}", parameter.location)
-        val (type, mediaType) = queried
+        val [type, mediaType] = queried
         return ParameterPlan(
             name = name,
             wireName = parameter.name,

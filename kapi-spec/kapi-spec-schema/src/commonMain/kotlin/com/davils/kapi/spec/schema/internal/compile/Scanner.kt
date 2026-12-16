@@ -53,8 +53,8 @@ internal class Scanner(private val session: Session, private val document: Docum
     private fun profileOf(members: JsonObject, profile: Profile, pointer: List<String>, isRoot: Boolean): Profile {
         val hasId = profile.draft.idKeyword?.let { it in members } == true
         val isApplied = isRoot || (profile.draft.hasVocabularies && hasId)
-        val declared = textOf(members["\$schema"])?.takeIf { isApplied } ?: return profile
-        return session.profileFor(declared) ?: throw MetaSchemaNeeded(declared, pointer + "\$schema")
+        val declared = textOf(members[$$"$schema"])?.takeIf { isApplied } ?: return profile
+        return session.profileFor(declared) ?: throw MetaSchemaNeeded(declared, pointer + $$"$schema")
     }
 
     private fun identified(members: JsonObject, target: Target, resource: Int, profile: Profile): Int {
@@ -64,7 +64,7 @@ internal class Scanner(private val session: Session, private val document: Docum
 
     private fun idOf(members: JsonObject, profile: Profile): String? {
         val keyword = profile.draft.idKeyword ?: return null
-        val isIgnored = profile.draft.hasRefOverridingSiblings && "\$ref" in members
+        val isIgnored = profile.draft.hasRefOverridingSiblings && $$"$ref" in members
         return textOf(members[keyword])?.takeIf { !isIgnored }
     }
 
@@ -93,14 +93,14 @@ internal class Scanner(private val session: Session, private val document: Docum
         if (!draft.hasVocabularies) return
         val owner = session.resources[resource]
         textOf(
-            members["\$anchor"],
+            members[$$"$anchor"],
         )?.let { name -> anchor(name = name, target = target, resource = resource, draft = draft) }
-        val dynamic = textOf(members["\$dynamicAnchor"])?.takeIf { draft == Draft.Draft202012 }
+        val dynamic = textOf(members[$$"$dynamicAnchor"])?.takeIf { draft == Draft.Draft202012 }
         dynamic?.let { name ->
             anchor(name = name, target = target, resource = resource, draft = draft)
             owner.dynamicAnchors[name] = target.pointer
         }
-        val isRecursive = (members["\$recursiveAnchor"] as? JsonPrimitive)?.content == "true"
+        val isRecursive = (members[$$"$recursiveAnchor"] as? JsonPrimitive)?.content == "true"
         if (draft == Draft.Draft201909 && isRecursive && owner.isRootOf(target.pointer)) owner.hasRecursiveAnchor = true
     }
 
@@ -118,7 +118,7 @@ internal class Scanner(private val session: Session, private val document: Docum
 
     private fun references(members: JsonObject, resource: Int, profile: Profile) {
         val base = session.resources[resource].uri
-        val keywords = listOf("\$ref", "\$dynamicRef", "\$recursiveRef")
+        val keywords = listOf($$"$ref", $$"$dynamicRef", $$"$recursiveRef")
         keywords.forEach { keyword ->
             val value = textOf(members[keyword])
             val absolute = value?.let { Uris.resolve(it, base) }
@@ -127,50 +127,38 @@ internal class Scanner(private val session: Session, private val document: Docum
     }
 
     private fun children(members: JsonObject, pointer: List<String>, resource: Int, profile: Profile) {
-        members.forEach { (name, value) ->
+        members.forEach { [name, value] ->
             val shape = KeywordRules.ruleOf(name, profile)?.shape ?: Shape.None
             child(shape = shape, value = value, pointer = pointer + name, resource = resource, profile = profile)
         }
     }
 
     private fun child(shape: Shape, value: JsonElement, pointer: List<String>, resource: Int, profile: Profile) {
-        val isList = value is JsonArray
+        val listed = Shape.List.takeIf { value is JsonArray } ?: Shape.Single
         when (shape) {
-            Shape.None -> Unit
+            Shape.None -> {
+                return
+            }
 
-            Shape.Single -> scan(
-                element = value,
-                pointer = pointer,
-                resource = resource,
-                profile = profile,
-                isRoot = false,
-            )
+            Shape.Single -> {
+                scan(element = value, pointer = pointer, resource = resource, profile = profile, isRoot = false)
+            }
 
-            Shape.List -> listed(value = value, pointer = pointer, resource = resource, profile = profile)
+            Shape.List -> {
+                listed(value = value, pointer = pointer, resource = resource, profile = profile)
+            }
 
-            Shape.Map -> mapped(
-                value = value,
-                pointer = pointer,
-                resource = resource,
-                profile = profile,
-                onlySchemas = false,
-            )
+            Shape.Map -> {
+                mapped(value = value, pointer = pointer, resource = resource, profile = profile, onlySchemas = false)
+            }
 
-            Shape.SingleOrList -> child(
-                shape = Shape.List.takeIf { isList } ?: Shape.Single,
-                value = value,
-                pointer = pointer,
-                resource = resource,
-                profile = profile,
-            )
+            Shape.SingleOrList -> {
+                child(shape = listed, value = value, pointer = pointer, resource = resource, profile = profile)
+            }
 
-            Shape.Dependencies -> mapped(
-                value = value,
-                pointer = pointer,
-                resource = resource,
-                profile = profile,
-                onlySchemas = true,
-            )
+            Shape.Dependencies -> {
+                mapped(value = value, pointer = pointer, resource = resource, profile = profile, onlySchemas = true)
+            }
         }
     }
 
@@ -195,7 +183,7 @@ internal class Scanner(private val session: Session, private val document: Docum
         onlySchemas: Boolean,
     ) {
         val members = value as? JsonObject ?: return
-        members.forEach { (key, item) ->
+        members.forEach { [key, item] ->
             val isSkipped = onlySchemas && item is JsonArray
             if (!isSkipped) {
                 scan(

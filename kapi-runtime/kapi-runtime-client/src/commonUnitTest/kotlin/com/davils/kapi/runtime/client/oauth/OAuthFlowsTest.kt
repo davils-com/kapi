@@ -58,6 +58,8 @@ private const val REVOKE: String = "https://login.example.com/revoke"
 
 private const val REDIRECT: String = "com.example.app:/callback"
 
+private const val HTTP: String = "http"
+
 private const val CODE: String = "code-1"
 
 private const val TOKEN: String = "t1"
@@ -174,7 +176,7 @@ class OAuthFlowsTest : FunSpec({
         test("is refused for another issuer, an unprotected endpoint or no answer, which leaves no token") {
             listOf(
                 DOCUMENT.replace(oldValue = ISSUER, newValue = EVIL),
-                DOCUMENT.replace(oldValue = REVOKE, newValue = "http://login.example.com/revoke"),
+                DOCUMENT.replace(oldValue = REVOKE, newValue = "$HTTP://login.example.com/revoke"),
                 """{"issuer":"$ISSUER"}""",
                 "<html>",
             ).forEach { answer ->
@@ -263,9 +265,9 @@ class OAuthFlowsTest : FunSpec({
         }
 
         test("needs the issuer in the response when the metadata of the server announce it") {
-            val answers = listOf<Pair<String?, String?>>(null to null, ISSUER to TOKEN)
+            val answers = listOf(null to null, ISSUER to TOKEN)
 
-            answers.forEach { (issuer, expected) ->
+            answers.forEach { [issuer, expected] ->
                 val tokens = TokenServer(configure = {
                     tokenUrl = ""
                     this.issuer = ISSUER

@@ -24,32 +24,32 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 
-private val channels: String =
-    """
+private const val CHANNELS: String =
+    $$"""
         |channels:
         |  chat:
         |    address: chat
         |    messages:
         |      said:
-        |        ${'$'}ref: '#/components/messages/Said'
+        |        $ref: '#/components/messages/Said'
         |  replies:
         |    messages:
         |      ack:
-        |        ${'$'}ref: '#/components/messages/Ack'
+        |        $ref: '#/components/messages/Ack'
         |  addressed:
         |    address: replies
         |    messages:
         |      ack:
-        |        ${'$'}ref: '#/components/messages/Ack'
+        |        $ref: '#/components/messages/Ack'
         |  aliased:
-        |    ${'$'}ref: '#/components/channels/shared'
+        |    $ref: '#/components/channels/shared'
         |components:
         |  channels:
         |    shared:
         |      address: shared
         |      messages:
         |        said:
-        |          ${'$'}ref: '#/components/messages/Said'
+        |          $ref: '#/components/messages/Said'
         |  messages:
         |    Said:
         |      name: said
@@ -57,18 +57,18 @@ private val channels: String =
         |      name: ack
     """.trimMargin()
 
-private suspend fun readingWith(operations: String) = readingOf(operations.trimIndent() + "\n" + channels.trimIndent())
+private suspend fun readingWith(operations: String) = readingOf(operations.trimIndent() + "\n" + CHANNELS.trimIndent())
 
 class OperationRulesTest : FunSpec({
     context("an operation") {
         test("of the root operations names a channel of the root channels") {
             val reading = readingWith(
-                """
+                $$"""
                     |operations:
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/components/channels/shared'
+                    |      $ref: '#/components/channels/shared'
                 """.trimMargin(),
             )
 
@@ -77,15 +77,15 @@ class OperationRulesTest : FunSpec({
 
         test("of the components may name any channel") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  operations:
                     |    send:
                     |      action: send
                     |      channel:
-                    |        ${'$'}ref: '#/components/channels/shared'
+                    |        $ref: '#/components/channels/shared'
                     |      messages:
-                    |        - ${'$'}ref: '#/components/channels/shared/messages/said'
+                    |        - $ref: '#/components/channels/shared/messages/said'
                     |  channels:
                     |    shared:
                     |      messages:
@@ -98,16 +98,16 @@ class OperationRulesTest : FunSpec({
 
         test("names only messages of its channel") {
             val reading = readingWith(
-                """
+                $$"""
                     |operations:
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    messages:
-                    |      - ${'$'}ref: '#/channels/chat/messages/said'
-                    |      - ${'$'}ref: '#/channels/replies/messages/ack'
-                    |      - ${'$'}ref: '#/components/messages/Ack'
+                    |      - $ref: '#/channels/chat/messages/said'
+                    |      - $ref: '#/channels/replies/messages/ack'
+                    |      - $ref: '#/components/messages/Ack'
                 """.trimMargin(),
             )
 
@@ -116,14 +116,14 @@ class OperationRulesTest : FunSpec({
 
         test("may name the messages of a channel it reaches through a reference") {
             val reading = readingWith(
-                """
+                $$"""
                     |operations:
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/aliased'
+                    |      $ref: '#/channels/aliased'
                     |    messages:
-                    |      - ${'$'}ref: '#/components/channels/shared/messages/said'
+                    |      - $ref: '#/components/channels/shared/messages/said'
                 """.trimMargin(),
             )
 
@@ -132,12 +132,12 @@ class OperationRulesTest : FunSpec({
 
         test("sends or receives") {
             val reading = readingWith(
-                """
+                $$"""
                     |operations:
                     |  send:
                     |    action: publish
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                 """.trimMargin(),
             )
 
@@ -154,18 +154,18 @@ class OperationRulesTest : FunSpec({
     context("a reply") {
         test("names only messages of its channel") {
             val reading = readingWith(
-                """
+                $$"""
                     |operations:
                     |  ask:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    reply:
                     |      channel:
-                    |        ${'$'}ref: '#/channels/replies'
+                    |        $ref: '#/channels/replies'
                     |      messages:
-                    |        - ${'$'}ref: '#/channels/replies/messages/ack'
-                    |        - ${'$'}ref: '#/channels/chat/messages/said'
+                    |        - $ref: '#/channels/replies/messages/ack'
+                    |        - $ref: '#/channels/chat/messages/said'
                 """.trimMargin(),
             )
 
@@ -174,33 +174,33 @@ class OperationRulesTest : FunSpec({
 
         test("with an address names a channel without one") {
             val reading = readingWith(
-                """
+                $$"""
                     |operations:
                     |  ask:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    reply:
                     |      address:
-                    |        location: ${'$'}message.header#/replyTo
+                    |        location: $message.header#/replyTo
                     |      channel:
-                    |        ${'$'}ref: '#/channels/addressed'
+                    |        $ref: '#/channels/addressed'
                     |  other:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    reply:
                     |      address:
-                    |        location: ${'$'}message.header#/replyTo
+                    |        location: $message.header#/replyTo
                     |      channel:
-                    |        ${'$'}ref: '#/channels/replies'
+                    |        $ref: '#/channels/replies'
                     |  third:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    reply:
                     |      address:
-                    |        location: ${'$'}message.header#/replyTo
+                    |        location: $message.header#/replyTo
                 """.trimMargin(),
             )
 
@@ -211,16 +211,16 @@ class OperationRulesTest : FunSpec({
     context("the keys of operations") {
         test("are unique, because a document cannot hold one key twice") {
             val reading = readingWith(
-                """
+                $$"""
                     |operations:
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |  send:
                     |    action: receive
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                 """.trimMargin(),
             )
 
@@ -229,27 +229,27 @@ class OperationRulesTest : FunSpec({
 
         test("list one operation under one key, so it has one id") {
             val reading = readingOf(
-                """
+                $$"""
                     |channels:
                     |  chat:
                     |    address: chat
                     |operations:
                     |  first:
-                    |    ${'$'}ref: '#/components/operations/shared'
+                    |    $ref: '#/components/operations/shared'
                     |  second:
-                    |    ${'$'}ref: '#/components/operations/shared'
+                    |    $ref: '#/components/operations/shared'
                     |  third:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |  fourth:
-                    |    ${'$'}ref: '#/operations/third'
+                    |    $ref: '#/operations/third'
                     |components:
                     |  operations:
                     |    shared:
                     |      action: receive
                     |      channel:
-                    |        ${'$'}ref: '#/channels/chat'
+                    |        $ref: '#/channels/chat'
                 """.trimMargin(),
             )
 

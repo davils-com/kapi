@@ -23,7 +23,7 @@ import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val PROPERTY: String = "/channels/room/messages/a/payload/properties/a"
 
@@ -85,7 +85,7 @@ class ModelRunTest : FunSpec({
             val schemas = "{M: {type: object, properties: {a: {prefixItems: [{}]}}}}"
 
             findingsOf("{$REF: '#/components/schemas/M'}", schemas) shouldBe
-                listOf(UNSUPPORTED + "/components/schemas/M/properties/a")
+                listOf("$UNSUPPORTED/components/schemas/M/properties/a")
         }
 
         test("keeps the warnings of the reader and of the generator for the schemas of payloads") {

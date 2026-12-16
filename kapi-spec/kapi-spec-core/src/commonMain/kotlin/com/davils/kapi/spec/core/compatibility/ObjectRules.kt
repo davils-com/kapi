@@ -45,11 +45,11 @@ internal class ObjectRules(
     private fun properties(pairing: Pairing, old: Map<String, SchemaView>, new: Map<String, SchemaView>) {
         val before = OrderedSet(pairing.baseline.required)
         val after = OrderedSet(pairing.candidate.required)
-        old.forEach { (name, schema) -> if (name !in new) removed(pairing = pairing, name = name, schema = schema) }
-        new.forEach { (name, schema) ->
+        old.forEach { [name, schema] -> if (name !in new) removed(pairing = pairing, name = name, schema = schema) }
+        new.forEach { [name, schema] ->
             if (name !in old) added(pairing = pairing, name = name, schema = schema, isRequired = name in after)
         }
-        old.forEach { (name, schema) ->
+        old.forEach { [name, schema] ->
             val found = new[name] ?: return@forEach
             val property = Property(name = name, isRequiredBefore = name in before, isRequiredAfter = name in after)
             common(pairing = pairing, property = property, baseline = schema, candidate = found)

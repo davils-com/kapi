@@ -95,13 +95,13 @@ internal class ContentCheck(
 
     private suspend fun validate(schema: Schema, json: JsonElement, media: MediaType, prefix: JsonPointer) {
         val problems = context.schemas.validate(schema = schema, value = json, invalid = ContractCodes.BODY_INVALID)
-        problems.forEach { problem ->
-            val instance = problem.instance?.let { found -> JsonPointer.of(prefix.tokens + found.tokens) }
+        problems.forEach { [code, message, pointer] ->
+            val instance = pointer?.let { found -> JsonPointer.of(prefix.tokens + found.tokens) }
             findings.add(
-                code = problem.code,
+                code = code,
                 side = side,
                 subject = BODY,
-                message = problem.message,
+                message = message,
                 location = media.location,
                 instance = instance,
             )

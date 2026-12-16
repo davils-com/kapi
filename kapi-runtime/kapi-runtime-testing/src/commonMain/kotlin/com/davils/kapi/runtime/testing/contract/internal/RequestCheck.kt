@@ -45,7 +45,7 @@ internal class RequestCheck(
         invalid = ContractCodes.PARAMETER_INVALID,
     )
 
-    private val query: List<Pair<String, String>> = request.url.parameters.entries().flatMap { (name, found) ->
+    private val query: List<Pair<String, String>> = request.url.parameters.entries().flatMap { [name, found] ->
         found.map { value -> name to value }
     }
 
@@ -94,8 +94,8 @@ internal class RequestCheck(
     }
 
     private fun valuesOf(pairs: List<Pair<String, String>>, name: String): List<String> {
-        val named = pairs.filter { (found, _) -> found == name }
-        return named.map { (_, value) -> value }
+        val named = pairs.filter { [found, _] -> found == name }
+        return named.map { [_, value] -> value }
     }
 
     private fun headerOf(name: String): List<String> {

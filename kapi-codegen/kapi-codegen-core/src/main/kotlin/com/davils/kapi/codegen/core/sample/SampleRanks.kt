@@ -34,7 +34,7 @@ internal class SampleRanks(
 
     fun settle(): Map<String, Int> {
         settle(models.sortedBy(ModelPlan::name))
-        return ranked.withIndex().associate { (index, name) -> name to index }
+        return ranked.withIndex().associate { [index, name] -> name to index }
     }
 
     fun memberOf(union: String): String? = chosen[union]

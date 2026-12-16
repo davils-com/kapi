@@ -38,7 +38,7 @@ import com.davils.kore.core.collection.OrderedSet
 
 private const val SOURCE: String = "The schema of AsyncAPI 3.0"
 
-private const val REFERENCE: String = "\$ref"
+private const val REFERENCE: String = $$"$ref"
 
 private val interpreted: Set<SchemaFormat> = setOf(SchemaFormat.AsyncApi, SchemaFormat.JsonSchema, SchemaFormat.OpenApi)
 

@@ -31,6 +31,7 @@ internal class UniqueItemsKeyword : Keyword("uniqueItems") {
             keys[order[position]] == keys[order[position - 1]]
         }
         val positions = duplicate?.let { position -> listOf(order[position - 1], order[position]).sorted() }
-        return positions == null || failed(frame, "The items at ${positions.first()} and ${positions.last()} are equal")
+        if (positions != null) failed(frame, "The items at ${positions.first()} and ${positions.last()} are equal")
+        return positions == null
     }
 }

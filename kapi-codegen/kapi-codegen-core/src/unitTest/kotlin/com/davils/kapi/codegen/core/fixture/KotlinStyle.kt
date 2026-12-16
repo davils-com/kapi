@@ -59,22 +59,31 @@ internal object KotlinStyle {
         val tokens = tokens(file.content)
         val pairs = tokens.zipWithNext()
         val found = tokens.mapNotNull { token -> forbidden[token.type] }
-        val asserted = pairs.filter { (first, second) -> first.text == EXCLAMATION && second.text == EXCLAMATION }
-        val late = tokens.filter { token -> token.type == KtTokens.IDENTIFIER && token.text == LATEINIT }
-        val declared = pairs.count { (before, token) -> isTopLevelType(before, token) }
+        val asserted = pairs.filter { [first, second] -> first.text == EXCLAMATION && second.text == EXCLAMATION }
+        val late = tokens.filter { [type, text] -> type == KtTokens.IDENTIFIER && text == LATEINIT }
+        val declared = pairs.count { [before, token] -> isTopLevelType(before, token) }
         val types = listOf("$declared top-level types").filter { declared != 1 }
-        val all = found + asserted.map { ASSERTION } + late.map { LATEINIT } + types + platform(file)
+        val all = buildList {
+            addAll(found)
+            addAll(asserted.map { ASSERTION })
+            addAll(late.map { LATEINIT })
+            addAll(types)
+            addAll(platform(file))
+        }
         return all.map { problem -> "${file.path}: $problem" }
     }
 
     fun injections(file: GeneratedFile): List<String> {
         val tokens = tokens(file.content)
         val pairs = tokens.zipWithNext()
-        val calls = pairs.filter { (first, second) -> first.text == MARKER && second.type == KtTokens.LPAR }
-        val declared = pairs.filter { (first, second) -> first.type == KtTokens.FUN_KEYWORD && second.text == MARKER }
-        val raw = tokens.filter { token -> token.type == KtTokens.OPEN_QUOTE && token.text == RAW }
-        val found =
-            calls.map { "a call of $MARKER" } + declared.map { "a function $MARKER" } + raw.map { "a raw string" }
+        val calls = pairs.filter { [first, second] -> first.text == MARKER && second.type == KtTokens.LPAR }
+        val declared = pairs.filter { [first, second] -> first.type == KtTokens.FUN_KEYWORD && second.text == MARKER }
+        val raw = tokens.filter { [type, text] -> type == KtTokens.OPEN_QUOTE && text == RAW }
+        val found = buildList {
+            addAll(calls.map { "a call of $MARKER" })
+            addAll(declared.map { "a function $MARKER" })
+            addAll(raw.map { "a raw string" })
+        }
         return found.map { problem -> "${file.path}: $problem" }
     }
 

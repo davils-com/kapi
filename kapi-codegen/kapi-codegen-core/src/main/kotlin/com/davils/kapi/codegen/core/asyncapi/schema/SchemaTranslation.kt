@@ -23,7 +23,7 @@ import com.davils.kapi.spec.core.value.Value
 
 private val TRUE: Value = Value.Flag(isTrue = true)
 
-private const val REFERENCE: String = "\$ref"
+private const val REFERENCE: String = $$"$ref"
 
 private const val ITEMS: String = "items"
 
@@ -45,13 +45,13 @@ private val annotations: Set<String> = setOf(
     "description",
     "title",
     "summary",
-    "\$comment",
+    $$"$comment",
     "examples",
     "example",
     "deprecated",
 )
 
-private val dropped: Set<String> = setOf("\$schema", "\$id", "definitions", "\$defs", NULLABLE)
+private val dropped: Set<String> = setOf($$"$schema", $$"$id", "definitions", $$"$defs", NULLABLE)
 
 private val single: Set<String> = setOf(
     "not",
@@ -97,10 +97,14 @@ internal class SchemaTranslation(
     }
 
     private fun referenced(value: Value.Mapping, text: Value.Text): Value {
-        val siblings = value.entries.keys - REFERENCE - annotations
+        val siblings = buildSet {
+            addAll(value.entries.keys)
+            remove(REFERENCE)
+            removeAll(annotations)
+        }
         if (siblings.isNotEmpty()) {
             val names = siblings.joinToString()
-            val message = "The keywords $names beside a \$ref are ignored, as JSON Schema draft-07 ignores them"
+            val message = $$"The keywords $$names beside a $ref are ignored, as JSON Schema draft-07 ignores them"
             report.warn(GenerationCodes.SCHEMA_REFERENCE_SIBLING, message, value.location)
         }
         val rewritten = reference(text)?.let { found -> mapOf(REFERENCE to Value.Text(found)) }
@@ -109,7 +113,7 @@ internal class SchemaTranslation(
 
     private fun translated(value: Value.Mapping): Value {
         val entries = linkedMapOf<String, Value>()
-        value.entries.forEach { (key, item) ->
+        value.entries.forEach { [key, item] ->
             val handler = handlers[key] ?: ::kept
             handler(key, item, entries)
         }
@@ -128,7 +132,7 @@ internal class SchemaTranslation(
 
     private fun mapped(value: Value): Value {
         val mapping = value as? Value.Mapping ?: return value
-        return Value.Mapping(mapping.entries.mapValues { (_, item) -> schema(item) }, mapping.location)
+        return Value.Mapping(mapping.entries.mapValues { [_, item] -> schema(item) }, mapping.location)
     }
 
     private fun items(key: String, value: Value, into: MutableMap<String, Value>) {
@@ -150,7 +154,7 @@ internal class SchemaTranslation(
     }
 
     private fun openApi(value: Value.Mapping, entries: MutableMap<String, Value>) {
-        exclusives.forEach { (exclusive, bound) ->
+        exclusives.forEach { [exclusive, bound] ->
             val flag = entries[exclusive] as? Value.Flag
             val limit = entries[bound]?.takeIf { flag == TRUE }
             if (flag != null) entries.remove(exclusive)

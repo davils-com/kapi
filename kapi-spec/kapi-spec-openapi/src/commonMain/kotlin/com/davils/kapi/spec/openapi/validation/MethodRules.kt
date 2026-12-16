@@ -21,14 +21,14 @@ import com.davils.kapi.spec.openapi.model.path.Method
 import com.davils.kapi.spec.openapi.model.path.Operation
 import com.davils.kapi.spec.openapi.model.path.PathItem
 
-private const val SPECIALS: String = "!#\$%&'*+-.^_`|~"
+private const val SPECIALS: String = "!#$%&'*+-.^_`|~"
 
 internal object MethodRules {
     private val fixed: Set<String> = Method.entries.map(Method::keyword).toSet()
 
     fun check(scope: RuleScope) {
         scope.all<PathItem>().forEach { item ->
-            item.additionalOperations.forEach { (name, operation) -> method(scope, name, operation) }
+            item.additionalOperations.forEach { [name, operation] -> method(scope, name, operation) }
         }
     }
 

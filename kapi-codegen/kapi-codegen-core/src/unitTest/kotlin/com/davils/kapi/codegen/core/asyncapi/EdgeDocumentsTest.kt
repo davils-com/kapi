@@ -26,7 +26,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
-private const val REF: String = "\$ref"
+private const val REF: String = $$"$ref"
 
 private const val WS: String = "{local: {host: localhost, protocol: ws}}"
 
@@ -47,12 +47,12 @@ private const val STRING: String = "{type: string}"
 private fun identified(kind: String): String =
     "{type: object, required: [kind, id], properties: {kind: {const: $kind}, id: {type: string}}}"
 
-private const val CORRELATION: String = "{location: '\$message.payload#/id'}"
+private const val CORRELATION: String = $$"{location: '$message.payload#/id'}"
 
 private const val SEND_ON_ROOM: String = "{send: {action: send, channel: {$REF: '#/channels/room'}, "
 
 private const val UNREFERENCED: String = "codegen.asyncapi.reference.unsupported" +
-    "@/channels/room/messages/a/payload/properties/b/\$ref"
+    $$"@/channels/room/messages/a/payload/properties/b/$ref"
 
 private const val ASK: String = "ask: {action: send, channel: {$REF: '#/channels/room'}, " +
     "messages: [{$REF: '#/channels/room/messages/a'}], reply: {channel: {$REF: '#/channels/room'}, " +
@@ -117,7 +117,7 @@ private val cases: Map<String, Pair<String, List<String>>> = mapOf(
             listOf(PREFIX + "handshake.reserved$ROOM/bindings/ws/headers/properties/$RESERVED")
         ),
     "a correlation id in a header, which frames do not carry" to (
-        doc(room("messages: {a: {payload: {type: string}, correlationId: {location: '\$message.header#/id'}}}")) to
+        doc(room($$"messages: {a: {payload: {type: string}, correlationId: {location: '$message.header#/id'}}}")) to
             listOf(PREFIX + "correlation.unsupported$ROOM/messages/a/correlationId")
         ),
     "a payload in Avro" to (
@@ -269,8 +269,8 @@ private val cases: Map<String, Pair<String, List<String>>> = mapOf(
 
 class EdgeDocumentsTest : FunSpec({
     context("a document at the edge of what the generator supports") {
-        cases.forEach { (name, case) ->
-            val (text, expected) = case
+        cases.forEach { [name, case] ->
+            val [text, expected] = case
 
             test("with $name is generated or refused with every finding where it is") {
                 val reading = AsyncApi.reader().read(Source.Text(text, DocumentUri("file:///specs/p.yaml")))

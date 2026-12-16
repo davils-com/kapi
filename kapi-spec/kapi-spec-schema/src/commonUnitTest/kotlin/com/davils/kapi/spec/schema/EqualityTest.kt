@@ -38,7 +38,7 @@ class EqualityTest : FunSpec({
         val invalid = compile(WRONG_TYPE)
         invalid shouldBe compile(WRONG_TYPE)
         invalid shouldNotBe compile("""{"type": 2, "minLength": -1}""")
-        invalid.equals(compiled) shouldBe false
+        invalid shouldNotBe compiled
         invalid.hashCode() shouldBe compile(WRONG_TYPE).hashCode()
     }
 
@@ -53,7 +53,7 @@ class EqualityTest : FunSpec({
         refused shouldBe YamlConversion.Refused(root, REASON)
         refused shouldNotBe YamlConversion.Refused(JsonPointer.of(listOf("a")), REASON)
         refused shouldNotBe YamlConversion.Refused(root, "too wide")
-        refused.equals(converted) shouldBe false
+        refused shouldNotBe converted
         refused.hashCode() shouldBe YamlConversion.Refused(root, REASON).hashCode()
     }
 

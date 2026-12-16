@@ -26,7 +26,6 @@ import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.pattern.PatternLimitsBuilder
 import com.davils.kapi.runtime.core.security.CredentialsBuilder
 import com.davils.kapi.runtime.core.security.Secret
-import com.davils.kapi.runtime.core.security.TokenSource
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 
@@ -61,7 +60,7 @@ class BuilderClosingTest : FunSpec({
 
             shouldThrow<IllegalStateException> { codecs.maxDepth = 1 }
             shouldThrow<IllegalStateException> { codecs.codec(UpperCodec(listOf(MediaRange.Any))) }
-            shouldThrow<IllegalStateException> { credentials.scheme("bearer", TokenSource { Secret("t") }) }
+            shouldThrow<IllegalStateException> { credentials.scheme("bearer") { Secret("t") } }
             shouldThrow<IllegalStateException> { credentials.peer("peer") }
             shouldThrow<IllegalStateException> { destinations.hosts = setOf("example.com") }
         }

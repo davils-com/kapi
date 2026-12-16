@@ -84,7 +84,12 @@ class SchemaAndPatternRulesTest : FunSpec({
             val defaults = listOf("Cat", "'#/components/schemas/Cat'", "'other.yaml#/Bird'")
             defaults.forEach { target ->
                 val pet = "    Pet: {discriminator: {propertyName: kind, defaultMapping: $target}}"
-                val reading = reading32(schemas + "    Cat: {type: object}" + pet)
+                val lines = buildList {
+                    addAll(schemas)
+                    add("    Cat: {type: object}")
+                    add(pet)
+                }
+                val reading = reading32(lines)
 
                 reading.diagnostics.shouldBeEmpty()
             }
@@ -103,16 +108,16 @@ class SchemaAndPatternRulesTest : FunSpec({
 
     context("schemas that are nothing but references") {
         test("must end somewhere") {
-            val first = "    First: {\$ref: '#/components/schemas/Second'}"
-            val second = "    Second: {\$ref: '#/components/schemas/First'}"
+            val first = $$"    First: {$ref: '#/components/schemas/Second'}"
+            val second = $$"    Second: {$ref: '#/components/schemas/First'}"
             val cycle = DiagnosticCodes.REFERENCE_CYCLE
 
             reading31(schemas + listOf(first, second)).codes() shouldBe listOf(cycle, cycle)
         }
 
         test("may pass through a few references on the way to a schema") {
-            val first = "    First: {\$ref: '#/components/schemas/Second'}"
-            val second = "    Second: {type: object, properties: {again: {\$ref: '#/components/schemas/First'}}}"
+            val first = $$"    First: {$ref: '#/components/schemas/Second'}"
+            val second = $$"    Second: {type: object, properties: {again: {$ref: '#/components/schemas/First'}}}"
 
             reading31(schemas + listOf(first, second)).document()
         }
@@ -154,7 +159,11 @@ class SchemaAndPatternRulesTest : FunSpec({
         }
 
         test("can be accepted when kapi cannot match it") {
-            val lines = head31 + schemas + "    A: {type: string, pattern: '(a)\\1'}"
+            val lines = buildList {
+                addAll(head31)
+                addAll(schemas)
+                add("    A: {type: string, pattern: '(a)\\1'}")
+            }
             val reading = reading(lines) {
                 severities { downgrade(DiagnosticCodes.SCHEMA_PATTERN_UNSUPPORTED, ACCEPTED) }
             }
@@ -163,14 +172,22 @@ class SchemaAndPatternRulesTest : FunSpec({
         }
 
         test("is checked at the length a reading accepts") {
-            val lines = head31 + schemas + "    A: {type: string, pattern: '^[a-z]+$'}"
+            val lines = buildList {
+                addAll(head31)
+                addAll(schemas)
+                add("    A: {type: string, pattern: '^[a-z]+$'}")
+            }
             val reading = reading(lines) { limits { maximumPatternLength = SHORT } }
 
             reading.diagnostics.shouldBeEmpty()
         }
 
         test("is refused beyond the length a reading accepts") {
-            val lines = head31 + schemas + "    A: {type: string, pattern: '^[a-z]{1,64}$'}"
+            val lines = buildList {
+                addAll(head31)
+                addAll(schemas)
+                add("    A: {type: string, pattern: '^[a-z]{1,64}$'}")
+            }
             val reading = reading(lines) { limits { maximumPatternLength = SHORT } }
 
             reading.codes() shouldBe listOf(DiagnosticCodes.LIMIT_PATTERN_LENGTH)

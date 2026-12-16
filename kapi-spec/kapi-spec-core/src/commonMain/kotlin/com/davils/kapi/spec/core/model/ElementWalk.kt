@@ -33,6 +33,11 @@ internal object ElementWalk {
         val inline = listOfNotNull((value as? Referable.Inline<*>)?.value)
         val mapped = (value as? Map<*, *>)?.run { values.flatMap(::elementsIn) }
         val listed = (value as? Iterable<*>)?.flatMap(::elementsIn)
-        return element + inline + mapped.orEmpty() + listed.orEmpty()
+        return buildList {
+            addAll(element)
+            addAll(inline)
+            addAll(mapped.orEmpty())
+            addAll(listed.orEmpty())
+        }
     }
 }

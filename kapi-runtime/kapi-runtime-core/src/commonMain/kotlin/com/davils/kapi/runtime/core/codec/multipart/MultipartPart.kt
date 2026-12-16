@@ -59,7 +59,7 @@ public class MultipartPart(headers: List<Pair<String, String>>, public val conte
     public val headers: List<Pair<String, String>> = headers.toList()
 
     init {
-        require(headers.all { (name, value) -> FieldGrammar.isToken(name) && value.none(FieldGrammar::isControl) }) {
+        require(headers.all { [name, value] -> FieldGrammar.isToken(name) && value.none(FieldGrammar::isControl) }) {
             "A header field of a part has a token as its name and no control character in its value"
         }
     }
@@ -103,7 +103,7 @@ public class MultipartPart(headers: List<Pair<String, String>>, public val conte
      * @since 1.0.0
      */
     public fun header(name: String): String? =
-        headers.firstOrNull { (candidate, _) -> candidate.equals(name, ignoreCase = true) }?.second
+        headers.firstOrNull { [candidate, _] -> candidate.equals(name, ignoreCase = true) }?.second
 
     override fun equals(other: Any?): Boolean =
         other is MultipartPart && headers == other.headers && content == other.content

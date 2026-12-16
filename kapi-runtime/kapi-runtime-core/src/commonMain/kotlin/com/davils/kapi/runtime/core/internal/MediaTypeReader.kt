@@ -53,7 +53,7 @@ internal object MediaTypeReader {
             val parameter = parameter(scanner)
             isValid = parameter != null && parameters.size < maxParameters
             parameter?.takeIf { pair -> pair.first.isNotEmpty() }?.let { pair ->
-                isValid = isValid && parameters.none { (name, _) -> name == pair.first }
+                isValid = isValid && parameters.none { [name, _] -> name == pair.first }
                 parameters += pair
             }
         }

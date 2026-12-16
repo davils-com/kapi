@@ -79,7 +79,7 @@ class ReadLimitsTest : FunSpec({
 
     context("every limit") {
         test("may be 1 and its hard ceiling") {
-            setters.zip(ceilings).forEach { (setter, ceiling) ->
+            setters.zip(ceilings).forEach { [setter, ceiling] ->
                 codesOf { setter(1L) } shouldBe emptyList()
                 codesOf { setter(ceiling) } shouldBe emptyList()
             }
@@ -93,7 +93,7 @@ class ReadLimitsTest : FunSpec({
         }
 
         test("may not exceed its hard ceiling by one") {
-            setters.zip(ceilings).forEach { (setter, ceiling) ->
+            setters.zip(ceilings).forEach { [setter, ceiling] ->
                 codesOf { setter(ceiling + 1) } shouldBe listOf(PolicyCodes.ABOVE_HARD_LIMIT)
             }
         }

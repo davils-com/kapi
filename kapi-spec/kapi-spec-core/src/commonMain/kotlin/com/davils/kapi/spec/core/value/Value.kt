@@ -183,7 +183,7 @@ public sealed interface Value {
 
         override fun hashCode(): Int = entries.hashCode()
 
-        override fun toString(): String = entries.entries.joinToString(prefix = "{", postfix = "}") { (key, value) ->
+        override fun toString(): String = entries.entries.joinToString(prefix = "{", postfix = "}") { [key, value] ->
             "${SafeText.quoted(key)}=$value"
         }
     }

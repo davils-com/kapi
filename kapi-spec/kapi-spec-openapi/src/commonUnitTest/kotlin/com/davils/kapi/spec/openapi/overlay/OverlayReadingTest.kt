@@ -40,7 +40,7 @@ private val retitled: String = yamlOf(overlayHead + listOf("  - target: $.info",
 private fun uriOf(name: String): DocumentUri = DocumentUri("memory:/api/$name")
 
 private suspend fun readingWith(overlays: Map<String, String>): Reading {
-    val documents = overlays.mapKeys { (name, _) -> uriOf(name) }
+    val documents = overlays.mapKeys { [name, _] -> uriOf(name) }
     val reader = OpenApi.reader { resolver = MemoryResolver(documents) }
     val sources = overlays.keys.map { name -> Source.Located(uriOf(name)) }
     return reader.read(Source.Text(petstore, petstoreUri), sources)

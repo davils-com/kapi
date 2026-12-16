@@ -50,19 +50,19 @@ private val constantNames: Map<String, String> = mapOf(
 
 class IdentifiersTest : FunSpec({
     context("names") {
-        typeNames.forEach { (raw, name) ->
+        typeNames.forEach { [raw, name] ->
             test("names the type '$raw' $name") {
                 Identifiers.type(raw) shouldBe name
             }
         }
 
-        memberNames.forEach { (raw, name) ->
+        memberNames.forEach { [raw, name] ->
             test("names the member '$raw' $name") {
                 Identifiers.member(raw) shouldBe name
             }
         }
 
-        constantNames.forEach { (raw, name) ->
+        constantNames.forEach { [raw, name] ->
             test("names the constant '$raw' $name") {
                 Identifiers.constant(raw) shouldBe name
             }

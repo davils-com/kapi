@@ -31,11 +31,11 @@ class EdgeRulesTest : FunSpec({
     context("a key") {
         test("is checked for a reference as well") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    'bad key':
-                    |      ${'$'}ref: '#/components/messages/Good'
+                    |      $ref: '#/components/messages/Good'
                     |    Good: {}
                 """.trimMargin(),
             )
@@ -47,12 +47,12 @@ class EdgeRulesTest : FunSpec({
     context("a tag") {
         test("that cannot be resolved counts for no duplicate") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  messages:
                     |    Event:
                     |      tags:
-                    |        - ${'$'}ref: '#/components/tags/missing'
+                    |        - $ref: '#/components/tags/missing'
                     |        - name: event
                 """.trimMargin(),
             )
@@ -64,14 +64,14 @@ class EdgeRulesTest : FunSpec({
     context("an operation") {
         test("whose channel cannot be resolved is checked no further") {
             val reading = readingOf(
-                """
+                $$"""
                     |operations:
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/missing'
+                    |      $ref: '#/channels/missing'
                     |    messages:
-                    |      - ${'$'}ref: '#/channels/missing/messages/said'
+                    |      - $ref: '#/channels/missing/messages/said'
                 """.trimMargin(),
             )
 
@@ -83,7 +83,7 @@ class EdgeRulesTest : FunSpec({
 
         test("names a message that exists in its channel") {
             val reading = readingOf(
-                """
+                $$"""
                     |channels:
                     |  chat:
                     |    messages:
@@ -92,9 +92,9 @@ class EdgeRulesTest : FunSpec({
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    messages:
-                    |      - ${'$'}ref: '#/channels/chat/messages/missing'
+                    |      - $ref: '#/channels/chat/messages/missing'
                 """.trimMargin(),
             )
 
@@ -108,14 +108,14 @@ class EdgeRulesTest : FunSpec({
             val documents = mapOf(events to yamlOf("channels:", "  chat:", "    messages: {}"))
             val reading = readingWith(
                 documents,
-                """
+                $$"""
                     |channels:
                     |  chat: {}
                     |operations:
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: 'events.yaml#/channels/chat'
+                    |      $ref: 'events.yaml#/channels/chat'
                 """.trimMargin(),
             )
 
@@ -124,17 +124,17 @@ class EdgeRulesTest : FunSpec({
 
         test("replies on a channel that cannot be resolved") {
             val reading = readingOf(
-                """
+                $$"""
                     |operations:
                     |  send:
                     |    action: send
                     |    channel:
-                    |      ${'$'}ref: '#/channels/chat'
+                    |      $ref: '#/channels/chat'
                     |    reply:
                     |      address:
-                    |        location: ${'$'}message.header#/replyTo
+                    |        location: $message.header#/replyTo
                     |      channel:
-                    |        ${'$'}ref: '#/channels/missing'
+                    |        $ref: '#/channels/missing'
                     |channels:
                     |  chat: {}
                 """.trimMargin(),

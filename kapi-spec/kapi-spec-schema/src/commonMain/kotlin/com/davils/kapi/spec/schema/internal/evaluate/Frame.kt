@@ -99,14 +99,13 @@ internal class Frame(
         evaluated.merge(result ?: Evaluated.UNTRACKED)
     }
 
-    fun fail(keyword: String, message: String): Boolean {
-        val target = sink ?: return false
+    fun fail(keyword: String, message: String) {
+        val target = sink ?: return
         run.charge(1L)
         val trail = visit.keywordTrail.takeIf { keyword.isEmpty() } ?: Trail(visit.keywordTrail, keyword)
         val absolute = node.absolute.takeIf { keyword.isEmpty() } ?: (node.absolute + "/" + Texts.escapedToken(keyword))
         target += Failure(keyword = trail, absolute = absolute, instance = visit.instanceTrail, message = message)
         run.reportedTo(target)
-        return false
     }
 
     fun failAll(failures: List<Failure>?) {

@@ -172,15 +172,16 @@ public class Pattern private constructor(
          */
         @DavilsInternal
         public fun syntaxIssue(source: String): String? {
-            val issue = PatternReading.syntaxIssue(source) ?: return null
-            return "at offset ${issue.offset}: ${issue.detail}"
+            val [_, offset, detail] = PatternReading.syntaxIssue(source) ?: return null
+            return "at offset $offset: $detail"
         }
 
         private fun refused(source: String, issue: PatternIssue?): PatternCompilation.Refused {
-            val known = issue ?: PatternIssue(PatternRefusal.Syntax, 0, "the pattern could not be read")
+            val [reason, offset, detail] = issue
+                ?: PatternIssue(PatternRefusal.Syntax, 0, "the pattern could not be read")
             val message = "The pattern ${SafeText.quoted(source, SHOWN_SOURCE_LENGTH)} is refused at offset " +
-                "${known.offset}: ${known.detail}"
-            return PatternCompilation.Refused(known.reason, known.offset, message)
+                "$offset: $detail"
+            return PatternCompilation.Refused(reason, offset, message)
         }
     }
 }

@@ -34,7 +34,7 @@ private const val EVENT: String = "StreamEvent"
 
 private const val SSE: String = "text/event-stream"
 
-private const val PET: String = "{\$ref: '#/components/schemas/Pet'}"
+private const val PET: String = $$"{$ref: '#/components/schemas/Pet'}"
 
 private const val STREAM: String = "listPetsStream"
 
@@ -44,7 +44,12 @@ private val records: List<String> = listOf("application/x-ndjson", "application/
 
 private fun streaming(content: String, vararg more: String): List<String> {
     val response = "responses: {'200': {description: ok, content: {$content}}}"
-    return paths("/pets: {get: {${(listOf(LIST_PETS) + more + response).joinToString()}}}") + pets
+    val fields = buildList {
+        add(LIST_PETS)
+        addAll(more)
+        add(response)
+    }
+    return paths("/pets: {get: {${fields.joinToString()}}}") + pets
 }
 
 class StreamPlannerTest : FunSpec({

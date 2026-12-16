@@ -37,7 +37,7 @@ internal class PathWriter(
 
     fun paths(paths: Paths): YamlNode {
         val out = Out()
-        paths.items.forEach { (template, item) -> out.node(template.value, pathItem(item)) }
+        paths.items.forEach { [template, item] -> out.node(template.value, pathItem(item)) }
         return out.build(paths)
     }
 
@@ -47,7 +47,7 @@ internal class PathWriter(
         out[Keys.SUMMARY] = item.summary
         out[Keys.DESCRIPTION] = item.description
         val methods = item.operations.filterKeys { method -> method != Method.Query || isCurrent }
-        methods.forEach { (method, operation) -> out.node(method.keyword, operation(operation)) }
+        methods.forEach { [method, operation] -> out.node(method.keyword, operation(operation)) }
         val additional = item.additionalOperations.takeIf { isCurrent }.orEmpty()
         out.map(Keys.ADDITIONAL_OPERATIONS, additional, ::operation)
         out.list(Keys.SERVERS, item.servers, info::server)
@@ -58,7 +58,7 @@ internal class PathWriter(
 
     fun callback(callback: Callback): YamlNode {
         val out = Out()
-        callback.expressions.forEach { (expression, item) -> out.node(expression, pathItem(item)) }
+        callback.expressions.forEach { [expression, item] -> out.node(expression, pathItem(item)) }
         return out.build(callback)
     }
 

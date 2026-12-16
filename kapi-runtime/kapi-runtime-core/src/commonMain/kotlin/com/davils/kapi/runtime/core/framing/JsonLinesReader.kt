@@ -72,7 +72,7 @@ public class JsonLinesReader(limits: FramingLimits = FramingLimits.Default) {
         val content = bytes.copyOf(bytes.size - (1.takeIf { bytes.lastOrNull() == CARRIAGE_RETURN } ?: 0))
         val text = Utf8.decodeOrNull(content)
         if (text == null) failure = failure ?: FramingFailure.NotUtf8
-        if (text != null && text.isNotBlank() && failure == null) records += text
+        if (!text.isNullOrBlank() && failure == null) records += text
     }
 
     private fun outcome(records: List<String>): Outcome<List<String>, FramingFailure> {

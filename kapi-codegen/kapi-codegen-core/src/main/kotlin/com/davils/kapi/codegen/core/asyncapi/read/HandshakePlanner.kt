@@ -112,7 +112,7 @@ internal class HandshakePlanner(private val document: Document, private val repo
         }
         val names = Fields.texts(Fields.items(definition, REQUIRED)).toSet()
         val entries = properties?.entries.orEmpty()
-        return entries.mapNotNull { (name, value) ->
+        return entries.mapNotNull { [name, value] ->
             field(channel = channel, place = place, name = name, value = value, isRequired = name in names)
         }
     }

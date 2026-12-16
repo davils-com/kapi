@@ -100,7 +100,7 @@ public class SchemaComparison(private val log: ChangeLog) {
             val message = "The ${keyword.text} of a schema ${pairing.label} changes $counts"
             pairing.report(rule = keyword.rule, impacts = impacts, message = message)
         }
-        before.zip(after).forEach { (old, new) -> nested(pairing.child(baseline = old, candidate = new)) }
+        before.zip(after).forEach { [old, new] -> nested(pairing.child(baseline = old, candidate = new)) }
     }
 
     private fun resolved(view: SchemaView, pairing: Pairing): SchemaView? {

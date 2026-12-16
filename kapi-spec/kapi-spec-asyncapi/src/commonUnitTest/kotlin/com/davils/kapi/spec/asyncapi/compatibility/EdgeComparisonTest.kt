@@ -26,27 +26,27 @@ private const val ADDRESS: String = "    address: echo"
 
 private const val MOVED: String = "server-address-changed"
 
-private val dangling: String = """
+private const val DANGLING: String = $$"""
     |servers:
-    |  broker: {${'$'}ref: '#/components/servers/Missing'}
+    |  broker: {$ref: '#/components/servers/Missing'}
     |channels:
-    |  chat: {${'$'}ref: '#/components/channels/Missing'}
+    |  chat: {$ref: '#/components/channels/Missing'}
     |operations:
     |  say:
     |    action: send
-    |    channel: {${'$'}ref: '#/channels/Missing'}
+    |    channel: {$ref: '#/channels/Missing'}
     |    messages:
-    |      - {${'$'}ref: '#/channels/chat/messages/Missing'}
+    |      - {$ref: '#/channels/chat/messages/Missing'}
     |  hear:
     |    action: receive
 """.trimMargin()
 
-private val bindings: String = """
+private const val BINDINGS: String = """
     |    bindings:
     |      mqtt: {clientId: kapi}
 """.trimMargin()
 
-private val secured: String = """
+private const val SECURED: String = """
     |    security:
     |      - {type: userPassword}
 """.trimMargin()
@@ -54,38 +54,38 @@ private val secured: String = """
 class EdgeComparisonTest : FunSpec({
     context("a pair of documents") {
         test("that refer to what they do not hold leave it out") {
-            (dangling to dangling).rules().shouldBeEmpty()
-            (dangling to dangling.edited("action: receive" to "action: send")).rules() shouldBe
+            (DANGLING to DANGLING).rules().shouldBeEmpty()
+            (DANGLING to DANGLING.edited("action: receive" to "action: send")).rules() shouldBe
                 listOf("operation-action-changed")
         }
 
         test("report every part of the address of a server") {
-            val versioned = base.edited(PROTOCOL to "$PROTOCOL\n    protocolVersion: '13'")
-            val secure = base.edited(PROTOCOL to "    protocol: wss")
-            val rooted = base.edited(PROTOCOL to "$PROTOCOL\n    pathname: /chat")
+            val versioned = BASE.edited(PROTOCOL to "$PROTOCOL\n    protocolVersion: '13'")
+            val secure = BASE.edited(PROTOCOL to "    protocol: wss")
+            val rooted = BASE.edited(PROTOCOL to "$PROTOCOL\n    pathname: /chat")
 
-            (base to versioned).rules() shouldBe listOf(MOVED)
-            (base to secure).rules() shouldBe listOf(MOVED)
-            (base to rooted).rules() shouldBe listOf(MOVED)
+            (BASE to versioned).rules() shouldBe listOf(MOVED)
+            (BASE to secure).rules() shouldBe listOf(MOVED)
+            (BASE to rooted).rules() shouldBe listOf(MOVED)
         }
 
         test("report bindings and security that change on both sides") {
-            val bound = base.edited(PROTOCOL to PROTOCOL + "\n" + bindings)
+            val bound = BASE.edited(PROTOCOL to PROTOCOL + "\n" + BINDINGS)
             val rebound = bound.edited("clientId: kapi" to "clientId: other")
-            val withSecurity = base.edited(PROTOCOL to PROTOCOL + "\n" + secured)
+            val withSecurity = BASE.edited(PROTOCOL to PROTOCOL + "\n" + SECURED)
             val otherSecurity = withSecurity.edited("userPassword" to "X509")
 
             (bound to rebound).rules() shouldBe listOf("server-bindings-changed")
-            (bound to base).rules() shouldBe listOf("server-bindings-changed")
+            (bound to BASE).rules() shouldBe listOf("server-bindings-changed")
             (withSecurity to otherSecurity).rules().shouldBeEmpty()
         }
 
         test("report a channel that loses its address and a payload that is removed") {
-            val unaddressed = base.edited(ADDRESS to "    title: Echo")
-            val leaving = base.edited("messages/said'\n" to "messages/left'\n")
+            val unaddressed = BASE.edited(ADDRESS to "    title: Echo")
+            val leaving = BASE.edited("messages/said'\n" to "messages/left'\n")
             val bare = leaving.edited("      payload: {type: string}" to "      name: left")
 
-            (base to unaddressed).rules() shouldBe listOf("channel-address-changed")
+            (BASE to unaddressed).rules() shouldBe listOf("channel-address-changed")
             (leaving to bare).rules().shouldBeEmpty()
         }
     }

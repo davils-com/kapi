@@ -41,7 +41,7 @@ public class Dictionary(entries: List<Pair<String, Member>>) {
     public val entries: List<Pair<String, Member>> = entries.toList()
 
     init {
-        val keys = entries.map { (key, _) -> key }
+        val keys = entries.map { [key, _] -> key }
         require(keys.all(StructuredGrammar::isKey)) { "${keys.map(SafeText::quoted)} holds a key that is no key" }
         require(keys.toSet().size == keys.size) { "A key of the dictionary is named twice" }
     }
@@ -53,7 +53,7 @@ public class Dictionary(entries: List<Pair<String, Member>>) {
      * @return the member, or `null` if there is no such key.
      * @since 1.0.0
      */
-    public operator fun get(key: String): Member? = entries.firstOrNull { (candidate, _) -> candidate == key }?.second
+    public operator fun get(key: String): Member? = entries.firstOrNull { [candidate, _] -> candidate == key }?.second
 
     override fun equals(other: Any?): Boolean = other is Dictionary && entries == other.entries
 

@@ -195,7 +195,7 @@ class ComparisonTest : FunSpec({
                 Value.Mapping(mapOf("b" to Value.Null())),
             ).map(::ordered)
 
-            values.zipWithNext().all { (low, high) -> low < high } shouldBe true
+            values.zipWithNext().all { [low, high] -> low < high } shouldBe true
             ordered(Value.Null()).compareTo(ordered(Value.Null())) shouldBe 0
             ordered(Value.Text("a")) shouldBe ordered(Value.Text("a"))
             ordered(Value.Text("a")).hashCode() shouldBe Value.Text("a").hashCode()

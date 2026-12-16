@@ -46,7 +46,7 @@ class PlacesTest : FunSpec({
         test("is refused where the parameter is") {
             val lines = paths(
                 "/pets: {get: {operationId: a, parameters: [{name: q, in: querystring, " +
-                    "content: {application/json: {\$ref: '#/components/mediaTypes/none'}}}], " +
+                    $$"content: {application/json: {$ref: '#/components/mediaTypes/none'}}}], " +
                     "responses: {'204': {description: ok}}}}",
             )
             val text = textOf(lines).replace(oldValue = "openapi: 3.1.0", newValue = "openapi: 3.2.0")

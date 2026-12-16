@@ -26,7 +26,7 @@ internal class UnevaluatedItemsKeyword(private val child: Int) : Keyword("uneval
     override fun evaluate(frame: Frame): Boolean {
         val items = (frame.instance as? Instance.ArrayValue ?: return true).items
         var isValid = true
-        for ((index, item) in items.withIndex()) {
+        for ([index, item] in items.withIndex()) {
             val isPassed = frame.evaluated.isMarked(index) || checked(frame, index, item)
             isValid = isValid && isPassed
             if (!isValid && !frame.isCollecting) break

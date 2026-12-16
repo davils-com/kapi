@@ -76,8 +76,8 @@ internal class Discriminators(document: Document, private val report: Findings) 
         val definition = definitionOf(message)
         val properties = Fields.mapping(definition, PROPERTIES)?.entries.orEmpty()
         val names = Fields.texts(Fields.items(definition, REQUIRED)).toSet()
-        val constants = properties.filterKeys { name -> name in names }.mapValues { (_, value) -> constantOf(value) }
-        return constants.mapNotNull { (name, value) -> value?.let { found -> name to found } }.toMap()
+        val constants = properties.filterKeys { name -> name in names }.mapValues { [_, value] -> constantOf(value) }
+        return constants.mapNotNull { [name, value] -> value?.let { found -> name to found } }.toMap()
     }
 
     private fun constantOf(value: Value): String? {

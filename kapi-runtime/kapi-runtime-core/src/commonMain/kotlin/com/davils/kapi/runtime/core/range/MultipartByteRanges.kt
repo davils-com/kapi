@@ -66,7 +66,7 @@ public object MultipartByteRanges {
     ): ByteString {
         require(parts.isNotEmpty()) { "A multipart/byteranges body has at least one part" }
         val out = ByteStringBuilder()
-        parts.forEach { (range, bytes) ->
+        parts.forEach { [range, bytes] ->
             require(bytes.size.toLong() == range.length) { "The bytes of a part are as long as its range" }
             val contentRange = ContentRange.Satisfied(range, completeLength)
             val head = "$DASHES$boundary${LINE}Content-Type: $contentType${LINE}Content-Range: $contentRange$LINE$LINE"

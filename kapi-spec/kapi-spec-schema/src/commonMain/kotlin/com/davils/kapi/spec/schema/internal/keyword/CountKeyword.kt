@@ -29,6 +29,7 @@ internal class CountKeyword(
         val size = measure.of(frame.instance, frame.run) ?: return true
         val isWithin = (size <= bound).takeIf { isMaximum } ?: (size >= bound)
         val relation = "at most".takeIf { isMaximum } ?: "at least"
-        return isWithin || failed(frame, "The value has $size ${measure.unit} but must have $relation $bound")
+        if (!isWithin) failed(frame, "The value has $size ${measure.unit} but must have $relation $bound")
+        return isWithin
     }
 }

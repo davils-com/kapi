@@ -44,7 +44,7 @@ internal object SchemaRules {
             "minContains is larger than maxContains" to schema.minContains.isAbove(schema.maxContains),
             "multipleOf is not larger than zero" to (schema.multipleOf?.let { factor -> factor <= nothing } == true),
         )
-        contradictions.filter { (_, isBroken) -> isBroken }.forEach { (reason, _) ->
+        contradictions.filter { [_, isBroken] -> isBroken }.forEach { [reason, _] ->
             val message = "No value fits the schema, because $reason"
             scope.report(DiagnosticCodes.SCHEMA_CONSTRAINT, message, schema)
         }
@@ -64,8 +64,8 @@ internal object SchemaRules {
         val components = scope.document.components
         val known = components?.schemas.orEmpty().keys
         val values = schema.discriminator?.mapping.orEmpty()
-        val unknown = values.entries.filter { (_, target) -> isUnknown(target.removePrefix(SCHEMA_POINTER), known) }
-        unknown.forEach { (value, target) ->
+        val unknown = values.entries.filter { [_, target] -> isUnknown(target.removePrefix(SCHEMA_POINTER), known) }
+        unknown.forEach { [value, target] ->
             val message = "The discriminator maps $value to $target, which is no schema of the components"
             scope.report(DiagnosticCodes.SCHEMA_DISCRIMINATOR_MAPPING, message, schema)
         }

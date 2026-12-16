@@ -77,7 +77,7 @@ class DocumentRulesTest : FunSpec({
     context("the tags of an object") {
         test("name every tag once") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  tags:
                     |    event:
@@ -86,7 +86,7 @@ class DocumentRulesTest : FunSpec({
                     |    Event:
                     |      tags:
                     |        - name: event
-                    |        - ${'$'}ref: '#/components/tags/event'
+                    |        - $ref: '#/components/tags/event'
                     |    Other:
                     |      tags:
                     |        - name: event

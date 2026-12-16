@@ -41,9 +41,9 @@ internal object ReferenceUpgrade {
         val start = reference.indexOf(FRAGMENT)
         val tail = reference.substring(start + 1)
         val fragment = tail.takeIf { start >= 0 }.orEmpty()
-        val rename = renames.firstOrNull { (from, _) -> fragment.startsWith(from) } ?: return reference
+        val [from, to] = renames.firstOrNull { [prefix, _] -> fragment.startsWith(prefix) } ?: return reference
         val document = reference.take(start)
-        return "$document$FRAGMENT${rename.second}${fragment.removePrefix(rename.first)}"
+        return "$document$FRAGMENT$to${fragment.removePrefix(from)}"
     }
 
     fun upgradedEntry(entry: YamlEntry): YamlEntry {

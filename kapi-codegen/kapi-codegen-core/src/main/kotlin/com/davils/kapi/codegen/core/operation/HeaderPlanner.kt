@@ -49,15 +49,15 @@ private val readers: Map<ScalarKind, String> = mapOf(
 
 internal class HeaderPlanner(private val scope: PlanScope, private val models: ModelPlanner) {
     fun plan(context: String, response: Response): List<HeaderPlan> {
-        val declared = response.headers.entries.sortedBy { (name, _) -> name.lowercase() }
-        val plans = declared.flatMap { (name, referable) ->
+        val declared = response.headers.entries.sortedBy { [name, _] -> name.lowercase() }
+        val plans = declared.flatMap { [name, referable] ->
             val resolved = listOfNotNull(scope.document.resolve(referable))
             resolved.filter { header -> isTyped(name, header) }.mapNotNull { header -> plan(context, name, header) }
         }
         val names = NameTable(scope.findings)
-        plans.forEach { plan ->
-            val origin = "The header ${shown(plan.wireName)}"
-            names.claim(NameClaim(name = plan.name, origin = origin, location = response.location))
+        plans.forEach { [name, wireName] ->
+            val origin = "The header ${shown(wireName)}"
+            names.claim(NameClaim(name = name, origin = origin, location = response.location))
         }
         return plans
     }
@@ -72,7 +72,7 @@ internal class HeaderPlanner(private val scope: PlanScope, private val models: M
         val name = (member + SUFFIX).takeIf { member in taken } ?: member
         val schemas = listOfNotNull(header.schema)
         val uses = schemas.map { schema -> models.typeOf(schema, context + Identifiers.type(name)) }
-        val (use, reader) = uses.firstNotNullOfOrNull { type -> readerOf(type)?.let { found -> type to found } }
+        val [use, reader] = uses.firstNotNullOfOrNull { type -> readerOf(type)?.let { found -> type to found } }
             ?: return null
         return HeaderPlan(
             name = name,

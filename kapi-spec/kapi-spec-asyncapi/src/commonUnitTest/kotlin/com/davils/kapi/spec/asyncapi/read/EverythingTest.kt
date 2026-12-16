@@ -18,8 +18,8 @@ package com.davils.kapi.spec.asyncapi.read
 
 import com.davils.kapi.spec.asyncapi.Document
 import com.davils.kapi.spec.asyncapi.VersionFamily
+import com.davils.kapi.spec.asyncapi.fixture.EVERYTHING
 import com.davils.kapi.spec.asyncapi.fixture.document
-import com.davils.kapi.spec.asyncapi.fixture.everything
 import com.davils.kapi.spec.asyncapi.fixture.parts
 import com.davils.kapi.spec.asyncapi.fixture.readingOfText
 import com.davils.kapi.spec.asyncapi.fixture.rewritten
@@ -54,9 +54,9 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 private const val EXAMPLE: String = "https://example.com"
 
-private const val REPLY_TO: String = "\$message.header#/replyTo"
+private const val REPLY_TO: String = $$"$message.header#/replyTo"
 
-private const val TRACE: String = "\$message.header#/traceId"
+private const val TRACE: String = $$"$message.header#/traceId"
 
 private const val STATUS: Int = 200
 
@@ -72,7 +72,7 @@ private const val SHARED: String = "shared"
 
 private const val TRACED: String = "traced"
 
-private suspend fun read(): Document = readingOfText(everything).document()
+private suspend fun read(): Document = readingOfText(EVERYTHING).document()
 
 private fun <T : Element> Referable<T>.inline(): T {
     val inline = this as? Referable.Inline<T>
@@ -92,7 +92,7 @@ private fun Document.production(): Server = servers.getValue("production").inlin
 
 class EverythingTest : FunSpec({
     test("reads the document without a finding") {
-        readingOfText(everything).diagnostics.shouldBeEmpty()
+        readingOfText(EVERYTHING).diagnostics.shouldBeEmpty()
     }
 
     test("reads the version, the id, the default content type and the extensions") {
@@ -185,7 +185,7 @@ class EverythingTest : FunSpec({
         parameter.default shouldBe GENERAL
         parameter.description shouldBe "The room"
         parameter.examples shouldContainExactly listOf(GENERAL)
-        parameter.expression shouldBe "\$message.payload#/room"
+        parameter.expression shouldBe $$"$message.payload#/room"
         document.resolve(channel.messages.getValue("said")).shouldNotBeNull().name shouldBe "said"
         left.payload
             .shouldNotBeNull()
@@ -318,7 +318,7 @@ class EverythingTest : FunSpec({
 
     test("reads every type of security scheme") {
         val parts = read().parts()
-        val schemes = parts.securitySchemes.mapValues { (_, scheme) -> scheme.inline() }
+        val schemes = parts.securitySchemes.mapValues { [_, scheme] -> scheme.inline() }
         val key = schemes.getValue("key").shouldBeInstanceOf<ApiKeyScheme>()
         val httpKey = schemes.getValue("httpKey").shouldBeInstanceOf<HttpApiKeyScheme>()
         val bearer = schemes.getValue("bearer").shouldBeInstanceOf<HttpScheme>()

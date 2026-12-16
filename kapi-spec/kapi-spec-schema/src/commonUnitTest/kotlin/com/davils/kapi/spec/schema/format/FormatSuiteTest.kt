@@ -92,7 +92,7 @@ private const val VALUE_32: String = "//[::ffff:192.168.0.01]/p"
 private const val VALUE_33: String =
     "http://\u0192\u00F8\u00F8.com/blah_(w\u00EEk\u00EFp\u00E9di\u00E5)_blah#\u00DFit\u00E9-1"
 private const val VALUE_34: String = "http://\u0192\u00F8\u00F8.\u00DF\u00E5r/?q=Test%20URL-encoded%20stuff"
-private const val VALUE_35: String = "http://-.~_!\$&'()*+,;=:%40:80%2f::::::@example.com"
+private const val VALUE_35: String = "http://-.~_!$&'()*+,;=:%40:80%2f::::::@example.com"
 private const val VALUE_36: String = "http://2001:0db8:85a3:0000:0000:8a2e:0370:7334"
 private const val VALUE_37: String = "1http://example.com"
 private const val VALUE_38: String = "ht_tp://example.com"
@@ -286,7 +286,7 @@ private val regexCases: List<Pair<String, Boolean>> = listOf(
     "[]" to true,
     "[^]" to true,
     "\\cA" to true,
-    "([abc])+\\s+\$" to true,
+    "([abc])+\\s+$" to true,
     "^(abc]" to false,
     "*a" to false,
     "[z-a]" to false,
@@ -458,7 +458,7 @@ private val idnHostnameCases: List<Pair<String, Boolean>> = listOf(
     "\uC2E4\u302E\uB840.\uD14C\uC2A4\uD2B8" to false,
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" to true,
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" to false,
-    "-> \$1.00 <--" to false,
+    "-> $1.00 <--" to false,
     "xn--ihqwcrb4cv8a8dqg056pqjye" to true,
     VALUE_16 to false,
     VALUE_17 to false,
@@ -973,9 +973,9 @@ private val suite: List<Pair<String, List<Pair<String, Boolean>>>> = listOf(
 
 class FormatSuiteTest : FunSpec({
     context("the cases of optional/format of the JSON Schema Test Suite") {
-        suite.forEach { (format, cases) ->
+        suite.forEach { [format, cases] ->
             test("$format answers every case of the suite") {
-                val wrong = cases.filter { (value, isValid) -> isValid != (Formats.check(format, value) == Valid) }
+                val wrong = cases.filter { [value, isValid] -> isValid != (Formats.check(format, value) == Valid) }
 
                 wrong.shouldBeEmpty()
             }

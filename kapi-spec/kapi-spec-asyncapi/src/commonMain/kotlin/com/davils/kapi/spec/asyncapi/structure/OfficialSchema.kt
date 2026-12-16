@@ -53,8 +53,7 @@ internal class OfficialSchema(reading: ReadLimits) {
         val known = compiled.load()
         if (known != null) return known
         val schema = compile()
-        compiled.compareAndSet(null, schema)
-        return schema
+        return compiled.compareAndExchange(null, schema) ?: schema
     }
 
     private suspend fun compile(): CompiledSchema {

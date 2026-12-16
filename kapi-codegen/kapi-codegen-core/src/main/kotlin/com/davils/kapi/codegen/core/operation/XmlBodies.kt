@@ -56,11 +56,11 @@ internal class XmlBodies(private val scope: PlanScope) {
     private fun objectOf(plan: ModelPlan.ObjectPlan, plans: Map<String, ModelPlan>, seen: MutableSet<String>) {
         if (!seen.add(plan.name)) return
         val location = scope.locationOf(plan.origin)
-        plan.properties.forEach { property ->
-            if (!isName(property.jsonName)) {
-                refuse("the property ${shown(property.jsonName)}, which is no XML name", location)
+        plan.properties.forEach { [_, jsonName, type] ->
+            if (!isName(jsonName)) {
+                refuse("the property ${shown(jsonName)}, which is no XML name", location)
             }
-            typeOf(use = property.type, plans = plans, seen = seen, location = location)
+            typeOf(use = type, plans = plans, seen = seen, location = location)
         }
     }
 
@@ -115,9 +115,16 @@ internal class XmlBodies(private val scope: PlanScope) {
             refuse("the xml object, whose attributes, wrapping, names and namespaces are not mapped yet", xml.place)
         }
         val referenced = definition.reference?.let(scope::componentOf)
-        val members = definition.allOf + definition.anyOf + definition.oneOf + definition.prefixItems
         val nested = listOfNotNull(referenced, definition.items, definition.additionalProperties)
-        (definition.properties.values + members + nested).forEach { child -> keywords(child, seen) }
+        val children = buildList {
+            addAll(definition.properties.values)
+            addAll(definition.allOf)
+            addAll(definition.anyOf)
+            addAll(definition.oneOf)
+            addAll(definition.prefixItems)
+            addAll(nested)
+        }
+        children.forEach { child -> keywords(child, seen) }
     }
 
     private fun isMapped(xml: Xml): Boolean {

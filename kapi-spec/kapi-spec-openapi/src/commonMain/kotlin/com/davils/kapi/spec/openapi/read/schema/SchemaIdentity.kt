@@ -49,7 +49,7 @@ internal object SchemaIdentity {
         builder.format = fields.text(Keys.FORMAT)
         builder.reference = referenceOf(fields)
         builder.types.addAll(typesOf(fields))
-        fields.unknown.forEach { (name, cursor) -> unknown(builder, name, cursor) }
+        fields.unknown.forEach { [name, cursor] -> unknown(builder, name, cursor) }
     }
 
     private fun referenceOf(fields: Fields): Reference? {

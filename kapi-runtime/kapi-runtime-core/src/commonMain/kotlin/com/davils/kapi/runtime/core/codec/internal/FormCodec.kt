@@ -48,7 +48,7 @@ internal class FormCodec(private val json: Json, private val limits: FormLimits)
     override fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString {
         val members = json.encodeToJsonElement(serializer, value) as? JsonObject
         requireNotNull(members) { NOT_FLAT }
-        val fields = members.flatMap { (name, member) -> fieldsOf(name, member) }
+        val fields = members.flatMap { [name, member] -> fieldsOf(name, member) }
         return FormUrlEncoding.encode(fields).encodeToByteString()
     }
 
@@ -74,8 +74,8 @@ internal class FormCodec(private val json: Json, private val limits: FormLimits)
     @OptIn(DavilsInternal::class)
     private fun treeOf(descriptor: SerialDescriptor, fields: List<Pair<String, String>>): JsonObject {
         val grouped = OrderedMap<String, MutableList<JsonPrimitive>>()
-        fields.forEach { (name, value) -> grouped.getOrPut(name) { ArrayList() } += JsonPrimitive(value) }
-        val members = grouped.entries.map { (name, values) -> name to memberOf(descriptor, name, values) }
+        fields.forEach { [name, value] -> grouped.getOrPut(name) { ArrayList() } += JsonPrimitive(value) }
+        val members = grouped.entries.map { [name, values] -> name to memberOf(descriptor, name, values) }
         return JsonObject(members.toMap())
     }
 

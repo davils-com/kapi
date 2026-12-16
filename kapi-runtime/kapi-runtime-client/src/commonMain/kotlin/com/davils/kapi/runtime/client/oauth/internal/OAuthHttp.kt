@@ -54,7 +54,7 @@ internal class OAuthHttp(private val http: HttpClient, private val settings: OAu
     suspend fun post(url: String, fields: List<Pair<String, String>>, headers: List<Pair<String, String>>): Reply =
         exchanged(url) {
             method = HttpMethod.Post
-            headers.forEach { (name, value) -> this.headers.append(name = name, value = value) }
+            headers.forEach { [name, value] -> this.headers.append(name = name, value = value) }
             setBody(TextContent(FormUrlEncoding.encode(fields), ContentType.Application.FormUrlEncoded))
         }
 

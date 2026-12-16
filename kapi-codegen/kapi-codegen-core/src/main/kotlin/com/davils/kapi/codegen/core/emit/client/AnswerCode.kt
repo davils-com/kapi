@@ -83,7 +83,7 @@ internal class AnswerCode(private val serializers: SerializerCode, private val r
     }
 
     private fun fallback(operation: OperationPlan, result: ClassName): CodeBlock {
-        val response = operation.responses.firstOrNull { plan -> plan.status == null && plan.range == null }
+        val response = operation.responses.firstOrNull { [_, status, range] -> status == null && range == null }
             ?: return CodeBlock.of(
                 "%T.%L(%N.status, %N.headers, %N.content)",
                 result,
@@ -105,7 +105,7 @@ internal class AnswerCode(private val serializers: SerializerCode, private val r
         val name = operation.name + suffix
         val reader = LambdaTypeName.get(parameters = arrayOf(ClientTypes.answered), returnType = result)
         val code = CodeBlock.builder()
-        entries.forEach { (key, response) -> code.add("%L to %L,\n", key, entry(operation, result, response)) }
+        entries.forEach { [key, response] -> code.add("%L to %L,\n", key, entry(operation, result, response)) }
         if (suffix == READERS && Conditionals.addsNotModified(operation)) code.add(notModified(result))
         val property = PropertySpec.builder(name, MAP.parameterizedBy(INT, reader), KModifier.PRIVATE)
         property.initializer("mapOf(\n⇤%L⇤)⇥⇥", code.build())

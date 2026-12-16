@@ -36,7 +36,7 @@ internal object Texts {
         val isStarted = text.firstOrNull() in 'a'..'z'
         val isEnded = text.lastOrNull()?.let { char -> char !in SEPARATORS } == true
         val isWritten = text.all { char -> char in 'a'..'z' || char in '0'..'9' || char in SEPARATORS }
-        val hasDoubleSeparator = text.zipWithNext().any { (left, right) -> left in SEPARATORS && right in SEPARATORS }
+        val hasDoubleSeparator = text.zipWithNext().any { [left, right] -> left in SEPARATORS && right in SEPARATORS }
         return isStarted && isEnded && isWritten && !hasDoubleSeparator
     }
 

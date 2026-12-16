@@ -30,14 +30,15 @@ internal class ContainsKeyword(
     override fun evaluate(frame: Frame): Boolean {
         val items = (frame.instance as? Instance.ArrayValue ?: return true).items
         val count = matches(frame, items)
-        val hasMinimum = count >= minimum ||
+        val hasMinimum = count >= minimum
+        if (!hasMinimum) {
             frame.fail(keyword = minimumName, message = "The array has $count matching items but needs $minimum")
-        val hasMaximum = maximum == null ||
-            count <= maximum ||
-            frame.fail(
-                keyword = "maxContains",
-                message = "The array has $count matching items but allows at most $maximum",
-            )
+        }
+        val hasMaximum = maximum == null || count <= maximum
+        if (!hasMaximum) {
+            val message = "The array has $count matching items but allows at most $maximum"
+            frame.fail(keyword = "maxContains", message = message)
+        }
         return hasMinimum && hasMaximum
     }
 

@@ -49,9 +49,9 @@ internal object SampleRules {
         fits(size = size, rules = rules, least = LimitKind.MinProperties, most = LimitKind.MaxProperties)
 
     private fun fits(size: Int, rules: List<RulePlan>, least: LimitKind, most: LimitKind): Boolean {
-        val span = SampleSpan.of(rules, least, most)
-        val nearest = size.coerceAtLeast(span.least)
-        return nearest.coerceAtMost(span.most) == size
+        val [lowest, highest] = SampleSpan.of(rules, least, most)
+        val nearest = size.coerceAtLeast(lowest)
+        return nearest.coerceAtMost(highest) == size
     }
 
     private fun matches(value: String, source: String): Boolean {

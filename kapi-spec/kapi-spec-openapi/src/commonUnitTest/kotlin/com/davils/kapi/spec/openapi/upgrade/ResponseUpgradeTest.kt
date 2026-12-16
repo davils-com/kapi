@@ -29,7 +29,14 @@ private const val OK: String = "description: Ok"
 
 private suspend fun getWith(vararg lines: String, operation: List<String>): Upgraded {
     val indented = operation.map { line -> "      $line" }
-    return upgradedOf(lines.asList() + listOf("paths:", "  /pets:", "    get:") + indented)
+    val document = buildList {
+        addAll(lines.asList())
+        add("paths:")
+        add("  /pets:")
+        add("    get:")
+        addAll(indented)
+    }
+    return upgradedOf(document)
 }
 
 private val Upgraded.get: YamlNode? get() = root["paths"]["/pets"]["get"]
@@ -104,12 +111,12 @@ class ResponseUpgradeTest : FunSpec({
                     "    headers:",
                     "      Api-Version: {type: string, description: The version, x-go-name: ApiVersion}",
                     "      X-Ids: {type: array, items: {type: integer}}",
-                    "      X-Shared: {${'$'}ref: '#/responses/Shared'}",
+                    $$"      X-Shared: {$ref: '#/responses/Shared'}",
                 ),
             ).get[RESPONSES]["200"]["headers"] shouldBe nodeOf(
                 "Api-Version: {description: The version, x-go-name: ApiVersion, schema: {type: string}}",
                 "X-Ids: {schema: {type: array, items: {type: integer}}, style: simple, explode: false}",
-                "X-Shared: {${'$'}ref: '#/components/responses/Shared'}",
+                $$"X-Shared: {$ref: '#/components/responses/Shared'}",
             )
         }
 
@@ -127,18 +134,18 @@ class ResponseUpgradeTest : FunSpec({
     context("the responses") {
         test("point into the components when they are references and keep their extensions") {
             val upgrade = getWith(
-                "responses: {Missing: {description: Missing, schema: {${'$'}ref: '#/definitions/Error'}}}",
-                operation = listOf("responses: {'404': {${'$'}ref: '#/responses/Missing'}, x-kind: list}"),
+                $$"responses: {Missing: {description: Missing, schema: {$ref: '#/definitions/Error'}}}",
+                operation = listOf($$"responses: {'404': {$ref: '#/responses/Missing'}, x-kind: list}"),
             )
 
             upgrade.get[RESPONSES] shouldBe nodeOf(
-                "'404': {${'$'}ref: '#/components/responses/Missing'}",
+                $$"'404': {$ref: '#/components/responses/Missing'}",
                 "x-kind: list",
             )
             upgrade.root["components"][RESPONSES] shouldBe nodeOf(
                 "Missing:",
                 "  description: Missing",
-                "  content: {application/json: {schema: {${'$'}ref: '#/components/schemas/Error'}}}",
+                $$"  content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}",
             )
         }
     }

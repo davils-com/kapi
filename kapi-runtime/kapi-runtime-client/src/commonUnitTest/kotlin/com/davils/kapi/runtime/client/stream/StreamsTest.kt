@@ -43,6 +43,7 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
@@ -62,6 +63,8 @@ private const val NOT_FOUND: Int = 404
 
 private const val LINE: String = "\n"
 
+private const val SEPARATOR: String = "\u001E"
+
 private const val NOTE: String = """{"text":"a"}"""
 
 private const val MALFORMED: String = "An item of the stream is not what the document declares"
@@ -80,6 +83,18 @@ private fun <T> items(events: List<StreamEvent<T>>): List<T> =
 
 private fun failed(failure: CallFailure): List<StreamEvent<Nothing>> =
     listOf(StreamEvent.Ended(Exchange.Failed(failure)))
+
+private suspend fun openingsOf(exchanges: Exchanges): Pair<List<StreamEvent<ByteString>>, Int> {
+    var opened = 0
+    val events = exchanges.withClient { client -> client.bytes(pets) { opened++ }.toList() }
+    return events to opened
+}
+
+private suspend fun headOf(exchanges: Exchanges): StreamOpening? {
+    var head: StreamOpening? = null
+    exchanges.withClient { client -> client.bytes(pets) { opening -> head = opening }.collect() }
+    return head
+}
 
 class StreamsTest : FunSpec({
     context("the lines of a call") {
@@ -172,15 +187,15 @@ class StreamsTest : FunSpec({
         }
 
         test("is not handed over when the server refused or the call reached no server") {
-            var opened = 0
             val refused = Exchanges { respond("gone", HttpStatusCode.NotFound) }
-                .withClient { client -> client.bytes(pets) { opened++ }.toList() }
             val unreached = Exchanges { throw IOException("down") }
-                .withClient { client -> client.bytes(pets) { opened++ }.toList() }
+            val [refusedEvents, refusedOpenings] = openingsOf(refused)
+            val [unreachedEvents, unreachedOpenings] = openingsOf(unreached)
 
-            opened shouldBe 0
-            ended(refused).shouldBeInstanceOf<Exchange.Answered>().status shouldBe NOT_FOUND
-            ended(unreached).shouldBeInstanceOf<Exchange.Failed>()
+            refusedOpenings shouldBe 0
+            unreachedOpenings shouldBe 0
+            ended(refusedEvents).shouldBeInstanceOf<Exchange.Answered>().status shouldBe NOT_FOUND
+            ended(unreachedEvents).shouldBeInstanceOf<Exchange.Failed>()
         }
 
         test("ends the call before the body when its receiver throws") {
@@ -192,16 +207,8 @@ class StreamsTest : FunSpec({
         }
 
         test("is equal by its parts and shows its status") {
-            val first = Exchanges { respond("abc") }.withClient { client ->
-                var head: StreamOpening? = null
-                client.bytes(pets) { opening -> head = opening }.toList()
-                head
-            }
-            val second = Exchanges { respond("abc") }.withClient { client ->
-                var head: StreamOpening? = null
-                client.bytes(pets) { opening -> head = opening }.toList()
-                head
-            }
+            val first = headOf(Exchanges { respond("abc") })
+            val second = headOf(Exchanges { respond("abc") })
 
             val opening = first.shouldNotBeNull()
             opening shouldBe second
@@ -243,7 +250,9 @@ class StreamsTest : FunSpec({
         }
 
         test("are read from a JSON text sequence, skipping a record cut short") {
-            val sequence = "\u001E$NOTE\n\u001E" + """{"text":"b"}""" + "\n\u001E" + """{"text":"""
+            val record = """{"text":"b"}"""
+            val cut = """{"text":"""
+            val sequence = "$SEPARATOR$NOTE$LINE$SEPARATOR$record$LINE$SEPARATOR$cut"
             val events = Exchanges { respond(sequence) }.withClient { client ->
                 client.records(Note.serializer(), pets, RecordFraming.JsonSequence).toList()
             }

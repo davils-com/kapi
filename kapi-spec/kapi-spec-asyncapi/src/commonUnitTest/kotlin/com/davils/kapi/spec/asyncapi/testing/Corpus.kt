@@ -19,8 +19,8 @@ package com.davils.kapi.spec.asyncapi.testing
 import com.davils.kapi.spec.asyncapi.fixture.apiUri
 import com.davils.kapi.spec.core.source.Source
 
-private val chat: String =
-    """
+private const val CHAT: String =
+    $$"""
         |asyncapi: 3.0.0
         |id: 'urn:example:chat'
         |info:
@@ -43,7 +43,7 @@ private val chat: String =
         |    protocol: wss
         |    pathname: /v1
         |    security:
-        |      - ${'$'}ref: '#/components/securitySchemes/token'
+        |      - $ref: '#/components/securitySchemes/token'
         |    bindings:
         |      ws: {}
         |channels:
@@ -54,12 +54,12 @@ private val chat: String =
         |        description: The id of the room
         |        examples: [general]
         |    servers:
-        |      - ${'$'}ref: '#/servers/production'
+        |      - $ref: '#/servers/production'
         |    messages:
         |      chatMessage:
-        |        ${'$'}ref: '#/components/messages/ChatMessage'
+        |        $ref: '#/components/messages/ChatMessage'
         |      typing:
-        |        ${'$'}ref: '#/components/messages/Typing'
+        |        $ref: '#/components/messages/Typing'
         |    bindings:
         |      ws:
         |        method: GET
@@ -78,18 +78,18 @@ private val chat: String =
         |  sendMessage:
         |    action: send
         |    channel:
-        |      ${'$'}ref: '#/channels/room'
+        |      $ref: '#/channels/room'
         |    messages:
-        |      - ${'$'}ref: '#/channels/room/messages/chatMessage'
-        |      - ${'$'}ref: '#/channels/room/messages/typing'
+        |      - $ref: '#/channels/room/messages/chatMessage'
+        |      - $ref: '#/channels/room/messages/typing'
         |    bindings:
         |      ws: {}
         |  receiveMessage:
         |    action: receive
         |    channel:
-        |      ${'$'}ref: '#/channels/room'
+        |      $ref: '#/channels/room'
         |    messages:
-        |      - ${'$'}ref: '#/channels/room/messages/chatMessage'
+        |      - $ref: '#/channels/room/messages/chatMessage'
         |components:
         |  securitySchemes:
         |    token:
@@ -100,9 +100,9 @@ private val chat: String =
         |    ChatMessage:
         |      name: chatMessage
         |      payload:
-        |        ${'$'}ref: '#/components/schemas/ChatMessage'
+        |        $ref: '#/components/schemas/ChatMessage'
         |      correlationId:
-        |        location: ${'$'}message.payload#/id
+        |        location: $message.payload#/id
         |      bindings:
         |        ws: {}
         |      examples:
@@ -125,7 +125,7 @@ private val chat: String =
         |        text:
         |          type: string
         |        author:
-        |          ${'$'}ref: '#/components/schemas/User'
+        |          $ref: '#/components/schemas/User'
         |    User:
         |      type: object
         |      properties:
@@ -133,8 +133,8 @@ private val chat: String =
         |          type: string
     """.trimMargin()
 
-private val events: String =
-    """
+private const val EVENTS: String =
+    $$"""
         |asyncapi: 3.0.0
         |info:
         |  title: Account Events
@@ -149,7 +149,7 @@ private val events: String =
         |        enum: [eu, us]
         |        default: eu
         |    security:
-        |      - ${'$'}ref: '#/components/securitySchemes/sasl'
+        |      - $ref: '#/components/securitySchemes/sasl'
         |    bindings:
         |      kafka:
         |        schemaRegistryUrl: https://registry.example.com
@@ -159,7 +159,7 @@ private val events: String =
         |    address: users.signedup
         |    messages:
         |      userSignedUp:
-        |        ${'$'}ref: '#/components/messages/UserSignedUp'
+        |        $ref: '#/components/messages/UserSignedUp'
         |    bindings:
         |      kafka:
         |        topic: users.signedup
@@ -169,11 +169,11 @@ private val events: String =
         |  publishUserSignedUp:
         |    action: send
         |    channel:
-        |      ${'$'}ref: '#/channels/userSignedUp'
+        |      $ref: '#/channels/userSignedUp'
         |    traits:
-        |      - ${'$'}ref: '#/components/operationTraits/kafka'
+        |      - $ref: '#/components/operationTraits/kafka'
         |    messages:
-        |      - ${'$'}ref: '#/channels/userSignedUp/messages/userSignedUp'
+        |      - $ref: '#/channels/userSignedUp/messages/userSignedUp'
         |components:
         |  securitySchemes:
         |    sasl:
@@ -198,7 +198,7 @@ private val events: String =
         |      name: userSignedUp
         |      contentType: application/vnd.apache.avro+json
         |      traits:
-        |        - ${'$'}ref: '#/components/messageTraits/commonHeaders'
+        |        - $ref: '#/components/messageTraits/commonHeaders'
         |      payload:
         |        schemaFormat: application/vnd.apache.avro+json;version=1.9.0
         |        schema:
@@ -215,8 +215,8 @@ private val events: String =
         |            type: string
     """.trimMargin()
 
-private val requestReply: String =
-    """
+private const val REQUEST_REPLY: String =
+    $$"""
         |asyncapi: 3.0.0
         |info:
         |  title: Ping
@@ -226,33 +226,33 @@ private val requestReply: String =
         |    host: rabbitmq.example.com
         |    protocol: amqp
         |    security:
-        |      - ${'$'}ref: '#/components/securitySchemes/oauth'
+        |      - $ref: '#/components/securitySchemes/oauth'
         |channels:
         |  ping:
         |    address: ping
         |    messages:
         |      ping:
-        |        ${'$'}ref: '#/components/messages/Ping'
+        |        $ref: '#/components/messages/Ping'
         |  pong:
         |    address: null
         |    messages:
         |      pong:
-        |        ${'$'}ref: '#/components/messages/Pong'
+        |        $ref: '#/components/messages/Pong'
         |operations:
         |  pingRequest:
         |    action: send
         |    channel:
-        |      ${'$'}ref: '#/channels/ping'
+        |      $ref: '#/channels/ping'
         |    messages:
-        |      - ${'$'}ref: '#/channels/ping/messages/ping'
+        |      - $ref: '#/channels/ping/messages/ping'
         |    reply:
         |      address:
         |        description: The queue the reply goes to
-        |        location: ${'$'}message.header#/replyTo
+        |        location: $message.header#/replyTo
         |      channel:
-        |        ${'$'}ref: '#/channels/pong'
+        |        $ref: '#/channels/pong'
         |      messages:
-        |        - ${'$'}ref: '#/channels/pong/messages/pong'
+        |        - $ref: '#/channels/pong/messages/pong'
         |components:
         |  securitySchemes:
         |    oauth:
@@ -273,7 +273,7 @@ private val requestReply: String =
         |          correlationId:
         |            type: string
         |      correlationId:
-        |        ${'$'}ref: '#/components/correlationIds/Request'
+        |        $ref: '#/components/correlationIds/Request'
         |      payload:
         |        type: object
         |        properties:
@@ -282,19 +282,19 @@ private val requestReply: String =
         |            format: date-time
         |    Pong:
         |      correlationId:
-        |        ${'$'}ref: '#/components/correlationIds/Request'
+        |        $ref: '#/components/correlationIds/Request'
         |      payload:
         |        type: object
         |  correlationIds:
         |    Request:
-        |      location: ${'$'}message.header#/correlationId
+        |      location: $message.header#/correlationId
     """.trimMargin()
 
 internal object Corpus {
     private val texts: Map<String, String> = mapOf(
-        "chat" to chat,
-        "events" to events,
-        "request-reply" to requestReply,
+        "chat" to CHAT,
+        "events" to EVENTS,
+        "request-reply" to REQUEST_REPLY,
     )
 
     val names: Set<String> get() = texts.keys

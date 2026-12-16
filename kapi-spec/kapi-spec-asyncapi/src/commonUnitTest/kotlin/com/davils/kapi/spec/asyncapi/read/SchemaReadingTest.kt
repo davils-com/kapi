@@ -82,24 +82,24 @@ class SchemaReadingTest : FunSpec({
 
         test("resolves the references inside it, but not those in data or among the names of properties") {
             val document = readingOf(
-                """
+                $$"""
                     |components:
                     |  schemas:
                     |    Pet:
                     |      type: object
                     |      properties:
-                    |        ${'$'}ref:
+                    |        $ref:
                     |          type: string
                     |        owner:
-                    |          ${'$'}ref: '#/components/schemas/Owner'
+                    |          $ref: '#/components/schemas/Owner'
                     |        tags:
                     |          type: array
                     |          items:
-                    |            - ${'$'}ref: '#/components/schemas/Owner'
+                    |            - $ref: '#/components/schemas/Owner'
                     |      default:
-                    |        ${'$'}ref: '#/nowhere'
+                    |        $ref: '#/nowhere'
                     |      enum:
-                    |        - ${'$'}ref: '#/nowhere'
+                    |        - $ref: '#/nowhere'
                     |    Owner:
                     |      type: string
                 """.trimMargin(),
@@ -134,7 +134,7 @@ class SchemaReadingTest : FunSpec({
                 "application/schema+json;\tversion=draft-07" to SchemaFormat.JsonSchema,
             )
 
-            formats.forEach { (text, format) -> formatOf(text) shouldBe format }
+            formats.forEach { [text, format] -> formatOf(text) shouldBe format }
         }
 
         test("warns about a format kapi does not know and keeps the schema") {
@@ -156,7 +156,7 @@ class SchemaReadingTest : FunSpec({
 
         test("needs its schema and resolves the references of a JSON Schema") {
             val reading = readingOf(
-                """
+                $$"""
                     |components:
                     |  schemas:
                     |    Missing:
@@ -164,11 +164,11 @@ class SchemaReadingTest : FunSpec({
                     |    Linked:
                     |      schemaFormat: application/schema+json;version=draft-07
                     |      schema:
-                    |        ${'$'}ref: '#/components/schemas/Plain'
+                    |        $ref: '#/components/schemas/Plain'
                     |    Avro:
                     |      schemaFormat: application/vnd.apache.avro;version=1.9.0
                     |      schema:
-                    |        ${'$'}ref: 'not followed'
+                    |        $ref: 'not followed'
                     |    Plain:
                     |      type: object
                 """.trimMargin(),

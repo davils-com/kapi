@@ -30,7 +30,7 @@ private const val OK: Int = 200
 
 private const val INVALID: String = "parameter-invalid"
 
-private val STYLES: String =
+private const val STYLES: String =
     """
         |openapi: 3.2.0
         |info:
@@ -165,8 +165,8 @@ private suspend fun findingsOf(vararg calls: Pair<String, Map<String, String>>):
 
 private suspend fun MockApi.call(calls: List<Pair<String, Map<String, String>>>) {
     httpClient().use { http ->
-        calls.forEach { (path, headers) ->
-            http.get(HOST + path) { headers.forEach { (name, value) -> header(key = name, value = value) } }
+        calls.forEach { [path, headers] ->
+            http.get(HOST + path) { headers.forEach { [name, value] -> header(key = name, value = value) } }
         }
     }
 }

@@ -103,14 +103,14 @@ public class Headers internal constructor(entries: Map<String, List<String>>, se
      * @since 1.0.0
      */
     public fun masked(): Map<String, List<String>> =
-        fields.entries.associate { (name, values) -> name to shown(name, values) }
+        fields.entries.associate { [name, values] -> name to shown(name, values) }
 
     override fun equals(other: Any?): Boolean = other is Headers && fields.entries == other.fields.entries
 
     override fun hashCode(): Int = fields.entries.hashCode()
 
     override fun toString(): String {
-        val shown = fields.entries.map { (name, values) ->
+        val shown = fields.entries.map { [name, values] ->
             SafeText.text(name) + "=" + shown(name, values).map(SafeText::text)
         }
         return "Headers($shown)"
@@ -123,7 +123,7 @@ public class Headers internal constructor(entries: Map<String, List<String>>, se
 
     private fun merged(entries: Map<String, List<String>>): OrderedMap<String, List<String>> {
         val merged = OrderedMap<String, List<String>>()
-        entries.forEach { (name, values) ->
+        entries.forEach { [name, values] ->
             val key = name.lowercase()
             merged[key] = merged[key].orEmpty() + values
         }

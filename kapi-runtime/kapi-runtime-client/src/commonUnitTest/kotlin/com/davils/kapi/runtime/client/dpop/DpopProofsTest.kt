@@ -93,7 +93,7 @@ private suspend fun claimsOf(proofs: DpopProofs, url: String, method: String = "
 class DpopProofsTest : FunSpec({
     context("a proof") {
         test("names the method, the URL without query and fragment, a fresh ID and the hash of the token") {
-            val (proofs, key) = proofs()
+            val [proofs, key] = proofs()
             val proof = proofs.proof(method = "GET", url = URL, accessToken = Secret(TOKEN))
             val other = claimsOf(proofs, URL)
             val claims = Jwts.claims(proof)
@@ -113,7 +113,7 @@ class DpopProofsTest : FunSpec({
         }
 
         test("carries the nonce the server of its origin handed out, and ignores one that is malformed") {
-            val (proofs, _) = proofs()
+            val [proofs, _] = proofs()
             proofs.acceptNonce(url = URL, nonce = FIRST_NONCE)
             proofs.acceptNonce(url = "https://other.example.com/x", nonce = "o-1")
             proofs.acceptNonce(url = URL, nonce = "bad\"nonce")
@@ -124,7 +124,7 @@ class DpopProofsTest : FunSpec({
         }
 
         test("keeps the nonces of a bounded number of origins") {
-            val (proofs, _) = proofs()
+            val [proofs, _] = proofs()
             repeat(ORIGINS) { index -> proofs.acceptNonce(url = "https://h$index.example.com", nonce = "n$index") }
 
             Jwts.text(claimsOf(proofs, LAST_ORIGIN), NONCE) shouldBe "n64"
@@ -133,7 +133,7 @@ class DpopProofsTest : FunSpec({
         }
 
         test("gives way to a new origin with the nonce used least recently") {
-            val (proofs, _) = proofs()
+            val [proofs, _] = proofs()
             repeat(ORIGINS - 1) { index -> proofs.acceptNonce(url = "https://h$index.example.com", nonce = "n$index") }
             claimsOf(proofs, FIRST_ORIGIN)
 
@@ -158,7 +158,7 @@ class DpopProofsTest : FunSpec({
 
     context("a client that binds a scheme to a DPoP key") {
         test("sends the token as DPoP with a proof, and again with the nonce the server asks for") {
-            val (proofs, _) = proofs()
+            val [proofs, _] = proofs()
             val secured = pets.change { security(listOf(SecurityUse(SCHEME, CredentialPlacement.Bearer))) }
             val challenge = headersOf(
                 HttpHeaders.WWWAuthenticate to listOf("""DPoP error="use_dpop_nonce""""),
@@ -183,7 +183,7 @@ class DpopProofsTest : FunSpec({
         }
 
         test("is refused when it binds a scheme twice") {
-            val (proofs, _) = proofs()
+            val [proofs, _] = proofs()
             val builder = ClientSettingsBuilder(isFollowingRedirects = false)
             builder.dpop(SCHEME, proofs)
             builder.dpop(SCHEME, proofs)
@@ -195,7 +195,7 @@ class DpopProofsTest : FunSpec({
 
     context("a token source that binds its tokens to a DPoP key") {
         test("proves the key at the token endpoint, retries with the nonce and accepts only DPoP tokens") {
-            val (proofs, _) = proofs()
+            val [proofs, _] = proofs()
             val challenge = headersOf(
                 HttpHeaders.ContentType to listOf("application/json"),
                 NONCE_FIELD to listOf(FIRST_NONCE),

@@ -48,7 +48,11 @@ internal object SampleScalars {
     fun of(kind: ScalarKind, type: TypeUse): SampleValue? {
         val constants = type.rules.filterIsInstance<RulePlan.Constant>().map { rule -> converted(rule.value, kind) }
         val hinted = type.hints.mapNotNull { hint -> converted(hint, kind) }
-        val candidates = constants.filterNotNull() + hinted + made(kind, type.rules)
+        val candidates = buildList {
+            addAll(constants.filterNotNull())
+            addAll(hinted)
+            addAll(made(kind, type.rules))
+        }
         return candidates.firstOrNull { candidate ->
             constants.all { constant -> constant == candidate } && candidate.meets(type.rules)
         }
@@ -60,8 +64,8 @@ internal object SampleScalars {
     }
 
     private fun texts(rules: List<RulePlan>): List<SampleValue> {
-        val span = SampleSpan.of(rules = rules, least = LimitKind.MinLength, most = LimitKind.MaxLength)
-        val fitted = texts.map { text -> text.padEnd(span.least, text.last()).take(span.most) }
+        val [least, most] = SampleSpan.of(rules = rules, least = LimitKind.MinLength, most = LimitKind.MaxLength)
+        val fitted = texts.map { text -> text.padEnd(least, text.last()).take(most) }
         return fitted.distinct().map(SampleValue::Text)
     }
 

@@ -39,8 +39,8 @@ internal object Conditionals {
         operation.method in safe && !operation.isDelivery && operation.responses.any(::isValidated)
 
     fun addsNotModified(operation: OperationPlan): Boolean {
-        val isDeclared = operation.responses.any { response ->
-            response.status == NOT_MODIFIED || response.name == NOT_MODIFIED_NAME
+        val isDeclared = operation.responses.any { [name, status] ->
+            status == NOT_MODIFIED || name == NOT_MODIFIED_NAME
         }
         return isConditional(operation) && !isDeclared
     }
@@ -54,7 +54,8 @@ internal object Conditionals {
 
     fun lastModifiedOf(response: ResponsePlan): HeaderPlan? = text(response, LAST_MODIFIED)
 
-    private fun text(response: ResponsePlan, name: String): HeaderPlan? = response.headers.firstOrNull { header ->
-        header.wireName.lowercase() == name && header.reader == HeaderPlan.TEXT
-    }
+    private fun text(response: ResponsePlan, name: String): HeaderPlan? =
+        response.headers.firstOrNull { [_, wireName, _, reader] ->
+            wireName.lowercase() == name && reader == HeaderPlan.TEXT
+        }
 }

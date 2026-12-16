@@ -22,7 +22,7 @@ import com.davils.kapi.spec.openapi.model.schema.SchemaType
 private val checks: Map<String, (SchemaDefinition) -> Boolean> = linkedMapOf(
     "prefixItems" to { schema -> schema.prefixItems.isNotEmpty() },
     "patternProperties" to { schema -> schema.patternProperties.isNotEmpty() },
-    "\$dynamicRef" to { schema -> schema.dynamicReference != null },
+    $$"$dynamicRef" to { schema -> schema.dynamicReference != null },
     "additionalProperties with a schema next to properties" to { schema ->
         schema.properties.isNotEmpty() && schema.additionalProperties is SchemaDefinition
     },

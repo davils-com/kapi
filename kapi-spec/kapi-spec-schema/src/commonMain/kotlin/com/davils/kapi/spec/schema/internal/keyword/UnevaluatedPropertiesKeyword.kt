@@ -26,7 +26,7 @@ internal class UnevaluatedPropertiesKeyword(private val child: Int) : Keyword("u
     override fun evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
         var isValid = true
-        for ((index, property) in members.keys.withIndex()) {
+        for ([index, property] in members.keys.withIndex()) {
             val isPassed = frame.evaluated.isMarked(index) ||
                 checked(frame = frame, members = members, index = index, property = property)
             isValid = isValid && isPassed

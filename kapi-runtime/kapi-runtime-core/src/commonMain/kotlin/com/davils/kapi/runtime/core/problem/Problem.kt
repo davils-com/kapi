@@ -91,7 +91,7 @@ public class Problem(
             "instance" to instance,
             "code" to code,
         )
-        val members = shown.mapNotNull { (name, value) -> value?.let { text -> "$name=${SafeText.text(text)}" } }
+        val members = shown.mapNotNull { [name, value] -> value?.let { text -> "$name=${SafeText.text(text)}" } }
         val counts = "violations=${violations.size}, extensions=${extensions.keys.map(SafeText::text)}"
         return "Problem(${members.joinToString(", ")}, $counts)"
     }

@@ -65,12 +65,12 @@ private val shared: List<String> = listOf(
     "paths:",
     "  /pets:",
     "    post:",
-    "      requestBody: {content: {application/json: {\$ref: '#/components/mediaTypes/Pet'}}}",
+    $$"      requestBody: {content: {application/json: {$ref: '#/components/mediaTypes/Pet'}}}",
     "      responses: {'204': {description: Stored}}",
     "components:",
     "  mediaTypes:",
     "    Pet: {schema: {type: object}}",
-    "    Same: {\$ref: '#/components/mediaTypes/Pet'}",
+    $$"    Same: {$ref: '#/components/mediaTypes/Pet'}",
 )
 
 private fun Document.media(type: String): MediaType {

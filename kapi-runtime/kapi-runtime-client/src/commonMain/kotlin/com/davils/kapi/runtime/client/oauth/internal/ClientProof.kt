@@ -95,6 +95,6 @@ internal class ClientProof(private val settings: OAuthSettings) {
     private fun basic(secret: Secret): String {
         val id = settings.clientId.encodeURLParameter(spaceToPlus = true)
         val pair = id + ":" + secret.reveal().encodeURLParameter(spaceToPlus = true)
-        return "Basic " + Base64.Default.encode(pair.encodeToByteArray())
+        return "Basic " + Base64.encode(pair.encodeToByteArray())
     }
 }

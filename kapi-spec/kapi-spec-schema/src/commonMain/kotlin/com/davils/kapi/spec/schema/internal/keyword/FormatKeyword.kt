@@ -33,6 +33,7 @@ internal class FormatKeyword(private val format: String) : Keyword("format") {
         frame.run.refuseLongText(text)
         frame.run.charge(text.length.toLong() / CHARACTERS_PER_STEP + 1L)
         val isValid = FormatAssertions.check(format, text) != false
-        return isValid || failed(frame, "The string is no valid ${SafeText.quoted(format)}")
+        if (!isValid) failed(frame, "The string is no valid ${SafeText.quoted(format)}")
+        return isValid
     }
 }

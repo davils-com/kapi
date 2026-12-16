@@ -14,14 +14,11 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.kapi.runtime.core.header
 
 import com.davils.kapi.runtime.core.internal.ExtValue
 import com.davils.kapi.runtime.core.internal.FieldGrammar
 import com.davils.kapi.runtime.core.internal.FieldScanner
-import com.davils.kore.core.annotation.DavilsInternal
 
 private const val FILENAME: String = "filename"
 
@@ -74,13 +71,13 @@ public class ContentDisposition(type: String, parameters: List<Pair<String, Stri
      *
      * @since 1.0.0
      */
-    public val parameters: List<Pair<String, String>> = parameters.map { (name, value) -> name.lowercase() to value }
+    public val parameters: List<Pair<String, String>> = parameters.map { [name, value] -> name.lowercase() to value }
 
     init {
-        val names = this.parameters.map { (name, _) -> name }
+        val names = this.parameters.map { [name, _] -> name }
         require(FieldGrammar.isToken(type) && names.all(FieldGrammar::isToken)) { "A disposition is made of tokens" }
         require(names.toSet().size == names.size) { "A parameter of a disposition is named once" }
-        require(this.parameters.all { (name, value) -> isWritable(name, value) }) {
+        require(this.parameters.all { [name, value] -> isWritable(name, value) }) {
             "A parameter of a disposition holds a character a field cannot carry"
         }
     }
@@ -121,7 +118,7 @@ public class ContentDisposition(type: String, parameters: List<Pair<String, Stri
      */
     public fun parameter(name: String): String? {
         val key = name.lowercase()
-        return parameters.firstOrNull { (candidate, _) -> candidate == key }?.second
+        return parameters.firstOrNull { [candidate, _] -> candidate == key }?.second
     }
 
     override fun equals(other: Any?): Boolean =
@@ -130,7 +127,7 @@ public class ContentDisposition(type: String, parameters: List<Pair<String, Stri
     override fun hashCode(): Int = listOf(type, parameters).hashCode()
 
     override fun toString(): String {
-        val written = parameters.flatMap { (name, value) -> written(name, value) }
+        val written = parameters.flatMap { [name, value] -> written(name, value) }
         return (listOf(type) + written).joinToString("; ")
     }
 
@@ -210,9 +207,9 @@ public class ContentDisposition(type: String, parameters: List<Pair<String, Stri
         }
 
         private fun isAcceptable(parameters: List<Pair<String, String>>): Boolean {
-            val names = parameters.map { (name, _) -> name }
+            val names = parameters.map { [name, _] -> name }
             val isUnique = names.toSet().size == names.size
-            return isUnique && parameters.all { (name, value) -> isWritable(name, value) }
+            return isUnique && parameters.all { [name, value] -> isWritable(name, value) }
         }
 
         private fun parameters(): List<Pair<String, String>>? {

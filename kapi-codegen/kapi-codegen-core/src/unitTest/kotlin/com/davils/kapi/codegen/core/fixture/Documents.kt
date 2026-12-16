@@ -47,7 +47,11 @@ private val operationTail: List<String> =
 
 internal fun operation(vararg lines: String): List<String> {
     val body = lines.map { line -> INDENT + line }
-    return operationHead + body + operationTail
+    return buildList {
+        addAll(operationHead)
+        addAll(body)
+        addAll(operationTail)
+    }
 }
 
 internal fun schemas(lines: List<String>): List<String> {

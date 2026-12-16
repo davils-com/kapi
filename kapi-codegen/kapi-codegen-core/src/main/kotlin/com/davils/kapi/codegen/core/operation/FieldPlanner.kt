@@ -62,7 +62,7 @@ internal class FieldPlanner(private val scope: PlanScope, private val models: Mo
         val properties = declared.filterValues { schema -> !isLeftOut(schema) }
         if (properties.isEmpty()) refuse("a form that is no object with properties", media.location)
         val required = definition?.required.orEmpty()
-        return properties.map { (name, schema) ->
+        return properties.map { [name, schema] ->
             val site = FieldSite(
                 wireName = name,
                 schema = schema,
@@ -89,8 +89,8 @@ internal class FieldPlanner(private val scope: PlanScope, private val models: Mo
     private fun field(context: String, site: FieldSite): FieldPlan {
         val name = nameOf(site)
         val use = models.typeOf(site.schema, context + Identifiers.type(name))
-        val matching = kinds.filter { (matches, _) -> matches(use.shape) }
-        val kind = matching.map { (_, found) -> found }.firstOrNull() ?: FieldKind.Json
+        val matching = kinds.filter { [matches, _] -> matches(use.shape) }
+        val kind = matching.map { [_, found] -> found }.firstOrNull() ?: FieldKind.Json
         names.audit(name, "The field ${shown(site.wireName)}", site.schema.location)
         audit(site, kind)
         val declared = files[kind]?.let { file -> TypeUse(file) } ?: use

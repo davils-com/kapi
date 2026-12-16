@@ -57,8 +57,7 @@ internal class HeaderCode(private val result: ClassName) {
     }
 
     private fun problemOf(header: HeaderPlan): String {
-        val kind = kinds[header.reader]
-        if (kind == null) return "The header ${header.wireName} is missing"
+        val kind = kinds[header.reader] ?: return "The header ${header.wireName} is missing"
         val absence = "missing or ".takeIf { !header.type.isNullable }.orEmpty()
         return "The header ${header.wireName} is ${absence}not $kind"
     }

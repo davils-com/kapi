@@ -23,9 +23,9 @@ import io.kotest.matchers.shouldBe
 
 private const val SEND: String = "    action: send"
 
-private const val SAID: String = "      - ${'$'}ref: '#/channels/chat/messages/said'"
+private const val SAID: String = $$"      - $ref: '#/channels/chat/messages/said'"
 
-private const val LEFT: String = "      - ${'$'}ref: '#/channels/chat/messages/left'"
+private const val LEFT: String = $$"      - $ref: '#/channels/chat/messages/left'"
 
 private const val LIMIT: String = "maxLength: 100"
 
@@ -33,17 +33,17 @@ private const val JSON: String = "      contentType: application/json"
 
 private const val RECEIVE: String = "    action: receive"
 
-private val bound: String = """
+private const val BOUND: String = """
     |    bindings:
     |      ws: {}
 """.trimMargin()
 
-private val secured: String = """
+private const val SECURED: String = """
     |    security:
     |      - {type: userPassword}
 """.trimMargin()
 
-private val trait: String = """
+private const val TRAIT: String = """
     |      traits:
     |        - {contentType: text/plain}
 """.trimMargin()
@@ -51,31 +51,31 @@ private val trait: String = """
 class OperationRulesTest : FunSpec({
     context("the operations of a document") {
         test("are matched by their keys, and an added one breaks implementations") {
-            val renamed = base.edited("  say:" to "  speak:")
-            val changes = (base to renamed).changes()
+            val renamed = BASE.edited("  say:" to "  speak:")
+            val changes = (BASE to renamed).changes()
 
             changes.map(::ruleOf) shouldBe listOf("operation-removed", "operation-added")
             changes.last().provider shouldBe Impact.Breaking
         }
 
         test("report a new action, a new channel, new bindings and new security") {
-            val received = base.edited(SEND to RECEIVE)
-            val moved = base.edited("      ${'$'}ref: '#/channels/chat'" to "      ${'$'}ref: '#/channels/echo'")
-            val withBindings = base.edited(SEND to SEND + "\n" + bound)
-            val withSecurity = base.edited(SEND to SEND + "\n" + secured)
+            val received = BASE.edited(SEND to RECEIVE)
+            val moved = BASE.edited($$"      $ref: '#/channels/chat'" to $$"      $ref: '#/channels/echo'")
+            val withBindings = BASE.edited(SEND to SEND + "\n" + BOUND)
+            val withSecurity = BASE.edited(SEND to SEND + "\n" + SECURED)
 
-            (base to received).rules() shouldBe listOf("operation-action-changed")
-            (base to moved).rules() shouldBe listOf("operation-channel-changed")
-            (base to withBindings).rules() shouldBe listOf("operation-bindings-changed")
-            (base to withSecurity).rules() shouldBe listOf("security-added")
+            (BASE to received).rules() shouldBe listOf("operation-action-changed")
+            (BASE to moved).rules() shouldBe listOf("operation-channel-changed")
+            (BASE to withBindings).rules() shouldBe listOf("operation-bindings-changed")
+            (BASE to withSecurity).rules() shouldBe listOf("security-added")
         }
     }
 
     context("the messages of an operation") {
         test("that a send operation stops sending break implementations and new ones break clients") {
-            val both = base.edited(SAID to SAID + "\n" + LEFT)
-            val removed = (both to base).changes().single()
-            val added = (base to both).changes().single()
+            val both = BASE.edited(SAID to SAID + "\n" + LEFT)
+            val removed = (both to BASE).changes().single()
+            val added = (BASE to both).changes().single()
 
             ruleOf(removed) shouldBe "message-removed"
             (removed.client to removed.provider) shouldBe (Impact.NonBreaking to Impact.Breaking)
@@ -84,7 +84,7 @@ class OperationRulesTest : FunSpec({
         }
 
         test("that a receive operation stops accepting break clients") {
-            val receiving = base.edited(SEND to RECEIVE)
+            val receiving = BASE.edited(SEND to RECEIVE)
             val both = receiving.edited(SAID to SAID + "\n" + LEFT)
             val removed = (both to receiving).changes().single()
 
@@ -92,27 +92,27 @@ class OperationRulesTest : FunSpec({
         }
 
         test("report a new content type, also through traits and the default of the document") {
-            val plain = base.edited("contentType: application/json" to "contentType: text/plain")
-            val traited = base.edited(JSON to trait)
-            val unset = base.edited("$JSON\n" to "")
+            val plain = BASE.edited("contentType: application/json" to "contentType: text/plain")
+            val traited = BASE.edited(JSON to TRAIT)
+            val unset = BASE.edited("$JSON\n" to "")
             val defaulted = "defaultContentType: text/plain\n$unset"
 
-            (base to plain).rules() shouldBe listOf("message-content-type-changed")
+            (BASE to plain).rules() shouldBe listOf("message-content-type-changed")
             (plain to traited).rules().shouldBeEmpty()
             (plain to defaulted).rules().shouldBeEmpty()
         }
 
         test("report new bindings") {
-            val nested = bound.prependIndent("  ")
-            val withBindings = base.edited(JSON to "$JSON\n$nested")
+            val nested = BOUND.prependIndent("  ")
+            val withBindings = BASE.edited(JSON to "$JSON\n$nested")
 
-            (base to withBindings).rules() shouldBe listOf("message-bindings-changed")
+            (BASE to withBindings).rules() shouldBe listOf("message-bindings-changed")
         }
 
         test("compare their payloads as data the application sends or receives") {
-            val shorter = base.edited(LIMIT to "maxLength: 50")
-            val receiving = base.edited(SEND to RECEIVE)
-            val sent = (base to shorter).changes().single()
+            val shorter = BASE.edited(LIMIT to "maxLength: 50")
+            val receiving = BASE.edited(SEND to RECEIVE)
+            val sent = (BASE to shorter).changes().single()
             val received = (receiving to receiving.edited(LIMIT to "maxLength: 50")).changes().single()
 
             ruleOf(sent) shouldBe "max-length"

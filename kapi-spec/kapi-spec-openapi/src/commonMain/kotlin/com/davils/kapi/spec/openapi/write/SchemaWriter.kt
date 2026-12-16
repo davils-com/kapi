@@ -45,7 +45,7 @@ internal class SchemaWriter(family: VersionFamily, private val info: InfoWriter)
         structure(out, schema)
         composition(out, schema)
         annotations(out, schema)
-        schema.unknownKeywords.forEach { (name, value) -> out.node(name, Nodes.of(value)) }
+        schema.unknownKeywords.forEach { [name, value] -> out.node(name, Nodes.of(value)) }
         return out.build(schema)
     }
 

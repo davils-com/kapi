@@ -79,7 +79,7 @@ internal object References {
             DiagnosticCodes.REFERENCE_POINTER to (uri?.let(UriResolution::pointerOf) == null),
             DiagnosticCodes.REFERENCE_NO_BASE to (uri?.let { UriResolution.documentOf(base, it) } == null),
         )
-        return failures.first { (_, isFailed) -> isFailed }.first
+        return failures.first { [_, isFailed] -> isFailed }.first
     }
 
     private fun override(cursor: Cursor, entries: List<Entry>, name: String): String? {

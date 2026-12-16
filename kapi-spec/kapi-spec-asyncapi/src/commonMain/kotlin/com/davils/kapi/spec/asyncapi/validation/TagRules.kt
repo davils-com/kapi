@@ -35,21 +35,23 @@ import com.davils.kore.core.annotation.DavilsInternal
 
 internal object TagRules {
     fun check(scope: RuleScope) {
-        val lists: List<Pair<Element, List<Referable<Tag>>>> = scope.all<Info>().map { info -> info to info.tags } +
-            scope.all<Server>().map { server -> server to server.tags } +
-            scope.all<Channel>().map { channel -> channel to channel.tags } +
-            scope.all<Operation>().map { operation -> operation to operation.tags } +
-            scope.all<OperationTrait>().map { trait -> trait to trait.tags } +
-            scope.all<Message>().map { message -> message to message.tags } +
-            scope.all<MessageTrait>().map { trait -> trait to trait.tags }
-        lists.forEach { (element, tags) -> duplicates(scope, element, tags) }
+        val lists: List<Pair<Element, List<Referable<Tag>>>> = buildList {
+            addAll(scope.all<Info>().map { info -> info to info.tags })
+            addAll(scope.all<Server>().map { server -> server to server.tags })
+            addAll(scope.all<Channel>().map { channel -> channel to channel.tags })
+            addAll(scope.all<Operation>().map { operation -> operation to operation.tags })
+            addAll(scope.all<OperationTrait>().map { trait -> trait to trait.tags })
+            addAll(scope.all<Message>().map { message -> message to message.tags })
+            addAll(scope.all<MessageTrait>().map { trait -> trait to trait.tags })
+        }
+        lists.forEach { [element, tags] -> duplicates(scope, element, tags) }
     }
 
     private fun duplicates(scope: RuleScope, element: Element, tags: List<Referable<Tag>>) {
         val names = tags.mapNotNull { tag -> scope.resolve(tag)?.name }
         val groups = names.groupByKeyed { name -> name }
-        val repeated = groups.entries.filter { (_, same) -> same.size > 1 }
-        repeated.forEach { (name, _) ->
+        val repeated = groups.entries.filter { [_, same] -> same.size > 1 }
+        repeated.forEach { [name, _] ->
             scope.report(DiagnosticCodes.TAG_DUPLICATE, "The tag ${shown(name)} is listed more than once", element)
         }
     }

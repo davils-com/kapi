@@ -30,18 +30,18 @@ private fun get(text: String): String = """
 """.trimMargin()
 
 private val dangling: String = get(
-    """
+    $$"""
         |      parameters:
         |        - {name: q, in: query}
-        |        - {${'$'}ref: '#/components/parameters/Missing'}
+        |        - {$ref: '#/components/parameters/Missing'}
         |      responses:
-        |        '200': {${'$'}ref: '#/components/responses/Missing'}
+        |        '200': {$ref: '#/components/responses/Missing'}
         |        '201':
         |          description: OK
         |          headers:
-        |            X-Total: {${'$'}ref: '#/components/headers/Missing'}
+        |            X-Total: {$ref: '#/components/headers/Missing'}
         |          content:
-        |            application/json: {schema: {${'$'}ref: $MISSING}}
+        |            application/json: {schema: {$ref: $$MISSING}}
     """.trimMargin(),
 )
 
@@ -59,7 +59,7 @@ class EdgeComparisonTest : FunSpec({
         }
 
         test("with a path item they cannot follow compares nothing behind it") {
-            val reference = "paths:\n  /pets: {${'$'}ref: '#/components/pathItems/Missing'}"
+            val reference = $$"paths:\n  /pets: {$ref: '#/components/pathItems/Missing'}"
 
             (reference to reference).rules().shouldBeEmpty()
         }
@@ -90,14 +90,14 @@ class EdgeComparisonTest : FunSpec({
 
         test("leave out a deprecation that was there before and a security scheme that is removed") {
             val before = get(
-                """
+                $$"""
                     |      parameters:
                     |        - {name: q, in: query, deprecated: true, schema: {type: string}}
                     |      responses: {'200': {description: OK}}
                     |components:
                     |  securitySchemes:
                     |    key: {type: apiKey, name: X-Key, in: header}
-                    |    gone: {${'$'}ref: '#/components/securitySchemes/Missing'}
+                    |    gone: {$ref: '#/components/securitySchemes/Missing'}
                 """.trimMargin(),
             )
             val after = before.replace(oldValue = "    key: {type: apiKey, name: X-Key, in: header}\n", newValue = "")

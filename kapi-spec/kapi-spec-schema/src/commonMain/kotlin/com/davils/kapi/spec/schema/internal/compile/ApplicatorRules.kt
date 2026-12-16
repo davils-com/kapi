@@ -112,14 +112,14 @@ internal object ApplicatorRules {
 
     fun dependentSchemas(context: KeywordContext, element: JsonElement): Keyword? {
         val entries = context.schemaMap(DEPENDENT_SCHEMAS, element) ?: return null
-        val dependencies = entries.map { (name, node) -> Dependency(name, required = null, schema = node) }
+        val dependencies = entries.map { [name, node] -> Dependency(name, required = null, schema = node) }
         return DependenciesKeyword(DEPENDENT_SCHEMAS, dependencies)
     }
 
     fun dependencies(context: KeywordContext, element: JsonElement): Keyword? {
         val members = element as? JsonObject
             ?: return context.report(keyword = DEPENDENCIES, message = "The keyword dependencies must be an object")
-        val entries = members.mapNotNull { (name, value) ->
+        val entries = members.mapNotNull { [name, value] ->
             val required = (value as? JsonArray)?.let { context.texts(DEPENDENCIES, it) }
             val schema = value.takeIf { it !is JsonArray }?.let { context.child(DEPENDENCIES, name) }
             Dependency(name, required, schema).takeIf { required != null || schema != null }

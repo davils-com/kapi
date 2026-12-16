@@ -56,14 +56,16 @@ internal object KeywordRules {
 
     fun ruleOf(name: String, profile: Profile): KeywordRule? {
         val candidates = byName[name] ?: return null
-        return candidates.firstOrNull { rule -> profile.draft in rule.drafts && profile.enables(rule.vocabulary) }
+        return candidates.firstOrNull { [_, drafts, vocabulary] ->
+            profile.draft in drafts && profile.enables(vocabulary)
+        }
     }
 
     private fun RuleScope.core() {
-        keyword("\$ref", ALL, CoreRules::ref)
-        keyword("\$dynamicRef", setOf(Draft.Draft202012), CoreRules::dynamicRef)
-        keyword("\$recursiveRef", setOf(Draft.Draft201909), CoreRules::recursiveRef)
-        map("\$defs", MODERN)
+        keyword($$"$ref", ALL, CoreRules::ref)
+        keyword($$"$dynamicRef", setOf(Draft.Draft202012), CoreRules::dynamicRef)
+        keyword($$"$recursiveRef", setOf(Draft.Draft201909), CoreRules::recursiveRef)
+        map($$"$defs", MODERN)
     }
 
     private fun RuleScope.applicators() {

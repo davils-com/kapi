@@ -33,7 +33,7 @@ internal object ModelCatalogs {
     fun of(scope: PlanScope, packageName: String, plans: List<ModelPlan>): ModelCatalog {
         val byName = plans.associateBy(ModelPlan::name)
         val modelled = scope.names.filterValues { name -> name in byName }
-        val models = modelled.mapValues { (_, name) -> model(byName.getValue(name), byName) }
+        val models = modelled.mapValues { [_, name] -> model(byName.getValue(name), byName) }
         return ModelCatalog(scope.documentUri, packageName, models)
     }
 

@@ -60,8 +60,8 @@ internal class BodyPlanner(private val scope: PlanScope, private val models: Mod
         val declared = listOfNotNull(operation.requestBody)
         val bodies = declared.mapNotNull { referable -> scope.document.resolve(referable) }
         val plans = bodies.flatMap { body ->
-            val ranked = scope.contentOf(body.content).entries.sortedBy { (type, _) -> kindOf(type).ordinal }
-            ranked.take(1).map { (type, media) -> plan(context + "Request", body, baseOf(type) to media) }
+            val ranked = scope.contentOf(body.content).entries.sortedBy { [type, _] -> kindOf(type).ordinal }
+            ranked.take(1).map { [type, media] -> plan(context + "Request", body, baseOf(type) to media) }
         }
         val body = plans.firstOrNull() ?: return null
         return body.copy(isPatch = isPatch(operation, body))
@@ -84,24 +84,34 @@ internal class BodyPlanner(private val scope: PlanScope, private val models: Mod
     }
 
     private fun plan(context: String, body: RequestBody, entry: Pair<String, MediaType>): BodyPlan {
-        val (type, media) = entry
+        val [type, media] = entry
         val isOptional = !body.isRequired
         val kind = BodyKind.Upload.takeIf { isUpload(media) } ?: kindOf(type)
         return when (kind) {
-            BodyKind.Json -> BodyPlan(kind, typeOf(media, context, isOptional), type)
+            BodyKind.Json -> {
+                BodyPlan(kind, typeOf(media, context, isOptional), type)
+            }
 
-            BodyKind.Xml -> xml(context, entry, isOptional)
+            BodyKind.Xml -> {
+                xml(context, entry, isOptional)
+            }
 
-            BodyKind.Binary -> BodyPlan(kind, TypeUse(bytes, isNullable = isOptional), concrete(type))
+            BodyKind.Binary -> {
+                BodyPlan(kind, TypeUse(bytes, isNullable = isOptional), concrete(type))
+            }
 
-            BodyKind.Form, BodyKind.Multipart -> fields(
-                context = context,
-                kind = kind,
-                entry = type to media,
-                isOptional = isOptional,
-            )
+            BodyKind.Form, BodyKind.Multipart -> {
+                fields(
+                    context = context,
+                    kind = kind,
+                    entry = type to media,
+                    isOptional = isOptional,
+                )
+            }
 
-            BodyKind.Upload -> BodyPlan(kind, TypeUse(Chunks.stream, isNullable = isOptional), concrete(type))
+            BodyKind.Upload -> {
+                BodyPlan(kind, TypeUse(Chunks.stream, isNullable = isOptional), concrete(type))
+            }
         }
     }
 
@@ -126,7 +136,7 @@ internal class BodyPlanner(private val scope: PlanScope, private val models: Mod
         )
 
     private fun xml(context: String, entry: Pair<String, MediaType>, isOptional: Boolean): BodyPlan {
-        val (type, media) = entry
+        val [type, media] = entry
         val concrete = type.takeIf { WILDCARD !in type } ?: XML
         val schema = media.schema ?: return BodyPlan(BodyKind.Binary, TypeUse(bytes, isNullable = isOptional), concrete)
         val use = typeOf(media, context, isOptional)

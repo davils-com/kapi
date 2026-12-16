@@ -18,7 +18,7 @@ package com.davils.kapi.codegen.core.asyncapi.read
 
 import com.davils.kaml.document.pointer.JsonPointer
 
-private const val PAYLOAD: String = "\$message.payload#"
+private const val PAYLOAD: String = $$"$message.payload#"
 
 internal object Correlations {
     fun tokens(expression: String): List<String>? {
