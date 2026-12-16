@@ -6,8 +6,8 @@ changes and generates typed clients, servers, models, mocks, webhooks and WebSoc
 [Ktor](https://ktor.io). The application hands kapi its own Ktor `HttpClient` or installs kapi in its own Ktor server.
 kapi parses YAML and JSON with [kaml](https://github.com/davils-com/kaml), uses [krypt](https://github.com/davils-com/krypt)
 for digests, JOSE and mutual TLS and [kontinuity](https://github.com/davils-com/kontinuity) for resilience, reports
-through events on [konfetti](https://github.com/davils-com/konfetti) topics and meters and spans in
-[kollect](https://github.com/davils-com/kollect), and is built on [Kore](https://github.com/davils-com/kore) for use in
+through events on [konfetti](https://github.com/davils-com/konfetti) topics, meters and spans in
+[kollect](https://github.com/davils-com/kollect) and log records to the `Logger` of `kore-kheck`, and is built on [Kore](https://github.com/davils-com/kore) for use in
 enterprise and critical infrastructure. It is published under the [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
@@ -17,22 +17,37 @@ enterprise and critical infrastructure. It is published under the [Apache Licens
 | `kapi-spec-openapi` | `com.davils:kapi-spec-openapi` | OpenAPI 3.0, 3.1 and 3.2: the model, the strict reader, the upgrade of Swagger 2.0, the rules, the check against the official schemas and the comparison |
 | `kapi-spec-asyncapi` | `com.davils:kapi-spec-asyncapi` | AsyncAPI 3 with the WebSocket binding: the model, the strict reader, the rules, the check against the official schema and the comparison |
 | `kapi-spec-testing` | `com.davils:kapi-spec-testing` | A corpus of documents, hostile documents and an in-memory resolver for tests of readers |
-| `kapi-runtime-core` | `com.davils:kapi-runtime-core` | What generated code runs on: codecs, parameter styles, headers, negotiation, credentials, validation with a linear pattern matcher, problem details and the destination policy |
+| `kapi-runtime-core` | `com.davils:kapi-runtime-core` | What generated code runs on: codecs, the content codings `gzip`, `deflate` and `br` on kompress, parameter styles, headers, negotiation, credentials, validation with a linear pattern matcher, problem details and the destination policy |
 | `kapi-runtime-client` | `com.davils:kapi-runtime-client` | Calls over the `HttpClient` of the application: credentials and OAuth 2, streams, server-sent events, pages, resilience, telemetry and WebSocket sessions |
 | `kapi-runtime-xml` | `com.davils:kapi-runtime-xml` | The codec of `application/xml`, `text/xml` and every `+xml` type on kxml, without document type declarations or external entities |
 | `kapi-runtime-yaml` | `com.davils:kapi-runtime-yaml` | The codec of `application/yaml`, `application/x-yaml` and every `+yaml` type on kaml, within limits of aliases, depth and size |
-| `kapi-runtime-server` | `com.davils:kapi-runtime-server` | The Ktor server plugin, for the JVM only: requests read and checked as a whole, negotiation, streaming, authorization, problems and WebSocket channels |
-| `kapi-runtime-server-ipc` | `com.davils:kapi-runtime-server-ipc` | The peers of local connections of Konnect as verified peer identities of the kapi server, for the JVM only |
+| `kapi-runtime-server` | `com.davils:kapi-runtime-server` | The Ktor server plugin, for the JVM and Kotlin/Native: requests read and checked as a whole, negotiation, streaming, authorization, problems and WebSocket channels |
+| `kapi-runtime-server-ipc` | `com.davils:kapi-runtime-server-ipc` | The peers of local connections of Konnect as verified peer identities of the kapi server, for the JVM and Kotlin/Native |
 | `kapi-runtime-server-tls` | `com.davils:kapi-runtime-server-tls` | The client certificate chains krypt-tls verified for mutual TLS as the verified certificates of the kapi server, for the JVM only |
 | `kapi-runtime-testing` | `com.davils:kapi-runtime-testing` | Fake credentials, mock APIs, contract checks and calls of generated server routes without Ktor |
 | `kapi-codegen-core` | `com.davils:kapi-codegen-core` | The generator, for the JVM only: audits a document and emits Kotlin with KotlinPoet, with the provenance of every file |
 | `kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: generation in an isolated worker, lint, compatibility checks and SARIF reports |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
 
-The readers and the client runtime are Kotlin Multiplatform for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer;
-generated models and clients run on both targets. The server runtime, the generator and the Gradle plugin need the JVM
-and JDK 25; the plugin needs Gradle 9.9 or newer. Every module is a named Java module, such as
-`com.davils.kapi.runtime.client`.
+The readers and the client runtime are Kotlin Multiplatform for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+`mingwX64`, written for Kotlin 2.5 or newer; generated models and clients run on every one of them. The server runtime
+and `kapi-runtime-server-ipc` run on `jvm` and the three native targets, there on the CIO engine of Ktor, but not on
+WebAssembly, which Ktor does not serve. `kapi-runtime-server-tls`, the generator and the Gradle plugin need the JVM and
+JDK 25; the plugin needs Gradle 9.9 or newer. Every module is a named Java module on the JVM, such as
+`com.davils.kapi.runtime.client`. The native targets link `krypt-primitive`, which needs `libcrypto` of OpenSSL 3 at run
+time.
+
+| Target | Differs in |
+|---|---|
+| `jvm` | `kapi-runtime-server-tls` reads the certificates of a mutual TLS connection |
+| `wasmJs` | Clients, models and readers only; no server |
+| `linuxX64`, `macosArm64`, `mingwX64` | No `kapi-runtime-server-tls` |
+
+The content codings `gzip`, `deflate` and `br` run on [kompress](https://github.com/davils-com/kompress) on every
+target, with no codec of the platform: the server decodes request bodies in them within `maxDecompressedBytes`, a
+client decodes the answers in the codings of its `contentCodings` within `maxResponseBytes` and codes its bodies in
+its `requestCoding`, and `CodingEncoder` is the `ContentEncoder` of Ktor for the `ContentEncoding` plugin of a client
+or the `Compression` plugin of a server.
 
 ## Installation
 
@@ -65,14 +80,31 @@ dependencyResolutionManagement {
 ## Generating code
 
 The plugin reads the documents in `src/main/openapi` and `src/main/asyncapi`, generates in a worker process with a
-class path of its own and adds the generated sources and the matching runtimes to the build: models and clients to
-`commonMain` of a multiplatform project, servers to `jvmMain`, or everything to `main` of a JVM project.
+class path of its own and adds the generated sources and the matching runtimes to the build: models, clients and
+senders to `commonMain` of a multiplatform project, which compiles for every target; servers, mocks and receivers to
+`jvmAndNativeMain` when the project declares that source set, and to `jvmMain` otherwise; or everything to `main` of a
+JVM project. Generated code uses no API of the JVM, so a server compiles for Kotlin/Native as it does for the JVM:
+
+```kotlin
+kotlin {
+    jvm()
+    wasmJs { nodejs() }
+    linuxX64()
+    macosArm64()
+    sourceSets {
+        val jvmAndNativeMain by creating { dependsOn(commonMain.get()) }
+        jvmMain { dependsOn(jvmAndNativeMain) }
+        linuxX64Main { dependsOn(jvmAndNativeMain) }
+        macosArm64Main { dependsOn(jvmAndNativeMain) }
+    }
+}
+```
 
 ```kotlin
 // build.gradle.kts
 plugins {
-    kotlin("jvm") version "2.4.21"
-    id("com.davils.kapi") version "1.5.0"
+    kotlin("jvm") version "2.5.0"
+    id("com.davils.kapi") version "2.0.0"
 }
 
 kapi {
@@ -168,6 +200,20 @@ val api = apiClient(httpClient) {
 }
 ```
 
+A client logs to the `Logger` of `kore-kheck` set as `logger`, below its child `client`, and is silent by default
+(`Logger.None`). It writes only what an operator acts on: a retried attempt, a call its protection refuses, a stream
+that ends before its last event and, below the child `resilience`, the transitions of the breaker of its default
+protection; the OAuth source writes a discovery that failed below `oauth`. A record that repeats is written at its
+first, second, fourth and every further power-of-two occurrence with the count as `kapi.occurrences`. No record shows a
+body, a credential, a token or a header such as `Authorization` or `Cookie`.
+
+```kotlin
+val api = apiClient(httpClient) {
+    baseUrl = "https://api.example.com/v1"
+    logger = applicationLogger
+}
+```
+
 ## Serving an API
 
 A generated server is a service interface the application implements and routes it mounts in its Ktor server. The
@@ -200,6 +246,12 @@ read, such as an adaptive concurrency limit that sheds by `Operation.criticality
 no more than its header fields, and an admitted one holds its `AdmissionPermit` until the reply is written, which then
 learns the time the handler took. `telemetry { attribute("exposure", "mesh"); durationBounds(bounds) }` labels every
 span and meter of the server with up to four constant attributes and fixes up to 24 buckets of the request durations.
+
+`install(Kapi) { logger = … }` makes the server log, below its child `server`, a request its admission refuses, one a
+rate limit refuses, one refused because the server is full, one whose caller it cannot authorize, one that breaks the
+document and a handler that fails unexpectedly, each at its powers of two, with the operation, the status, the problem
+code or the type of the failure as fields and never a body, a token, a parameter value or the message of a failure.
+Nothing is logged for a request that is served, and nothing at all without a logger.
 
 ## WebSocket channels
 
@@ -245,7 +297,7 @@ describes the threat model, the known limitations and how to report a vulnerabil
 ./gradlew check
 ```
 
-It needs JDK 25 and network access. [AGENTS.md](AGENTS.md) holds the rules every change follows and
+It needs JDK 25, network access and, for the native tests, OpenSSL 3, such as `openssl@3` of Homebrew on macOS. [AGENTS.md](AGENTS.md) holds the rules every change follows and
 [CONTRIBUTING.md](CONTRIBUTING.md) how a change gets in.
 
 ## License

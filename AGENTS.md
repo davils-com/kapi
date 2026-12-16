@@ -1,15 +1,17 @@
 # AGENTS.md
 
-Binding rules for every agent and every person working in this repository. kapi is the API toolkit of Davils: it
-reads OpenAPI and AsyncAPI documents strictly, checks them with located diagnostics, validates JSON Schema 2020-12,
-and generates typed Kotlin clients, servers, models, mocks, webhooks and WebSocket channels on top of Ktor. The client
-runtime runs on the JVM and on WebAssembly (`wasmJs`); the server runtime, the generator and the Gradle plugin run on
-the JVM. kapi reports through events on [konfetti](https://github.com/davils-com/konfetti) topics and meters and spans
-in [kollect](https://github.com/davils-com/kollect), parses YAML and JSON with [kaml](https://github.com/davils-com/kaml),
-uses [krypt](https://github.com/davils-com/krypt) for digests, JOSE and mutual TLS and
+Binding rules for every agent and every person working in this repository. kapi is the API toolkit of Davils: it reads
+OpenAPI and AsyncAPI documents strictly, checks them with located diagnostics, validates JSON Schema 2020-12, and
+generates typed Kotlin clients, servers, models, mocks, webhooks and WebSocket channels on top of Ktor. The client
+runtime runs on the JVM, on WebAssembly (`wasmJs`) and on Kotlin/Native (`linuxX64`, `macosArm64`, `mingwX64`); the
+server runtime runs on the JVM and on Kotlin/Native; the generator and the Gradle plugin run on the JVM. kapi reports
+through events on [konfetti](https://github.com/davils-com/konfetti) topics, meters and spans in
+[kollect](https://github.com/davils-com/kollect) and log records through the `Logger` of `kore-kheck`, parses YAML and
+JSON with [kaml](https://github.com/davils-com/kaml), uses [krypt](https://github.com/davils-com/krypt) for digests,
+JOSE and mutual TLS, [kompress](https://github.com/davils-com/kompress) for content codings and
 [kontinuity](https://github.com/davils-com/kontinuity) for resilience, and is built on
-[Kore](https://github.com/davils-com/kore). It is published under the Apache License 2.0 and is built for enterprise
-and critical infrastructure, with security and correctness first.
+[Kore](https://github.com/davils-com/kore). It is published under the Apache License 2.0 and is built for enterprise and
+critical infrastructure, with security and correctness first.
 
 ## Repository
 
@@ -20,18 +22,18 @@ and critical infrastructure, with security and correctness first.
 | `kapi-spec/kapi-spec-openapi` | `com.davils:kapi-spec-openapi` | OpenAPI 3.0, 3.1 and 3.2: the model, the strict reader, the upgrade of Swagger 2.0, the rules, the structure check against the official schemas and the comparison of two versions |
 | `kapi-spec/kapi-spec-asyncapi` | `com.davils:kapi-spec-asyncapi` | AsyncAPI 3: the model, the strict reader, the rules, the structure check against the official schema and the comparison of two versions, with the WebSocket binding |
 | `kapi-spec/kapi-spec-testing` | `com.davils:kapi-spec-testing` | Test support for readers of documents: a corpus of OpenAPI documents, hostile documents and an in-memory resolver |
-| `kapi-runtime/kapi-runtime-core` | `com.davils:kapi-runtime-core` | What generated code runs on: codecs, wire types, parameter styles, headers, content negotiation, credentials, validation with a linear pattern matcher, problem details, HTTP semantics and the destination policy |
+| `kapi-runtime/kapi-runtime-core` | `com.davils:kapi-runtime-core` | What generated code runs on: codecs, the content codings `gzip`, `deflate` and `br` on kompress, wire types, parameter styles, headers, content negotiation, credentials, validation with a linear pattern matcher, problem details, HTTP semantics and the destination policy |
 | `kapi-runtime/kapi-runtime-client` | `com.davils:kapi-runtime-client` | Calls over the Ktor `HttpClient` of the application: credentials and OAuth 2, streams, server-sent events, pages, resilience, telemetry and WebSocket sessions |
 | `kapi-runtime/kapi-runtime-xml` | `com.davils:kapi-runtime-xml` | The XML codec on kxml: `application/xml`, `text/xml` and every `+xml` type, read strictly within limits and without document type declarations or external entities |
 | `kapi-runtime/kapi-runtime-yaml` | `com.davils:kapi-runtime-yaml` | The YAML codec on kaml: `application/yaml`, `application/x-yaml` and every `+yaml` type, within limits of aliases, depth and size and mapped through the JSON data model |
-| `kapi-runtime/kapi-runtime-server` | `com.davils:kapi-runtime-server` | The Ktor server plugin, for the JVM only: requests read and checked as a whole, negotiation, streaming, authorization, problems and WebSocket channels |
-| `kapi-runtime/kapi-runtime-server-ipc` | `com.davils:kapi-runtime-server-ipc` | The bridge to `konnect-ipc-server`, for the JVM only: the plugin `IpcPeers` hands the process on the other side of a local connection to the server as `PeerAttributes.identity` |
+| `kapi-runtime/kapi-runtime-server` | `com.davils:kapi-runtime-server` | The Ktor server plugin, for the JVM and Kotlin/Native: requests read and checked as a whole, negotiation, streaming, authorization, problems and WebSocket channels |
+| `kapi-runtime/kapi-runtime-server-ipc` | `com.davils:kapi-runtime-server-ipc` | The bridge to `konnect-ipc-server`, for the JVM and Kotlin/Native: the plugin `IpcPeers` hands the process on the other side of a local connection to the server as `PeerAttributes.identity` |
 | `kapi-runtime/kapi-runtime-server-tls` | `com.davils:kapi-runtime-server-tls` | The bridge to `krypt-tls`, for the JVM only: the plugin `TlsPeers` hands the client certificate chain krypt verified for a mutual TLS connection to the server as `PeerAttributes.certificates` |
 | `kapi-runtime/kapi-runtime-testing` | `com.davils:kapi-runtime-testing` | Test support for generated code: fake credentials, mock engines and contract assertions |
 | `kapi-codegen/kapi-codegen-core` | `com.davils:kapi-codegen-core` | The generator, for the JVM only: audits a document, names what it declares and emits Kotlin with KotlinPoet, with the provenance of every file |
 | `kapi-codegen/kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: specifications, generation in an isolated worker, lint, compatibility checks and reports |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
-| `build-logic` | - | One convention plugin per concern, composed by `kapi.kotlin-library` for a library module, `kapi.jvm-library` for a module only the JVM offers, `kapi.gradle-plugin` for the Gradle plugin, `kapi.bom` for the BOM and `kapi.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
+| `build-logic` | - | One convention plugin per concern, composed by `kapi.kotlin-library` for a library module on every target, `kapi.server-library` for a module on the JVM and Kotlin/Native without WebAssembly, `kapi.jvm-library` for a module only the JVM offers, `kapi.gradle-plugin` for the Gradle plugin, `kapi.bom` for the BOM and `kapi.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 The code is ported from the OpenAPI stack of an internal Davils project and hardened and extended on the way.
 
@@ -49,12 +51,23 @@ and in `src/main/java/module-info.java` of a JVM module, which exports only pack
 ## Targets
 
 Every module of `kapi-spec` and `kapi-runtime-core`, `kapi-runtime-client`, `kapi-runtime-xml`, `kapi-runtime-yaml` and
-`kapi-runtime-testing` are Kotlin Multiplatform with two targets: `jvm` and `wasmJs`. The Wasm tests run under Node.js. `kapi-runtime-server` and the
-modules of `kapi-codegen` are for the JVM only.
+`kapi-runtime-testing` are Kotlin Multiplatform with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+`mingwX64`. `kapi-runtime-server` and `kapi-runtime-server-ipc` are Kotlin Multiplatform with `jvm` and the three native
+targets but without WebAssembly, because Ktor serves no WebAssembly; a native server runs on the CIO engine of Ktor.
+`kapi-runtime-server-tls` and the modules of `kapi-codegen` are for the JVM only, because `krypt-tls` and the generator
+are. The Wasm tests run under Node.js; the native tests run on the host they are built for, so a macOS host runs those
+of `macosArm64` and compiles those of the other native targets.
 
-- Code lives in `src/commonMain/kotlin`. What differs per platform hides behind an `internal expect fun` in
-  `<Role>.kt` with its `actual` in `<Role>.jvm.kt` and `<Role>.wasmJs.kt`, and a parity test proves that both targets
-  behave the same. kapi declares no `expect` or `actual` class: they are a Beta language feature.
+- Code lives in `src/commonMain/kotlin`. Code that the JVM and Kotlin/Native share but WebAssembly lacks lives in
+  `src/jvmAndNativeMain/kotlin`, such as the server parts of `kapi-runtime-testing`. What differs per platform hides
+  behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`, `<Role>.wasmJs.kt` and
+  `<Role>.native.kt`, and a test proves what each target does. kapi declares no `expect` or `actual` class: they are a
+  Beta language feature.
+- Content codings run on kompress on every target: `ContentCoding`, `decoded`, `encoded` and the Ktor
+  `CodingEncoder` of `kapi-runtime-core` code and decode `gzip`, `deflate` (zlib) and `br` within the limits of the
+  client and the server. No `java.util.zip` and no other platform codec is used in main code.
+- Generated code uses no API of the JVM: models, clients and senders compile on every target, servers, mocks and
+  receivers on the JVM and Kotlin/Native.
 - I/O is `suspend`. kapi never chooses a dispatcher and never starts a thread or a timer of its own; it runs in the
   scope of the caller or of Ktor.
 
@@ -66,10 +79,13 @@ modules of `kapi-codegen` are for the JVM only.
 
 Nothing is done until it is green. `check` compiles with warnings as errors (Kotlin with progressive mode and extra
 warnings, javac with `-Xlint:all -Werror`), runs Detekt with type resolution, the Kreate rule set and `allRules` over
-the main and the test sources, the tests on the JVM and on Wasm, Kover verification at 97 % of lines, branches and
-instructions, the API and semver check, the license header check, the changelog check, every Trivy scan, the
-standards audit and the Kreate assurance gate, which blocks on every finding. The gate reads OSV.dev and deps.dev and
-Trivy downloads its database, so `check` needs the network. The build runs on JDK 25; toolchains are never downloaded.
+the main and the test sources, the tests on the JVM, on Wasm and on the native target of the host, Kover verification
+at 97 % of lines, branches and instructions, the API and semver check, the license header check, the changelog check,
+every Trivy scan, the standards audit and the Kreate assurance gate, which blocks on every finding. The gate reads
+OSV.dev and deps.dev and Trivy downloads its database, so `check` needs the network. The build runs on JDK 25; Java
+toolchains are never downloaded, and the Kotlin/Native toolchain comes through the native toolchain repository of
+Kreate. The native tests link `krypt-primitive`, which needs `libcrypto` of OpenSSL 3 on the host, such as
+`openssl@3` of Homebrew on macOS.
 
 ## Code rules
 
@@ -102,8 +118,31 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   through a local `@OptIn(ExperimentalAtomicApi::class)`; experimental API never appears in a public signature.
 - **Nothing global.** No mutable singletons, no static configuration, no global registry, no global caches, no
   threads or timers of the library's own.
-- **No logging.** kapi has no logger and no log types. Telemetry runs only through events on konfetti topics and
-  meters and spans in kollect.
+- **No warning of IntelliJ either.** Fix the cause or configure Detekt, with a reason, where IntelliJ and Detekt
+  disagree; never `@Suppress` or `noinspection`, except `#noinspection UnusedVersionCatalogEntry` on catalog entries
+  that only `build-logic` reads. One exception is accepted as it is: the weak warning HttpUrlsUsage on deliberate
+  `http://` URLs, such as the ids of the JSON Schema meta-schemas, cases of the JSON Schema test suite, examples of RFCs
+  and the URLs that tests prove are refused; they stay unchanged and unsuppressed.
+- **Logging through kore-kheck only.** The client, its OAuth source and the server log to the `Logger` of `kore-kheck`
+  set as `logger` in their settings, which defaults to `Logger.None`. The specification modules, the codecs and the
+  generator never log.
+  - `kore-kheck` is the one logging dependency of kapi, an `api` dependency of `kapi-runtime-core`. kapi never depends
+    on `kheck-core` or `kheck-testing`, not even in tests. Tests use a recording logger fixture of their module.
+  - `LogWriter` of `kapi-runtime-core` is the only caller of a logger. It makes its child, `client`, `oauth` or
+    `server`, once per instance and goes through the inline `log` of `kore-kheck` inside `isolated`, so a disabled
+    level builds no record and a logger that throws never changes a call or a reply. The default resilience and
+    protection of the client hand the child `resilience` to kontinuity, which logs the transitions of the breaker.
+  - Nothing is logged per call or request that succeeds; only refusals and failures are: a retried attempt, a call
+    the protection refuses, a stream that ends before its last event, a failed discovery of OAuth metadata, and on the
+    server a request its admission refuses (`x-kapi-criticality`), one a rate limit refuses, one refused because the
+    server is full, one whose caller it cannot authorize, one that is not what the document declares and a handler
+    that fails unexpectedly. Every one of them can repeat, so it is written at its first, second, fourth and every
+    further power-of-two occurrence through `Occurrences`, with the count as `kapi.occurrences`.
+  - Messages are constant sentences and never interpolated. Field keys start with `kapi.`, except the keys of
+    OpenTelemetry such as `error.type` and `http.response.status_code`. A record never shows a body, a credential, a
+    token, a parameter value, the message of a failure or a header such as `Authorization`, `Cookie` or a signature;
+    a failure appears only by the name of its type.
+  - A new record gets a test of its level, its logger and its fields.
 
 ## Document rules
 
@@ -150,10 +189,13 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
 ## Tests
 
 - Kotest `FunSpec` only, Kotest assertions only, no mocking library.
-- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM and on Wasm, in the package of the code they test.
-  Tests that need the JDK or a real Ktor server live in `src/jvmUnitTest/kotlin` or, in a JVM module,
-  `src/unitTest/kotlin`. A `fixture` folder holds at least two files. Shared test support lives in
-  `kapi-spec-testing` for documents and in `kapi-runtime-testing` for generated code, never in main code.
+- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM, on Wasm and on Kotlin/Native, in the package of the
+  code they test. Tests that need the JDK live in `src/jvmUnitTest/kotlin` or, in a JVM module, `src/unitTest/kotlin`;
+  tests of the JVM and Kotlin/Native together in `src/jvmAndNativeUnitTest/kotlin` and tests of Kotlin/Native alone in
+  `src/nativeTest/kotlin`. A real Ktor server in a test runs on CIO, which every target of the server offers; the
+  WebSocket tests of the server live in `src/jvmUnitTest/kotlin`, because the test host of Ktor offers no WebSockets on
+  Kotlin/Native. A `fixture` folder holds at least two files. Shared test support lives in `kapi-spec-testing` for
+  documents and in `kapi-runtime-testing` for generated code, never in main code.
 - The generator has golden tests: the emitted files byte for byte, their compilation with the Kotlin compiler and
   scenarios that run generated clients against generated servers.
 - Every change ships with its tests; a fixed weakness ships with a test that would have caught it.
@@ -161,7 +203,8 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
 ## Build
 
 - A library module applies exactly one plugin, `id("kapi.kotlin-library")`, `id("kapi.serialization-library")` for a
-  multiplatform module with `@Serializable` types or, for a module only the JVM offers, `id("kapi.jvm-library")` or
+  multiplatform module with `@Serializable` types, `id("kapi.server-library")` for a module of the server on the JVM
+  and Kotlin/Native or, for a module only the JVM offers, `id("kapi.jvm-library")` or
   `id("kapi.jvm-serialization-library")`, and declares nothing but its description and its dependencies; the Gradle plugin applies
   `id("kapi.gradle-plugin")` and declares its `gradlePlugin { }` block and the Gradle API and TestKit for its tests
   as well, and the BOM applies `id("kapi.bom")`. The Gradle plugin is compiled against the Kotlin that Gradle embeds
@@ -178,7 +221,8 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   | `kapi.trivy` | Every Trivy scan |
   | `kapi.assurance` | The assurance gate and its `ignore` rules |
   | `kapi.standards` | The standards kapi follows, reviewed in `standards.lock` |
-  | `kapi.platform` | The JDK, the Kotlin compiler, the targets and the Java module name |
+  | `kapi.platform` | The JDK, the Kotlin compiler, the `jvm` and native targets, `jvmAndNativeMain` and the Java module name |
+  | `kapi.web-platform` | The `wasmJs` target, composed by `kapi.kotlin-library` only |
   | `kapi.web-tools` | Node.js and Yarn for the Wasm target |
   | `kapi.testing` | Kotest and the test suites |
   | `kapi.detekt` | Detekt and its reports |
@@ -190,15 +234,16 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   | `kapi.tool-classpaths` | The version floors on the class paths of the build tools |
   | `kapi.changelog` | The changelog check |
   | `kapi.license-header` | The license header check |
-  | `kapi.serialization` | The kotlinx.serialization compiler plugin, composed by `kapi.serialization-library` and `kapi.jvm-serialization-library` |
+  | `kapi.serialization` | The kotlinx.serialization compiler plugin, composed by `kapi.serialization-library`, `kapi.server-library` and `kapi.jvm-serialization-library` |
+  | `kapi.server-library` | A multiplatform module of the server on the JVM and Kotlin/Native without WebAssembly, with serialization |
   | `kapi.gradle-plugin` | `java-gradle-plugin` on top of `kapi.jvm-library`, for `kapi-codegen-gradle`; its content inspection covers only `runtimeClasspath`, what the plugin ships, because the Kotlin Gradle plugin it compiles and tests against is never shipped (advisories, trust and confusion still cover every class path) |
   | `kapi.bom` | The Java platform of the BOM and its publication |
 
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains (Ktor and kotlinx included) and of
-  Davils (Kore, kaml, konfetti, kollect, kontinuity, krypt, Konnect, kxml) may be added when they are needed;
-  kontinuity is a direct dependency of the client and the server, with safe defaults active, and Konnect of the
-  runtime core; every other dependency
-  needs the approval of a maintainer. Approved: KotlinPoet, in `kapi-codegen-core` only.
+  Davils (Kore, kaml, konfetti, kollect, kontinuity, krypt, Konnect, kxml, kompress) may be added when they are needed;
+  kontinuity is a direct dependency of the client and the server, with safe defaults active, and Konnect and kompress of
+  the runtime core; every other dependency needs the approval of a maintainer. Approved: KotlinPoet, in
+  `kapi-codegen-core` only.
 - Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; nothing is resolved from `mavenLocal()`.
 - After a dependency changes, refresh the locks and the verification metadata in one run and review what changed:
 
@@ -207,7 +252,9 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   ```
 
 - kapi builds only with released versions of Kreate and the Davils libraries, trusted by the Davils release key
-  `36F578E8AD2D4391E0FA6C18154C625FAD370063`; no trust rule for unsigned snapshots is ever added.
+  `36F578E8AD2D4391E0FA6C18154C625FAD370063`. The one exception for unsigned builds is the exact trust rule of Kreate
+  for `-local-SNAPSHOT` builds, which the pipeline removes before every CI build; no other trust rule for unsigned
+  or snapshot artifacts is ever added.
 - An `ignore` rule of the assurance gate has a reason, the exact module and an expiry no more than six months ahead.
   CRITICAL and HIGH findings can never be ignored.
 - Every standard kapi names is declared in `build-logic/src/main/kotlin/kapi.standards.gradle.kts` and reviewed with

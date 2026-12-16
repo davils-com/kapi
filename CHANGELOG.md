@@ -5,6 +5,91 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.0
+
+kapi runs on Kotlin/Native and logs through `kore-kheck`: the readers, the runtime core, the client, the codecs and the
+test support gain the targets `linuxX64`, `macosArm64` and `mingwX64`, the server and its bridge to Konnect become
+Kotlin Multiplatform for the JVM and Kotlin/Native, and the generator puts servers, mocks and receivers where both can
+compile them. Built with Kotlin 2.5.0, Kreate 5.12.0 and Ktor 3.6.2 on Kore 3.4.1, konfetti 2.1.1, kollect 3.0.0,
+kontinuity 3.0.0, Konnect 2.0.0, kaml 1.2.0, kxml 1.1.0 and krypt 2.0.0.
+
+### Changed
+
+- **Breaking: built on the new majors of the Davils libraries.** kapi depends on Kore 3.4.1, konfetti 2.1.1, kollect
+  3.0.0, kontinuity 3.0.0, Konnect 2.0.0 and krypt 2.0.0 through `api`, so an application moves to them with kapi:
+  the logging API of konfetti, kollect and kontinuity is `kore-kheck`, the output formats of kollect live in modules
+  of their own, `Transport.guarded` of kontinuity guards the transport of kollect-otlp, a Unix socket address of
+  Konnect is a `FilePath` of katalog-files, and krypt 2.0.0 defaults to the SHA-384 family and post-quantum keys. The
+  digest of a document that `SourceDocument.digest` reports stays SHA-256, as documented, whatever the policy of
+  krypt defaults to.
+- **Breaking: `kapi-runtime-server` and `kapi-runtime-server-ipc` are Kotlin Multiplatform libraries for the JVM and
+  Kotlin/Native.** A Gradle build keeps depending on `com.davils:kapi-runtime-server` and resolves the variant of its
+  target; a build without Gradle module metadata, such as Maven, depends on `com.davils:kapi-runtime-server-jvm` and
+  `com.davils:kapi-runtime-server-ipc-jvm` instead. The server runs on the CIO engine of Ktor on Kotlin/Native.
+  `kapi-runtime-server-tls` stays a JVM library, because `krypt-tls` is one.
+- **Request bodies are decoded with kompress on every target, and `br` joins `gzip` and `deflate`.** The server no
+  longer uses `java.util.zip`: a body coded with `gzip`, `x-gzip`, `deflate` (zlib) or `br` is decoded within
+  `maxDecompressedBytes` and the ratio and window that kompress allows; a body beyond them is refused with 413, one
+  that is truncated, corrupt, carries trailing data or fails its checksum with 400, and another coding with 415 and
+  `Accept-Encoding: gzip, deflate, br`, which used to name `gzip, deflate` only. A body coded with `br`, which was
+  refused with 415, is now read.
+- **Breaking: `CallFailure` has a new case, `CallFailure.Encoding`,** for an answer in an accepted content coding
+  that cannot be decoded, so an exhaustive `when` over `CallFailure` needs a branch for it.
+- **Breaking: the generator puts servers, mocks and receivers where the JVM and Kotlin/Native both compile them.**
+  `GeneratedPlatform.Jvm` is replaced by `GeneratedPlatform.JvmAndNative`, `LaunchRequest.jvmKotlin` and
+  `Generate.jvmKotlin` by `jvmAndNativeKotlin`, and the folder `build/generated/kapi/<name>/jvm/kotlin` by
+  `build/generated/kapi/<name>/jvmAndNative/kotlin`. The Gradle plugin adds them and the server runtime to
+  `jvmAndNativeMain` and `jvmAndNativeMainApi` of a multiplatform project that declares that source set, and to
+  `jvmMain` and `jvmMainApi` otherwise; models, clients and senders stay in `commonMain`, which now compiles for
+  Kotlin/Native too. Generated code uses no API of the JVM.
+- **Breaking: the server support of `kapi-runtime-testing` moved from `jvmMain` to `jvmAndNativeMain`,** so
+  `RouteCalls` and `ReplyContent` work on Kotlin/Native too.
+- **The code is free of the new warnings of Kotlin 2.5.0 and of Detekt 2.0.0-alpha.8.** Literal dollar signs of the
+  embedded schemas and documents are written in multi-dollar strings instead of `${'$'}`, positional destructurings
+  are written in square brackets, such as `val [key, value] = entry`, a `when` whose entries mix braces and single
+  expressions braces every entry, and the tests keep their mutable state out of the initializers of their specs, which
+  Kotlin 2.5.0 reports as never written ([KT-90674](https://youtrack.jetbrains.com/issue/KT-90674)).
+- **Generated models compile without the new warning of the serialization plugin of Kotlin 2.5.0.** The `copy` of a
+  model takes its byte properties as plain `ByteString` instead of repeating `@Serializable(with = Base64Serializer)`
+  on a parameter, where the plugin ignores it. The serial form of a model is unchanged.
+
+### Added
+
+- **Content codings on kompress.** `kapi-runtime-core` brings `com.davils:kompress-gzip`, `kompress-deflate` and
+  `kompress-brotli` as API dependencies. `ContentCoding` names `gzip`, `deflate` and `br`; `decoded` decodes content
+  within a limit into an `Outcome` with the `CompressionFailure` of kompress and `encoded` codes it; `CodingEncoder` is
+  the `ContentEncoder` of Ktor for the `ContentEncoding` plugin of a client and the `Compression` plugin of a server,
+  bounded by `DecompressionLimits`. `ClientSettingsBuilder.contentCodings` makes a client ask for codings in
+  `Accept-Encoding` and decode answers in them, within `maxResponseBytes` and as streams; a bomb ends as
+  `CallFailure.TooLarge` and a body that is not what its coding says as the new `CallFailure.Encoding`.
+  `ClientSettingsBuilder.requestCoding` codes the bodies of calls.
+- **Kotlin/Native.** Every module of `kapi-spec`, `kapi-runtime-core`, `kapi-runtime-client`, `kapi-runtime-xml`,
+  `kapi-runtime-yaml` and `kapi-runtime-testing` is published for `linuxX64`, `macosArm64` and `mingwX64` besides
+  `jvm` and `wasmJs`, and `kapi-runtime-server` and `kapi-runtime-server-ipc` for `jvm` and the three native targets.
+  The native targets link `libcrypto` of OpenSSL 3 through `krypt-primitive`.
+- **Logging through `kore-kheck`.** `kapi-runtime-core` brings `com.davils:kore-kheck` as an API dependency.
+  `ClientSettingsBuilder.logger`, `OAuthSettingsBuilder.logger` and `ServerSettingsBuilder.logger` take a `Logger`,
+  `Logger.None` by default, which writes nothing. The client writes a retried attempt, a call its protection refuses
+  and a stream that ends before its last event below the child `client`, and hands the child `resilience` to the
+  kontinuity environment of its default resilience and protection, which writes the transitions of the breaker; the
+  OAuth source writes a failed discovery below `oauth`. The server writes, below `server`, a request its admission
+  refuses (`x-kapi-criticality`), one a rate limit refuses, one refused because it serves as many requests as it may
+  at once, one whose caller it cannot authorize, one that is not what the document declares and a handler that fails
+  unexpectedly. Every record repeats only at its first, second, fourth and every further power-of-two occurrence,
+  with the count as `kapi.occurrences`; messages are constant sentences and no record shows a body, a credential, a
+  token, a parameter value, the message of a failure or a header such as `Authorization`, `Cookie` or a signature. A
+  logger that throws writes nothing and never changes a call or a reply. `LogWriter` and `Occurrences` of
+  `kapi-runtime-core` are the `@DavilsInternal` writer the runtime logs through.
+
+### Migration
+
+- Move the application to Kotlin 2.5.0 and the Davils majors listed above, and replace `GeneratedPlatform.Jvm` and
+  `jvmKotlin` where a build reads them.
+- A multiplatform project that wants its servers on Kotlin/Native declares a source set `jvmAndNativeMain` between
+  `commonMain` and the `jvm` and native targets, as the README shows; the plugin finds it and moves the generated
+  servers there.
+- Maven builds depend on `kapi-runtime-server-jvm` and `kapi-runtime-server-ipc-jvm`.
+
 ## 1.5.0 - 2026-12-11
 
 ### Added
