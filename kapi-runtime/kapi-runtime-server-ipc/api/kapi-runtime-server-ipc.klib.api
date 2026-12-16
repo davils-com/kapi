@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-runtime-server-ipc>
+final val com.davils.kapi.runtime.server.ipc/IpcPeers // com.davils.kapi.runtime.server.ipc/IpcPeers|{}IpcPeers[0]
+    final fun <get-IpcPeers>(): io.ktor.server.application/ApplicationPlugin<kotlin/Unit> // com.davils.kapi.runtime.server.ipc/IpcPeers.<get-IpcPeers>|<get-IpcPeers>(){}[0]
+
+final fun (com.davils.konnect.ipc.core.access/IpcPeer).com.davils.kapi.runtime.server.ipc/toPeerIdentity(): com.davils.kapi.runtime.server.request/PeerIdentity? // com.davils.kapi.runtime.server.ipc/toPeerIdentity|toPeerIdentity@com.davils.konnect.ipc.core.access.IpcPeer(){}[0]

@@ -15,33 +15,37 @@
  */
 
 plugins {
-    id("kapi.jvm-serialization-library")
+    id("kapi.server-library")
 }
 
 kreate {
     project {
         description = "The server runtime of kapi, the API toolkit of Davils: a Ktor server plugin that mounts " +
             "generated services, reads and checks requests as a whole, negotiates content, streams, authorizes " +
-            "callers, answers with problem details and serves WebSocket channels, for the JVM."
+            "callers, answers with problem details and serves WebSocket channels, for the JVM and Kotlin/Native."
     }
 }
 
 dependencies {
-    api(project(":kapi-runtime:kapi-runtime-core"))
-    api(libs.ktor.server.core)
-    api(libs.ktor.server.websockets)
-    api(libs.ktor.server.sse)
-    api(libs.kollect.core)
-    api(libs.konfetti.core)
-    api(libs.krypt.jose)
-    api(libs.krypt.x509)
-    api(libs.kontinuity.cache)
-    api(libs.kontinuity.rate.limiter)
-    implementation(libs.kontinuity.bulkhead)
+    commonMainApi(project(":kapi-runtime:kapi-runtime-core"))
+    commonMainApi(libs.ktor.server.core)
+    commonMainApi(libs.ktor.server.websockets)
+    commonMainApi(libs.ktor.server.sse)
+    commonMainApi(libs.kollect.core)
+    commonMainApi(libs.konfetti.core)
+    commonMainApi(libs.krypt.jose)
+    commonMainApi(libs.krypt.x509)
+    commonMainApi(libs.kontinuity.cache)
+    commonMainApi(libs.kontinuity.rate.limiter)
+    commonMainImplementation(libs.kontinuity.bulkhead)
+    constraints {
+        add("commonMainApi", libs.kotlin.reflect)
+    }
 }
 
-configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
+val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "nativeTestImplementation")
+
+configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(libs.ktor.server.test.host.get()))
     dependencies.add(project.dependencies.create(libs.ktor.server.cio.get()))
-    dependencies.add(project.dependencies.create(libs.ktor.client.cio.get()))
 }

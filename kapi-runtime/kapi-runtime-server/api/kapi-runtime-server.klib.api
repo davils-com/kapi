@@ -1,0 +1,1262 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-runtime-server>
+final enum class com.davils.kapi.runtime.server.operation/RateLimitKey : kotlin/Enum<com.davils.kapi.runtime.server.operation/RateLimitKey> { // com.davils.kapi.runtime.server.operation/RateLimitKey|null[0]
+    enum entry Address // com.davils.kapi.runtime.server.operation/RateLimitKey.Address|null[0]
+    enum entry Caller // com.davils.kapi.runtime.server.operation/RateLimitKey.Caller|null[0]
+    enum entry Principal // com.davils.kapi.runtime.server.operation/RateLimitKey.Principal|null[0]
+
+    final val entries // com.davils.kapi.runtime.server.operation/RateLimitKey.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.runtime.server.operation/RateLimitKey> // com.davils.kapi.runtime.server.operation/RateLimitKey.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.runtime.server.operation/RateLimitKey // com.davils.kapi.runtime.server.operation/RateLimitKey.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.runtime.server.operation/RateLimitKey> // com.davils.kapi.runtime.server.operation/RateLimitKey.values|values#static(){}[0]
+}
+
+final enum class com.davils.kapi.runtime.server.request/Place : kotlin/Enum<com.davils.kapi.runtime.server.request/Place> { // com.davils.kapi.runtime.server.request/Place|null[0]
+    enum entry Cookie // com.davils.kapi.runtime.server.request/Place.Cookie|null[0]
+    enum entry Header // com.davils.kapi.runtime.server.request/Place.Header|null[0]
+    enum entry Path // com.davils.kapi.runtime.server.request/Place.Path|null[0]
+    enum entry Query // com.davils.kapi.runtime.server.request/Place.Query|null[0]
+
+    final val entries // com.davils.kapi.runtime.server.request/Place.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.runtime.server.request/Place> // com.davils.kapi.runtime.server.request/Place.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val label // com.davils.kapi.runtime.server.request/Place.label|{}label[0]
+        final fun <get-label>(): kotlin/String // com.davils.kapi.runtime.server.request/Place.label.<get-label>|<get-label>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.runtime.server.request/Place // com.davils.kapi.runtime.server.request/Place.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.runtime.server.request/Place> // com.davils.kapi.runtime.server.request/Place.values|values#static(){}[0]
+}
+
+final enum class com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm : kotlin/Enum<com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm> { // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm|null[0]
+    enum entry EcdsaP256Sha256 // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.EcdsaP256Sha256|null[0]
+    enum entry EcdsaP384Sha384 // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.EcdsaP384Sha384|null[0]
+    enum entry Ed25519 // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.Ed25519|null[0]
+    enum entry HmacSha256 // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.HmacSha256|null[0]
+    enum entry RsaPssSha512 // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.RsaPssSha512|null[0]
+    enum entry RsaV15Sha256 // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.RsaV15Sha256|null[0]
+
+    final val entries // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm> // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val id // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.id|{}id[0]
+        final fun <get-id>(): kotlin/String // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.id.<get-id>|<get-id>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm> // com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kapi.runtime.server.admission/OperationAdmission { // com.davils.kapi.runtime.server.admission/OperationAdmission|null[0]
+    abstract suspend fun admit(com.davils.kapi.runtime.server.operation/Operation, com.davils.kapi.runtime.core.response/Headers, com.davils.kapi.runtime.server.request/Peer): com.davils.kapi.runtime.server.admission/AdmissionDecision // com.davils.kapi.runtime.server.admission/OperationAdmission.admit|admit(com.davils.kapi.runtime.server.operation.Operation;com.davils.kapi.runtime.core.response.Headers;com.davils.kapi.runtime.server.request.Peer){}[0]
+}
+
+abstract fun interface com.davils.kapi.runtime.server.security/Authorizer { // com.davils.kapi.runtime.server.security/Authorizer|null[0]
+    abstract suspend fun authorize(com.davils.kapi.runtime.server.security/AuthorizationAttempt): com.davils.kapi.runtime.server.security/Authorization // com.davils.kapi.runtime.server.security/Authorizer.authorize|authorize(com.davils.kapi.runtime.server.security.AuthorizationAttempt){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.security/Authorizer.Companion|null[0]
+        final val DenyAll // com.davils.kapi.runtime.server.security/Authorizer.Companion.DenyAll|{}DenyAll[0]
+            final fun <get-DenyAll>(): com.davils.kapi.runtime.server.security/Authorizer // com.davils.kapi.runtime.server.security/Authorizer.Companion.DenyAll.<get-DenyAll>|<get-DenyAll>(){}[0]
+    }
+}
+
+abstract fun interface com.davils.kapi.runtime.server.security/BasicVerifier { // com.davils.kapi.runtime.server.security/BasicVerifier|null[0]
+    abstract suspend fun verify(kotlin/String, com.davils.kapi.runtime.core.security/Secret): com.davils.kore.core.principal/Principal? // com.davils.kapi.runtime.server.security/BasicVerifier.verify|verify(kotlin.String;com.davils.kapi.runtime.core.security.Secret){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.security/BasicVerifier.Companion|null[0]
+        final fun of(kotlin/String, com.davils.kapi.runtime.core.security/Secret, com.davils.kore.core.principal/Principal): com.davils.kapi.runtime.server.security/BasicVerifier // com.davils.kapi.runtime.server.security/BasicVerifier.Companion.of|of(kotlin.String;com.davils.kapi.runtime.core.security.Secret;com.davils.kore.core.principal.Principal){}[0]
+    }
+}
+
+abstract fun interface com.davils.kapi.runtime.server.security/IntrospectionTransport { // com.davils.kapi.runtime.server.security/IntrospectionTransport|null[0]
+    abstract suspend fun introspect(com.davils.kapi.runtime.core.security/Secret): kotlin/String? // com.davils.kapi.runtime.server.security/IntrospectionTransport.introspect|introspect(com.davils.kapi.runtime.core.security.Secret){}[0]
+}
+
+abstract fun interface com.davils.kapi.runtime.server.security/KeySource { // com.davils.kapi.runtime.server.security/KeySource|null[0]
+    abstract suspend fun keys(): kotlin.collections/List<com.davils.krypt.jose/JoseKey> // com.davils.kapi.runtime.server.security/KeySource.keys|keys(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.security/KeySource.Companion|null[0]
+        final fun cached(com.davils.kapi.runtime.server.security/KeySource, kotlin.time/Duration = ..., com.davils.kontinuity.core/Environment = ...): com.davils.kapi.runtime.server.security/KeySource // com.davils.kapi.runtime.server.security/KeySource.Companion.cached|cached(com.davils.kapi.runtime.server.security.KeySource;kotlin.time.Duration;com.davils.kontinuity.core.Environment){}[0]
+        final fun jwks(com.davils.krypt.jose.jwk/JsonWebKeys, kotlin.coroutines/SuspendFunction0<kotlin/String>): com.davils.kapi.runtime.server.security/KeySource // com.davils.kapi.runtime.server.security/KeySource.Companion.jwks|jwks(com.davils.krypt.jose.jwk.JsonWebKeys;kotlin.coroutines.SuspendFunction0<kotlin.String>){}[0]
+        final fun of(kotlin.collections/List<com.davils.krypt.jose/JoseKey>): com.davils.kapi.runtime.server.security/KeySource // com.davils.kapi.runtime.server.security/KeySource.Companion.of|of(kotlin.collections.List<com.davils.krypt.jose.JoseKey>){}[0]
+    }
+}
+
+abstract fun interface com.davils.kapi.runtime.server.webhook/DeliveryVerifier { // com.davils.kapi.runtime.server.webhook/DeliveryVerifier|null[0]
+    abstract suspend fun verify(com.davils.kapi.runtime.server.request/Request, kotlinx.io.bytestring/ByteString): com.davils.kapi.runtime.server.webhook/Verdict // com.davils.kapi.runtime.server.webhook/DeliveryVerifier.verify|verify(com.davils.kapi.runtime.server.request.Request;kotlinx.io.bytestring.ByteString){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.webhook/DeliveryVerifier.Companion|null[0]
+        final fun allOf(kotlin/Array<out com.davils.kapi.runtime.server.webhook/DeliveryVerifier>...): com.davils.kapi.runtime.server.webhook/DeliveryVerifier // com.davils.kapi.runtime.server.webhook/DeliveryVerifier.Companion.allOf|allOf(kotlin.Array<out|com.davils.kapi.runtime.server.webhook.DeliveryVerifier>...){}[0]
+    }
+}
+
+abstract fun interface com.davils.kapi.runtime.server.webhook/ReplayGuard { // com.davils.kapi.runtime.server.webhook/ReplayGuard|null[0]
+    abstract suspend fun isFirstUse(kotlinx.io.bytestring/ByteString, kotlin.time/Instant): kotlin/Boolean // com.davils.kapi.runtime.server.webhook/ReplayGuard.isFirstUse|isFirstUse(kotlinx.io.bytestring.ByteString;kotlin.time.Instant){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.webhook/ReplayGuard.Companion|null[0]
+        final fun inMemory(kotlin/Int = ..., kotlin.time/Clock = ..., com.davils.kontinuity.core/Environment = ...): com.davils.kapi.runtime.server.webhook/ReplayGuard // com.davils.kapi.runtime.server.webhook/ReplayGuard.Companion.inMemory|inMemory(kotlin.Int;kotlin.time.Clock;com.davils.kontinuity.core.Environment){}[0]
+    }
+}
+
+abstract fun interface com.davils.kapi.runtime.server.webhook/SignatureKeyResolver { // com.davils.kapi.runtime.server.webhook/SignatureKeyResolver|null[0]
+    abstract suspend fun resolve(kotlin/String): com.davils.kapi.runtime.server.webhook/VerificationKey? // com.davils.kapi.runtime.server.webhook/SignatureKeyResolver.resolve|resolve(kotlin.String){}[0]
+}
+
+abstract interface <#A: kotlin/Any, #B: kotlin/Any> com.davils.kapi.runtime.server.channel/ChannelSession { // com.davils.kapi.runtime.server.channel/ChannelSession|null[0]
+    abstract val incoming // com.davils.kapi.runtime.server.channel/ChannelSession.incoming|{}incoming[0]
+        abstract fun <get-incoming>(): kotlinx.coroutines.flow/Flow<#A> // com.davils.kapi.runtime.server.channel/ChannelSession.incoming.<get-incoming>|<get-incoming>(){}[0]
+    abstract val protocol // com.davils.kapi.runtime.server.channel/ChannelSession.protocol|{}protocol[0]
+        abstract fun <get-protocol>(): kotlin/String? // com.davils.kapi.runtime.server.channel/ChannelSession.protocol.<get-protocol>|<get-protocol>(){}[0]
+    abstract val request // com.davils.kapi.runtime.server.channel/ChannelSession.request|{}request[0]
+        abstract fun <get-request>(): com.davils.kapi.runtime.server.request/Request // com.davils.kapi.runtime.server.channel/ChannelSession.request.<get-request>|<get-request>(){}[0]
+
+    abstract suspend fun close(kotlin/Short = ..., kotlin/String = ...) // com.davils.kapi.runtime.server.channel/ChannelSession.close|close(kotlin.Short;kotlin.String){}[0]
+    abstract suspend fun receive(): #A? // com.davils.kapi.runtime.server.channel/ChannelSession.receive|receive(){}[0]
+    abstract suspend fun request(#B, kotlin.time/Duration): com.davils.kapi.runtime.server.channel/ChannelReply<#A> // com.davils.kapi.runtime.server.channel/ChannelSession.request|request(1:1;kotlin.time.Duration){}[0]
+    abstract suspend fun send(#B) // com.davils.kapi.runtime.server.channel/ChannelSession.send|send(1:1){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.channel/ChannelSession.Companion|null[0]
+        final const val GOING_AWAY // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.GOING_AWAY|{}GOING_AWAY[0]
+            final fun <get-GOING_AWAY>(): kotlin/Short // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.GOING_AWAY.<get-GOING_AWAY>|<get-GOING_AWAY>(){}[0]
+        final const val INTERNAL_ERROR // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.INTERNAL_ERROR|{}INTERNAL_ERROR[0]
+            final fun <get-INTERNAL_ERROR>(): kotlin/Short // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.INTERNAL_ERROR.<get-INTERNAL_ERROR>|<get-INTERNAL_ERROR>(){}[0]
+        final const val INVALID_PAYLOAD // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.INVALID_PAYLOAD|{}INVALID_PAYLOAD[0]
+            final fun <get-INVALID_PAYLOAD>(): kotlin/Short // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.INVALID_PAYLOAD.<get-INVALID_PAYLOAD>|<get-INVALID_PAYLOAD>(){}[0]
+        final const val NORMAL // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.NORMAL|{}NORMAL[0]
+            final fun <get-NORMAL>(): kotlin/Short // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.NORMAL.<get-NORMAL>|<get-NORMAL>(){}[0]
+        final const val POLICY_VIOLATION // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.POLICY_VIOLATION|{}POLICY_VIOLATION[0]
+            final fun <get-POLICY_VIOLATION>(): kotlin/Short // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.POLICY_VIOLATION.<get-POLICY_VIOLATION>|<get-POLICY_VIOLATION>(){}[0]
+        final const val TOO_BIG // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.TOO_BIG|{}TOO_BIG[0]
+            final fun <get-TOO_BIG>(): kotlin/Short // com.davils.kapi.runtime.server.channel/ChannelSession.Companion.TOO_BIG.<get-TOO_BIG>|<get-TOO_BIG>(){}[0]
+    }
+}
+
+abstract interface com.davils.kapi.runtime.server.admission/AdmissionPermit { // com.davils.kapi.runtime.server.admission/AdmissionPermit|null[0]
+    abstract fun complete(kotlin.time/Duration, kotlin/Int) // com.davils.kapi.runtime.server.admission/AdmissionPermit.complete|complete(kotlin.time.Duration;kotlin.Int){}[0]
+    abstract fun release() // com.davils.kapi.runtime.server.admission/AdmissionPermit.release|release(){}[0]
+}
+
+abstract interface com.davils.kapi.runtime.server.operation/Routes { // com.davils.kapi.runtime.server.operation/Routes|null[0]
+    abstract val operations // com.davils.kapi.runtime.server.operation/Routes.operations|{}operations[0]
+        abstract fun <get-operations>(): kotlin.collections/List<com.davils.kapi.runtime.server.operation/Operation> // com.davils.kapi.runtime.server.operation/Routes.operations.<get-operations>|<get-operations>(){}[0]
+    open val channels // com.davils.kapi.runtime.server.operation/Routes.channels|{}channels[0]
+        open fun <get-channels>(): kotlin.collections/List<com.davils.kapi.runtime.server.channel/ChannelEndpoint<*, *>> // com.davils.kapi.runtime.server.operation/Routes.channels.<get-channels>|<get-channels>(){}[0]
+}
+
+abstract interface com.davils.kapi.runtime.server.reply/EventEmitter { // com.davils.kapi.runtime.server.reply/EventEmitter|null[0]
+    abstract suspend fun comment(kotlin/String = ...) // com.davils.kapi.runtime.server.reply/EventEmitter.comment|comment(kotlin.String){}[0]
+    abstract suspend fun send(com.davils.kapi.runtime.core.framing/ServerSentEvent) // com.davils.kapi.runtime.server.reply/EventEmitter.send|send(com.davils.kapi.runtime.core.framing.ServerSentEvent){}[0]
+}
+
+sealed interface <#A: out kotlin/Any> com.davils.kapi.runtime.server.channel/ChannelReply { // com.davils.kapi.runtime.server.channel/ChannelReply|null[0]
+    final class <#A1: out kotlin/Any> Received : com.davils.kapi.runtime.server.channel/ChannelReply<#A1> { // com.davils.kapi.runtime.server.channel/ChannelReply.Received|null[0]
+        constructor <init>(#A1) // com.davils.kapi.runtime.server.channel/ChannelReply.Received.<init>|<init>(1:0){}[0]
+
+        final val message // com.davils.kapi.runtime.server.channel/ChannelReply.Received.message|{}message[0]
+            final fun <get-message>(): #A1 // com.davils.kapi.runtime.server.channel/ChannelReply.Received.message.<get-message>|<get-message>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.channel/ChannelReply.Received.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelReply.Received.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.channel/ChannelReply.Received.toString|toString(){}[0]
+    }
+
+    final object Closed : com.davils.kapi.runtime.server.channel/ChannelReply<kotlin/Nothing> { // com.davils.kapi.runtime.server.channel/ChannelReply.Closed|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.channel/ChannelReply.Closed.toString|toString(){}[0]
+    }
+
+    final object Refused : com.davils.kapi.runtime.server.channel/ChannelReply<kotlin/Nothing> { // com.davils.kapi.runtime.server.channel/ChannelReply.Refused|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.channel/ChannelReply.Refused.toString|toString(){}[0]
+    }
+
+    final object TimedOut : com.davils.kapi.runtime.server.channel/ChannelReply<kotlin/Nothing> { // com.davils.kapi.runtime.server.channel/ChannelReply.TimedOut|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.channel/ChannelReply.TimedOut.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kapi.runtime.server.admission/AdmissionDecision { // com.davils.kapi.runtime.server.admission/AdmissionDecision|null[0]
+    final class Admitted : com.davils.kapi.runtime.server.admission/AdmissionDecision { // com.davils.kapi.runtime.server.admission/AdmissionDecision.Admitted|null[0]
+        constructor <init>(com.davils.kapi.runtime.server.admission/AdmissionPermit) // com.davils.kapi.runtime.server.admission/AdmissionDecision.Admitted.<init>|<init>(com.davils.kapi.runtime.server.admission.AdmissionPermit){}[0]
+
+        final val permit // com.davils.kapi.runtime.server.admission/AdmissionDecision.Admitted.permit|{}permit[0]
+            final fun <get-permit>(): com.davils.kapi.runtime.server.admission/AdmissionPermit // com.davils.kapi.runtime.server.admission/AdmissionDecision.Admitted.permit.<get-permit>|<get-permit>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.admission/AdmissionDecision.Admitted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.admission/AdmissionDecision.Admitted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.admission/AdmissionDecision.Admitted.toString|toString(){}[0]
+    }
+
+    final class Rejected : com.davils.kapi.runtime.server.admission/AdmissionDecision { // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected|null[0]
+        constructor <init>(kotlin/Int, kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> = ...) // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.<init>|<init>(kotlin.Int;kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.String>>){}[0]
+
+        final val headers // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.headers|{}headers[0]
+            final fun <get-headers>(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.headers.<get-headers>|<get-headers>(){}[0]
+        final val status // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.status|{}status[0]
+            final fun <get-status>(): kotlin/Int // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.status.<get-status>|<get-status>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.toString|toString(){}[0]
+
+        final object Companion { // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.Companion|null[0]
+            final const val MAX_HEADERS // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.Companion.MAX_HEADERS|{}MAX_HEADERS[0]
+                final fun <get-MAX_HEADERS>(): kotlin/Int // com.davils.kapi.runtime.server.admission/AdmissionDecision.Rejected.Companion.MAX_HEADERS.<get-MAX_HEADERS>|<get-MAX_HEADERS>(){}[0]
+        }
+    }
+}
+
+sealed interface com.davils.kapi.runtime.server.operation/CredentialSource { // com.davils.kapi.runtime.server.operation/CredentialSource|null[0]
+    final class Cookie : com.davils.kapi.runtime.server.operation/CredentialSource { // com.davils.kapi.runtime.server.operation/CredentialSource.Cookie|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.runtime.server.operation/CredentialSource.Cookie.<init>|<init>(kotlin.String){}[0]
+
+        final val name // com.davils.kapi.runtime.server.operation/CredentialSource.Cookie.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Cookie.name.<get-name>|<get-name>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.operation/CredentialSource.Cookie.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.operation/CredentialSource.Cookie.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Cookie.toString|toString(){}[0]
+    }
+
+    final class Header : com.davils.kapi.runtime.server.operation/CredentialSource { // com.davils.kapi.runtime.server.operation/CredentialSource.Header|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.runtime.server.operation/CredentialSource.Header.<init>|<init>(kotlin.String){}[0]
+
+        final val name // com.davils.kapi.runtime.server.operation/CredentialSource.Header.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Header.name.<get-name>|<get-name>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.operation/CredentialSource.Header.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.operation/CredentialSource.Header.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Header.toString|toString(){}[0]
+    }
+
+    final class Query : com.davils.kapi.runtime.server.operation/CredentialSource { // com.davils.kapi.runtime.server.operation/CredentialSource.Query|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.runtime.server.operation/CredentialSource.Query.<init>|<init>(kotlin.String){}[0]
+
+        final val name // com.davils.kapi.runtime.server.operation/CredentialSource.Query.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Query.name.<get-name>|<get-name>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.operation/CredentialSource.Query.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.operation/CredentialSource.Query.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Query.toString|toString(){}[0]
+    }
+
+    final object Basic : com.davils.kapi.runtime.server.operation/CredentialSource { // com.davils.kapi.runtime.server.operation/CredentialSource.Basic|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Basic.toString|toString(){}[0]
+    }
+
+    final object Bearer : com.davils.kapi.runtime.server.operation/CredentialSource { // com.davils.kapi.runtime.server.operation/CredentialSource.Bearer|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Bearer.toString|toString(){}[0]
+    }
+
+    final object Certificate : com.davils.kapi.runtime.server.operation/CredentialSource { // com.davils.kapi.runtime.server.operation/CredentialSource.Certificate|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/CredentialSource.Certificate.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kapi.runtime.server.reply/ReplyBody { // com.davils.kapi.runtime.server.reply/ReplyBody|null[0]
+    final class Bytes : com.davils.kapi.runtime.server.reply/ReplyBody { // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes|null[0]
+        constructor <init>(com.davils.kapi.runtime.core.negotiation/MediaType, kotlinx.io.bytestring/ByteString) // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes.<init>|<init>(com.davils.kapi.runtime.core.negotiation.MediaType;kotlinx.io.bytestring.ByteString){}[0]
+
+        final val content // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes.content|{}content[0]
+            final fun <get-content>(): kotlinx.io.bytestring/ByteString // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes.content.<get-content>|<get-content>(){}[0]
+        final val mediaType // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes.mediaType|{}mediaType[0]
+            final fun <get-mediaType>(): com.davils.kapi.runtime.core.negotiation/MediaType // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.reply/ReplyBody.Bytes.toString|toString(){}[0]
+    }
+
+    final class Stream : com.davils.kapi.runtime.server.reply/ReplyBody { // com.davils.kapi.runtime.server.reply/ReplyBody.Stream|null[0]
+        final val length // com.davils.kapi.runtime.server.reply/ReplyBody.Stream.length|{}length[0]
+            final fun <get-length>(): kotlin/Long? // com.davils.kapi.runtime.server.reply/ReplyBody.Stream.length.<get-length>|<get-length>(){}[0]
+        final val mediaType // com.davils.kapi.runtime.server.reply/ReplyBody.Stream.mediaType|{}mediaType[0]
+            final fun <get-mediaType>(): com.davils.kapi.runtime.core.negotiation/MediaType // com.davils.kapi.runtime.server.reply/ReplyBody.Stream.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.reply/ReplyBody.Stream.toString|toString(){}[0]
+    }
+
+    final class Value : com.davils.kapi.runtime.server.reply/ReplyBody { // com.davils.kapi.runtime.server.reply/ReplyBody.Value|null[0]
+        final val mediaType // com.davils.kapi.runtime.server.reply/ReplyBody.Value.mediaType|{}mediaType[0]
+            final fun <get-mediaType>(): com.davils.kapi.runtime.core.negotiation/MediaType // com.davils.kapi.runtime.server.reply/ReplyBody.Value.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+
+        final fun encoded(com.davils.kapi.runtime.core.codec/Codecs): kotlinx.io.bytestring/ByteString // com.davils.kapi.runtime.server.reply/ReplyBody.Value.encoded|encoded(com.davils.kapi.runtime.core.codec.Codecs){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.reply/ReplyBody.Value.toString|toString(){}[0]
+    }
+
+    final object Empty : com.davils.kapi.runtime.server.reply/ReplyBody { // com.davils.kapi.runtime.server.reply/ReplyBody.Empty|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.reply/ReplyBody.Empty.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kapi.runtime.server.security/Authorization { // com.davils.kapi.runtime.server.security/Authorization|null[0]
+    final class Denied : com.davils.kapi.runtime.server.security/Authorization { // com.davils.kapi.runtime.server.security/Authorization.Denied|null[0]
+        constructor <init>(kotlin/String? = ..., kotlin/String? = ...) // com.davils.kapi.runtime.server.security/Authorization.Denied.<init>|<init>(kotlin.String?;kotlin.String?){}[0]
+
+        final val description // com.davils.kapi.runtime.server.security/Authorization.Denied.description|{}description[0]
+            final fun <get-description>(): kotlin/String? // com.davils.kapi.runtime.server.security/Authorization.Denied.description.<get-description>|<get-description>(){}[0]
+        final val error // com.davils.kapi.runtime.server.security/Authorization.Denied.error|{}error[0]
+            final fun <get-error>(): kotlin/String? // com.davils.kapi.runtime.server.security/Authorization.Denied.error.<get-error>|<get-error>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.security/Authorization.Denied.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.security/Authorization.Denied.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/Authorization.Denied.toString|toString(){}[0]
+    }
+
+    final class Forbidden : com.davils.kapi.runtime.server.security/Authorization { // com.davils.kapi.runtime.server.security/Authorization.Forbidden|null[0]
+        constructor <init>(kotlin.collections/Set<kotlin/String> = ...) // com.davils.kapi.runtime.server.security/Authorization.Forbidden.<init>|<init>(kotlin.collections.Set<kotlin.String>){}[0]
+
+        final val scopes // com.davils.kapi.runtime.server.security/Authorization.Forbidden.scopes|{}scopes[0]
+            final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.server.security/Authorization.Forbidden.scopes.<get-scopes>|<get-scopes>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.security/Authorization.Forbidden.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.security/Authorization.Forbidden.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/Authorization.Forbidden.toString|toString(){}[0]
+    }
+
+    final class Granted : com.davils.kapi.runtime.server.security/Authorization { // com.davils.kapi.runtime.server.security/Authorization.Granted|null[0]
+        constructor <init>(com.davils.kore.core.principal/Principal) // com.davils.kapi.runtime.server.security/Authorization.Granted.<init>|<init>(com.davils.kore.core.principal.Principal){}[0]
+
+        final val principal // com.davils.kapi.runtime.server.security/Authorization.Granted.principal|{}principal[0]
+            final fun <get-principal>(): com.davils.kore.core.principal/Principal // com.davils.kapi.runtime.server.security/Authorization.Granted.principal.<get-principal>|<get-principal>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.security/Authorization.Granted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.security/Authorization.Granted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/Authorization.Granted.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kapi.runtime.server.security/Authorization.Companion|null[0]
+        final val InvalidToken // com.davils.kapi.runtime.server.security/Authorization.Companion.InvalidToken|{}InvalidToken[0]
+            final fun <get-InvalidToken>(): com.davils.kapi.runtime.server.security/Authorization.Denied // com.davils.kapi.runtime.server.security/Authorization.Companion.InvalidToken.<get-InvalidToken>|<get-InvalidToken>(){}[0]
+        final val Unknown // com.davils.kapi.runtime.server.security/Authorization.Companion.Unknown|{}Unknown[0]
+            final fun <get-Unknown>(): com.davils.kapi.runtime.server.security/Authorization.Denied // com.davils.kapi.runtime.server.security/Authorization.Companion.Unknown.<get-Unknown>|<get-Unknown>(){}[0]
+    }
+}
+
+sealed interface com.davils.kapi.runtime.server.security/PresentedCredential { // com.davils.kapi.runtime.server.security/PresentedCredential|null[0]
+    final class Basic : com.davils.kapi.runtime.server.security/PresentedCredential { // com.davils.kapi.runtime.server.security/PresentedCredential.Basic|null[0]
+        constructor <init>(kotlin/String, com.davils.kapi.runtime.core.security/Secret) // com.davils.kapi.runtime.server.security/PresentedCredential.Basic.<init>|<init>(kotlin.String;com.davils.kapi.runtime.core.security.Secret){}[0]
+
+        final val password // com.davils.kapi.runtime.server.security/PresentedCredential.Basic.password|{}password[0]
+            final fun <get-password>(): com.davils.kapi.runtime.core.security/Secret // com.davils.kapi.runtime.server.security/PresentedCredential.Basic.password.<get-password>|<get-password>(){}[0]
+        final val user // com.davils.kapi.runtime.server.security/PresentedCredential.Basic.user|{}user[0]
+            final fun <get-user>(): kotlin/String // com.davils.kapi.runtime.server.security/PresentedCredential.Basic.user.<get-user>|<get-user>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.security/PresentedCredential.Basic.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.security/PresentedCredential.Basic.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/PresentedCredential.Basic.toString|toString(){}[0]
+    }
+
+    final class Certificates : com.davils.kapi.runtime.server.security/PresentedCredential { // com.davils.kapi.runtime.server.security/PresentedCredential.Certificates|null[0]
+        constructor <init>(kotlin.collections/List<com.davils.krypt.x509/Certificate>) // com.davils.kapi.runtime.server.security/PresentedCredential.Certificates.<init>|<init>(kotlin.collections.List<com.davils.krypt.x509.Certificate>){}[0]
+
+        final val chain // com.davils.kapi.runtime.server.security/PresentedCredential.Certificates.chain|{}chain[0]
+            final fun <get-chain>(): kotlin.collections/List<com.davils.krypt.x509/Certificate> // com.davils.kapi.runtime.server.security/PresentedCredential.Certificates.chain.<get-chain>|<get-chain>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.security/PresentedCredential.Certificates.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.security/PresentedCredential.Certificates.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/PresentedCredential.Certificates.toString|toString(){}[0]
+    }
+
+    final class Key : com.davils.kapi.runtime.server.security/PresentedCredential { // com.davils.kapi.runtime.server.security/PresentedCredential.Key|null[0]
+        constructor <init>(com.davils.kapi.runtime.core.security/Secret) // com.davils.kapi.runtime.server.security/PresentedCredential.Key.<init>|<init>(com.davils.kapi.runtime.core.security.Secret){}[0]
+
+        final val key // com.davils.kapi.runtime.server.security/PresentedCredential.Key.key|{}key[0]
+            final fun <get-key>(): com.davils.kapi.runtime.core.security/Secret // com.davils.kapi.runtime.server.security/PresentedCredential.Key.key.<get-key>|<get-key>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.security/PresentedCredential.Key.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.security/PresentedCredential.Key.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/PresentedCredential.Key.toString|toString(){}[0]
+    }
+
+    final class Peer : com.davils.kapi.runtime.server.security/PresentedCredential { // com.davils.kapi.runtime.server.security/PresentedCredential.Peer|null[0]
+        constructor <init>(com.davils.kapi.runtime.server.request/PeerIdentity) // com.davils.kapi.runtime.server.security/PresentedCredential.Peer.<init>|<init>(com.davils.kapi.runtime.server.request.PeerIdentity){}[0]
+
+        final val identity // com.davils.kapi.runtime.server.security/PresentedCredential.Peer.identity|{}identity[0]
+            final fun <get-identity>(): com.davils.kapi.runtime.server.request/PeerIdentity // com.davils.kapi.runtime.server.security/PresentedCredential.Peer.identity.<get-identity>|<get-identity>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.security/PresentedCredential.Peer.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.security/PresentedCredential.Peer.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/PresentedCredential.Peer.toString|toString(){}[0]
+    }
+
+    final class Token : com.davils.kapi.runtime.server.security/PresentedCredential { // com.davils.kapi.runtime.server.security/PresentedCredential.Token|null[0]
+        constructor <init>(com.davils.kapi.runtime.core.security/Secret) // com.davils.kapi.runtime.server.security/PresentedCredential.Token.<init>|<init>(com.davils.kapi.runtime.core.security.Secret){}[0]
+
+        final val token // com.davils.kapi.runtime.server.security/PresentedCredential.Token.token|{}token[0]
+            final fun <get-token>(): com.davils.kapi.runtime.core.security/Secret // com.davils.kapi.runtime.server.security/PresentedCredential.Token.token.<get-token>|<get-token>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.security/PresentedCredential.Token.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.security/PresentedCredential.Token.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/PresentedCredential.Token.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kapi.runtime.server.telemetry/ServerEvent : com.davils.konfetti.core/Event { // com.davils.kapi.runtime.server.telemetry/ServerEvent|null[0]
+    final class ChannelClosed : com.davils.kapi.runtime.server.telemetry/ServerEvent { // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelClosed|null[0]
+        final val channel // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelClosed.channel|{}channel[0]
+            final fun <get-channel>(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelClosed.channel.<get-channel>|<get-channel>(){}[0]
+        final val code // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelClosed.code|{}code[0]
+            final fun <get-code>(): kotlin/Int // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelClosed.code.<get-code>|<get-code>(){}[0]
+        final val duration // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelClosed.duration|{}duration[0]
+            final fun <get-duration>(): kotlin.time/Duration // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelClosed.duration.<get-duration>|<get-duration>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelClosed.toString|toString(){}[0]
+    }
+
+    final class ChannelOpened : com.davils.kapi.runtime.server.telemetry/ServerEvent { // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelOpened|null[0]
+        final val channel // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelOpened.channel|{}channel[0]
+            final fun <get-channel>(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelOpened.channel.<get-channel>|<get-channel>(){}[0]
+        final val protocol // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelOpened.protocol|{}protocol[0]
+            final fun <get-protocol>(): kotlin/String? // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelOpened.protocol.<get-protocol>|<get-protocol>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.ChannelOpened.toString|toString(){}[0]
+    }
+
+    final class Failed : com.davils.kapi.runtime.server.telemetry/ServerEvent { // com.davils.kapi.runtime.server.telemetry/ServerEvent.Failed|null[0]
+        final val failureType // com.davils.kapi.runtime.server.telemetry/ServerEvent.Failed.failureType|{}failureType[0]
+            final fun <get-failureType>(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.Failed.failureType.<get-failureType>|<get-failureType>(){}[0]
+        final val operation // com.davils.kapi.runtime.server.telemetry/ServerEvent.Failed.operation|{}operation[0]
+            final fun <get-operation>(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.Failed.operation.<get-operation>|<get-operation>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.Failed.toString|toString(){}[0]
+    }
+
+    final class Served : com.davils.kapi.runtime.server.telemetry/ServerEvent { // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served|null[0]
+        final val duration // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.duration|{}duration[0]
+            final fun <get-duration>(): kotlin.time/Duration // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.duration.<get-duration>|<get-duration>(){}[0]
+        final val method // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.method|{}method[0]
+            final fun <get-method>(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.method.<get-method>|<get-method>(){}[0]
+        final val operation // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.operation|{}operation[0]
+            final fun <get-operation>(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.operation.<get-operation>|<get-operation>(){}[0]
+        final val status // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.status|{}status[0]
+            final fun <get-status>(): kotlin/Int // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.status.<get-status>|<get-status>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.telemetry/ServerEvent.Served.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kapi.runtime.server.webhook/Verdict { // com.davils.kapi.runtime.server.webhook/Verdict|null[0]
+    final class Refused : com.davils.kapi.runtime.server.webhook/Verdict { // com.davils.kapi.runtime.server.webhook/Verdict.Refused|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.runtime.server.webhook/Verdict.Refused.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // com.davils.kapi.runtime.server.webhook/Verdict.Refused.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kapi.runtime.server.webhook/Verdict.Refused.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.webhook/Verdict.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.webhook/Verdict.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.webhook/Verdict.Refused.toString|toString(){}[0]
+    }
+
+    final object Accepted : com.davils.kapi.runtime.server.webhook/Verdict { // com.davils.kapi.runtime.server.webhook/Verdict.Accepted|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.webhook/Verdict.Accepted.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kapi.runtime.server.webhook/VerificationKey { // com.davils.kapi.runtime.server.webhook/VerificationKey|null[0]
+    abstract val algorithm // com.davils.kapi.runtime.server.webhook/VerificationKey.algorithm|{}algorithm[0]
+        abstract fun <get-algorithm>(): com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm // com.davils.kapi.runtime.server.webhook/VerificationKey.algorithm.<get-algorithm>|<get-algorithm>(){}[0]
+
+    final class Public : com.davils.kapi.runtime.server.webhook/VerificationKey { // com.davils.kapi.runtime.server.webhook/VerificationKey.Public|null[0]
+        constructor <init>(com.davils.krypt.primitive.key/PublicKey, com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm) // com.davils.kapi.runtime.server.webhook/VerificationKey.Public.<init>|<init>(com.davils.krypt.primitive.key.PublicKey;com.davils.kapi.runtime.server.webhook.MessageSignatureAlgorithm){}[0]
+
+        final val algorithm // com.davils.kapi.runtime.server.webhook/VerificationKey.Public.algorithm|{}algorithm[0]
+            final fun <get-algorithm>(): com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm // com.davils.kapi.runtime.server.webhook/VerificationKey.Public.algorithm.<get-algorithm>|<get-algorithm>(){}[0]
+        final val key // com.davils.kapi.runtime.server.webhook/VerificationKey.Public.key|{}key[0]
+            final fun <get-key>(): com.davils.krypt.primitive.key/PublicKey // com.davils.kapi.runtime.server.webhook/VerificationKey.Public.key.<get-key>|<get-key>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.webhook/VerificationKey.Public.toString|toString(){}[0]
+    }
+
+    final class Shared : com.davils.kapi.runtime.server.webhook/VerificationKey { // com.davils.kapi.runtime.server.webhook/VerificationKey.Shared|null[0]
+        constructor <init>(com.davils.krypt.primitive.key/SecretKey) // com.davils.kapi.runtime.server.webhook/VerificationKey.Shared.<init>|<init>(com.davils.krypt.primitive.key.SecretKey){}[0]
+
+        final val algorithm // com.davils.kapi.runtime.server.webhook/VerificationKey.Shared.algorithm|{}algorithm[0]
+            final fun <get-algorithm>(): com.davils.kapi.runtime.server.webhook/MessageSignatureAlgorithm // com.davils.kapi.runtime.server.webhook/VerificationKey.Shared.algorithm.<get-algorithm>|<get-algorithm>(){}[0]
+        final val key // com.davils.kapi.runtime.server.webhook/VerificationKey.Shared.key|{}key[0]
+            final fun <get-key>(): com.davils.krypt.primitive.key/SecretKey // com.davils.kapi.runtime.server.webhook/VerificationKey.Shared.key.<get-key>|<get-key>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.webhook/VerificationKey.Shared.toString|toString(){}[0]
+    }
+}
+
+final class <#A: in kotlin/Any?, #B: in kotlin/Any?> com.davils.kapi.runtime.server.channel/Correlation { // com.davils.kapi.runtime.server.channel/Correlation|null[0]
+    constructor <init>(kotlin/Function1<#A, kotlin/String?>, kotlin/Function1<#B, kotlin/String?>) // com.davils.kapi.runtime.server.channel/Correlation.<init>|<init>(kotlin.Function1<1:0,kotlin.String?>;kotlin.Function1<1:1,kotlin.String?>){}[0]
+
+    final val received // com.davils.kapi.runtime.server.channel/Correlation.received|{}received[0]
+        final fun <get-received>(): kotlin/Function1<#B, kotlin/String?> // com.davils.kapi.runtime.server.channel/Correlation.received.<get-received>|<get-received>(){}[0]
+    final val sent // com.davils.kapi.runtime.server.channel/Correlation.sent|{}sent[0]
+        final fun <get-sent>(): kotlin/Function1<#A, kotlin/String?> // com.davils.kapi.runtime.server.channel/Correlation.sent.<get-sent>|<get-sent>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.channel/Correlation.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any, #B: kotlin/Any> com.davils.kapi.runtime.server.channel/ChannelEndpoint { // com.davils.kapi.runtime.server.channel/ChannelEndpoint|null[0]
+    constructor <init>(kotlin/String, kotlin/String, com.davils.kapi.runtime.server.channel/MessageCodec<#A>, com.davils.kapi.runtime.server.channel/MessageCodec<#B>, kotlin.collections/List<kotlin/String> = ..., kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> = ..., com.davils.kapi.runtime.server.channel/ChannelLimits = ..., com.davils.kapi.runtime.server.channel/Correlation<#B, #A>? = ..., kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.request/Request, com.davils.kapi.runtime.server.reply/Reply?> = ..., kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.channel/ChannelSession<#A, #B>, kotlin/Unit>) // com.davils.kapi.runtime.server.channel/ChannelEndpoint.<init>|<init>(kotlin.String;kotlin.String;com.davils.kapi.runtime.server.channel.MessageCodec<1:0>;com.davils.kapi.runtime.server.channel.MessageCodec<1:1>;kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.collections.List<com.davils.kapi.runtime.server.operation.SchemeUse>>;com.davils.kapi.runtime.server.channel.ChannelLimits;com.davils.kapi.runtime.server.channel.Correlation<1:1,1:0>?;kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.server.request.Request,com.davils.kapi.runtime.server.reply.Reply?>;kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.server.channel.ChannelSession<1:0,1:1>,kotlin.Unit>){}[0]
+
+    final val admission // com.davils.kapi.runtime.server.channel/ChannelEndpoint.admission|{}admission[0]
+        final fun <get-admission>(): kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.request/Request, com.davils.kapi.runtime.server.reply/Reply?> // com.davils.kapi.runtime.server.channel/ChannelEndpoint.admission.<get-admission>|<get-admission>(){}[0]
+    final val correlation // com.davils.kapi.runtime.server.channel/ChannelEndpoint.correlation|{}correlation[0]
+        final fun <get-correlation>(): com.davils.kapi.runtime.server.channel/Correlation<#B, #A>? // com.davils.kapi.runtime.server.channel/ChannelEndpoint.correlation.<get-correlation>|<get-correlation>(){}[0]
+    final val handler // com.davils.kapi.runtime.server.channel/ChannelEndpoint.handler|{}handler[0]
+        final fun <get-handler>(): kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.channel/ChannelSession<#A, #B>, kotlin/Unit> // com.davils.kapi.runtime.server.channel/ChannelEndpoint.handler.<get-handler>|<get-handler>(){}[0]
+    final val limits // com.davils.kapi.runtime.server.channel/ChannelEndpoint.limits|{}limits[0]
+        final fun <get-limits>(): com.davils.kapi.runtime.server.channel/ChannelLimits // com.davils.kapi.runtime.server.channel/ChannelEndpoint.limits.<get-limits>|<get-limits>(){}[0]
+    final val name // com.davils.kapi.runtime.server.channel/ChannelEndpoint.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.server.channel/ChannelEndpoint.name.<get-name>|<get-name>(){}[0]
+    final val path // com.davils.kapi.runtime.server.channel/ChannelEndpoint.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.davils.kapi.runtime.server.channel/ChannelEndpoint.path.<get-path>|<get-path>(){}[0]
+    final val protocols // com.davils.kapi.runtime.server.channel/ChannelEndpoint.protocols|{}protocols[0]
+        final fun <get-protocols>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.runtime.server.channel/ChannelEndpoint.protocols.<get-protocols>|<get-protocols>(){}[0]
+    final val receive // com.davils.kapi.runtime.server.channel/ChannelEndpoint.receive|{}receive[0]
+        final fun <get-receive>(): com.davils.kapi.runtime.server.channel/MessageCodec<#A> // com.davils.kapi.runtime.server.channel/ChannelEndpoint.receive.<get-receive>|<get-receive>(){}[0]
+    final val security // com.davils.kapi.runtime.server.channel/ChannelEndpoint.security|{}security[0]
+        final fun <get-security>(): kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> // com.davils.kapi.runtime.server.channel/ChannelEndpoint.security.<get-security>|<get-security>(){}[0]
+    final val send // com.davils.kapi.runtime.server.channel/ChannelEndpoint.send|{}send[0]
+        final fun <get-send>(): com.davils.kapi.runtime.server.channel/MessageCodec<#B> // com.davils.kapi.runtime.server.channel/ChannelEndpoint.send.<get-send>|<get-send>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.channel/ChannelEndpoint.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any> com.davils.kapi.runtime.server.request/ParameterType { // com.davils.kapi.runtime.server.request/ParameterType|null[0]
+    constructor <init>(kotlinx.serialization/DeserializationStrategy<#A>, kotlin/Boolean) // com.davils.kapi.runtime.server.request/ParameterType.<init>|<init>(kotlinx.serialization.DeserializationStrategy<1:0>;kotlin.Boolean){}[0]
+
+    final val deserializer // com.davils.kapi.runtime.server.request/ParameterType.deserializer|{}deserializer[0]
+        final fun <get-deserializer>(): kotlinx.serialization/DeserializationStrategy<#A> // com.davils.kapi.runtime.server.request/ParameterType.deserializer.<get-deserializer>|<get-deserializer>(){}[0]
+    final val isQuoted // com.davils.kapi.runtime.server.request/ParameterType.isQuoted|{}isQuoted[0]
+        final fun <get-isQuoted>(): kotlin/Boolean // com.davils.kapi.runtime.server.request/ParameterType.isQuoted.<get-isQuoted>|<get-isQuoted>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.request/ParameterType.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.request/ParameterType.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.request/ParameterType.toString|toString(){}[0]
+}
+
+final class <#A: kotlin/Any?> com.davils.kapi.runtime.server.channel/MessageCodec { // com.davils.kapi.runtime.server.channel/MessageCodec|null[0]
+    constructor <init>(kotlinx.serialization/KSerializer<#A>, com.davils.kapi.runtime.core.negotiation/MediaType = ...) // com.davils.kapi.runtime.server.channel/MessageCodec.<init>|<init>(kotlinx.serialization.KSerializer<1:0>;com.davils.kapi.runtime.core.negotiation.MediaType){}[0]
+
+    final val isText // com.davils.kapi.runtime.server.channel/MessageCodec.isText|{}isText[0]
+        final fun <get-isText>(): kotlin/Boolean // com.davils.kapi.runtime.server.channel/MessageCodec.isText.<get-isText>|<get-isText>(){}[0]
+    final val mediaType // com.davils.kapi.runtime.server.channel/MessageCodec.mediaType|{}mediaType[0]
+        final fun <get-mediaType>(): com.davils.kapi.runtime.core.negotiation/MediaType // com.davils.kapi.runtime.server.channel/MessageCodec.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+    final val serializer // com.davils.kapi.runtime.server.channel/MessageCodec.serializer|{}serializer[0]
+        final fun <get-serializer>(): kotlinx.serialization/KSerializer<#A> // com.davils.kapi.runtime.server.channel/MessageCodec.serializer.<get-serializer>|<get-serializer>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.channel/MessageCodec.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.channel/MessageCodec.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.channel/MessageCodec.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.channel/ChannelLimits : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.server.channel/ChannelLimits|null[0]
+    final val maxFrameBytes // com.davils.kapi.runtime.server.channel/ChannelLimits.maxFrameBytes|{}maxFrameBytes[0]
+        final fun <get-maxFrameBytes>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimits.maxFrameBytes.<get-maxFrameBytes>|<get-maxFrameBytes>(){}[0]
+    final val maxHeldMessages // com.davils.kapi.runtime.server.channel/ChannelLimits.maxHeldMessages|{}maxHeldMessages[0]
+        final fun <get-maxHeldMessages>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimits.maxHeldMessages.<get-maxHeldMessages>|<get-maxHeldMessages>(){}[0]
+    final val maxMessageBytes // com.davils.kapi.runtime.server.channel/ChannelLimits.maxMessageBytes|{}maxMessageBytes[0]
+        final fun <get-maxMessageBytes>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimits.maxMessageBytes.<get-maxMessageBytes>|<get-maxMessageBytes>(){}[0]
+    final val pingInterval // com.davils.kapi.runtime.server.channel/ChannelLimits.pingInterval|{}pingInterval[0]
+        final fun <get-pingInterval>(): kotlin.time/Duration // com.davils.kapi.runtime.server.channel/ChannelLimits.pingInterval.<get-pingInterval>|<get-pingInterval>(){}[0]
+    final val timeout // com.davils.kapi.runtime.server.channel/ChannelLimits.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.runtime.server.channel/ChannelLimits.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.server.channel/ChannelLimits.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.channel/ChannelLimits.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion|null[0]
+        final const val HARD_FRAME_BYTES // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion.HARD_FRAME_BYTES|{}HARD_FRAME_BYTES[0]
+            final fun <get-HARD_FRAME_BYTES>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion.HARD_FRAME_BYTES.<get-HARD_FRAME_BYTES>|<get-HARD_FRAME_BYTES>(){}[0]
+        final const val HARD_HELD_MESSAGES // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion.HARD_HELD_MESSAGES|{}HARD_HELD_MESSAGES[0]
+            final fun <get-HARD_HELD_MESSAGES>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion.HARD_HELD_MESSAGES.<get-HARD_HELD_MESSAGES>|<get-HARD_HELD_MESSAGES>(){}[0]
+        final const val HARD_MESSAGE_BYTES // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion.HARD_MESSAGE_BYTES|{}HARD_MESSAGE_BYTES[0]
+            final fun <get-HARD_MESSAGE_BYTES>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion.HARD_MESSAGE_BYTES.<get-HARD_MESSAGE_BYTES>|<get-HARD_MESSAGE_BYTES>(){}[0]
+
+        final val Default // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kapi.runtime.server.channel/ChannelLimits // com.davils.kapi.runtime.server.channel/ChannelLimits.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.runtime.server.channel/ChannelLimits> { // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder|null[0]
+    final var maxFrameBytes // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxFrameBytes|{}maxFrameBytes[0]
+        final fun <get-maxFrameBytes>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxFrameBytes.<get-maxFrameBytes>|<get-maxFrameBytes>(){}[0]
+        final fun <set-maxFrameBytes>(kotlin/Int) // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxFrameBytes.<set-maxFrameBytes>|<set-maxFrameBytes>(kotlin.Int){}[0]
+    final var maxHeldMessages // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxHeldMessages|{}maxHeldMessages[0]
+        final fun <get-maxHeldMessages>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxHeldMessages.<get-maxHeldMessages>|<get-maxHeldMessages>(){}[0]
+        final fun <set-maxHeldMessages>(kotlin/Int) // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxHeldMessages.<set-maxHeldMessages>|<set-maxHeldMessages>(kotlin.Int){}[0]
+    final var maxMessageBytes // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxMessageBytes|{}maxMessageBytes[0]
+        final fun <get-maxMessageBytes>(): kotlin/Int // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxMessageBytes.<get-maxMessageBytes>|<get-maxMessageBytes>(){}[0]
+        final fun <set-maxMessageBytes>(kotlin/Int) // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.maxMessageBytes.<set-maxMessageBytes>|<set-maxMessageBytes>(kotlin.Int){}[0]
+    final var pingInterval // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.pingInterval|{}pingInterval[0]
+        final fun <get-pingInterval>(): kotlin.time/Duration // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.pingInterval.<get-pingInterval>|<get-pingInterval>(){}[0]
+        final fun <set-pingInterval>(kotlin.time/Duration) // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.pingInterval.<set-pingInterval>|<set-pingInterval>(kotlin.time.Duration){}[0]
+    final var timeout // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
+        final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+}
+
+final class com.davils.kapi.runtime.server.operation/Operation { // com.davils.kapi.runtime.server.operation/Operation|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> = ..., kotlin/Boolean = ..., com.davils.kapi.runtime.server.operation/OperationRateLimit? = ..., com.davils.kore.core.concurrency/Criticality? = ..., kotlin/Boolean = ..., kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.request/Request, com.davils.kapi.runtime.server.reply/Reply>) // com.davils.kapi.runtime.server.operation/Operation.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<kotlin.collections.List<com.davils.kapi.runtime.server.operation.SchemeUse>>;kotlin.Boolean;com.davils.kapi.runtime.server.operation.OperationRateLimit?;com.davils.kore.core.concurrency.Criticality?;kotlin.Boolean;kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.server.request.Request,com.davils.kapi.runtime.server.reply.Reply>){}[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> = ..., kotlin/Boolean = ..., com.davils.kapi.runtime.server.operation/OperationRateLimit? = ..., kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.request/Request, com.davils.kapi.runtime.server.reply/Reply>) // com.davils.kapi.runtime.server.operation/Operation.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<kotlin.collections.List<com.davils.kapi.runtime.server.operation.SchemeUse>>;kotlin.Boolean;com.davils.kapi.runtime.server.operation.OperationRateLimit?;kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.server.request.Request,com.davils.kapi.runtime.server.reply.Reply>){}[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> = ..., kotlin/Boolean = ..., kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.request/Request, com.davils.kapi.runtime.server.reply/Reply>) // com.davils.kapi.runtime.server.operation/Operation.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.collections.List<kotlin.collections.List<com.davils.kapi.runtime.server.operation.SchemeUse>>;kotlin.Boolean;kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.server.request.Request,com.davils.kapi.runtime.server.reply.Reply>){}[0]
+
+    final val criticality // com.davils.kapi.runtime.server.operation/Operation.criticality|{}criticality[0]
+        final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality? // com.davils.kapi.runtime.server.operation/Operation.criticality.<get-criticality>|<get-criticality>(){}[0]
+    final val handler // com.davils.kapi.runtime.server.operation/Operation.handler|{}handler[0]
+        final fun <get-handler>(): kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.request/Request, com.davils.kapi.runtime.server.reply/Reply> // com.davils.kapi.runtime.server.operation/Operation.handler.<get-handler>|<get-handler>(){}[0]
+    final val isDelivery // com.davils.kapi.runtime.server.operation/Operation.isDelivery|{}isDelivery[0]
+        final fun <get-isDelivery>(): kotlin/Boolean // com.davils.kapi.runtime.server.operation/Operation.isDelivery.<get-isDelivery>|<get-isDelivery>(){}[0]
+    final val isStreaming // com.davils.kapi.runtime.server.operation/Operation.isStreaming|{}isStreaming[0]
+        final fun <get-isStreaming>(): kotlin/Boolean // com.davils.kapi.runtime.server.operation/Operation.isStreaming.<get-isStreaming>|<get-isStreaming>(){}[0]
+    final val method // com.davils.kapi.runtime.server.operation/Operation.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.davils.kapi.runtime.server.operation/Operation.method.<get-method>|<get-method>(){}[0]
+    final val name // com.davils.kapi.runtime.server.operation/Operation.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.server.operation/Operation.name.<get-name>|<get-name>(){}[0]
+    final val path // com.davils.kapi.runtime.server.operation/Operation.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.davils.kapi.runtime.server.operation/Operation.path.<get-path>|<get-path>(){}[0]
+    final val rateLimit // com.davils.kapi.runtime.server.operation/Operation.rateLimit|{}rateLimit[0]
+        final fun <get-rateLimit>(): com.davils.kapi.runtime.server.operation/OperationRateLimit? // com.davils.kapi.runtime.server.operation/Operation.rateLimit.<get-rateLimit>|<get-rateLimit>(){}[0]
+    final val security // com.davils.kapi.runtime.server.operation/Operation.security|{}security[0]
+        final fun <get-security>(): kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> // com.davils.kapi.runtime.server.operation/Operation.security.<get-security>|<get-security>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/Operation.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.operation/OperationRateLimit { // com.davils.kapi.runtime.server.operation/OperationRateLimit|null[0]
+    constructor <init>(kotlin/Int, kotlin.time/Duration, com.davils.kapi.runtime.server.operation/RateLimitKey = ...) // com.davils.kapi.runtime.server.operation/OperationRateLimit.<init>|<init>(kotlin.Int;kotlin.time.Duration;com.davils.kapi.runtime.server.operation.RateLimitKey){}[0]
+
+    final val key // com.davils.kapi.runtime.server.operation/OperationRateLimit.key|{}key[0]
+        final fun <get-key>(): com.davils.kapi.runtime.server.operation/RateLimitKey // com.davils.kapi.runtime.server.operation/OperationRateLimit.key.<get-key>|<get-key>(){}[0]
+    final val per // com.davils.kapi.runtime.server.operation/OperationRateLimit.per|{}per[0]
+        final fun <get-per>(): kotlin.time/Duration // com.davils.kapi.runtime.server.operation/OperationRateLimit.per.<get-per>|<get-per>(){}[0]
+    final val requests // com.davils.kapi.runtime.server.operation/OperationRateLimit.requests|{}requests[0]
+        final fun <get-requests>(): kotlin/Int // com.davils.kapi.runtime.server.operation/OperationRateLimit.requests.<get-requests>|<get-requests>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.operation/OperationRateLimit.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.operation/OperationRateLimit.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/OperationRateLimit.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.operation/OperationRateLimit.Companion|null[0]
+        final const val MOST_REQUESTS // com.davils.kapi.runtime.server.operation/OperationRateLimit.Companion.MOST_REQUESTS|{}MOST_REQUESTS[0]
+            final fun <get-MOST_REQUESTS>(): kotlin/Int // com.davils.kapi.runtime.server.operation/OperationRateLimit.Companion.MOST_REQUESTS.<get-MOST_REQUESTS>|<get-MOST_REQUESTS>(){}[0]
+
+        final val MOST_PERIOD // com.davils.kapi.runtime.server.operation/OperationRateLimit.Companion.MOST_PERIOD|{}MOST_PERIOD[0]
+            final fun <get-MOST_PERIOD>(): kotlin.time/Duration // com.davils.kapi.runtime.server.operation/OperationRateLimit.Companion.MOST_PERIOD.<get-MOST_PERIOD>|<get-MOST_PERIOD>(){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.server.operation/SchemeUse { // com.davils.kapi.runtime.server.operation/SchemeUse|null[0]
+    constructor <init>(kotlin/String, com.davils.kapi.runtime.server.operation/CredentialSource, kotlin.collections/Set<kotlin/String> = ...) // com.davils.kapi.runtime.server.operation/SchemeUse.<init>|<init>(kotlin.String;com.davils.kapi.runtime.server.operation.CredentialSource;kotlin.collections.Set<kotlin.String>){}[0]
+
+    final val scheme // com.davils.kapi.runtime.server.operation/SchemeUse.scheme|{}scheme[0]
+        final fun <get-scheme>(): kotlin/String // com.davils.kapi.runtime.server.operation/SchemeUse.scheme.<get-scheme>|<get-scheme>(){}[0]
+    final val scopes // com.davils.kapi.runtime.server.operation/SchemeUse.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.server.operation/SchemeUse.scopes.<get-scopes>|<get-scopes>(){}[0]
+    final val source // com.davils.kapi.runtime.server.operation/SchemeUse.source|{}source[0]
+        final fun <get-source>(): com.davils.kapi.runtime.server.operation/CredentialSource // com.davils.kapi.runtime.server.operation/SchemeUse.source.<get-source>|<get-source>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.operation/SchemeUse.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.operation/SchemeUse.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/SchemeUse.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.problem/ProblemSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.server.problem/ProblemSettings|null[0]
+    final val typeBase // com.davils.kapi.runtime.server.problem/ProblemSettings.typeBase|{}typeBase[0]
+        final fun <get-typeBase>(): kotlin/String? // com.davils.kapi.runtime.server.problem/ProblemSettings.typeBase.<get-typeBase>|<get-typeBase>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.server.problem/ProblemSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.problem/ProblemSettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.problem/ProblemSettings.Companion|null[0]
+        final val Default // com.davils.kapi.runtime.server.problem/ProblemSettings.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kapi.runtime.server.problem/ProblemSettings // com.davils.kapi.runtime.server.problem/ProblemSettings.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.server.problem/ProblemSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.runtime.server.problem/ProblemSettings> { // com.davils.kapi.runtime.server.problem/ProblemSettingsBuilder|null[0]
+    final var typeBase // com.davils.kapi.runtime.server.problem/ProblemSettingsBuilder.typeBase|{}typeBase[0]
+        final fun <get-typeBase>(): kotlin/String? // com.davils.kapi.runtime.server.problem/ProblemSettingsBuilder.typeBase.<get-typeBase>|<get-typeBase>(){}[0]
+        final fun <set-typeBase>(kotlin/String?) // com.davils.kapi.runtime.server.problem/ProblemSettingsBuilder.typeBase.<set-typeBase>|<set-typeBase>(kotlin.String?){}[0]
+}
+
+final class com.davils.kapi.runtime.server.reply/Reply { // com.davils.kapi.runtime.server.reply/Reply|null[0]
+    constructor <init>(kotlin/Int, kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> = ..., com.davils.kapi.runtime.server.reply/ReplyBody = ...) // com.davils.kapi.runtime.server.reply/Reply.<init>|<init>(kotlin.Int;kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.String>>;com.davils.kapi.runtime.server.reply.ReplyBody){}[0]
+
+    final val body // com.davils.kapi.runtime.server.reply/Reply.body|{}body[0]
+        final fun <get-body>(): com.davils.kapi.runtime.server.reply/ReplyBody // com.davils.kapi.runtime.server.reply/Reply.body.<get-body>|<get-body>(){}[0]
+    final val headers // com.davils.kapi.runtime.server.reply/Reply.headers|{}headers[0]
+        final fun <get-headers>(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> // com.davils.kapi.runtime.server.reply/Reply.headers.<get-headers>|<get-headers>(){}[0]
+    final val status // com.davils.kapi.runtime.server.reply/Reply.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // com.davils.kapi.runtime.server.reply/Reply.status.<get-status>|<get-status>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.reply/Reply.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.reply/Reply.hashCode|hashCode(){}[0]
+    final fun header(kotlin/String): kotlin/String? // com.davils.kapi.runtime.server.reply/Reply.header|header(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.reply/Reply.toString|toString(){}[0]
+    final fun withDefaultHeader(kotlin/String, kotlin/String): com.davils.kapi.runtime.server.reply/Reply // com.davils.kapi.runtime.server.reply/Reply.withDefaultHeader|withDefaultHeader(kotlin.String;kotlin.String){}[0]
+}
+
+final class com.davils.kapi.runtime.server.reply/ReplyBuilder { // com.davils.kapi.runtime.server.reply/ReplyBuilder|null[0]
+    final fun <#A1: kotlin/Any?> body(com.davils.kapi.runtime.core.negotiation/MediaType, kotlinx.serialization/SerializationStrategy<#A1>, #A1) // com.davils.kapi.runtime.server.reply/ReplyBuilder.body|body(com.davils.kapi.runtime.core.negotiation.MediaType;kotlinx.serialization.SerializationStrategy<0:0>;0:0){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> events(kotlinx.serialization/SerializationStrategy<#A1>, kotlinx.coroutines.flow/Flow<#A1>, kotlin.time/Duration? = ...) // com.davils.kapi.runtime.server.reply/ReplyBuilder.events|events(kotlinx.serialization.SerializationStrategy<0:0>;kotlinx.coroutines.flow.Flow<0:0>;kotlin.time.Duration?){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> json(kotlinx.serialization/SerializationStrategy<#A1>, #A1) // com.davils.kapi.runtime.server.reply/ReplyBuilder.json|json(kotlinx.serialization.SerializationStrategy<0:0>;0:0){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> lines(kotlinx.serialization/SerializationStrategy<#A1>, kotlinx.coroutines.flow/Flow<#A1>, com.davils.kapi.runtime.core.negotiation/MediaType = ...) // com.davils.kapi.runtime.server.reply/ReplyBuilder.lines|lines(kotlinx.serialization.SerializationStrategy<0:0>;kotlinx.coroutines.flow.Flow<0:0>;com.davils.kapi.runtime.core.negotiation.MediaType){0§<kotlin.Any?>}[0]
+    final fun bytes(com.davils.kapi.runtime.core.negotiation/MediaType, kotlinx.io.bytestring/ByteString) // com.davils.kapi.runtime.server.reply/ReplyBuilder.bytes|bytes(com.davils.kapi.runtime.core.negotiation.MediaType;kotlinx.io.bytestring.ByteString){}[0]
+    final fun cacheControl(com.davils.kapi.runtime.core.cache/CacheControl) // com.davils.kapi.runtime.server.reply/ReplyBuilder.cacheControl|cacheControl(com.davils.kapi.runtime.core.cache.CacheControl){}[0]
+    final fun contentDisposition(com.davils.kapi.runtime.core.header/ContentDisposition) // com.davils.kapi.runtime.server.reply/ReplyBuilder.contentDisposition|contentDisposition(com.davils.kapi.runtime.core.header.ContentDisposition){}[0]
+    final fun entityTag(com.davils.kapi.runtime.core.conditional/EntityTag) // com.davils.kapi.runtime.server.reply/ReplyBuilder.entityTag|entityTag(com.davils.kapi.runtime.core.conditional.EntityTag){}[0]
+    final fun events(kotlin.time/Duration? = ..., kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.server.reply/EventEmitter, kotlin/Unit>) // com.davils.kapi.runtime.server.reply/ReplyBuilder.events|events(kotlin.time.Duration?;kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.server.reply.EventEmitter,kotlin.Unit>){}[0]
+    final fun header(kotlin/String, kotlin/String?) // com.davils.kapi.runtime.server.reply/ReplyBuilder.header|header(kotlin.String;kotlin.String?){}[0]
+    final fun lastModified(com.davils.kapi.runtime.core.conditional/HttpDate) // com.davils.kapi.runtime.server.reply/ReplyBuilder.lastModified|lastModified(com.davils.kapi.runtime.core.conditional.HttpDate){}[0]
+    final fun links(kotlin.collections/List<com.davils.kapi.runtime.core.header/LinkValue>) // com.davils.kapi.runtime.server.reply/ReplyBuilder.links|links(kotlin.collections.List<com.davils.kapi.runtime.core.header.LinkValue>){}[0]
+    final fun rateLimitPolicies(kotlin.collections/List<com.davils.kapi.runtime.core.ratelimit/RateLimitPolicy>) // com.davils.kapi.runtime.server.reply/ReplyBuilder.rateLimitPolicies|rateLimitPolicies(kotlin.collections.List<com.davils.kapi.runtime.core.ratelimit.RateLimitPolicy>){}[0]
+    final fun rateLimits(kotlin.collections/List<com.davils.kapi.runtime.core.ratelimit/RateLimit>) // com.davils.kapi.runtime.server.reply/ReplyBuilder.rateLimits|rateLimits(kotlin.collections.List<com.davils.kapi.runtime.core.ratelimit.RateLimit>){}[0]
+    final fun retryAfter(com.davils.kapi.runtime.core.header/RetryAfter) // com.davils.kapi.runtime.server.reply/ReplyBuilder.retryAfter|retryAfter(com.davils.kapi.runtime.core.header.RetryAfter){}[0]
+    final fun stream(com.davils.kapi.runtime.core.negotiation/MediaType, kotlinx.coroutines.flow/Flow<kotlinx.io.bytestring/ByteString>, kotlin/Long? = ...) // com.davils.kapi.runtime.server.reply/ReplyBuilder.stream|stream(com.davils.kapi.runtime.core.negotiation.MediaType;kotlinx.coroutines.flow.Flow<kotlinx.io.bytestring.ByteString>;kotlin.Long?){}[0]
+    final fun text(kotlin/String) // com.davils.kapi.runtime.server.reply/ReplyBuilder.text|text(kotlin.String){}[0]
+    final fun vary(com.davils.kapi.runtime.core.cache/Vary) // com.davils.kapi.runtime.server.reply/ReplyBuilder.vary|vary(com.davils.kapi.runtime.core.cache.Vary){}[0]
+}
+
+final class com.davils.kapi.runtime.server.request/BodyRefusedException : kotlin/IllegalStateException { // com.davils.kapi.runtime.server.request/BodyRefusedException|null[0]
+    final val code // com.davils.kapi.runtime.server.request/BodyRefusedException.code|{}code[0]
+        final fun <get-code>(): kotlin/String // com.davils.kapi.runtime.server.request/BodyRefusedException.code.<get-code>|<get-code>(){}[0]
+    final val status // com.davils.kapi.runtime.server.request/BodyRefusedException.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // com.davils.kapi.runtime.server.request/BodyRefusedException.status.<get-status>|<get-status>(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.request/Input { // com.davils.kapi.runtime.server.request/Input|null[0]
+    final val isValid // com.davils.kapi.runtime.server.request/Input.isValid|{}isValid[0]
+        final fun <get-isValid>(): kotlin/Boolean // com.davils.kapi.runtime.server.request/Input.isValid.<get-isValid>|<get-isValid>(){}[0]
+
+    final fun <#A1: kotlin/Any> field(kotlin/String, kotlin/String?, kotlinx.serialization/DeserializationStrategy<#A1>, kotlin/Boolean, com.davils.kapi.runtime.core.negotiation/MediaType = ..., kotlin/Function2<com.davils.kore.core.validation/ValidationScope, #A1, kotlin/Unit>? = ...): #A1? // com.davils.kapi.runtime.server.request/Input.field|field(kotlin.String;kotlin.String?;kotlinx.serialization.DeserializationStrategy<0:0>;kotlin.Boolean;com.davils.kapi.runtime.core.negotiation.MediaType;kotlin.Function2<com.davils.kore.core.validation.ValidationScope,0:0,kotlin.Unit>?){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> fields(com.davils.kapi.runtime.server.request/Place, com.davils.kapi.runtime.core.parameter/ParameterFormat, kotlinx.serialization/DeserializationStrategy<#A1>, kotlin/Boolean, kotlin.collections/Set<kotlin/String> = ..., kotlin/Function2<com.davils.kore.core.validation/ValidationScope, #A1, kotlin/Unit>? = ...): #A1? // com.davils.kapi.runtime.server.request/Input.fields|fields(com.davils.kapi.runtime.server.request.Place;com.davils.kapi.runtime.core.parameter.ParameterFormat;kotlinx.serialization.DeserializationStrategy<0:0>;kotlin.Boolean;kotlin.collections.Set<kotlin.String>;kotlin.Function2<com.davils.kore.core.validation.ValidationScope,0:0,kotlin.Unit>?){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> items(com.davils.kapi.runtime.server.request/Place, com.davils.kapi.runtime.core.parameter/ParameterFormat, com.davils.kapi.runtime.server.request/ParameterType<#A1>, kotlin/Boolean, kotlin/Function2<com.davils.kore.core.validation/ValidationScope, kotlin.collections/List<#A1>, kotlin/Unit>? = ...): kotlin.collections/List<#A1>? // com.davils.kapi.runtime.server.request/Input.items|items(com.davils.kapi.runtime.server.request.Place;com.davils.kapi.runtime.core.parameter.ParameterFormat;com.davils.kapi.runtime.server.request.ParameterType<0:0>;kotlin.Boolean;kotlin.Function2<com.davils.kore.core.validation.ValidationScope,kotlin.collections.List<0:0>,kotlin.Unit>?){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> part(kotlin.collections/List<com.davils.kapi.runtime.core.codec.multipart/MultipartPart>?, kotlin/String, kotlinx.serialization/DeserializationStrategy<#A1>, kotlin/Boolean, com.davils.kapi.runtime.core.negotiation/MediaType = ..., kotlin/Function2<com.davils.kore.core.validation/ValidationScope, #A1, kotlin/Unit>? = ...): #A1? // com.davils.kapi.runtime.server.request/Input.part|part(kotlin.collections.List<com.davils.kapi.runtime.core.codec.multipart.MultipartPart>?;kotlin.String;kotlinx.serialization.DeserializationStrategy<0:0>;kotlin.Boolean;com.davils.kapi.runtime.core.negotiation.MediaType;kotlin.Function2<com.davils.kore.core.validation.ValidationScope,0:0,kotlin.Unit>?){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> partItems(kotlin.collections/List<com.davils.kapi.runtime.core.codec.multipart/MultipartPart>?, kotlin/String, kotlinx.serialization/DeserializationStrategy<#A1>, com.davils.kapi.runtime.core.negotiation/MediaType = ..., kotlin/Function2<com.davils.kore.core.validation/ValidationScope, kotlin.collections/List<#A1>, kotlin/Unit>? = ...): kotlin.collections/List<#A1>? // com.davils.kapi.runtime.server.request/Input.partItems|partItems(kotlin.collections.List<com.davils.kapi.runtime.core.codec.multipart.MultipartPart>?;kotlin.String;kotlinx.serialization.DeserializationStrategy<0:0>;com.davils.kapi.runtime.core.negotiation.MediaType;kotlin.Function2<com.davils.kore.core.validation.ValidationScope,kotlin.collections.List<0:0>,kotlin.Unit>?){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> queryString(com.davils.kapi.runtime.core.negotiation/MediaType, kotlinx.serialization/DeserializationStrategy<#A1>, kotlin/Boolean, kotlin/Function2<com.davils.kore.core.validation/ValidationScope, #A1, kotlin/Unit>? = ...): #A1? // com.davils.kapi.runtime.server.request/Input.queryString|queryString(com.davils.kapi.runtime.core.negotiation.MediaType;kotlinx.serialization.DeserializationStrategy<0:0>;kotlin.Boolean;kotlin.Function2<com.davils.kore.core.validation.ValidationScope,0:0,kotlin.Unit>?){0§<kotlin.Any>}[0]
+    final fun <#A1: kotlin/Any> value(com.davils.kapi.runtime.server.request/Place, com.davils.kapi.runtime.core.parameter/ParameterFormat, com.davils.kapi.runtime.server.request/ParameterType<#A1>, kotlin/Boolean, kotlin/Function2<com.davils.kore.core.validation/ValidationScope, #A1, kotlin/Unit>? = ...): #A1? // com.davils.kapi.runtime.server.request/Input.value|value(com.davils.kapi.runtime.server.request.Place;com.davils.kapi.runtime.core.parameter.ParameterFormat;com.davils.kapi.runtime.server.request.ParameterType<0:0>;kotlin.Boolean;kotlin.Function2<com.davils.kore.core.validation.ValidationScope,0:0,kotlin.Unit>?){0§<kotlin.Any>}[0]
+    final fun accept(kotlin.collections/List<com.davils.kapi.runtime.core.negotiation/MediaType>): com.davils.kapi.runtime.core.negotiation/MediaType? // com.davils.kapi.runtime.server.request/Input.accept|accept(kotlin.collections.List<com.davils.kapi.runtime.core.negotiation.MediaType>){}[0]
+    final fun multipart(kotlin/Boolean): com.davils.kapi.runtime.server.request/MultipartUpload? // com.davils.kapi.runtime.server.request/Input.multipart|multipart(kotlin.Boolean){}[0]
+    final fun refused(): com.davils.kapi.runtime.server.reply/Reply // com.davils.kapi.runtime.server.request/Input.refused|refused(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.request/Input.toString|toString(){}[0]
+    final fun upload(kotlin/Boolean, kotlin.collections/List<com.davils.kapi.runtime.core.negotiation/MediaRange> = ...): com.davils.kapi.runtime.server.request/Upload? // com.davils.kapi.runtime.server.request/Input.upload|upload(kotlin.Boolean;kotlin.collections.List<com.davils.kapi.runtime.core.negotiation.MediaRange>){}[0]
+    final suspend fun <#A1: kotlin/Any> body(kotlinx.serialization/DeserializationStrategy<#A1>, kotlin/Boolean, kotlin.collections/List<com.davils.kapi.runtime.core.negotiation/MediaRange> = ...): #A1? // com.davils.kapi.runtime.server.request/Input.body|body(kotlinx.serialization.DeserializationStrategy<0:0>;kotlin.Boolean;kotlin.collections.List<com.davils.kapi.runtime.core.negotiation.MediaRange>){0§<kotlin.Any>}[0]
+    final suspend fun bytes(kotlin/Boolean, kotlin.collections/List<com.davils.kapi.runtime.core.negotiation/MediaRange> = ...): kotlinx.io.bytestring/ByteString? // com.davils.kapi.runtime.server.request/Input.bytes|bytes(kotlin.Boolean;kotlin.collections.List<com.davils.kapi.runtime.core.negotiation.MediaRange>){}[0]
+    final suspend fun parts(kotlin/Boolean): kotlin.collections/List<com.davils.kapi.runtime.core.codec.multipart/MultipartPart>? // com.davils.kapi.runtime.server.request/Input.parts|parts(kotlin.Boolean){}[0]
+}
+
+final class com.davils.kapi.runtime.server.request/MultipartUpload { // com.davils.kapi.runtime.server.request/MultipartUpload|null[0]
+    final val boundary // com.davils.kapi.runtime.server.request/MultipartUpload.boundary|{}boundary[0]
+        final fun <get-boundary>(): com.davils.kapi.runtime.core.codec.multipart/Boundary // com.davils.kapi.runtime.server.request/MultipartUpload.boundary.<get-boundary>|<get-boundary>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.request/MultipartUpload.toString|toString(){}[0]
+    final suspend fun read(kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.core.codec.multipart/MultipartEvent, kotlin/Unit>) // com.davils.kapi.runtime.server.request/MultipartUpload.read|read(kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.core.codec.multipart.MultipartEvent,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kapi.runtime.server.request/Peer { // com.davils.kapi.runtime.server.request/Peer|null[0]
+    constructor <init>(com.davils.kapi.runtime.core.destination/IpAddress? = ..., kotlin.collections/List<com.davils.krypt.x509/Certificate> = ..., com.davils.kapi.runtime.server.request/PeerIdentity? = ...) // com.davils.kapi.runtime.server.request/Peer.<init>|<init>(com.davils.kapi.runtime.core.destination.IpAddress?;kotlin.collections.List<com.davils.krypt.x509.Certificate>;com.davils.kapi.runtime.server.request.PeerIdentity?){}[0]
+
+    final val address // com.davils.kapi.runtime.server.request/Peer.address|{}address[0]
+        final fun <get-address>(): com.davils.kapi.runtime.core.destination/IpAddress? // com.davils.kapi.runtime.server.request/Peer.address.<get-address>|<get-address>(){}[0]
+    final val certificates // com.davils.kapi.runtime.server.request/Peer.certificates|{}certificates[0]
+        final fun <get-certificates>(): kotlin.collections/List<com.davils.krypt.x509/Certificate> // com.davils.kapi.runtime.server.request/Peer.certificates.<get-certificates>|<get-certificates>(){}[0]
+    final val identity // com.davils.kapi.runtime.server.request/Peer.identity|{}identity[0]
+        final fun <get-identity>(): com.davils.kapi.runtime.server.request/PeerIdentity? // com.davils.kapi.runtime.server.request/Peer.identity.<get-identity>|<get-identity>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.request/Peer.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.request/Peer.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.request/Peer.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.request/PeerIdentity { // com.davils.kapi.runtime.server.request/PeerIdentity|null[0]
+    constructor <init>(kotlin/String, kotlin/Long? = ...) // com.davils.kapi.runtime.server.request/PeerIdentity.<init>|<init>(kotlin.String;kotlin.Long?){}[0]
+
+    final val process // com.davils.kapi.runtime.server.request/PeerIdentity.process|{}process[0]
+        final fun <get-process>(): kotlin/Long? // com.davils.kapi.runtime.server.request/PeerIdentity.process.<get-process>|<get-process>(){}[0]
+    final val user // com.davils.kapi.runtime.server.request/PeerIdentity.user|{}user[0]
+        final fun <get-user>(): kotlin/String // com.davils.kapi.runtime.server.request/PeerIdentity.user.<get-user>|<get-user>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.server.request/PeerIdentity.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.server.request/PeerIdentity.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.request/PeerIdentity.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.request/Request { // com.davils.kapi.runtime.server.request/Request|null[0]
+    final val authority // com.davils.kapi.runtime.server.request/Request.authority|{}authority[0]
+        final fun <get-authority>(): kotlin/String // com.davils.kapi.runtime.server.request/Request.authority.<get-authority>|<get-authority>(){}[0]
+    final val contentType // com.davils.kapi.runtime.server.request/Request.contentType|{}contentType[0]
+        final fun <get-contentType>(): com.davils.kapi.runtime.core.negotiation/MediaType? // com.davils.kapi.runtime.server.request/Request.contentType.<get-contentType>|<get-contentType>(){}[0]
+    final val hasBody // com.davils.kapi.runtime.server.request/Request.hasBody|{}hasBody[0]
+        final fun <get-hasBody>(): kotlin/Boolean // com.davils.kapi.runtime.server.request/Request.hasBody.<get-hasBody>|<get-hasBody>(){}[0]
+    final val headers // com.davils.kapi.runtime.server.request/Request.headers|{}headers[0]
+        final fun <get-headers>(): com.davils.kapi.runtime.core.response/Headers // com.davils.kapi.runtime.server.request/Request.headers.<get-headers>|<get-headers>(){}[0]
+    final val lastEventId // com.davils.kapi.runtime.server.request/Request.lastEventId|{}lastEventId[0]
+        final fun <get-lastEventId>(): kotlin/String? // com.davils.kapi.runtime.server.request/Request.lastEventId.<get-lastEventId>|<get-lastEventId>(){}[0]
+    final val method // com.davils.kapi.runtime.server.request/Request.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.davils.kapi.runtime.server.request/Request.method.<get-method>|<get-method>(){}[0]
+    final val operation // com.davils.kapi.runtime.server.request/Request.operation|{}operation[0]
+        final fun <get-operation>(): kotlin/String // com.davils.kapi.runtime.server.request/Request.operation.<get-operation>|<get-operation>(){}[0]
+    final val path // com.davils.kapi.runtime.server.request/Request.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.davils.kapi.runtime.server.request/Request.path.<get-path>|<get-path>(){}[0]
+    final val pathParameters // com.davils.kapi.runtime.server.request/Request.pathParameters|{}pathParameters[0]
+        final fun <get-pathParameters>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kapi.runtime.server.request/Request.pathParameters.<get-pathParameters>|<get-pathParameters>(){}[0]
+    final val peer // com.davils.kapi.runtime.server.request/Request.peer|{}peer[0]
+        final fun <get-peer>(): com.davils.kapi.runtime.server.request/Peer // com.davils.kapi.runtime.server.request/Request.peer.<get-peer>|<get-peer>(){}[0]
+    final val principal // com.davils.kapi.runtime.server.request/Request.principal|{}principal[0]
+        final fun <get-principal>(): com.davils.kore.core.principal/Principal? // com.davils.kapi.runtime.server.request/Request.principal.<get-principal>|<get-principal>(){}[0]
+    final val query // com.davils.kapi.runtime.server.request/Request.query|{}query[0]
+        final fun <get-query>(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> // com.davils.kapi.runtime.server.request/Request.query.<get-query>|<get-query>(){}[0]
+    final val rawQuery // com.davils.kapi.runtime.server.request/Request.rawQuery|{}rawQuery[0]
+        final fun <get-rawQuery>(): kotlin/String? // com.davils.kapi.runtime.server.request/Request.rawQuery.<get-rawQuery>|<get-rawQuery>(){}[0]
+    final val scheme // com.davils.kapi.runtime.server.request/Request.scheme|{}scheme[0]
+        final fun <get-scheme>(): kotlin/String // com.davils.kapi.runtime.server.request/Request.scheme.<get-scheme>|<get-scheme>(){}[0]
+
+    final fun input(): com.davils.kapi.runtime.server.request/Input // com.davils.kapi.runtime.server.request/Request.input|input(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.request/Request.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.request/Request.Companion|null[0]
+        final fun of(kotlin/String, kotlin/String, kotlin/String, kotlin/Function1<com.davils.kapi.runtime.server.request/RequestBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.server.request/Request // com.davils.kapi.runtime.server.request/Request.Companion.of|of(kotlin.String;kotlin.String;kotlin.String;kotlin.Function1<com.davils.kapi.runtime.server.request.RequestBuilder,kotlin.Unit>){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.server.request/RequestBuilder { // com.davils.kapi.runtime.server.request/RequestBuilder|null[0]
+    final var authority // com.davils.kapi.runtime.server.request/RequestBuilder.authority|{}authority[0]
+        final fun <get-authority>(): kotlin/String // com.davils.kapi.runtime.server.request/RequestBuilder.authority.<get-authority>|<get-authority>(){}[0]
+        final fun <set-authority>(kotlin/String) // com.davils.kapi.runtime.server.request/RequestBuilder.authority.<set-authority>|<set-authority>(kotlin.String){}[0]
+    final var body // com.davils.kapi.runtime.server.request/RequestBuilder.body|{}body[0]
+        final fun <get-body>(): kotlinx.io.bytestring/ByteString // com.davils.kapi.runtime.server.request/RequestBuilder.body.<get-body>|<get-body>(){}[0]
+        final fun <set-body>(kotlinx.io.bytestring/ByteString) // com.davils.kapi.runtime.server.request/RequestBuilder.body.<set-body>|<set-body>(kotlinx.io.bytestring.ByteString){}[0]
+    final var pathParameters // com.davils.kapi.runtime.server.request/RequestBuilder.pathParameters|{}pathParameters[0]
+        final fun <get-pathParameters>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kapi.runtime.server.request/RequestBuilder.pathParameters.<get-pathParameters>|<get-pathParameters>(){}[0]
+        final fun <set-pathParameters>(kotlin.collections/Map<kotlin/String, kotlin/String>) // com.davils.kapi.runtime.server.request/RequestBuilder.pathParameters.<set-pathParameters>|<set-pathParameters>(kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+    final var peer // com.davils.kapi.runtime.server.request/RequestBuilder.peer|{}peer[0]
+        final fun <get-peer>(): com.davils.kapi.runtime.server.request/Peer // com.davils.kapi.runtime.server.request/RequestBuilder.peer.<get-peer>|<get-peer>(){}[0]
+        final fun <set-peer>(com.davils.kapi.runtime.server.request/Peer) // com.davils.kapi.runtime.server.request/RequestBuilder.peer.<set-peer>|<set-peer>(com.davils.kapi.runtime.server.request.Peer){}[0]
+    final var principal // com.davils.kapi.runtime.server.request/RequestBuilder.principal|{}principal[0]
+        final fun <get-principal>(): com.davils.kore.core.principal/Principal? // com.davils.kapi.runtime.server.request/RequestBuilder.principal.<get-principal>|<get-principal>(){}[0]
+        final fun <set-principal>(com.davils.kore.core.principal/Principal?) // com.davils.kapi.runtime.server.request/RequestBuilder.principal.<set-principal>|<set-principal>(com.davils.kore.core.principal.Principal?){}[0]
+    final var rawQuery // com.davils.kapi.runtime.server.request/RequestBuilder.rawQuery|{}rawQuery[0]
+        final fun <get-rawQuery>(): kotlin/String? // com.davils.kapi.runtime.server.request/RequestBuilder.rawQuery.<get-rawQuery>|<get-rawQuery>(){}[0]
+        final fun <set-rawQuery>(kotlin/String?) // com.davils.kapi.runtime.server.request/RequestBuilder.rawQuery.<set-rawQuery>|<set-rawQuery>(kotlin.String?){}[0]
+    final var scheme // com.davils.kapi.runtime.server.request/RequestBuilder.scheme|{}scheme[0]
+        final fun <get-scheme>(): kotlin/String // com.davils.kapi.runtime.server.request/RequestBuilder.scheme.<get-scheme>|<get-scheme>(){}[0]
+        final fun <set-scheme>(kotlin/String) // com.davils.kapi.runtime.server.request/RequestBuilder.scheme.<set-scheme>|<set-scheme>(kotlin.String){}[0]
+
+    final fun body(com.davils.kapi.runtime.core.negotiation/MediaType, kotlinx.io.bytestring/ByteString) // com.davils.kapi.runtime.server.request/RequestBuilder.body|body(com.davils.kapi.runtime.core.negotiation.MediaType;kotlinx.io.bytestring.ByteString){}[0]
+    final fun header(kotlin/String, kotlin/String) // com.davils.kapi.runtime.server.request/RequestBuilder.header|header(kotlin.String;kotlin.String){}[0]
+    final fun server(kotlin/Function1<com.davils.kapi.runtime.server/ServerSettingsBuilder, kotlin/Unit>) // com.davils.kapi.runtime.server.request/RequestBuilder.server|server(kotlin.Function1<com.davils.kapi.runtime.server.ServerSettingsBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kapi.runtime.server.request/Upload { // com.davils.kapi.runtime.server.request/Upload|null[0]
+    final val contentType // com.davils.kapi.runtime.server.request/Upload.contentType|{}contentType[0]
+        final fun <get-contentType>(): com.davils.kapi.runtime.core.negotiation/MediaType // com.davils.kapi.runtime.server.request/Upload.contentType.<get-contentType>|<get-contentType>(){}[0]
+    final val length // com.davils.kapi.runtime.server.request/Upload.length|{}length[0]
+        final fun <get-length>(): kotlin/Long? // com.davils.kapi.runtime.server.request/Upload.length.<get-length>|<get-length>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.request/Upload.toString|toString(){}[0]
+    final suspend fun read(kotlin.coroutines/SuspendFunction1<kotlinx.io.bytestring/ByteString, kotlin/Unit>): kotlin/Long // com.davils.kapi.runtime.server.request/Upload.read|read(kotlin.coroutines.SuspendFunction1<kotlinx.io.bytestring.ByteString,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kapi.runtime.server.security/ApiKeyAuthorizer : com.davils.kapi.runtime.server.security/Authorizer { // com.davils.kapi.runtime.server.security/ApiKeyAuthorizer|null[0]
+    constructor <init>(kotlin.coroutines/SuspendFunction1<com.davils.kapi.runtime.core.security/Secret, com.davils.kore.core.principal/Principal?>) // com.davils.kapi.runtime.server.security/ApiKeyAuthorizer.<init>|<init>(kotlin.coroutines.SuspendFunction1<com.davils.kapi.runtime.core.security.Secret,com.davils.kore.core.principal.Principal?>){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/ApiKeyAuthorizer.toString|toString(){}[0]
+    final suspend fun authorize(com.davils.kapi.runtime.server.security/AuthorizationAttempt): com.davils.kapi.runtime.server.security/Authorization // com.davils.kapi.runtime.server.security/ApiKeyAuthorizer.authorize|authorize(com.davils.kapi.runtime.server.security.AuthorizationAttempt){}[0]
+}
+
+final class com.davils.kapi.runtime.server.security/AuthorizationAttempt { // com.davils.kapi.runtime.server.security/AuthorizationAttempt|null[0]
+    constructor <init>(kotlin/String, com.davils.kapi.runtime.server.security/PresentedCredential, kotlin.collections/Set<kotlin/String>, com.davils.kapi.runtime.server.request/Request) // com.davils.kapi.runtime.server.security/AuthorizationAttempt.<init>|<init>(kotlin.String;com.davils.kapi.runtime.server.security.PresentedCredential;kotlin.collections.Set<kotlin.String>;com.davils.kapi.runtime.server.request.Request){}[0]
+
+    final val credential // com.davils.kapi.runtime.server.security/AuthorizationAttempt.credential|{}credential[0]
+        final fun <get-credential>(): com.davils.kapi.runtime.server.security/PresentedCredential // com.davils.kapi.runtime.server.security/AuthorizationAttempt.credential.<get-credential>|<get-credential>(){}[0]
+    final val request // com.davils.kapi.runtime.server.security/AuthorizationAttempt.request|{}request[0]
+        final fun <get-request>(): com.davils.kapi.runtime.server.request/Request // com.davils.kapi.runtime.server.security/AuthorizationAttempt.request.<get-request>|<get-request>(){}[0]
+    final val scheme // com.davils.kapi.runtime.server.security/AuthorizationAttempt.scheme|{}scheme[0]
+        final fun <get-scheme>(): kotlin/String // com.davils.kapi.runtime.server.security/AuthorizationAttempt.scheme.<get-scheme>|<get-scheme>(){}[0]
+    final val scopes // com.davils.kapi.runtime.server.security/AuthorizationAttempt.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.server.security/AuthorizationAttempt.scopes.<get-scopes>|<get-scopes>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/AuthorizationAttempt.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.security/BasicAuthorizer : com.davils.kapi.runtime.server.security/Authorizer { // com.davils.kapi.runtime.server.security/BasicAuthorizer|null[0]
+    constructor <init>(com.davils.kapi.runtime.server.security/BasicVerifier) // com.davils.kapi.runtime.server.security/BasicAuthorizer.<init>|<init>(com.davils.kapi.runtime.server.security.BasicVerifier){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/BasicAuthorizer.toString|toString(){}[0]
+    final suspend fun authorize(com.davils.kapi.runtime.server.security/AuthorizationAttempt): com.davils.kapi.runtime.server.security/Authorization // com.davils.kapi.runtime.server.security/BasicAuthorizer.authorize|authorize(com.davils.kapi.runtime.server.security.AuthorizationAttempt){}[0]
+}
+
+final class com.davils.kapi.runtime.server.security/CertificateAuthorizer : com.davils.kapi.runtime.server.security/Authorizer { // com.davils.kapi.runtime.server.security/CertificateAuthorizer|null[0]
+    constructor <init>(kotlin.coroutines/SuspendFunction1<kotlin.collections/List<com.davils.krypt.x509/Certificate>, com.davils.kore.core.principal/Principal?>) // com.davils.kapi.runtime.server.security/CertificateAuthorizer.<init>|<init>(kotlin.coroutines.SuspendFunction1<kotlin.collections.List<com.davils.krypt.x509.Certificate>,com.davils.kore.core.principal.Principal?>){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/CertificateAuthorizer.toString|toString(){}[0]
+    final suspend fun authorize(com.davils.kapi.runtime.server.security/AuthorizationAttempt): com.davils.kapi.runtime.server.security/Authorization // com.davils.kapi.runtime.server.security/CertificateAuthorizer.authorize|authorize(com.davils.kapi.runtime.server.security.AuthorizationAttempt){}[0]
+}
+
+final class com.davils.kapi.runtime.server.security/IntrospectionAuthorizer : com.davils.kapi.runtime.server.security/Authorizer { // com.davils.kapi.runtime.server.security/IntrospectionAuthorizer|null[0]
+    constructor <init>(com.davils.kapi.runtime.server.security/IntrospectionTransport, kotlin.time/Clock = ..., kotlin/String? = ..., kotlin/String? = ...) // com.davils.kapi.runtime.server.security/IntrospectionAuthorizer.<init>|<init>(com.davils.kapi.runtime.server.security.IntrospectionTransport;kotlin.time.Clock;kotlin.String?;kotlin.String?){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/IntrospectionAuthorizer.toString|toString(){}[0]
+    final suspend fun authorize(com.davils.kapi.runtime.server.security/AuthorizationAttempt): com.davils.kapi.runtime.server.security/Authorization // com.davils.kapi.runtime.server.security/IntrospectionAuthorizer.authorize|authorize(com.davils.kapi.runtime.server.security.AuthorizationAttempt){}[0]
+}
+
+final class com.davils.kapi.runtime.server.security/JwtAuthorizer : com.davils.kapi.runtime.server.security/Authorizer { // com.davils.kapi.runtime.server.security/JwtAuthorizer|null[0]
+    constructor <init>(com.davils.krypt.jose.jwt/JwtValidator, com.davils.kapi.runtime.server.security/KeySource, com.davils.krypt.jose.jwt/Jwt, kotlin/Function1<com.davils.krypt.jose.jwt/ValidatedJwt, com.davils.kore.core.principal/Principal?> = ...) // com.davils.kapi.runtime.server.security/JwtAuthorizer.<init>|<init>(com.davils.krypt.jose.jwt.JwtValidator;com.davils.kapi.runtime.server.security.KeySource;com.davils.krypt.jose.jwt.Jwt;kotlin.Function1<com.davils.krypt.jose.jwt.ValidatedJwt,com.davils.kore.core.principal.Principal?>){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.security/JwtAuthorizer.toString|toString(){}[0]
+    final suspend fun authorize(com.davils.kapi.runtime.server.security/AuthorizationAttempt): com.davils.kapi.runtime.server.security/Authorization // com.davils.kapi.runtime.server.security/JwtAuthorizer.authorize|authorize(com.davils.kapi.runtime.server.security.AuthorizationAttempt){}[0]
+}
+
+final class com.davils.kapi.runtime.server.telemetry/TelemetrySettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.server.telemetry/TelemetrySettings|null[0]
+    final val attributes // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.attributes|{}attributes[0]
+        final fun <get-attributes>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.attributes.<get-attributes>|<get-attributes>(){}[0]
+    final val durationBounds // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.durationBounds|{}durationBounds[0]
+        final fun <get-durationBounds>(): com.davils.kollect.core.meter/ExplicitBounds? // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.durationBounds.<get-durationBounds>|<get-durationBounds>(){}[0]
+    final val events // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.events|{}events[0]
+        final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.events.<get-events>|<get-events>(){}[0]
+    final val meters // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.meters|{}meters[0]
+        final fun <get-meters>(): com.davils.kollect.core/MeterRegistry? // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.meters.<get-meters>|<get-meters>(){}[0]
+    final val tracer // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.tracer|{}tracer[0]
+        final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.tracer.<get-tracer>|<get-tracer>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion|null[0]
+        final const val MAX_ATTRIBUTES // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion.MAX_ATTRIBUTES|{}MAX_ATTRIBUTES[0]
+            final fun <get-MAX_ATTRIBUTES>(): kotlin/Int // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion.MAX_ATTRIBUTES.<get-MAX_ATTRIBUTES>|<get-MAX_ATTRIBUTES>(){}[0]
+        final const val MAX_ATTRIBUTE_LENGTH // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion.MAX_ATTRIBUTE_LENGTH|{}MAX_ATTRIBUTE_LENGTH[0]
+            final fun <get-MAX_ATTRIBUTE_LENGTH>(): kotlin/Int // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion.MAX_ATTRIBUTE_LENGTH.<get-MAX_ATTRIBUTE_LENGTH>|<get-MAX_ATTRIBUTE_LENGTH>(){}[0]
+        final const val MAX_DURATION_BOUNDS // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion.MAX_DURATION_BOUNDS|{}MAX_DURATION_BOUNDS[0]
+            final fun <get-MAX_DURATION_BOUNDS>(): kotlin/Int // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion.MAX_DURATION_BOUNDS.<get-MAX_DURATION_BOUNDS>|<get-MAX_DURATION_BOUNDS>(){}[0]
+
+        final val None // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion.None|{}None[0]
+            final fun <get-None>(): com.davils.kapi.runtime.server.telemetry/TelemetrySettings // com.davils.kapi.runtime.server.telemetry/TelemetrySettings.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.runtime.server.telemetry/TelemetrySettings> { // com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder|null[0]
+    final var tracer // com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder.tracer|{}tracer[0]
+        final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder.tracer.<get-tracer>|<get-tracer>(){}[0]
+        final fun <set-tracer>(com.davils.kollect.core.trace/Tracer) // com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder.tracer.<set-tracer>|<set-tracer>(com.davils.kollect.core.trace.Tracer){}[0]
+
+    final fun attribute(kotlin/String, kotlin/String) // com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder.attribute|attribute(kotlin.String;kotlin.String){}[0]
+    final fun durationBounds(com.davils.kollect.core.meter/ExplicitBounds) // com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder.durationBounds|durationBounds(com.davils.kollect.core.meter.ExplicitBounds){}[0]
+    final fun events(com.davils.konfetti.core/EventBus) // com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder.events|events(com.davils.konfetti.core.EventBus){}[0]
+    final fun meters(com.davils.kollect.core/MeterRegistry) // com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder.meters|meters(com.davils.kollect.core.MeterRegistry){}[0]
+}
+
+final class com.davils.kapi.runtime.server.webhook/ContentDigestVerifier : com.davils.kapi.runtime.server.webhook/DeliveryVerifier { // com.davils.kapi.runtime.server.webhook/ContentDigestVerifier|null[0]
+    constructor <init>(com.davils.krypt.primitive/Crypto, com.davils.kapi.runtime.core/FieldLimits = ...) // com.davils.kapi.runtime.server.webhook/ContentDigestVerifier.<init>|<init>(com.davils.krypt.primitive.Crypto;com.davils.kapi.runtime.core.FieldLimits){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.webhook/ContentDigestVerifier.toString|toString(){}[0]
+    final suspend fun verify(com.davils.kapi.runtime.server.request/Request, kotlinx.io.bytestring/ByteString): com.davils.kapi.runtime.server.webhook/Verdict // com.davils.kapi.runtime.server.webhook/ContentDigestVerifier.verify|verify(com.davils.kapi.runtime.server.request.Request;kotlinx.io.bytestring.ByteString){}[0]
+}
+
+final class com.davils.kapi.runtime.server.webhook/MessageSignatureVerifier : com.davils.kapi.runtime.server.webhook/DeliveryVerifier { // com.davils.kapi.runtime.server.webhook/MessageSignatureVerifier|null[0]
+    constructor <init>(com.davils.kapi.runtime.server.webhook/SignatureKeyResolver, com.davils.krypt.primitive/Crypto, com.davils.kapi.runtime.server.webhook/SignaturePolicy = ...) // com.davils.kapi.runtime.server.webhook/MessageSignatureVerifier.<init>|<init>(com.davils.kapi.runtime.server.webhook.SignatureKeyResolver;com.davils.krypt.primitive.Crypto;com.davils.kapi.runtime.server.webhook.SignaturePolicy){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.webhook/MessageSignatureVerifier.toString|toString(){}[0]
+    final suspend fun verify(com.davils.kapi.runtime.server.request/Request, kotlinx.io.bytestring/ByteString): com.davils.kapi.runtime.server.webhook/Verdict // com.davils.kapi.runtime.server.webhook/MessageSignatureVerifier.verify|verify(com.davils.kapi.runtime.server.request.Request;kotlinx.io.bytestring.ByteString){}[0]
+}
+
+final class com.davils.kapi.runtime.server.webhook/SignaturePolicy : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.server.webhook/SignaturePolicy|null[0]
+    final val clock // com.davils.kapi.runtime.server.webhook/SignaturePolicy.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.runtime.server.webhook/SignaturePolicy.clock.<get-clock>|<get-clock>(){}[0]
+    final val clockSkew // com.davils.kapi.runtime.server.webhook/SignaturePolicy.clockSkew|{}clockSkew[0]
+        final fun <get-clockSkew>(): kotlin.time/Duration // com.davils.kapi.runtime.server.webhook/SignaturePolicy.clockSkew.<get-clockSkew>|<get-clockSkew>(){}[0]
+    final val isContentBound // com.davils.kapi.runtime.server.webhook/SignaturePolicy.isContentBound|{}isContentBound[0]
+        final fun <get-isContentBound>(): kotlin/Boolean // com.davils.kapi.runtime.server.webhook/SignaturePolicy.isContentBound.<get-isContentBound>|<get-isContentBound>(){}[0]
+    final val isCreatedRequired // com.davils.kapi.runtime.server.webhook/SignaturePolicy.isCreatedRequired|{}isCreatedRequired[0]
+        final fun <get-isCreatedRequired>(): kotlin/Boolean // com.davils.kapi.runtime.server.webhook/SignaturePolicy.isCreatedRequired.<get-isCreatedRequired>|<get-isCreatedRequired>(){}[0]
+    final val label // com.davils.kapi.runtime.server.webhook/SignaturePolicy.label|{}label[0]
+        final fun <get-label>(): kotlin/String? // com.davils.kapi.runtime.server.webhook/SignaturePolicy.label.<get-label>|<get-label>(){}[0]
+    final val limits // com.davils.kapi.runtime.server.webhook/SignaturePolicy.limits|{}limits[0]
+        final fun <get-limits>(): com.davils.kapi.runtime.core/FieldLimits // com.davils.kapi.runtime.server.webhook/SignaturePolicy.limits.<get-limits>|<get-limits>(){}[0]
+    final val maxAge // com.davils.kapi.runtime.server.webhook/SignaturePolicy.maxAge|{}maxAge[0]
+        final fun <get-maxAge>(): kotlin.time/Duration // com.davils.kapi.runtime.server.webhook/SignaturePolicy.maxAge.<get-maxAge>|<get-maxAge>(){}[0]
+    final val replays // com.davils.kapi.runtime.server.webhook/SignaturePolicy.replays|{}replays[0]
+        final fun <get-replays>(): com.davils.kapi.runtime.server.webhook/ReplayGuard? // com.davils.kapi.runtime.server.webhook/SignaturePolicy.replays.<get-replays>|<get-replays>(){}[0]
+    final val requiredComponents // com.davils.kapi.runtime.server.webhook/SignaturePolicy.requiredComponents|{}requiredComponents[0]
+        final fun <get-requiredComponents>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.server.webhook/SignaturePolicy.requiredComponents.<get-requiredComponents>|<get-requiredComponents>(){}[0]
+    final val tag // com.davils.kapi.runtime.server.webhook/SignaturePolicy.tag|{}tag[0]
+        final fun <get-tag>(): kotlin/String? // com.davils.kapi.runtime.server.webhook/SignaturePolicy.tag.<get-tag>|<get-tag>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.server.webhook/SignaturePolicy.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.webhook/SignaturePolicy.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server.webhook/SignaturePolicy.Companion|null[0]
+        final val Default // com.davils.kapi.runtime.server.webhook/SignaturePolicy.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kapi.runtime.server.webhook/SignaturePolicy // com.davils.kapi.runtime.server.webhook/SignaturePolicy.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.runtime.server.webhook/SignaturePolicy> { // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder|null[0]
+    final var clock // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.clock.<get-clock>|<get-clock>(){}[0]
+        final fun <set-clock>(kotlin.time/Clock) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.clock.<set-clock>|<set-clock>(kotlin.time.Clock){}[0]
+    final var clockSkew // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.clockSkew|{}clockSkew[0]
+        final fun <get-clockSkew>(): kotlin.time/Duration // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.clockSkew.<get-clockSkew>|<get-clockSkew>(){}[0]
+        final fun <set-clockSkew>(kotlin.time/Duration) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.clockSkew.<set-clockSkew>|<set-clockSkew>(kotlin.time.Duration){}[0]
+    final var isContentBound // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.isContentBound|{}isContentBound[0]
+        final fun <get-isContentBound>(): kotlin/Boolean // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.isContentBound.<get-isContentBound>|<get-isContentBound>(){}[0]
+        final fun <set-isContentBound>(kotlin/Boolean) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.isContentBound.<set-isContentBound>|<set-isContentBound>(kotlin.Boolean){}[0]
+    final var isCreatedRequired // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.isCreatedRequired|{}isCreatedRequired[0]
+        final fun <get-isCreatedRequired>(): kotlin/Boolean // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.isCreatedRequired.<get-isCreatedRequired>|<get-isCreatedRequired>(){}[0]
+        final fun <set-isCreatedRequired>(kotlin/Boolean) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.isCreatedRequired.<set-isCreatedRequired>|<set-isCreatedRequired>(kotlin.Boolean){}[0]
+    final var label // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.label|{}label[0]
+        final fun <get-label>(): kotlin/String? // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.label.<get-label>|<get-label>(){}[0]
+        final fun <set-label>(kotlin/String?) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.label.<set-label>|<set-label>(kotlin.String?){}[0]
+    final var limits // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.limits|{}limits[0]
+        final fun <get-limits>(): com.davils.kapi.runtime.core/FieldLimits // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.limits.<get-limits>|<get-limits>(){}[0]
+        final fun <set-limits>(com.davils.kapi.runtime.core/FieldLimits) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.limits.<set-limits>|<set-limits>(com.davils.kapi.runtime.core.FieldLimits){}[0]
+    final var maxAge // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.maxAge|{}maxAge[0]
+        final fun <get-maxAge>(): kotlin.time/Duration // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.maxAge.<get-maxAge>|<get-maxAge>(){}[0]
+        final fun <set-maxAge>(kotlin.time/Duration) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.maxAge.<set-maxAge>|<set-maxAge>(kotlin.time.Duration){}[0]
+    final var replays // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.replays|{}replays[0]
+        final fun <get-replays>(): com.davils.kapi.runtime.server.webhook/ReplayGuard? // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.replays.<get-replays>|<get-replays>(){}[0]
+        final fun <set-replays>(com.davils.kapi.runtime.server.webhook/ReplayGuard?) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.replays.<set-replays>|<set-replays>(com.davils.kapi.runtime.server.webhook.ReplayGuard?){}[0]
+    final var requiredComponents // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.requiredComponents|{}requiredComponents[0]
+        final fun <get-requiredComponents>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.requiredComponents.<get-requiredComponents>|<get-requiredComponents>(){}[0]
+        final fun <set-requiredComponents>(kotlin.collections/Set<kotlin/String>) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.requiredComponents.<set-requiredComponents>|<set-requiredComponents>(kotlin.collections.Set<kotlin.String>){}[0]
+    final var tag // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.tag|{}tag[0]
+        final fun <get-tag>(): kotlin/String? // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.tag.<get-tag>|<get-tag>(){}[0]
+        final fun <set-tag>(kotlin/String?) // com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder.tag.<set-tag>|<set-tag>(kotlin.String?){}[0]
+}
+
+final class com.davils.kapi.runtime.server/ApiServer { // com.davils.kapi.runtime.server/ApiServer|null[0]
+    final val settings // com.davils.kapi.runtime.server/ApiServer.settings|{}settings[0]
+        final fun <get-settings>(): com.davils.kapi.runtime.server/ServerSettings // com.davils.kapi.runtime.server/ApiServer.settings.<get-settings>|<get-settings>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server/ApiServer.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server/ServerLimits : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.server/ServerLimits|null[0]
+    final val fields // com.davils.kapi.runtime.server/ServerLimits.fields|{}fields[0]
+        final fun <get-fields>(): com.davils.kapi.runtime.core/FieldLimits // com.davils.kapi.runtime.server/ServerLimits.fields.<get-fields>|<get-fields>(){}[0]
+    final val maxConcurrentRequests // com.davils.kapi.runtime.server/ServerLimits.maxConcurrentRequests|{}maxConcurrentRequests[0]
+        final fun <get-maxConcurrentRequests>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.maxConcurrentRequests.<get-maxConcurrentRequests>|<get-maxConcurrentRequests>(){}[0]
+    final val maxDecompressedBytes // com.davils.kapi.runtime.server/ServerLimits.maxDecompressedBytes|{}maxDecompressedBytes[0]
+        final fun <get-maxDecompressedBytes>(): kotlin/Long // com.davils.kapi.runtime.server/ServerLimits.maxDecompressedBytes.<get-maxDecompressedBytes>|<get-maxDecompressedBytes>(){}[0]
+    final val maxHeaderBytes // com.davils.kapi.runtime.server/ServerLimits.maxHeaderBytes|{}maxHeaderBytes[0]
+        final fun <get-maxHeaderBytes>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.maxHeaderBytes.<get-maxHeaderBytes>|<get-maxHeaderBytes>(){}[0]
+    final val maxHeaders // com.davils.kapi.runtime.server/ServerLimits.maxHeaders|{}maxHeaders[0]
+        final fun <get-maxHeaders>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.maxHeaders.<get-maxHeaders>|<get-maxHeaders>(){}[0]
+    final val maxQueryLength // com.davils.kapi.runtime.server/ServerLimits.maxQueryLength|{}maxQueryLength[0]
+        final fun <get-maxQueryLength>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.maxQueryLength.<get-maxQueryLength>|<get-maxQueryLength>(){}[0]
+    final val maxQueryParameters // com.davils.kapi.runtime.server/ServerLimits.maxQueryParameters|{}maxQueryParameters[0]
+        final fun <get-maxQueryParameters>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.maxQueryParameters.<get-maxQueryParameters>|<get-maxQueryParameters>(){}[0]
+    final val maxRequestBytes // com.davils.kapi.runtime.server/ServerLimits.maxRequestBytes|{}maxRequestBytes[0]
+        final fun <get-maxRequestBytes>(): kotlin/Long // com.davils.kapi.runtime.server/ServerLimits.maxRequestBytes.<get-maxRequestBytes>|<get-maxRequestBytes>(){}[0]
+    final val maxUploadBytes // com.davils.kapi.runtime.server/ServerLimits.maxUploadBytes|{}maxUploadBytes[0]
+        final fun <get-maxUploadBytes>(): kotlin/Long // com.davils.kapi.runtime.server/ServerLimits.maxUploadBytes.<get-maxUploadBytes>|<get-maxUploadBytes>(){}[0]
+    final val multipart // com.davils.kapi.runtime.server/ServerLimits.multipart|{}multipart[0]
+        final fun <get-multipart>(): com.davils.kapi.runtime.core.codec.multipart/MultipartLimits // com.davils.kapi.runtime.server/ServerLimits.multipart.<get-multipart>|<get-multipart>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.server/ServerLimits.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server/ServerLimits.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.server/ServerLimits.Companion|null[0]
+        final const val HARD_CONCURRENT_REQUESTS // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_CONCURRENT_REQUESTS|{}HARD_CONCURRENT_REQUESTS[0]
+            final fun <get-HARD_CONCURRENT_REQUESTS>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_CONCURRENT_REQUESTS.<get-HARD_CONCURRENT_REQUESTS>|<get-HARD_CONCURRENT_REQUESTS>(){}[0]
+        final const val HARD_HEADERS // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_HEADERS|{}HARD_HEADERS[0]
+            final fun <get-HARD_HEADERS>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_HEADERS.<get-HARD_HEADERS>|<get-HARD_HEADERS>(){}[0]
+        final const val HARD_HEADER_BYTES // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_HEADER_BYTES|{}HARD_HEADER_BYTES[0]
+            final fun <get-HARD_HEADER_BYTES>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_HEADER_BYTES.<get-HARD_HEADER_BYTES>|<get-HARD_HEADER_BYTES>(){}[0]
+        final const val HARD_QUERY_LENGTH // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_QUERY_LENGTH|{}HARD_QUERY_LENGTH[0]
+            final fun <get-HARD_QUERY_LENGTH>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_QUERY_LENGTH.<get-HARD_QUERY_LENGTH>|<get-HARD_QUERY_LENGTH>(){}[0]
+        final const val HARD_QUERY_PARAMETERS // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_QUERY_PARAMETERS|{}HARD_QUERY_PARAMETERS[0]
+            final fun <get-HARD_QUERY_PARAMETERS>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_QUERY_PARAMETERS.<get-HARD_QUERY_PARAMETERS>|<get-HARD_QUERY_PARAMETERS>(){}[0]
+        final const val HARD_REQUEST_BYTES // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_REQUEST_BYTES|{}HARD_REQUEST_BYTES[0]
+            final fun <get-HARD_REQUEST_BYTES>(): kotlin/Long // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_REQUEST_BYTES.<get-HARD_REQUEST_BYTES>|<get-HARD_REQUEST_BYTES>(){}[0]
+        final const val HARD_UPLOAD_BYTES // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_UPLOAD_BYTES|{}HARD_UPLOAD_BYTES[0]
+            final fun <get-HARD_UPLOAD_BYTES>(): kotlin/Long // com.davils.kapi.runtime.server/ServerLimits.Companion.HARD_UPLOAD_BYTES.<get-HARD_UPLOAD_BYTES>|<get-HARD_UPLOAD_BYTES>(){}[0]
+
+        final val Default // com.davils.kapi.runtime.server/ServerLimits.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kapi.runtime.server/ServerLimits // com.davils.kapi.runtime.server/ServerLimits.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.server/ServerLimitsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.runtime.server/ServerLimits> { // com.davils.kapi.runtime.server/ServerLimitsBuilder|null[0]
+    final var fields // com.davils.kapi.runtime.server/ServerLimitsBuilder.fields|{}fields[0]
+        final fun <get-fields>(): com.davils.kapi.runtime.core/FieldLimits // com.davils.kapi.runtime.server/ServerLimitsBuilder.fields.<get-fields>|<get-fields>(){}[0]
+        final fun <set-fields>(com.davils.kapi.runtime.core/FieldLimits) // com.davils.kapi.runtime.server/ServerLimitsBuilder.fields.<set-fields>|<set-fields>(com.davils.kapi.runtime.core.FieldLimits){}[0]
+    final var maxConcurrentRequests // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxConcurrentRequests|{}maxConcurrentRequests[0]
+        final fun <get-maxConcurrentRequests>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxConcurrentRequests.<get-maxConcurrentRequests>|<get-maxConcurrentRequests>(){}[0]
+        final fun <set-maxConcurrentRequests>(kotlin/Int) // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxConcurrentRequests.<set-maxConcurrentRequests>|<set-maxConcurrentRequests>(kotlin.Int){}[0]
+    final var maxDecompressedBytes // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxDecompressedBytes|{}maxDecompressedBytes[0]
+        final fun <get-maxDecompressedBytes>(): kotlin/Long // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxDecompressedBytes.<get-maxDecompressedBytes>|<get-maxDecompressedBytes>(){}[0]
+        final fun <set-maxDecompressedBytes>(kotlin/Long) // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxDecompressedBytes.<set-maxDecompressedBytes>|<set-maxDecompressedBytes>(kotlin.Long){}[0]
+    final var maxHeaderBytes // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxHeaderBytes|{}maxHeaderBytes[0]
+        final fun <get-maxHeaderBytes>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxHeaderBytes.<get-maxHeaderBytes>|<get-maxHeaderBytes>(){}[0]
+        final fun <set-maxHeaderBytes>(kotlin/Int) // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxHeaderBytes.<set-maxHeaderBytes>|<set-maxHeaderBytes>(kotlin.Int){}[0]
+    final var maxHeaders // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxHeaders|{}maxHeaders[0]
+        final fun <get-maxHeaders>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxHeaders.<get-maxHeaders>|<get-maxHeaders>(){}[0]
+        final fun <set-maxHeaders>(kotlin/Int) // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxHeaders.<set-maxHeaders>|<set-maxHeaders>(kotlin.Int){}[0]
+    final var maxQueryLength // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxQueryLength|{}maxQueryLength[0]
+        final fun <get-maxQueryLength>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxQueryLength.<get-maxQueryLength>|<get-maxQueryLength>(){}[0]
+        final fun <set-maxQueryLength>(kotlin/Int) // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxQueryLength.<set-maxQueryLength>|<set-maxQueryLength>(kotlin.Int){}[0]
+    final var maxQueryParameters // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxQueryParameters|{}maxQueryParameters[0]
+        final fun <get-maxQueryParameters>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxQueryParameters.<get-maxQueryParameters>|<get-maxQueryParameters>(){}[0]
+        final fun <set-maxQueryParameters>(kotlin/Int) // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxQueryParameters.<set-maxQueryParameters>|<set-maxQueryParameters>(kotlin.Int){}[0]
+    final var maxRequestBytes // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxRequestBytes|{}maxRequestBytes[0]
+        final fun <get-maxRequestBytes>(): kotlin/Long // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxRequestBytes.<get-maxRequestBytes>|<get-maxRequestBytes>(){}[0]
+        final fun <set-maxRequestBytes>(kotlin/Long) // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxRequestBytes.<set-maxRequestBytes>|<set-maxRequestBytes>(kotlin.Long){}[0]
+    final var maxUploadBytes // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxUploadBytes|{}maxUploadBytes[0]
+        final fun <get-maxUploadBytes>(): kotlin/Long // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxUploadBytes.<get-maxUploadBytes>|<get-maxUploadBytes>(){}[0]
+        final fun <set-maxUploadBytes>(kotlin/Long) // com.davils.kapi.runtime.server/ServerLimitsBuilder.maxUploadBytes.<set-maxUploadBytes>|<set-maxUploadBytes>(kotlin.Long){}[0]
+    final var multipart // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart|{}multipart[0]
+        final fun <get-multipart>(): com.davils.kapi.runtime.core.codec.multipart/MultipartLimits // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart.<get-multipart>|<get-multipart>(){}[0]
+        final fun <set-multipart>(com.davils.kapi.runtime.core.codec.multipart/MultipartLimits) // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart.<set-multipart>|<set-multipart>(com.davils.kapi.runtime.core.codec.multipart.MultipartLimits){}[0]
+}
+
+final class com.davils.kapi.runtime.server/ServerSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.server/ServerSettings|null[0]
+    final val admission // com.davils.kapi.runtime.server/ServerSettings.admission|{}admission[0]
+        final fun <get-admission>(): com.davils.kapi.runtime.server.admission/OperationAdmission? // com.davils.kapi.runtime.server/ServerSettings.admission.<get-admission>|<get-admission>(){}[0]
+    final val authorizers // com.davils.kapi.runtime.server/ServerSettings.authorizers|{}authorizers[0]
+        final fun <get-authorizers>(): kotlin.collections/Map<kotlin/String, com.davils.kapi.runtime.server.security/Authorizer> // com.davils.kapi.runtime.server/ServerSettings.authorizers.<get-authorizers>|<get-authorizers>(){}[0]
+    final val clock // com.davils.kapi.runtime.server/ServerSettings.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.runtime.server/ServerSettings.clock.<get-clock>|<get-clock>(){}[0]
+    final val codecs // com.davils.kapi.runtime.server/ServerSettings.codecs|{}codecs[0]
+        final fun <get-codecs>(): com.davils.kapi.runtime.core.codec/Codecs // com.davils.kapi.runtime.server/ServerSettings.codecs.<get-codecs>|<get-codecs>(){}[0]
+    final val entropy // com.davils.kapi.runtime.server/ServerSettings.entropy|{}entropy[0]
+        final fun <get-entropy>(): com.davils.kore.core.random/Entropy // com.davils.kapi.runtime.server/ServerSettings.entropy.<get-entropy>|<get-entropy>(){}[0]
+    final val limits // com.davils.kapi.runtime.server/ServerSettings.limits|{}limits[0]
+        final fun <get-limits>(): com.davils.kapi.runtime.server/ServerLimits // com.davils.kapi.runtime.server/ServerSettings.limits.<get-limits>|<get-limits>(){}[0]
+    final val logger // com.davils.kapi.runtime.server/ServerSettings.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.server/ServerSettings.logger.<get-logger>|<get-logger>(){}[0]
+    final val problems // com.davils.kapi.runtime.server/ServerSettings.problems|{}problems[0]
+        final fun <get-problems>(): com.davils.kapi.runtime.server.problem/ProblemSettings // com.davils.kapi.runtime.server/ServerSettings.problems.<get-problems>|<get-problems>(){}[0]
+    final val rateLimit // com.davils.kapi.runtime.server/ServerSettings.rateLimit|{}rateLimit[0]
+        final fun <get-rateLimit>(): com.davils.kontinuity.ratelimiter/RateLimiterConfig? // com.davils.kapi.runtime.server/ServerSettings.rateLimit.<get-rateLimit>|<get-rateLimit>(){}[0]
+    final val realm // com.davils.kapi.runtime.server/ServerSettings.realm|{}realm[0]
+        final fun <get-realm>(): kotlin/String // com.davils.kapi.runtime.server/ServerSettings.realm.<get-realm>|<get-realm>(){}[0]
+    final val sensitiveHeaders // com.davils.kapi.runtime.server/ServerSettings.sensitiveHeaders|{}sensitiveHeaders[0]
+        final fun <get-sensitiveHeaders>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.server/ServerSettings.sensitiveHeaders.<get-sensitiveHeaders>|<get-sensitiveHeaders>(){}[0]
+    final val telemetry // com.davils.kapi.runtime.server/ServerSettings.telemetry|{}telemetry[0]
+        final fun <get-telemetry>(): com.davils.kapi.runtime.server.telemetry/TelemetrySettings // com.davils.kapi.runtime.server/ServerSettings.telemetry.<get-telemetry>|<get-telemetry>(){}[0]
+    final val verifier // com.davils.kapi.runtime.server/ServerSettings.verifier|{}verifier[0]
+        final fun <get-verifier>(): com.davils.kapi.runtime.server.webhook/DeliveryVerifier? // com.davils.kapi.runtime.server/ServerSettings.verifier.<get-verifier>|<get-verifier>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.server/ServerSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server/ServerSettings.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server/ServerSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.runtime.server/ServerSettings> { // com.davils.kapi.runtime.server/ServerSettingsBuilder|null[0]
+    final var clock // com.davils.kapi.runtime.server/ServerSettingsBuilder.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.runtime.server/ServerSettingsBuilder.clock.<get-clock>|<get-clock>(){}[0]
+        final fun <set-clock>(kotlin.time/Clock) // com.davils.kapi.runtime.server/ServerSettingsBuilder.clock.<set-clock>|<set-clock>(kotlin.time.Clock){}[0]
+    final var codecs // com.davils.kapi.runtime.server/ServerSettingsBuilder.codecs|{}codecs[0]
+        final fun <get-codecs>(): com.davils.kapi.runtime.core.codec/Codecs // com.davils.kapi.runtime.server/ServerSettingsBuilder.codecs.<get-codecs>|<get-codecs>(){}[0]
+        final fun <set-codecs>(com.davils.kapi.runtime.core.codec/Codecs) // com.davils.kapi.runtime.server/ServerSettingsBuilder.codecs.<set-codecs>|<set-codecs>(com.davils.kapi.runtime.core.codec.Codecs){}[0]
+    final var entropy // com.davils.kapi.runtime.server/ServerSettingsBuilder.entropy|{}entropy[0]
+        final fun <get-entropy>(): com.davils.kore.core.random/Entropy // com.davils.kapi.runtime.server/ServerSettingsBuilder.entropy.<get-entropy>|<get-entropy>(){}[0]
+        final fun <set-entropy>(com.davils.kore.core.random/Entropy) // com.davils.kapi.runtime.server/ServerSettingsBuilder.entropy.<set-entropy>|<set-entropy>(com.davils.kore.core.random.Entropy){}[0]
+    final var logger // com.davils.kapi.runtime.server/ServerSettingsBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.server/ServerSettingsBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.kapi.runtime.server/ServerSettingsBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
+    final var realm // com.davils.kapi.runtime.server/ServerSettingsBuilder.realm|{}realm[0]
+        final fun <get-realm>(): kotlin/String // com.davils.kapi.runtime.server/ServerSettingsBuilder.realm.<get-realm>|<get-realm>(){}[0]
+        final fun <set-realm>(kotlin/String) // com.davils.kapi.runtime.server/ServerSettingsBuilder.realm.<set-realm>|<set-realm>(kotlin.String){}[0]
+    final var sensitiveHeaders // com.davils.kapi.runtime.server/ServerSettingsBuilder.sensitiveHeaders|{}sensitiveHeaders[0]
+        final fun <get-sensitiveHeaders>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.server/ServerSettingsBuilder.sensitiveHeaders.<get-sensitiveHeaders>|<get-sensitiveHeaders>(){}[0]
+        final fun <set-sensitiveHeaders>(kotlin.collections/Set<kotlin/String>) // com.davils.kapi.runtime.server/ServerSettingsBuilder.sensitiveHeaders.<set-sensitiveHeaders>|<set-sensitiveHeaders>(kotlin.collections.Set<kotlin.String>){}[0]
+    final var verifier // com.davils.kapi.runtime.server/ServerSettingsBuilder.verifier|{}verifier[0]
+        final fun <get-verifier>(): com.davils.kapi.runtime.server.webhook/DeliveryVerifier? // com.davils.kapi.runtime.server/ServerSettingsBuilder.verifier.<get-verifier>|<get-verifier>(){}[0]
+        final fun <set-verifier>(com.davils.kapi.runtime.server.webhook/DeliveryVerifier?) // com.davils.kapi.runtime.server/ServerSettingsBuilder.verifier.<set-verifier>|<set-verifier>(com.davils.kapi.runtime.server.webhook.DeliveryVerifier?){}[0]
+
+    final fun admission(com.davils.kapi.runtime.server.admission/OperationAdmission) // com.davils.kapi.runtime.server/ServerSettingsBuilder.admission|admission(com.davils.kapi.runtime.server.admission.OperationAdmission){}[0]
+    final fun authorizer(kotlin/String, com.davils.kapi.runtime.server.security/Authorizer) // com.davils.kapi.runtime.server/ServerSettingsBuilder.authorizer|authorizer(kotlin.String;com.davils.kapi.runtime.server.security.Authorizer){}[0]
+    final fun limits(kotlin/Function1<com.davils.kapi.runtime.server/ServerLimitsBuilder, kotlin/Unit>) // com.davils.kapi.runtime.server/ServerSettingsBuilder.limits|limits(kotlin.Function1<com.davils.kapi.runtime.server.ServerLimitsBuilder,kotlin.Unit>){}[0]
+    final fun problems(kotlin/Function1<com.davils.kapi.runtime.server.problem/ProblemSettingsBuilder, kotlin/Unit>) // com.davils.kapi.runtime.server/ServerSettingsBuilder.problems|problems(kotlin.Function1<com.davils.kapi.runtime.server.problem.ProblemSettingsBuilder,kotlin.Unit>){}[0]
+    final fun rateLimit(kotlin/Int, kotlin.time/Duration) // com.davils.kapi.runtime.server/ServerSettingsBuilder.rateLimit|rateLimit(kotlin.Int;kotlin.time.Duration){}[0]
+    final fun telemetry(kotlin/Function1<com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder, kotlin/Unit>) // com.davils.kapi.runtime.server/ServerSettingsBuilder.telemetry|telemetry(kotlin.Function1<com.davils.kapi.runtime.server.telemetry.TelemetrySettingsBuilder,kotlin.Unit>){}[0]
+}
+
+final object com.davils.kapi.runtime.server.problem/ServerCodes { // com.davils.kapi.runtime.server.problem/ServerCodes|null[0]
+    final const val FORBIDDEN // com.davils.kapi.runtime.server.problem/ServerCodes.FORBIDDEN|{}FORBIDDEN[0]
+        final fun <get-FORBIDDEN>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.FORBIDDEN.<get-FORBIDDEN>|<get-FORBIDDEN>(){}[0]
+    final const val HEADERS_TOO_LARGE // com.davils.kapi.runtime.server.problem/ServerCodes.HEADERS_TOO_LARGE|{}HEADERS_TOO_LARGE[0]
+        final fun <get-HEADERS_TOO_LARGE>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.HEADERS_TOO_LARGE.<get-HEADERS_TOO_LARGE>|<get-HEADERS_TOO_LARGE>(){}[0]
+    final const val INTERNAL // com.davils.kapi.runtime.server.problem/ServerCodes.INTERNAL|{}INTERNAL[0]
+        final fun <get-INTERNAL>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.INTERNAL.<get-INTERNAL>|<get-INTERNAL>(){}[0]
+    final const val INVALID // com.davils.kapi.runtime.server.problem/ServerCodes.INVALID|{}INVALID[0]
+        final fun <get-INVALID>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.INVALID.<get-INVALID>|<get-INVALID>(){}[0]
+    final const val MALFORMED // com.davils.kapi.runtime.server.problem/ServerCodes.MALFORMED|{}MALFORMED[0]
+        final fun <get-MALFORMED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.MALFORMED.<get-MALFORMED>|<get-MALFORMED>(){}[0]
+    final const val NOT_ACCEPTABLE // com.davils.kapi.runtime.server.problem/ServerCodes.NOT_ACCEPTABLE|{}NOT_ACCEPTABLE[0]
+        final fun <get-NOT_ACCEPTABLE>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.NOT_ACCEPTABLE.<get-NOT_ACCEPTABLE>|<get-NOT_ACCEPTABLE>(){}[0]
+    final const val NOT_ADMITTED // com.davils.kapi.runtime.server.problem/ServerCodes.NOT_ADMITTED|{}NOT_ADMITTED[0]
+        final fun <get-NOT_ADMITTED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.NOT_ADMITTED.<get-NOT_ADMITTED>|<get-NOT_ADMITTED>(){}[0]
+    final const val OVERLOADED // com.davils.kapi.runtime.server.problem/ServerCodes.OVERLOADED|{}OVERLOADED[0]
+        final fun <get-OVERLOADED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.OVERLOADED.<get-OVERLOADED>|<get-OVERLOADED>(){}[0]
+    final const val PRECONDITION_FAILED // com.davils.kapi.runtime.server.problem/ServerCodes.PRECONDITION_FAILED|{}PRECONDITION_FAILED[0]
+        final fun <get-PRECONDITION_FAILED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.PRECONDITION_FAILED.<get-PRECONDITION_FAILED>|<get-PRECONDITION_FAILED>(){}[0]
+    final const val RANGE_NOT_SATISFIABLE // com.davils.kapi.runtime.server.problem/ServerCodes.RANGE_NOT_SATISFIABLE|{}RANGE_NOT_SATISFIABLE[0]
+        final fun <get-RANGE_NOT_SATISFIABLE>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.RANGE_NOT_SATISFIABLE.<get-RANGE_NOT_SATISFIABLE>|<get-RANGE_NOT_SATISFIABLE>(){}[0]
+    final const val RATE_LIMITED // com.davils.kapi.runtime.server.problem/ServerCodes.RATE_LIMITED|{}RATE_LIMITED[0]
+        final fun <get-RATE_LIMITED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.RATE_LIMITED.<get-RATE_LIMITED>|<get-RATE_LIMITED>(){}[0]
+    final const val REQUIRED // com.davils.kapi.runtime.server.problem/ServerCodes.REQUIRED|{}REQUIRED[0]
+        final fun <get-REQUIRED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.REQUIRED.<get-REQUIRED>|<get-REQUIRED>(){}[0]
+    final const val TOO_LARGE // com.davils.kapi.runtime.server.problem/ServerCodes.TOO_LARGE|{}TOO_LARGE[0]
+        final fun <get-TOO_LARGE>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.TOO_LARGE.<get-TOO_LARGE>|<get-TOO_LARGE>(){}[0]
+    final const val UNAUTHENTICATED // com.davils.kapi.runtime.server.problem/ServerCodes.UNAUTHENTICATED|{}UNAUTHENTICATED[0]
+        final fun <get-UNAUTHENTICATED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.UNAUTHENTICATED.<get-UNAUTHENTICATED>|<get-UNAUTHENTICATED>(){}[0]
+    final const val UNSUPPORTED_ENCODING // com.davils.kapi.runtime.server.problem/ServerCodes.UNSUPPORTED_ENCODING|{}UNSUPPORTED_ENCODING[0]
+        final fun <get-UNSUPPORTED_ENCODING>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.UNSUPPORTED_ENCODING.<get-UNSUPPORTED_ENCODING>|<get-UNSUPPORTED_ENCODING>(){}[0]
+    final const val UNSUPPORTED_MEDIA_TYPE // com.davils.kapi.runtime.server.problem/ServerCodes.UNSUPPORTED_MEDIA_TYPE|{}UNSUPPORTED_MEDIA_TYPE[0]
+        final fun <get-UNSUPPORTED_MEDIA_TYPE>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.UNSUPPORTED_MEDIA_TYPE.<get-UNSUPPORTED_MEDIA_TYPE>|<get-UNSUPPORTED_MEDIA_TYPE>(){}[0]
+    final const val UNVERIFIED // com.davils.kapi.runtime.server.problem/ServerCodes.UNVERIFIED|{}UNVERIFIED[0]
+        final fun <get-UNVERIFIED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.UNVERIFIED.<get-UNVERIFIED>|<get-UNVERIFIED>(){}[0]
+    final const val UPGRADE_REQUIRED // com.davils.kapi.runtime.server.problem/ServerCodes.UPGRADE_REQUIRED|{}UPGRADE_REQUIRED[0]
+        final fun <get-UPGRADE_REQUIRED>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.UPGRADE_REQUIRED.<get-UPGRADE_REQUIRED>|<get-UPGRADE_REQUIRED>(){}[0]
+    final const val URI_TOO_LONG // com.davils.kapi.runtime.server.problem/ServerCodes.URI_TOO_LONG|{}URI_TOO_LONG[0]
+        final fun <get-URI_TOO_LONG>(): kotlin/String // com.davils.kapi.runtime.server.problem/ServerCodes.URI_TOO_LONG.<get-URI_TOO_LONG>|<get-URI_TOO_LONG>(){}[0]
+}
+
+final object com.davils.kapi.runtime.server.telemetry/ServerTopics { // com.davils.kapi.runtime.server.telemetry/ServerTopics|null[0]
+    final val EVENTS // com.davils.kapi.runtime.server.telemetry/ServerTopics.EVENTS|{}EVENTS[0]
+        final fun <get-EVENTS>(): com.davils.konfetti.core/TopicKey<com.davils.kapi.runtime.server.telemetry/ServerEvent> // com.davils.kapi.runtime.server.telemetry/ServerTopics.EVENTS.<get-EVENTS>|<get-EVENTS>(){}[0]
+}
+
+final object com.davils.kapi.runtime.server/Kapi : io.ktor.server.application/BaseApplicationPlugin<io.ktor.server.application/Application, com.davils.kapi.runtime.server/ServerSettingsBuilder, com.davils.kapi.runtime.server/ApiServer> { // com.davils.kapi.runtime.server/Kapi|null[0]
+    final val key // com.davils.kapi.runtime.server/Kapi.key|{}key[0]
+        final fun <get-key>(): io.ktor.util/AttributeKey<com.davils.kapi.runtime.server/ApiServer> // com.davils.kapi.runtime.server/Kapi.key.<get-key>|<get-key>(){}[0]
+
+    final fun install(io.ktor.server.application/Application, kotlin/Function1<com.davils.kapi.runtime.server/ServerSettingsBuilder, kotlin/Unit>): com.davils.kapi.runtime.server/ApiServer // com.davils.kapi.runtime.server/Kapi.install|install(io.ktor.server.application.Application;kotlin.Function1<com.davils.kapi.runtime.server.ServerSettingsBuilder,kotlin.Unit>){}[0]
+}
+
+final object com.davils.kapi.runtime.server/PeerAttributes { // com.davils.kapi.runtime.server/PeerAttributes|null[0]
+    final val certificates // com.davils.kapi.runtime.server/PeerAttributes.certificates|{}certificates[0]
+        final fun <get-certificates>(): io.ktor.util/AttributeKey<kotlin.collections/List<com.davils.krypt.x509/Certificate>> // com.davils.kapi.runtime.server/PeerAttributes.certificates.<get-certificates>|<get-certificates>(){}[0]
+    final val identity // com.davils.kapi.runtime.server/PeerAttributes.identity|{}identity[0]
+        final fun <get-identity>(): io.ktor.util/AttributeKey<com.davils.kapi.runtime.server.request/PeerIdentity> // com.davils.kapi.runtime.server/PeerAttributes.identity.<get-identity>|<get-identity>(){}[0]
+}
+
+final object com.davils.kapi.runtime.server/ServerContract { // com.davils.kapi.runtime.server/ServerContract|null[0]
+    final const val VERSION // com.davils.kapi.runtime.server/ServerContract.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): kotlin/Int // com.davils.kapi.runtime.server/ServerContract.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+}
+
+final object com.davils.kapi.runtime.server/ServerViolationCodes { // com.davils.kapi.runtime.server/ServerViolationCodes|null[0]
+    final val DURATION_BOUNDS_INVALID // com.davils.kapi.runtime.server/ServerViolationCodes.DURATION_BOUNDS_INVALID|{}DURATION_BOUNDS_INVALID[0]
+        final fun <get-DURATION_BOUNDS_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.server/ServerViolationCodes.DURATION_BOUNDS_INVALID.<get-DURATION_BOUNDS_INVALID>|<get-DURATION_BOUNDS_INVALID>(){}[0]
+    final val DURATION_INVALID // com.davils.kapi.runtime.server/ServerViolationCodes.DURATION_INVALID|{}DURATION_INVALID[0]
+        final fun <get-DURATION_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.server/ServerViolationCodes.DURATION_INVALID.<get-DURATION_INVALID>|<get-DURATION_INVALID>(){}[0]
+    final val REALM_INVALID // com.davils.kapi.runtime.server/ServerViolationCodes.REALM_INVALID|{}REALM_INVALID[0]
+        final fun <get-REALM_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.server/ServerViolationCodes.REALM_INVALID.<get-REALM_INVALID>|<get-REALM_INVALID>(){}[0]
+    final val SCHEME_INVALID // com.davils.kapi.runtime.server/ServerViolationCodes.SCHEME_INVALID|{}SCHEME_INVALID[0]
+        final fun <get-SCHEME_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.server/ServerViolationCodes.SCHEME_INVALID.<get-SCHEME_INVALID>|<get-SCHEME_INVALID>(){}[0]
+    final val TELEMETRY_ATTRIBUTE_INVALID // com.davils.kapi.runtime.server/ServerViolationCodes.TELEMETRY_ATTRIBUTE_INVALID|{}TELEMETRY_ATTRIBUTE_INVALID[0]
+        final fun <get-TELEMETRY_ATTRIBUTE_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.server/ServerViolationCodes.TELEMETRY_ATTRIBUTE_INVALID.<get-TELEMETRY_ATTRIBUTE_INVALID>|<get-TELEMETRY_ATTRIBUTE_INVALID>(){}[0]
+    final val TYPE_BASE_INVALID // com.davils.kapi.runtime.server/ServerViolationCodes.TYPE_BASE_INVALID|{}TYPE_BASE_INVALID[0]
+        final fun <get-TYPE_BASE_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.server/ServerViolationCodes.TYPE_BASE_INVALID.<get-TYPE_BASE_INVALID>|<get-TYPE_BASE_INVALID>(){}[0]
+}
+
+final fun (com.davils.kapi.runtime.server.request/Request).com.davils.kapi.runtime.server.reply/preconditions(): com.davils.kapi.runtime.core.conditional/Preconditions // com.davils.kapi.runtime.server.reply/preconditions|preconditions@com.davils.kapi.runtime.server.request.Request(){}[0]
+final fun (com.davils.kapi.runtime.server.request/Request).com.davils.kapi.runtime.server.reply/ranged(kotlinx.io.bytestring/ByteString, com.davils.kapi.runtime.core.negotiation/MediaType, com.davils.kapi.runtime.core.conditional/RepresentationState = ...): com.davils.kapi.runtime.server.reply/Reply // com.davils.kapi.runtime.server.reply/ranged|ranged@com.davils.kapi.runtime.server.request.Request(kotlinx.io.bytestring.ByteString;com.davils.kapi.runtime.core.negotiation.MediaType;com.davils.kapi.runtime.core.conditional.RepresentationState){}[0]
+final fun (io.ktor.server.routing/Route).com.davils.kapi.runtime.server/channel(com.davils.kapi.runtime.server.channel/ChannelEndpoint<*, *>) // com.davils.kapi.runtime.server/channel|channel@io.ktor.server.routing.Route(com.davils.kapi.runtime.server.channel.ChannelEndpoint<*,*>){}[0]
+final fun (io.ktor.server.routing/Route).com.davils.kapi.runtime.server/mount(com.davils.kapi.runtime.server.operation/Routes) // com.davils.kapi.runtime.server/mount|mount@io.ktor.server.routing.Route(com.davils.kapi.runtime.server.operation.Routes){}[0]
+final fun (io.ktor.server.routing/Route).com.davils.kapi.runtime.server/operation(com.davils.kapi.runtime.server.operation/Operation) // com.davils.kapi.runtime.server/operation|operation@io.ktor.server.routing.Route(com.davils.kapi.runtime.server.operation.Operation){}[0]
+final fun com.davils.kapi.runtime.server.channel/channelLimits(kotlin/Function1<com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.server.channel/ChannelLimits // com.davils.kapi.runtime.server.channel/channelLimits|channelLimits(kotlin.Function1<com.davils.kapi.runtime.server.channel.ChannelLimitsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kapi.runtime.server.reply/reply(kotlin/Int, kotlin/Function1<com.davils.kapi.runtime.server.reply/ReplyBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.server.reply/Reply // com.davils.kapi.runtime.server.reply/reply|reply(kotlin.Int;kotlin.Function1<com.davils.kapi.runtime.server.reply.ReplyBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kapi.runtime.server.webhook/signaturePolicy(kotlin/Function1<com.davils.kapi.runtime.server.webhook/SignaturePolicyBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.server.webhook/SignaturePolicy // com.davils.kapi.runtime.server.webhook/signaturePolicy|signaturePolicy(kotlin.Function1<com.davils.kapi.runtime.server.webhook.SignaturePolicyBuilder,kotlin.Unit>){}[0]
+final suspend fun (com.davils.kapi.runtime.server.request/Request).com.davils.kapi.runtime.server.reply/conditional(com.davils.kapi.runtime.core.conditional/RepresentationState, kotlin.coroutines/SuspendFunction0<com.davils.kapi.runtime.server.reply/Reply>): com.davils.kapi.runtime.server.reply/Reply // com.davils.kapi.runtime.server.reply/conditional|conditional@com.davils.kapi.runtime.server.request.Request(com.davils.kapi.runtime.core.conditional.RepresentationState;kotlin.coroutines.SuspendFunction0<com.davils.kapi.runtime.server.reply.Reply>){}[0]

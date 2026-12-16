@@ -15,21 +15,24 @@
  */
 
 plugins {
-    id("kapi.jvm-library")
+    id("kapi.server-library")
 }
 
 kreate {
     project {
         description = "The bridge of the kapi server to local connections of Konnect: the process on the other side " +
-            "of a Unix domain socket or a Windows named pipe becomes the verified peer identity of a request, for the JVM."
+            "of a Unix domain socket or a Windows named pipe becomes the verified peer identity of a request, for the " +
+            "JVM and Kotlin/Native."
     }
 }
 
 dependencies {
-    api(project(":kapi-runtime:kapi-runtime-server"))
-    api(libs.konnect.ipc.server)
+    commonMainApi(project(":kapi-runtime:kapi-runtime-server"))
+    commonMainApi(libs.konnect.ipc.server)
 }
 
-configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
+val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "nativeTestImplementation")
+
+configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(libs.ktor.server.test.host.get()))
 }
