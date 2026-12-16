@@ -16,8 +16,8 @@
 
 version: 2
 
-# Dependabot reaches only the registries named here. The Davils artifacts (Kreate, Kore, kaml, konfetti, kollect,
-# kontinuity, krypt) live on repo.davils.com, which is publicly readable and needs no credentials.
+# Dependabot reaches only the registries named here. The Davils artifacts (Kreate, Kore, kaml, kxml, konfetti, kollect,
+# kontinuity, Konnect, krypt, kompress) live on repo.davils.com, which is publicly readable and needs no credentials.
 registries:
   davils-releases:
     type: maven-repository

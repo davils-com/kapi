@@ -1,55 +1,94 @@
 [versions]
-kotlin = "2.4.21"
-kreate = "5.5.2"
-kore = "3.1.0"
-konfetti = "1.2.1"
-kollect = "1.3.0"
-kaml = "1.1.2"
-kxml = "1.0.3"
-krypt = "1.2.0"
-kontinuity = "1.4.0"
-konnect = "1.2.0"
-ktor = "3.6.1"
-kotlinpoet = "2.4.0"
+# kotlin and build
+kotlin = "2.5.0"
+kreate = "5.12.0"
+
+# davils
+kore = "3.4.1"
+konfetti = "2.1.1"
+kollect = "3.0.0"
+kontinuity = "3.0.0"
+konnect = "2.0.0"
+kaml = "1.2.0"
+kxml = "1.1.0"
+krypt = "2.0.0"
+kompress = "1.0.0"
+
+# kotlinx
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
 serialization = "1.13.0"
-# Floors for the classpaths of build tools, raised past known vulnerabilities.
-tooling-jackson = "2.23.0"
+
+# http: the engine-neutral client and the server of the runtime
+ktor = "3.6.2"
+
+# code generation of kapi-codegen
+kotlinpoet = "2.4.0"
+
+# alignment: versions the workspace check of the assurance gate wants equal in every module
+jetbrains-annotations = "23.0.0"
+
+# classpath patches to fix vulnerabilities, read by kapi.tool-classpaths through findVersion
+#noinspection UnusedVersionCatalogEntry
+tooling-jackson = "2.23.1"
+#noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
+#noinspection UnusedVersionCatalogEntry
+tooling-opentelemetry = "1.69.0"
+#noinspection UnusedVersionCatalogEntry
+tooling-guava = "33.8.0-jre"
+#noinspection UnusedVersionCatalogEntry
+tooling-lz4 = "1.16.0"
 
 [libraries]
-kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
-kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
-kotlin-serialization-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
-kotlin-compiler-embeddable = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "kotlin" }
-kotlin-serialization-compiler-plugin-embeddable = { module = "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable", version.ref = "kotlin" }
+# kore
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
+kore-kheck = { module = "com.davils:kore-kheck", version.ref = "kore" }
+# read by kapi.testing through findLibrary
+#noinspection UnusedVersionCatalogEntry
 kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
+
+# konfetti
 konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" }
-konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konfetti" }
+
+# kollect
 kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
-kaml-core = { module = "com.davils:kaml-core", version.ref = "kaml" }
-kaml-document = { module = "com.davils:kaml-document", version.ref = "kaml" }
-kaml-serialization = { module = "com.davils:kaml-serialization", version.ref = "kaml" }
-kxml-core = { module = "com.davils:kxml-core", version.ref = "kxml" }
-kxml-serialization = { module = "com.davils:kxml-serialization", version.ref = "kxml" }
-krypt-primitive = { module = "com.davils:krypt-primitive", version.ref = "krypt" }
-kontinuity-core = { module = "com.davils:kontinuity-core", version.ref = "kontinuity" }
+
+# kontinuity
 kontinuity-policy = { module = "com.davils:kontinuity-policy", version.ref = "kontinuity" }
-kontinuity-retry = { module = "com.davils:kontinuity-retry", version.ref = "kontinuity" }
 kontinuity-circuit-breaker = { module = "com.davils:kontinuity-circuit-breaker", version.ref = "kontinuity" }
 kontinuity-cache = { module = "com.davils:kontinuity-cache", version.ref = "kontinuity" }
 kontinuity-bulkhead = { module = "com.davils:kontinuity-bulkhead", version.ref = "kontinuity" }
 kontinuity-rate-limiter = { module = "com.davils:kontinuity-rate-limiter", version.ref = "kontinuity" }
 kontinuity-adaptive = { module = "com.davils:kontinuity-adaptive", version.ref = "kontinuity" }
-konnect-core = { module = "com.davils:konnect-core", version.ref = "konnect" }
+
+# konnect
 konnect-internet-protocol = { module = "com.davils:konnect-internet-protocol", version.ref = "konnect" }
 konnect-ipc-server = { module = "com.davils:konnect-ipc-server", version.ref = "konnect" }
+
+# kaml
+kaml-core = { module = "com.davils:kaml-core", version.ref = "kaml" }
+kaml-document = { module = "com.davils:kaml-document", version.ref = "kaml" }
+kaml-serialization = { module = "com.davils:kaml-serialization", version.ref = "kaml" }
+
+# kxml
+kxml-core = { module = "com.davils:kxml-core", version.ref = "kxml" }
+kxml-serialization = { module = "com.davils:kxml-serialization", version.ref = "kxml" }
+
+# krypt
+krypt-primitive = { module = "com.davils:krypt-primitive", version.ref = "krypt" }
 krypt-jose = { module = "com.davils:krypt-jose", version.ref = "krypt" }
 krypt-x509 = { module = "com.davils:krypt-x509", version.ref = "krypt" }
 krypt-tls = { module = "com.davils:krypt-tls", version.ref = "krypt" }
 krypt-authority = { module = "com.davils:krypt-authority", version.ref = "krypt" }
+
+# kompress: the content codings gzip, deflate and br of the client and the server, in kapi-runtime-core
+kompress-deflate = { module = "com.davils:kompress-deflate", version.ref = "kompress" }
+kompress-gzip = { module = "com.davils:kompress-gzip", version.ref = "kompress" }
+kompress-brotli = { module = "com.davils:kompress-brotli", version.ref = "kompress" }
+
+# ktor
+ktor-utils = { module = "io.ktor:ktor-utils", version.ref = "ktor" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
@@ -58,10 +97,31 @@ ktor-server-websockets = { module = "io.ktor:ktor-server-websockets", version.re
 ktor-server-sse = { module = "io.ktor:ktor-server-sse", version.ref = "ktor" }
 ktor-server-cio = { module = "io.ktor:ktor-server-cio", version.ref = "ktor" }
 ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
+
+# coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+
+# io
 kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring", version.ref = "kotlinx-io" }
+
+# serialization
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+
+# code generation
 kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinpoet" }
+
+# alignment: constraints only, never a dependency of their own
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
+
+# actual plugins, but needed as dependencies in build-logic
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kotlin-serialization-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
+kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
+
+# the compiler, embedded by the tests of kapi-codegen-core to compile the generated code
+kotlin-compiler-embeddable = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "kotlin" }
+kotlin-serialization-compiler-plugin-embeddable = { module = "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable", version.ref = "kotlin" }
 
 [bundles]
 build-logic = [
