@@ -16,14 +16,17 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.inPlace
 
 internal class AllOfKeyword(private val children: List<Int>) : Keyword("allOf") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         var isValid = true
         for ([index, child] in children.withIndex()) {
-            val result = frame.inPlace(
+            val result = inPlace(
+                frame = frame,
                 index = child,
                 keywordTrail = frame.trail(name, index.toString()),
                 sink = frame.sink,

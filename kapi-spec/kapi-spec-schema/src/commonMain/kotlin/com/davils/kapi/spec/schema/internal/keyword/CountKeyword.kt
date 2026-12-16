@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 
@@ -25,7 +26,7 @@ internal class CountKeyword(
     private val bound: Long,
     private val isMaximum: Boolean,
 ) : Keyword(name) {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val size = measure.of(frame.instance, frame.run) ?: return true
         val isWithin = (size <= bound).takeIf { isMaximum } ?: (size >= bound)
         val relation = "at most".takeIf { isMaximum } ?: "at least"

@@ -19,7 +19,7 @@ package com.davils.kapi.spec.schema.internal.evaluate
 internal abstract class Keyword(val name: String) {
     open val isUnevaluated: Boolean get() = false
 
-    abstract fun evaluate(frame: Frame): Boolean
+    abstract suspend fun Evaluation.evaluate(frame: Frame): Boolean
 
     fun failed(frame: Frame, message: String) {
         frame.fail(keyword = name, message = message)

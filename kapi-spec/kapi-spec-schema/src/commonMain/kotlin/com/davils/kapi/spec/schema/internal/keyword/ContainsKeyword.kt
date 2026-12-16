@@ -16,8 +16,10 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.descend
 import com.davils.kapi.spec.schema.internal.value.Instance
 
 internal class ContainsKeyword(
@@ -27,7 +29,7 @@ internal class ContainsKeyword(
     private val minimumName: String,
     private val isMarking: Boolean,
 ) : Keyword("contains") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val items = (frame.instance as? Instance.ArrayValue ?: return true).items
         val count = matches(frame, items)
         val hasMinimum = count >= minimum
@@ -42,12 +44,13 @@ internal class ContainsKeyword(
         return hasMinimum && hasMaximum
     }
 
-    private fun matches(frame: Frame, items: List<Instance>): Long {
+    private suspend fun Evaluation.matches(frame: Frame, items: List<Instance>): Long {
         val isCountingAll = maximum != null || (isMarking && frame.run.isTrackingAnnotations)
         var count = 0L
         var index = 0
         while (index < items.size && (isCountingAll || count < minimum)) {
-            val isPassed = frame.descend(
+            val isPassed = descend(
+                frame = frame,
                 index = child,
                 child = items[index],
                 token = index.toString(),

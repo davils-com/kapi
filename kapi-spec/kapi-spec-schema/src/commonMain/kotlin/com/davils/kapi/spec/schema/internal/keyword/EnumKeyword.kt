@@ -16,12 +16,13 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 import com.davils.kapi.spec.schema.internal.value.Canonical
 
 internal class EnumKeyword(private val sorted: List<String>) : Keyword("enum") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val canonical = Canonical.of(frame.instance, frame.run)
         val isMatching = sorted.binarySearch(canonical) >= 0
         if (!isMatching) failed(frame, "The value is none of the ${sorted.size} values of the enumeration")

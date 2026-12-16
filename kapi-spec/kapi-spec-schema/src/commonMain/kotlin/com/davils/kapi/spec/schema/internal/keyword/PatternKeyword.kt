@@ -19,6 +19,7 @@
 package com.davils.kapi.spec.schema.internal.keyword
 
 import com.davils.kapi.spec.schema.internal.SchemaPattern
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 import com.davils.kapi.spec.schema.internal.value.Instance
@@ -29,7 +30,7 @@ internal class PatternKeyword(
     private val source: String,
     private val matcher: SchemaPattern,
 ) : Keyword("pattern") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val text = (frame.instance as? Instance.StringValue ?: return true).value
         val isMatching = Patterns.matches(matcher, text, frame.run)
         if (!isMatching) failed(frame, "The string does not match the pattern ${SafeText.quoted(source)}")

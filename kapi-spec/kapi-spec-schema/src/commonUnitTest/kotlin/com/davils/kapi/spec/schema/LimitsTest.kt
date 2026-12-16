@@ -16,6 +16,9 @@
 
 package com.davils.kapi.spec.schema
 
+import com.davils.kaml.core.YamlParseResult
+import com.davils.kaml.core.limit.YamlLimits
+import com.davils.kaml.core.yaml
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
@@ -26,6 +29,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 private const val NESTED_LEVELS: Int = 5
@@ -49,6 +53,8 @@ private const val LITERAL_NODES: Int = 3
 private const val THREE_ITEMS: String = "[1, 2, 3]"
 
 private const val MANY_ITEMS: Int = 1_000
+
+private const val SHALLOW_ITEMS: Int = 3
 
 private fun limited(block: SchemaLimitsBuilder.() -> Unit): CompilerBuilder.() -> Unit = { limits(block) }
 
@@ -144,15 +150,19 @@ class LimitsTest : FunSpec({
             RefusalReason.EvaluationDepth
     }
 
-    test("the evaluation depth at its ceiling stays within the stack") {
+    test("the evaluation depth at its ceiling stays within the stack of a worker thread") {
         val compiled = schemaOf($$"""{"items": {"$ref": "#"}}""") {
             limits {
                 maximumEvaluationDepth = SchemaLimits.CEILING_EVALUATION_DEPTH
                 maximumInstanceDepth = SchemaLimits.CEILING_INSTANCE_DEPTH
             }
         }
-        compiled.validate(arrays(SchemaLimits.CEILING_EVALUATION_DEPTH / 2 - 1)).isValid shouldBe true
-        compiled.refusalOf(arrays(SchemaLimits.CEILING_EVALUATION_DEPTH)).reason shouldBe RefusalReason.EvaluationDepth
+        val deepest = arrays(SchemaLimits.CEILING_EVALUATION_DEPTH / 2 - 1)
+        val deeper = arrays(SchemaLimits.CEILING_EVALUATION_DEPTH)
+        onWorker {
+            compiled.validate(deepest).isValid shouldBe true
+            compiled.refusalOf(deeper).reason shouldBe RefusalReason.EvaluationDepth
+        }
     }
 
     test("the instance depth") {
@@ -163,14 +173,44 @@ class LimitsTest : FunSpec({
         refusal.instanceLocation.text shouldBe "/0/0/0/0"
     }
 
-    test("the instance depth at its ceiling stays within the stack") {
+    test("the instance depth at its ceiling stays within the stack of a worker thread") {
         val deepest = arrays(SchemaLimits.CEILING_INSTANCE_DEPTH)
         val compiled = schemaOf("""{"const": 1, "uniqueItems": true}""") {
             limits { maximumInstanceDepth = SchemaLimits.CEILING_INSTANCE_DEPTH }
         }
-        compiled.validate(deepest).isValid shouldBe false
-        compiled.validate(JsonArray(listOf(deepest, deepest))).isValid shouldBe false
-        compiled.refusalOf(JsonArray(listOf(deepest))).reason shouldBe RefusalReason.InstanceDepth
+        onWorker {
+            compiled.validate(deepest).isValid shouldBe false
+            compiled.validate(JsonArray(listOf(deepest, deepest))).isValid shouldBe false
+            compiled.refusalOf(JsonArray(listOf(deepest))).reason shouldBe RefusalReason.InstanceDepth
+        }
+    }
+
+    test("a YAML value at the depth ceiling of kaml stays within the stack of a worker thread") {
+        val text = nested(open = "[", center = "1", close = "]", depth = YamlLimits.HARD_DEPTH - 1)
+        val parsed = yaml { limits { maximumDepth = YamlLimits.HARD_DEPTH } }.parse(text) as YamlParseResult.Parsed
+        val deepest = checkNotNull(parsed.stream.single).root
+        val compiled = schemaOf("""{"uniqueItems": true}""") {
+            limits { maximumInstanceDepth = SchemaLimits.CEILING_INSTANCE_DEPTH }
+        }
+        onWorker {
+            compiled.validate(deepest).isValid shouldBe true
+        }
+    }
+
+    test("a schema at the schema depth ceiling compiles within the stack of a worker thread") {
+        val empty: JsonElement = JsonObject(emptyMap())
+        val schema = (1..SchemaLimits.CEILING_SCHEMA_DEPTH).fold(empty) { inner, _ ->
+            JsonObject(mapOf("items" to inner))
+        }
+        val compiler = JsonSchema.compiler {
+            limits {
+                maximumSchemaDepth = SchemaLimits.CEILING_SCHEMA_DEPTH
+                maximumInstanceDepth = SchemaLimits.CEILING_INSTANCE_DEPTH
+            }
+        }
+        val compilation = onWorker { compiler.compile(schema) }
+        val compiled = compilation.shouldBeInstanceOf<Compilation.Compiled>()
+        compiled.schema.validate(arrays(SHALLOW_ITEMS)).isValid shouldBe true
     }
 
     test("the nodes of a YAML value") {

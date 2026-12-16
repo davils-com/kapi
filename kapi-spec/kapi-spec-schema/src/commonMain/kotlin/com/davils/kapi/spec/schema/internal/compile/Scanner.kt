@@ -31,7 +31,17 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 internal class Scanner(private val session: Session, private val document: Document) {
+    private val scanning = DeepRecursiveFunction<Located, Unit> { located -> scanned(located) }
+
     fun scan(element: JsonElement, pointer: List<String>, resource: Int, profile: Profile, isRoot: Boolean) {
+        scanning(Located(element = element, pointer = pointer, resource = resource, profile = profile, isRoot = isRoot))
+    }
+
+    private suspend fun DeepRecursiveScope<Located, Unit>.scanned(located: Located) {
+        val element = located.element
+        val pointer = located.pointer
+        val resource = located.resource
+        val profile = located.profile
         if (pointer.size > session.limits.maximumSchemaDepth) {
             val message = "The schema is nested deeper than ${session.limits.maximumSchemaDepth} levels"
             session.abort(DiagnosticCodes.LIMIT_EXCEEDED, message, Target(document.index, pointer))
@@ -42,7 +52,7 @@ internal class Scanner(private val session: Session, private val document: Docum
             session.record(target, resource, profile)
             return
         }
-        val effective = profileOf(members = members, profile = profile, pointer = pointer, isRoot = isRoot)
+        val effective = profileOf(members = members, profile = profile, pointer = pointer, isRoot = located.isRoot)
         val own = identified(members = members, target = target, resource = resource, profile = effective)
         session.record(target, own, effective)
         anchors(members = members, target = target, resource = own, profile = effective)
@@ -126,14 +136,25 @@ internal class Scanner(private val session: Session, private val document: Docum
         }
     }
 
-    private fun children(members: JsonObject, pointer: List<String>, resource: Int, profile: Profile) {
+    private suspend fun DeepRecursiveScope<Located, Unit>.children(
+        members: JsonObject,
+        pointer: List<String>,
+        resource: Int,
+        profile: Profile,
+    ) {
         members.forEach { [name, value] ->
             val shape = KeywordRules.ruleOf(name, profile)?.shape ?: Shape.None
             child(shape = shape, value = value, pointer = pointer + name, resource = resource, profile = profile)
         }
     }
 
-    private fun child(shape: Shape, value: JsonElement, pointer: List<String>, resource: Int, profile: Profile) {
+    private suspend fun DeepRecursiveScope<Located, Unit>.child(
+        shape: Shape,
+        value: JsonElement,
+        pointer: List<String>,
+        resource: Int,
+        profile: Profile,
+    ) {
         val listed = Shape.List.takeIf { value is JsonArray } ?: Shape.Single
         when (shape) {
             Shape.None -> {
@@ -141,7 +162,7 @@ internal class Scanner(private val session: Session, private val document: Docum
             }
 
             Shape.Single -> {
-                scan(element = value, pointer = pointer, resource = resource, profile = profile, isRoot = false)
+                callRecursive(Located(element = value, pointer = pointer, resource = resource, profile = profile))
             }
 
             Shape.List -> {
@@ -162,20 +183,21 @@ internal class Scanner(private val session: Session, private val document: Docum
         }
     }
 
-    private fun listed(value: JsonElement, pointer: List<String>, resource: Int, profile: Profile) {
+    private suspend fun DeepRecursiveScope<Located, Unit>.listed(
+        value: JsonElement,
+        pointer: List<String>,
+        resource: Int,
+        profile: Profile,
+    ) {
         val items = value as? JsonArray ?: return
         items.forEachIndexed { index, item ->
-            scan(
-                element = item,
-                pointer = pointer + index.toString(),
-                resource = resource,
-                profile = profile,
-                isRoot = false,
+            callRecursive(
+                Located(element = item, pointer = pointer + index.toString(), resource = resource, profile = profile),
             )
         }
     }
 
-    private fun mapped(
+    private suspend fun DeepRecursiveScope<Located, Unit>.mapped(
         value: JsonElement,
         pointer: List<String>,
         resource: Int,
@@ -186,12 +208,8 @@ internal class Scanner(private val session: Session, private val document: Docum
         members.forEach { [key, item] ->
             val isSkipped = onlySchemas && item is JsonArray
             if (!isSkipped) {
-                scan(
-                    element = item,
-                    pointer = pointer + key,
-                    resource = resource,
-                    profile = profile,
-                    isRoot = false,
+                callRecursive(
+                    Located(element = item, pointer = pointer + key, resource = resource, profile = profile),
                 )
             }
         }
@@ -202,4 +220,12 @@ internal class Scanner(private val session: Session, private val document: Docum
     }
 
     private fun textOf(element: JsonElement?): String? = (element as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    private data class Located(
+        val element: JsonElement,
+        val pointer: List<String>,
+        val resource: Int,
+        val profile: Profile,
+        val isRoot: Boolean = false,
+    )
 }

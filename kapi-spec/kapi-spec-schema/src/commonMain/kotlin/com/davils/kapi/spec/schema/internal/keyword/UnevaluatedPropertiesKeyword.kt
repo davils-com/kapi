@@ -16,14 +16,16 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.descend
 import com.davils.kapi.spec.schema.internal.value.Instance
 
 internal class UnevaluatedPropertiesKeyword(private val child: Int) : Keyword("unevaluatedProperties") {
     override val isUnevaluated: Boolean get() = true
 
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
         var isValid = true
         for ([index, property] in members.keys.withIndex()) {
@@ -35,9 +37,15 @@ internal class UnevaluatedPropertiesKeyword(private val child: Int) : Keyword("u
         return isValid
     }
 
-    private fun checked(frame: Frame, members: Instance.ObjectValue, index: Int, property: String): Boolean {
+    private suspend fun Evaluation.checked(
+        frame: Frame,
+        members: Instance.ObjectValue,
+        index: Int,
+        property: String,
+    ): Boolean {
         frame.evaluated.mark(index)
-        return frame.descend(
+        return descend(
+            frame = frame,
             index = child,
             child = members.values[index],
             token = property,

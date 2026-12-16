@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 
@@ -24,7 +25,7 @@ internal class TypeKeyword(
     private val names: List<String>,
     private val isIntegerStrict: Boolean,
 ) : Keyword("type") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val isMatching = Types.bitsOf(frame.instance, isIntegerStrict) and types != 0
         val expected = names.joinToString(" or ")
         if (!isMatching) failed(frame, "The value is of type ${frame.instance.type} but must be $expected")

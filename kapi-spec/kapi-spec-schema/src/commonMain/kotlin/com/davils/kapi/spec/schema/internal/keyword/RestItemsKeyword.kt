@@ -16,16 +16,19 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.descend
 import com.davils.kapi.spec.schema.internal.value.Instance
 
 internal class RestItemsKeyword(name: String, private val start: Int, private val child: Int) : Keyword(name) {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val items = (frame.instance as? Instance.ArrayValue ?: return true).items
         var isValid = true
         for (index in start until items.size) {
-            val isPassed = frame.descend(
+            val isPassed = descend(
+                frame = frame,
                 index = child,
                 child = items[index],
                 token = index.toString(),

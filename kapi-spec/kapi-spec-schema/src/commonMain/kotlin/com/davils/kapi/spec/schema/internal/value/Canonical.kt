@@ -21,16 +21,21 @@ import com.davils.kapi.spec.schema.internal.Meter
 private const val CHARACTERS_PER_STEP: Int = 64
 
 internal object Canonical {
-    fun of(instance: Instance, meter: Meter): String = buildString { write(instance, this, meter) }
+    fun of(instance: Instance, meter: Meter): String {
+        val out = StringBuilder()
+        val writing = DeepRecursiveFunction<Instance, Unit> { value -> write(value, out, meter) }
+        writing(instance)
+        return out.toString()
+    }
 
-    private fun write(instance: Instance, out: StringBuilder, meter: Meter) {
+    private suspend fun DeepRecursiveScope<Instance, Unit>.write(instance: Instance, out: StringBuilder, meter: Meter) {
         meter.charge(1L)
         when (instance) {
             is Instance.NullValue -> out.append('n')
             is Instance.BooleanValue -> out.append('t'.takeIf { instance.isTrue } ?: 'f')
             is Instance.NumberValue -> number(instance.value, out)
             is Instance.StringValue -> text(instance.value, out, meter)
-            is Instance.ArrayValue -> items(instance, out, meter)
+            is Instance.ArrayValue -> items(instance, out)
             is Instance.ObjectValue -> members(instance, out, meter)
         }
     }
@@ -49,18 +54,22 @@ internal object Canonical {
         out.append(';')
     }
 
-    private fun items(instance: Instance.ArrayValue, out: StringBuilder, meter: Meter) {
+    private suspend fun DeepRecursiveScope<Instance, Unit>.items(instance: Instance.ArrayValue, out: StringBuilder) {
         out.append('[')
-        instance.items.forEach { item -> write(item, out, meter) }
+        instance.items.forEach { item -> callRecursive(item) }
         out.append(']')
     }
 
-    private fun members(instance: Instance.ObjectValue, out: StringBuilder, meter: Meter) {
+    private suspend fun DeepRecursiveScope<Instance, Unit>.members(
+        instance: Instance.ObjectValue,
+        out: StringBuilder,
+        meter: Meter,
+    ) {
         out.append('{')
         val order = instance.keys.indices.sortedBy { index -> instance.keys[index] }
         order.forEach { index ->
             text(instance.keys[index], out, meter)
-            write(instance.values[index], out, meter)
+            callRecursive(instance.values[index])
         }
         out.append('}')
     }

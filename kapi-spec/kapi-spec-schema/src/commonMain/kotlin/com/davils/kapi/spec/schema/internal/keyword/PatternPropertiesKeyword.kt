@@ -16,12 +16,14 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.descend
 import com.davils.kapi.spec.schema.internal.value.Instance
 
 internal class PatternPropertiesKeyword(private val entries: List<PatternEntry>) : Keyword("patternProperties") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
         var isValid = true
         for ([index, property] in members.keys.withIndex()) {
@@ -34,7 +36,7 @@ internal class PatternPropertiesKeyword(private val entries: List<PatternEntry>)
         return isValid
     }
 
-    private fun check(
+    private suspend fun Evaluation.check(
         frame: Frame,
         members: Instance.ObjectValue,
         index: Int,
@@ -44,7 +46,8 @@ internal class PatternPropertiesKeyword(private val entries: List<PatternEntry>)
         if (!Patterns.matches(entry.matcher, property, frame.run)) return true
         frame.evaluated.mark(index)
         val trail = frame.trail(name, entry.source)
-        return frame.descend(
+        return descend(
+            frame = frame,
             index = entry.schema,
             child = members.values[index],
             token = property,

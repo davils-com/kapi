@@ -23,6 +23,9 @@ import com.davils.kapi.spec.core.diagnostic.Diagnostic
 import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
@@ -81,3 +84,6 @@ fun yamlOf(text: String): YamlNode {
 
 fun nested(open: String, center: String, close: String, depth: Int): String =
     open.repeat(depth) + center + close.repeat(depth)
+
+suspend fun <T> onWorker(dispatcher: CoroutineDispatcher = Dispatchers.Default, block: suspend () -> T): T =
+    withContext(dispatcher) { block() }

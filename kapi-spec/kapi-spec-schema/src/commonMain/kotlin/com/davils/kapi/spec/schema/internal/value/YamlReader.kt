@@ -46,9 +46,12 @@ internal class YamlReader(private val maximumDepth: Int, private val maximumNode
         YamlTag.STRING to { scalar -> JsonPrimitive(scalar.value) },
     )
 
-    fun read(node: YamlNode): JsonElement = read(node, null, 0)
+    private val reading = DeepRecursiveFunction<Located, JsonElement> { located -> elementOf(located) }
 
-    private fun read(node: YamlNode, trail: Trail?, depth: Int): JsonElement {
+    fun read(node: YamlNode): JsonElement = reading(Located(node = node, trail = null, depth = 0))
+
+    private suspend fun DeepRecursiveScope<Located, JsonElement>.elementOf(located: Located): JsonElement {
+        val trail = located.trail
         nodes++
         if (nodes > maximumNodes) {
             refuse(
@@ -57,31 +60,35 @@ internal class YamlReader(private val maximumDepth: Int, private val maximumNode
                 trail,
             )
         }
-        if (depth > maximumDepth) {
+        if (located.depth > maximumDepth) {
             refuse(
                 RefusalReason.InstanceDepth,
                 "The YAML is nested deeper than $maximumDepth levels",
                 trail,
             )
         }
-        return when (node) {
+        return when (val node = located.node) {
             is YamlNode.Scalar -> {
                 scalar(node, trail)
             }
 
             is YamlNode.Sequence -> {
                 JsonArray(
-                    node.items.mapIndexed { index, item -> read(item, Trail(trail, index.toString()), depth + 1) },
+                    node.items.mapIndexed { index, item -> callRecursive(located.child(item, index.toString())) },
                 )
             }
 
             is YamlNode.Mapping -> {
-                mapping(node, trail, depth)
+                mapping(node, located)
             }
         }
     }
 
-    private fun mapping(node: YamlNode.Mapping, trail: Trail?, depth: Int): JsonElement {
+    private suspend fun DeepRecursiveScope<Located, JsonElement>.mapping(
+        node: YamlNode.Mapping,
+        parent: Located,
+    ): JsonElement {
+        val trail = parent.trail
         val members = KeyedMap<String, JsonElement>()
         node.entries.forEach { entry ->
             val scalar = entry.key as? YamlNode.Scalar
@@ -95,7 +102,7 @@ internal class YamlReader(private val maximumDepth: Int, private val maximumNode
                     trail,
                 )
             }
-            members[key] = read(entry.value, Trail(trail, key), depth + 1)
+            members[key] = callRecursive(parent.child(entry.value, key))
         }
         return JsonObject(members.frozen())
     }
@@ -121,4 +128,9 @@ internal class YamlReader(private val maximumDepth: Int, private val maximumNode
         message,
         trail,
     )
+
+    private class Located(val node: YamlNode, val trail: Trail?, val depth: Int) {
+        fun child(node: YamlNode, token: String): Located =
+            Located(node = node, trail = Trail(trail, token), depth = depth + 1)
+    }
 }

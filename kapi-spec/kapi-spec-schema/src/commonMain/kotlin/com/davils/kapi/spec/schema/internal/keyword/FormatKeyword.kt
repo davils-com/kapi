@@ -19,6 +19,7 @@
 package com.davils.kapi.spec.schema.internal.keyword
 
 import com.davils.kapi.spec.schema.internal.FormatAssertions
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 import com.davils.kapi.spec.schema.internal.value.Instance
@@ -28,7 +29,7 @@ import com.davils.kore.core.text.SafeText
 private const val CHARACTERS_PER_STEP: Int = 16
 
 internal class FormatKeyword(private val format: String) : Keyword("format") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val text = (frame.instance as? Instance.StringValue ?: return true).value
         frame.run.refuseLongText(text)
         frame.run.charge(text.length.toLong() / CHARACTERS_PER_STEP + 1L)

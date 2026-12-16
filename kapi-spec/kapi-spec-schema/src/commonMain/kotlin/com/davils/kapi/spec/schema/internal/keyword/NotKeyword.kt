@@ -16,12 +16,14 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.inPlace
 
 internal class NotKeyword(private val child: Int) : Keyword("not") {
-    override fun evaluate(frame: Frame): Boolean {
-        val result = frame.inPlace(index = child, keywordTrail = frame.trail(name), sink = null)
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
+        val result = inPlace(frame = frame, index = child, keywordTrail = frame.trail(name), sink = null)
         if (result != null) failed(frame, "The value matches the subschema it must not match")
         return result == null
     }

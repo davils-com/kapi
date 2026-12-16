@@ -16,20 +16,29 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.inPlace
 
 internal class ConditionalKeyword(
     private val condition: Int,
     private val consequence: Int?,
     private val alternative: Int?,
 ) : Keyword("if") {
-    override fun evaluate(frame: Frame): Boolean {
-        val result = frame.inPlace(index = condition, keywordTrail = frame.trail(name), sink = null)
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
+        val result = inPlace(frame = frame, index = condition, keywordTrail = frame.trail(name), sink = null)
         frame.merge(result)
         val branch = consequence.takeIf { result != null } ?: alternative.takeIf { result == null }
         val token = "then".takeIf { result != null } ?: "else"
-        val outcome = branch?.let { frame.inPlace(index = it, keywordTrail = frame.trail(token), sink = frame.sink) }
+        val outcome = branch?.let { index ->
+            inPlace(
+                frame = frame,
+                index = index,
+                keywordTrail = frame.trail(token),
+                sink = frame.sink,
+            )
+        }
         frame.merge(outcome)
         return branch == null || outcome != null
     }

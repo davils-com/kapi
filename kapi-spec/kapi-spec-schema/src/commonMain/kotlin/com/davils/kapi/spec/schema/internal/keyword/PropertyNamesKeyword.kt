@@ -16,16 +16,19 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.descend
 import com.davils.kapi.spec.schema.internal.value.Instance
 
 internal class PropertyNamesKeyword(private val child: Int) : Keyword("propertyNames") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
         var isValid = true
         for (property in members.keys) {
-            val isPassed = frame.descend(
+            val isPassed = descend(
+                frame = frame,
                 index = child,
                 child = Instance.StringValue(property),
                 token = property,

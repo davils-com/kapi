@@ -18,16 +18,18 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.referenced
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal class DynamicRefKeyword(private val initial: Int, private val anchor: String) : Keyword($$"$dynamicRef") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val scope = frame.visit.outermostFirst()
         frame.run.charge(scope.size.toLong())
         val dynamic = scope.firstNotNullOfOrNull { resource -> frame.run.resource(resource).dynamicAnchors[anchor] }
-        val result = frame.referenced(dynamic ?: initial, frame.trail(name))
+        val result = referenced(frame, dynamic ?: initial, frame.trail(name))
         frame.merge(result)
         return result != null
     }

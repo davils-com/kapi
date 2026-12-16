@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 import com.davils.kapi.spec.schema.internal.value.Decimal
@@ -27,7 +28,7 @@ internal class BoundKeyword(
     private val isMaximum: Boolean,
     private val isExclusive: Boolean,
 ) : Keyword(name) {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val number = (frame.instance as? Instance.NumberValue ?: return true).value
         val order = number.compareTo(limit) * (1.takeIf { isMaximum } ?: -1)
         val isWithin = order < 0 || (order == 0 && !isExclusive)

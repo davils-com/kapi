@@ -40,6 +40,8 @@ internal class Run(
 
     private var trail: Trail? = null
 
+    private val evaluation = DeepRecursiveFunction<Step, Evaluated?> { step -> entered(step) }
+
     override fun charge(steps: Long) {
         this.steps += steps
         if (this.steps > limits.maximumEvaluationSteps) {
@@ -60,7 +62,11 @@ internal class Run(
         }
     }
 
-    fun evaluate(index: Int, visit: Visit, sink: MutableList<Failure>?): Evaluated? {
+    fun evaluate(index: Int, visit: Visit, sink: MutableList<Failure>?): Evaluated? =
+        evaluation(Step(index = index, visit = visit, sink = sink))
+
+    private suspend fun Evaluation.entered(step: Step): Evaluated? {
+        val visit = step.visit
         trail = visit.instanceTrail
         charge(1L)
         depth++
@@ -71,16 +77,16 @@ internal class Run(
                 visit.instanceTrail,
             )
         }
-        val node = graph.nodes[index]
+        val node = graph.nodes[step.index]
         val evaluated = annotationsFor(visit.instance)
         val frame = Frame(
-            run = this,
+            run = this@Run,
             node = node,
             visit = visit.entering(node.resource),
             evaluated = evaluated,
-            sink = sink,
+            sink = step.sink,
         )
-        val isValid = frame.evaluateKeywords()
+        val isValid = evaluateKeywords(frame)
         depth--
         return evaluated.takeIf { isValid }
     }

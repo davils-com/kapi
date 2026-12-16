@@ -16,16 +16,19 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.inPlace
 
 internal class AnyOfKeyword(private val children: List<Int>) : Keyword("anyOf") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val failures = frame.temporarySink()
         var isMatched = false
         for ([index, child] in children.withIndex()) {
             if (isMatched && !frame.run.isTrackingAnnotations) break
-            val result = frame.inPlace(
+            val result = inPlace(
+                frame = frame,
                 index = child,
                 keywordTrail = frame.trail(name, index.toString()),
                 sink = failures,

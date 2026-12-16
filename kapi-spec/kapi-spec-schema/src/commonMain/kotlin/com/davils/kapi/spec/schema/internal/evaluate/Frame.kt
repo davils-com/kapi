@@ -16,8 +16,6 @@
 
 package com.davils.kapi.spec.schema.internal.evaluate
 
-import com.davils.kapi.spec.schema.RefusalReason
-import com.davils.kapi.spec.schema.internal.Refusal
 import com.davils.kapi.spec.schema.internal.Trail
 import com.davils.kapi.spec.schema.internal.value.Instance
 import com.davils.kapi.spec.schema.internal.value.Texts
@@ -33,67 +31,9 @@ internal class Frame(
 
     val isCollecting: Boolean get() = sink != null
 
-    fun evaluateKeywords(): Boolean {
-        var isValid = true
-        for (keyword in node.keywords) {
-            val isPassed = keyword.evaluate(this)
-            isValid = isValid && isPassed
-            if (!isValid && sink == null) break
-        }
-        return isValid
-    }
-
     fun trail(vararg tokens: String): Trail? = tokens.fold(visit.keywordTrail) { trail, token -> Trail(trail, token) }
 
     fun temporarySink(): MutableList<Failure>? = sink?.let { ArrayList() }
-
-    fun inPlace(index: Int, keywordTrail: Trail?, sink: MutableList<Failure>?): Evaluated? {
-        val inner = Visit(
-            instance = instance,
-            instanceTrail = visit.instanceTrail,
-            keywordTrail = keywordTrail,
-            scope = visit.scope,
-            chain = visit.chain,
-        )
-        return run.evaluate(index, inner, sink)
-    }
-
-    fun referenced(index: Int, keywordTrail: Trail?): Evaluated? {
-        val chain = visit.chain
-        val isCycle = chain?.contains(index) == true
-        if (isCycle) {
-            throw Refusal(
-                RefusalReason.ReferenceCycle,
-                "A reference leads back to itself without reading any part of the value",
-                visit.instanceTrail,
-            )
-        }
-        val inner = Visit(
-            instance = instance,
-            instanceTrail = visit.instanceTrail,
-            keywordTrail = keywordTrail,
-            scope = visit.scope,
-            chain = Chain(chain, index),
-        )
-        return run.evaluate(index, inner, sink)
-    }
-
-    fun descend(
-        index: Int,
-        child: Instance,
-        token: String,
-        keywordTrail: Trail?,
-        sink: MutableList<Failure>?,
-    ): Boolean {
-        val inner = Visit(
-            instance = child,
-            instanceTrail = Trail(visit.instanceTrail, token),
-            keywordTrail = keywordTrail,
-            scope = visit.scope,
-            chain = null,
-        )
-        return run.evaluate(index, inner, sink) != null
-    }
 
     fun merge(result: Evaluated?) {
         evaluated.merge(result ?: Evaluated.UNTRACKED)

@@ -17,16 +17,19 @@
 package com.davils.kapi.spec.schema.internal.keyword
 
 import com.davils.kapi.spec.schema.internal.evaluate.Evaluated
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.inPlace
 
 internal class OneOfKeyword(private val children: List<Int>) : Keyword("oneOf") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val failures = frame.temporarySink()
         val matched = ArrayList<Int>()
         var first: Evaluated? = null
         for ([index, child] in children.withIndex()) {
-            val result = frame.inPlace(
+            val result = inPlace(
+                frame = frame,
                 index = child,
                 keywordTrail = frame.trail(name, index.toString()),
                 sink = failures,

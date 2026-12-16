@@ -18,14 +18,16 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.inPlace
 import com.davils.kapi.spec.schema.internal.value.Instance
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
 internal class DependenciesKeyword(name: String, private val entries: List<Dependency>) : Keyword(name) {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
         var isValid = true
         for (entry in entries) {
@@ -37,7 +39,7 @@ internal class DependenciesKeyword(name: String, private val entries: List<Depen
         return isValid
     }
 
-    private fun satisfies(frame: Frame, members: Instance.ObjectValue, entry: Dependency): Boolean {
+    private suspend fun Evaluation.satisfies(frame: Frame, members: Instance.ObjectValue, entry: Dependency): Boolean {
         val required = entry.required.orEmpty()
         val missing = required.filter { property -> members.indexOf(property) == null }
         missing.forEach { property ->
@@ -46,7 +48,12 @@ internal class DependenciesKeyword(name: String, private val entries: List<Depen
             failed(frame, message)
         }
         val schema = entry.schema ?: return missing.isEmpty()
-        val result = frame.inPlace(index = schema, keywordTrail = frame.trail(name, entry.property), sink = frame.sink)
+        val result = inPlace(
+            frame = frame,
+            index = schema,
+            keywordTrail = frame.trail(name, entry.property),
+            sink = frame.sink,
+        )
         frame.merge(result)
         return result != null
     }

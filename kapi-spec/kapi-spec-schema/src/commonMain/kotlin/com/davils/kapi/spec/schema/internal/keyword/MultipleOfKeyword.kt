@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 import com.davils.kapi.spec.schema.internal.value.Decimal
@@ -23,7 +24,7 @@ import com.davils.kapi.spec.schema.internal.value.Divisibility
 import com.davils.kapi.spec.schema.internal.value.Instance
 
 internal class MultipleOfKeyword(private val divisor: Decimal) : Keyword("multipleOf") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val number = (frame.instance as? Instance.NumberValue ?: return true).value
         val isMultiple = Divisibility.isMultiple(number, divisor, frame.run)
         if (!isMultiple) failed(frame, "The number $number is no multiple of $divisor")

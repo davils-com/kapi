@@ -16,17 +16,20 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.descend
 import com.davils.kapi.spec.schema.internal.value.Instance
 
 internal class TupleKeyword(name: String, private val children: List<Int>) : Keyword(name) {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val items = (frame.instance as? Instance.ArrayValue ?: return true).items
         var isValid = true
         for (index in 0 until items.size.coerceAtMost(children.size)) {
             val token = index.toString()
-            val isPassed = frame.descend(
+            val isPassed = descend(
+                frame = frame,
                 index = children[index],
                 child = items[index],
                 token = token,

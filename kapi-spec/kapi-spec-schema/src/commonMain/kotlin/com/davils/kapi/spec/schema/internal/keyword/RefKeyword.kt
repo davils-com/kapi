@@ -16,12 +16,14 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.referenced
 
 internal class RefKeyword(name: String, private val target: Int) : Keyword(name) {
-    override fun evaluate(frame: Frame): Boolean {
-        val result = frame.referenced(target, frame.trail(name))
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
+        val result = referenced(frame, target, frame.trail(name))
         frame.merge(result)
         return result != null
     }

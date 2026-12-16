@@ -81,6 +81,16 @@ kontinuity 3.0.0, Konnect 2.0.0, kaml 1.2.0, kxml 1.1.0 and krypt 2.0.0.
   logger that throws writes nothing and never changes a call or a reply. `LogWriter` and `Occurrences` of
   `kapi-runtime-core` are the `@DavilsInternal` writer the runtime logs through.
 
+### Fixed
+
+- **Validation, compilation and CBOR stay within the stack of every thread at their depth ceilings.** The evaluation of
+  a schema, the reading of a value from JSON and YAML, the canonical form behind `const`, `enum` and `uniqueItems`,
+  the scan of a schema and the CBOR reader of `kapi-runtime-core` descended through the call stack, so a value or a
+  schema at `SchemaLimits.CEILING_EVALUATION_DEPTH`, `CEILING_INSTANCE_DEPTH`, `CEILING_SCHEMA_DEPTH` or
+  `Codecs.HARD_DEPTH` overflowed a thread with a small stack, such as the main thread of Windows or a worker of
+  Kotlin/Native, and ended the process instead of being validated or refused. They descend on the heap through
+  `DeepRecursiveFunction` now, and tests prove every ceiling on a worker thread.
+
 ### Migration
 
 - Move the application to Kotlin 2.5.0 and the Davils majors listed above, and replace `GeneratedPlatform.Jvm` and

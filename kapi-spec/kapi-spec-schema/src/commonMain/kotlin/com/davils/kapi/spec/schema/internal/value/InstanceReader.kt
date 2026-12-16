@@ -26,30 +26,36 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 internal class InstanceReader(private val maximumDepth: Int) {
-    fun read(element: JsonElement): Instance = read(element, null, 0)
+    private val reading = DeepRecursiveFunction<Located, Instance> { located -> instanceOf(located) }
 
-    private fun read(element: JsonElement, trail: Trail?, depth: Int): Instance {
-        if (depth > maximumDepth) {
-            throw Refusal(RefusalReason.InstanceDepth, "The value is nested deeper than $maximumDepth levels", trail)
+    fun read(element: JsonElement): Instance = reading(Located(element = element, trail = null, depth = 0))
+
+    private suspend fun DeepRecursiveScope<Located, Instance>.instanceOf(located: Located): Instance {
+        if (located.depth > maximumDepth) {
+            throw Refusal(
+                RefusalReason.InstanceDepth,
+                "The value is nested deeper than $maximumDepth levels",
+                located.trail,
+            )
         }
-        return when (element) {
-            is JsonPrimitive -> primitive(element, trail)
-            is JsonArray -> array(element, trail, depth)
-            is JsonObject -> members(element, trail, depth)
+        return when (val element = located.element) {
+            is JsonPrimitive -> primitive(element, located.trail)
+            is JsonArray -> array(element, located)
+            is JsonObject -> members(element, located)
         }
     }
 
-    private fun array(element: JsonArray, trail: Trail?, depth: Int): Instance {
-        val items = element.mapIndexed { index, item -> read(item, Trail(trail, index.toString()), depth + 1) }
+    private suspend fun DeepRecursiveScope<Located, Instance>.array(element: JsonArray, parent: Located): Instance {
+        val items = element.mapIndexed { index, item -> callRecursive(parent.child(item, index.toString())) }
         return Instance.ArrayValue(items)
     }
 
-    private fun members(element: JsonObject, trail: Trail?, depth: Int): Instance {
+    private suspend fun DeepRecursiveScope<Located, Instance>.members(element: JsonObject, parent: Located): Instance {
         val keys = ArrayList<String>(element.size)
         val values = ArrayList<Instance>(element.size)
         element.forEach { [key, value] ->
             keys += key
-            values += read(value, Trail(trail, key), depth + 1)
+            values += callRecursive(parent.child(value, key))
         }
         return Instance.ObjectValue(keys, values)
     }
@@ -77,5 +83,10 @@ internal class InstanceReader(private val maximumDepth: Int) {
             trail,
         )
         return Instance.NumberValue(decimal)
+    }
+
+    private class Located(val element: JsonElement, val trail: Trail?, val depth: Int) {
+        fun child(element: JsonElement, token: String): Located =
+            Located(element = element, trail = Trail(trail, token), depth = depth + 1)
     }
 }

@@ -16,15 +16,17 @@
 
 package com.davils.kapi.spec.schema.internal.keyword
 
+import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
+import com.davils.kapi.spec.schema.internal.evaluate.referenced
 
 internal class RecursiveRefKeyword(private val initial: Int) : Keyword($$"$recursiveRef") {
-    override fun evaluate(frame: Frame): Boolean {
+    override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val scope = frame.visit.outermostFirst()
         frame.run.charge(scope.size.toLong())
         val dynamic = scope.firstNotNullOfOrNull { resource -> frame.run.resource(resource).recursiveRoot }
-        val result = frame.referenced(dynamic ?: initial, frame.trail(name))
+        val result = referenced(frame, dynamic ?: initial, frame.trail(name))
         frame.merge(result)
         return result != null
     }
