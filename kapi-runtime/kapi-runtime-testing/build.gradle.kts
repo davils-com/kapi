@@ -22,8 +22,8 @@ plugins {
 kreate {
     project {
         description = "Test support of kapi, the API toolkit of Davils: fake credentials, mock engines and contract " +
-            "assertions for code generated from OpenAPI and AsyncAPI documents, for the JVM and WebAssembly; never " +
-            "on a production class path."
+            "assertions for code generated from OpenAPI and AsyncAPI documents, for the JVM, WebAssembly and " +
+            "Kotlin/Native; never on a production class path."
     }
 }
 
@@ -32,5 +32,8 @@ dependencies {
     commonMainApi(project(":kapi-spec:kapi-spec-openapi"))
     commonMainApi(project(":kapi-spec:kapi-spec-schema"))
     commonMainApi(libs.ktor.client.mock)
-    jvmMainApi(project(":kapi-runtime:kapi-runtime-server"))
+}
+
+configurations.matching { configuration -> configuration.name == "jvmAndNativeMainApi" }.configureEach {
+    dependencies.add(project.dependencies.project(mapOf("path" to ":kapi-runtime:kapi-runtime-server")))
 }

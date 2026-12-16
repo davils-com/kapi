@@ -22,7 +22,7 @@ kreate {
     project {
         description = "The client runtime of kapi, the API toolkit of Davils: calls of generated clients over the " +
             "Ktor HttpClient of the application with credentials, OAuth 2, streams, server-sent events, pages, " +
-            "resilience, telemetry and WebSocket sessions, for the JVM and WebAssembly."
+            "resilience, telemetry and WebSocket sessions, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 
@@ -38,7 +38,11 @@ dependencies {
     commonMainApi(libs.krypt.jose)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(libs.ktor.client.mock.get()))

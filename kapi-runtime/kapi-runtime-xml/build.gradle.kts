@@ -21,8 +21,8 @@ plugins {
 kreate {
     project {
         description = "The XML codec of kapi, the API toolkit of Davils: content of application/xml, text/xml and " +
-            "every +xml type, read strictly with the hardened reader of kxml within limits and without document " +
-            "type declarations or external entities, for the JVM and WebAssembly."
+            "every +xml type, read strictly with the hardened reader of kxml within limits and without document type " +
+            "declarations or external entities, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

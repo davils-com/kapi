@@ -1,5 +1,5 @@
 // Klib ABI Dump
-// Targets: [wasmJs]
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -228,6 +228,19 @@ sealed interface com.davils.kapi.runtime.client.call/CallFailure { // com.davils
         final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.client.call/CallFailure.DestinationRefused.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.client.call/CallFailure.DestinationRefused.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.DestinationRefused.toString|toString(){}[0]
+    }
+
+    final class Encoding : com.davils.kapi.runtime.client.call/CallFailure { // com.davils.kapi.runtime.client.call/CallFailure.Encoding|null[0]
+        constructor <init>(kotlin/String, kotlin/String) // com.davils.kapi.runtime.client.call/CallFailure.Encoding.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+        final val coding // com.davils.kapi.runtime.client.call/CallFailure.Encoding.coding|{}coding[0]
+            final fun <get-coding>(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.Encoding.coding.<get-coding>|<get-coding>(){}[0]
+        final val reason // com.davils.kapi.runtime.client.call/CallFailure.Encoding.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.Encoding.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.client.call/CallFailure.Encoding.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.client.call/CallFailure.Encoding.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.Encoding.toString|toString(){}[0]
     }
 
     final class Framing : com.davils.kapi.runtime.client.call/CallFailure { // com.davils.kapi.runtime.client.call/CallFailure.Framing|null[0]
@@ -1155,6 +1168,8 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettings : com.davils.kore
         final fun <get-issuer>(): kotlin/String // com.davils.kapi.runtime.client.oauth/OAuthSettings.issuer.<get-issuer>|<get-issuer>(){}[0]
     final val leeway // com.davils.kapi.runtime.client.oauth/OAuthSettings.leeway|{}leeway[0]
         final fun <get-leeway>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettings.leeway.<get-leeway>|<get-leeway>(){}[0]
+    final val logger // com.davils.kapi.runtime.client.oauth/OAuthSettings.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.client.oauth/OAuthSettings.logger.<get-logger>|<get-logger>(){}[0]
     final val metadataLifetime // com.davils.kapi.runtime.client.oauth/OAuthSettings.metadataLifetime|{}metadataLifetime[0]
         final fun <get-metadataLifetime>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettings.metadataLifetime.<get-metadataLifetime>|<get-metadataLifetime>(){}[0]
     final val revocationUrl // com.davils.kapi.runtime.client.oauth/OAuthSettings.revocationUrl|{}revocationUrl[0]
@@ -1209,6 +1224,9 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder : com.davi
     final var leeway // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.leeway|{}leeway[0]
         final fun <get-leeway>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.leeway.<get-leeway>|<get-leeway>(){}[0]
         final fun <set-leeway>(kotlin.time/Duration) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.leeway.<set-leeway>|<set-leeway>(kotlin.time.Duration){}[0]
+    final var logger // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
     final var metadataLifetime // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime|{}metadataLifetime[0]
         final fun <get-metadataLifetime>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime.<get-metadataLifetime>|<get-metadataLifetime>(){}[0]
         final fun <set-metadataLifetime>(kotlin.time/Duration) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime.<set-metadataLifetime>|<set-metadataLifetime>(kotlin.time.Duration){}[0]
@@ -1413,6 +1431,8 @@ final class com.davils.kapi.runtime.client/ClientSettings : com.davils.kore.core
         final fun <get-baseUrl>(): kotlin/String // com.davils.kapi.runtime.client/ClientSettings.baseUrl.<get-baseUrl>|<get-baseUrl>(){}[0]
     final val codecs // com.davils.kapi.runtime.client/ClientSettings.codecs|{}codecs[0]
         final fun <get-codecs>(): com.davils.kapi.runtime.core.codec/Codecs // com.davils.kapi.runtime.client/ClientSettings.codecs.<get-codecs>|<get-codecs>(){}[0]
+    final val contentCodings // com.davils.kapi.runtime.client/ClientSettings.contentCodings|{}contentCodings[0]
+        final fun <get-contentCodings>(): kotlin.collections/List<com.davils.kapi.runtime.core.coding/ContentCoding> // com.davils.kapi.runtime.client/ClientSettings.contentCodings.<get-contentCodings>|<get-contentCodings>(){}[0]
     final val credentials // com.davils.kapi.runtime.client/ClientSettings.credentials|{}credentials[0]
         final fun <get-credentials>(): com.davils.kapi.runtime.core.security/Credentials // com.davils.kapi.runtime.client/ClientSettings.credentials.<get-credentials>|<get-credentials>(){}[0]
     final val destinations // com.davils.kapi.runtime.client/ClientSettings.destinations|{}destinations[0]
@@ -1425,6 +1445,8 @@ final class com.davils.kapi.runtime.client/ClientSettings : com.davils.kore.core
         final fun <get-framing>(): com.davils.kapi.runtime.core.framing/FramingLimits // com.davils.kapi.runtime.client/ClientSettings.framing.<get-framing>|<get-framing>(){}[0]
     final val interceptions // com.davils.kapi.runtime.client/ClientSettings.interceptions|{}interceptions[0]
         final fun <get-interceptions>(): kotlin.collections/List<com.davils.kapi.runtime.client.pipeline/Interception> // com.davils.kapi.runtime.client/ClientSettings.interceptions.<get-interceptions>|<get-interceptions>(){}[0]
+    final val logger // com.davils.kapi.runtime.client/ClientSettings.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.client/ClientSettings.logger.<get-logger>|<get-logger>(){}[0]
     final val maxResponseBytes // com.davils.kapi.runtime.client/ClientSettings.maxResponseBytes|{}maxResponseBytes[0]
         final fun <get-maxResponseBytes>(): kotlin/Long // com.davils.kapi.runtime.client/ClientSettings.maxResponseBytes.<get-maxResponseBytes>|<get-maxResponseBytes>(){}[0]
     final val meters // com.davils.kapi.runtime.client/ClientSettings.meters|{}meters[0]
@@ -1435,6 +1457,8 @@ final class com.davils.kapi.runtime.client/ClientSettings : com.davils.kore.core
         final fun <get-protection>(): com.davils.kontinuity.policy/Policy? // com.davils.kapi.runtime.client/ClientSettings.protection.<get-protection>|<get-protection>(){}[0]
     final val redirects // com.davils.kapi.runtime.client/ClientSettings.redirects|{}redirects[0]
         final fun <get-redirects>(): com.davils.kapi.runtime.client.redirect/RedirectPolicy? // com.davils.kapi.runtime.client/ClientSettings.redirects.<get-redirects>|<get-redirects>(){}[0]
+    final val requestCoding // com.davils.kapi.runtime.client/ClientSettings.requestCoding|{}requestCoding[0]
+        final fun <get-requestCoding>(): com.davils.kapi.runtime.core.coding/ContentCoding? // com.davils.kapi.runtime.client/ClientSettings.requestCoding.<get-requestCoding>|<get-requestCoding>(){}[0]
     final val resilience // com.davils.kapi.runtime.client/ClientSettings.resilience|{}resilience[0]
         final fun <get-resilience>(): com.davils.kontinuity.policy/Policy? // com.davils.kapi.runtime.client/ClientSettings.resilience.<get-resilience>|<get-resilience>(){}[0]
     final val sensitiveHeaders // com.davils.kapi.runtime.client/ClientSettings.sensitiveHeaders|{}sensitiveHeaders[0]
@@ -1464,6 +1488,9 @@ final class com.davils.kapi.runtime.client/ClientSettingsBuilder : com.davils.ko
     final var codecs // com.davils.kapi.runtime.client/ClientSettingsBuilder.codecs|{}codecs[0]
         final fun <get-codecs>(): com.davils.kapi.runtime.core.codec/Codecs // com.davils.kapi.runtime.client/ClientSettingsBuilder.codecs.<get-codecs>|<get-codecs>(){}[0]
         final fun <set-codecs>(com.davils.kapi.runtime.core.codec/Codecs) // com.davils.kapi.runtime.client/ClientSettingsBuilder.codecs.<set-codecs>|<set-codecs>(com.davils.kapi.runtime.core.codec.Codecs){}[0]
+    final var contentCodings // com.davils.kapi.runtime.client/ClientSettingsBuilder.contentCodings|{}contentCodings[0]
+        final fun <get-contentCodings>(): kotlin.collections/List<com.davils.kapi.runtime.core.coding/ContentCoding> // com.davils.kapi.runtime.client/ClientSettingsBuilder.contentCodings.<get-contentCodings>|<get-contentCodings>(){}[0]
+        final fun <set-contentCodings>(kotlin.collections/List<com.davils.kapi.runtime.core.coding/ContentCoding>) // com.davils.kapi.runtime.client/ClientSettingsBuilder.contentCodings.<set-contentCodings>|<set-contentCodings>(kotlin.collections.List<com.davils.kapi.runtime.core.coding.ContentCoding>){}[0]
     final var credentials // com.davils.kapi.runtime.client/ClientSettingsBuilder.credentials|{}credentials[0]
         final fun <get-credentials>(): com.davils.kapi.runtime.core.security/Credentials // com.davils.kapi.runtime.client/ClientSettingsBuilder.credentials.<get-credentials>|<get-credentials>(){}[0]
         final fun <set-credentials>(com.davils.kapi.runtime.core.security/Credentials) // com.davils.kapi.runtime.client/ClientSettingsBuilder.credentials.<set-credentials>|<set-credentials>(com.davils.kapi.runtime.core.security.Credentials){}[0]
@@ -1482,6 +1509,9 @@ final class com.davils.kapi.runtime.client/ClientSettingsBuilder : com.davils.ko
     final var isDefaultResilience // com.davils.kapi.runtime.client/ClientSettingsBuilder.isDefaultResilience|{}isDefaultResilience[0]
         final fun <get-isDefaultResilience>(): kotlin/Boolean // com.davils.kapi.runtime.client/ClientSettingsBuilder.isDefaultResilience.<get-isDefaultResilience>|<get-isDefaultResilience>(){}[0]
         final fun <set-isDefaultResilience>(kotlin/Boolean) // com.davils.kapi.runtime.client/ClientSettingsBuilder.isDefaultResilience.<set-isDefaultResilience>|<set-isDefaultResilience>(kotlin.Boolean){}[0]
+    final var logger // com.davils.kapi.runtime.client/ClientSettingsBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.client/ClientSettingsBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.kapi.runtime.client/ClientSettingsBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
     final var maxResponseBytes // com.davils.kapi.runtime.client/ClientSettingsBuilder.maxResponseBytes|{}maxResponseBytes[0]
         final fun <get-maxResponseBytes>(): kotlin/Long // com.davils.kapi.runtime.client/ClientSettingsBuilder.maxResponseBytes.<get-maxResponseBytes>|<get-maxResponseBytes>(){}[0]
         final fun <set-maxResponseBytes>(kotlin/Long) // com.davils.kapi.runtime.client/ClientSettingsBuilder.maxResponseBytes.<set-maxResponseBytes>|<set-maxResponseBytes>(kotlin.Long){}[0]
@@ -1497,6 +1527,9 @@ final class com.davils.kapi.runtime.client/ClientSettingsBuilder : com.davils.ko
     final var redirects // com.davils.kapi.runtime.client/ClientSettingsBuilder.redirects|{}redirects[0]
         final fun <get-redirects>(): com.davils.kapi.runtime.client.redirect/RedirectPolicy? // com.davils.kapi.runtime.client/ClientSettingsBuilder.redirects.<get-redirects>|<get-redirects>(){}[0]
         final fun <set-redirects>(com.davils.kapi.runtime.client.redirect/RedirectPolicy?) // com.davils.kapi.runtime.client/ClientSettingsBuilder.redirects.<set-redirects>|<set-redirects>(com.davils.kapi.runtime.client.redirect.RedirectPolicy?){}[0]
+    final var requestCoding // com.davils.kapi.runtime.client/ClientSettingsBuilder.requestCoding|{}requestCoding[0]
+        final fun <get-requestCoding>(): com.davils.kapi.runtime.core.coding/ContentCoding? // com.davils.kapi.runtime.client/ClientSettingsBuilder.requestCoding.<get-requestCoding>|<get-requestCoding>(){}[0]
+        final fun <set-requestCoding>(com.davils.kapi.runtime.core.coding/ContentCoding?) // com.davils.kapi.runtime.client/ClientSettingsBuilder.requestCoding.<set-requestCoding>|<set-requestCoding>(com.davils.kapi.runtime.core.coding.ContentCoding?){}[0]
     final var resilience // com.davils.kapi.runtime.client/ClientSettingsBuilder.resilience|{}resilience[0]
         final fun <get-resilience>(): com.davils.kontinuity.policy/Policy? // com.davils.kapi.runtime.client/ClientSettingsBuilder.resilience.<get-resilience>|<get-resilience>(){}[0]
         final fun <set-resilience>(com.davils.kontinuity.policy/Policy?) // com.davils.kapi.runtime.client/ClientSettingsBuilder.resilience.<set-resilience>|<set-resilience>(com.davils.kontinuity.policy.Policy?){}[0]

@@ -22,7 +22,8 @@ kreate {
     project {
         description = "The YAML codec of kapi, the API toolkit of Davils: content of application/yaml, " +
             "application/x-yaml and every +yaml type, read with the hardened reader of kaml within limits of " +
-            "aliases, depth and size and mapped through the JSON data model, for the JVM and WebAssembly."
+            "aliases, depth and size and mapped through the JSON data model, for the JVM, WebAssembly and " +
+            "Kotlin/Native."
     }
 }
 

@@ -22,7 +22,7 @@ kreate {
     project {
         description = "OpenAPI of kapi, the API toolkit of Davils: the model of OpenAPI 3.0, 3.1 and 3.2, a strict " +
             "reader with located diagnostics, the upgrade of Swagger 2.0, the rules a document has to keep and its " +
-            "writer, for the JVM and WebAssembly."
+            "writer, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 
@@ -32,7 +32,11 @@ dependencies {
     commonMainImplementation(project(":kapi-runtime:kapi-runtime-core"))
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.project(":kapi-spec:kapi-spec-testing"))

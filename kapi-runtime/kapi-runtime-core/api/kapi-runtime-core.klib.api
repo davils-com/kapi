@@ -1,5 +1,5 @@
 // Klib ABI Dump
-// Targets: [wasmJs]
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -36,6 +36,27 @@ final enum class com.davils.kapi.runtime.core.codec.multipart/MultipartFailure :
 
     final fun valueOf(kotlin/String): com.davils.kapi.runtime.core.codec.multipart/MultipartFailure // com.davils.kapi.runtime.core.codec.multipart/MultipartFailure.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.davils.kapi.runtime.core.codec.multipart/MultipartFailure> // com.davils.kapi.runtime.core.codec.multipart/MultipartFailure.values|values#static(){}[0]
+}
+
+final enum class com.davils.kapi.runtime.core.coding/ContentCoding : kotlin/Enum<com.davils.kapi.runtime.core.coding/ContentCoding> { // com.davils.kapi.runtime.core.coding/ContentCoding|null[0]
+    enum entry Brotli // com.davils.kapi.runtime.core.coding/ContentCoding.Brotli|null[0]
+    enum entry Deflate // com.davils.kapi.runtime.core.coding/ContentCoding.Deflate|null[0]
+    enum entry Gzip // com.davils.kapi.runtime.core.coding/ContentCoding.Gzip|null[0]
+
+    final val entries // com.davils.kapi.runtime.core.coding/ContentCoding.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.runtime.core.coding/ContentCoding> // com.davils.kapi.runtime.core.coding/ContentCoding.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val token // com.davils.kapi.runtime.core.coding/ContentCoding.token|{}token[0]
+        final fun <get-token>(): kotlin/String // com.davils.kapi.runtime.core.coding/ContentCoding.token.<get-token>|<get-token>(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.runtime.core.coding/ContentCoding // com.davils.kapi.runtime.core.coding/ContentCoding.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.runtime.core.coding/ContentCoding> // com.davils.kapi.runtime.core.coding/ContentCoding.values|values#static(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.core.coding/ContentCoding.Companion|null[0]
+        final val ACCEPTED // com.davils.kapi.runtime.core.coding/ContentCoding.Companion.ACCEPTED|{}ACCEPTED[0]
+            final fun <get-ACCEPTED>(): kotlin/String // com.davils.kapi.runtime.core.coding/ContentCoding.Companion.ACCEPTED.<get-ACCEPTED>|<get-ACCEPTED>(){}[0]
+
+        final fun of(kotlin/String): com.davils.kapi.runtime.core.coding/ContentCoding? // com.davils.kapi.runtime.core.coding/ContentCoding.Companion.of|of(kotlin.String){}[0]
+    }
 }
 
 final enum class com.davils.kapi.runtime.core.conditional/PreconditionDecision : kotlin/Enum<com.davils.kapi.runtime.core.conditional/PreconditionDecision> { // com.davils.kapi.runtime.core.conditional/PreconditionDecision|null[0]
@@ -1037,6 +1058,24 @@ final class com.davils.kapi.runtime.core.codec/CodecsBuilder : com.davils.kore.c
     final fun codec(com.davils.kapi.runtime.core.codec/Codec) // com.davils.kapi.runtime.core.codec/CodecsBuilder.codec|codec(com.davils.kapi.runtime.core.codec.Codec){}[0]
 }
 
+final class com.davils.kapi.runtime.core.coding/CodingEncoder : io.ktor.util/ContentEncoder { // com.davils.kapi.runtime.core.coding/CodingEncoder|null[0]
+    constructor <init>(com.davils.kapi.runtime.core.coding/ContentCoding, com.davils.kompress.core/DecompressionLimits = ...) // com.davils.kapi.runtime.core.coding/CodingEncoder.<init>|<init>(com.davils.kapi.runtime.core.coding.ContentCoding;com.davils.kompress.core.DecompressionLimits){}[0]
+
+    final val coding // com.davils.kapi.runtime.core.coding/CodingEncoder.coding|{}coding[0]
+        final fun <get-coding>(): com.davils.kapi.runtime.core.coding/ContentCoding // com.davils.kapi.runtime.core.coding/CodingEncoder.coding.<get-coding>|<get-coding>(){}[0]
+    final val limits // com.davils.kapi.runtime.core.coding/CodingEncoder.limits|{}limits[0]
+        final fun <get-limits>(): com.davils.kompress.core/DecompressionLimits // com.davils.kapi.runtime.core.coding/CodingEncoder.limits.<get-limits>|<get-limits>(){}[0]
+    final val name // com.davils.kapi.runtime.core.coding/CodingEncoder.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.core.coding/CodingEncoder.name.<get-name>|<get-name>(){}[0]
+
+    final fun decode(io.ktor.utils.io/ByteReadChannel, kotlin.coroutines/CoroutineContext): io.ktor.utils.io/ByteReadChannel // com.davils.kapi.runtime.core.coding/CodingEncoder.decode|decode(io.ktor.utils.io.ByteReadChannel;kotlin.coroutines.CoroutineContext){}[0]
+    final fun encode(io.ktor.utils.io/ByteReadChannel, kotlin.coroutines/CoroutineContext): io.ktor.utils.io/ByteReadChannel // com.davils.kapi.runtime.core.coding/CodingEncoder.encode|encode(io.ktor.utils.io.ByteReadChannel;kotlin.coroutines.CoroutineContext){}[0]
+    final fun encode(io.ktor.utils.io/ByteWriteChannel, kotlin.coroutines/CoroutineContext): io.ktor.utils.io/ByteWriteChannel // com.davils.kapi.runtime.core.coding/CodingEncoder.encode|encode(io.ktor.utils.io.ByteWriteChannel;kotlin.coroutines.CoroutineContext){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.core.coding/CodingEncoder.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.core.coding/CodingEncoder.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.core.coding/CodingEncoder.toString|toString(){}[0]
+}
+
 final class com.davils.kapi.runtime.core.conditional/EntityTag { // com.davils.kapi.runtime.core.conditional/EntityTag|null[0]
     constructor <init>(kotlin/String, kotlin/Boolean = ...) // com.davils.kapi.runtime.core.conditional/EntityTag.<init>|<init>(kotlin.String;kotlin.Boolean){}[0]
 
@@ -1287,6 +1326,29 @@ final class com.davils.kapi.runtime.core.header/LinkValue { // com.davils.kapi.r
     final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.core.header/LinkValue.hashCode|hashCode(){}[0]
     final fun parameter(kotlin/String): kotlin/String? // com.davils.kapi.runtime.core.header/LinkValue.parameter|parameter(kotlin.String){}[0]
     final fun toString(): kotlin/String // com.davils.kapi.runtime.core.header/LinkValue.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.core.log/LogWriter { // com.davils.kapi.runtime.core.log/LogWriter|null[0]
+    constructor <init>(com.davils.kore.kheck/Logger, kotlin/String) // com.davils.kapi.runtime.core.log/LogWriter.<init>|<init>(com.davils.kore.kheck.Logger;kotlin.String){}[0]
+
+    final val isActive // com.davils.kapi.runtime.core.log/LogWriter.isActive|{}isActive[0]
+        final fun <get-isActive>(): kotlin/Boolean // com.davils.kapi.runtime.core.log/LogWriter.isActive.<get-isActive>|<get-isActive>(){}[0]
+    final val target // com.davils.kapi.runtime.core.log/LogWriter.target|{}target[0]
+        final fun <get-target>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.core.log/LogWriter.target.<get-target>|<get-target>(){}[0]
+
+    final inline fun repeated(com.davils.kapi.runtime.core.log/Occurrences, com.davils.kore.kheck/LogLevel, crossinline kotlin/Function1<com.davils.kore.kheck.record/LogEventBuilder, kotlin/String>) // com.davils.kapi.runtime.core.log/LogWriter.repeated|repeated(com.davils.kapi.runtime.core.log.Occurrences;com.davils.kore.kheck.LogLevel;kotlin.Function1<com.davils.kore.kheck.record.LogEventBuilder,kotlin.String>){}[0]
+    final inline fun write(com.davils.kore.kheck/LogLevel, crossinline kotlin/Function1<com.davils.kore.kheck.record/LogEventBuilder, kotlin/String>) // com.davils.kapi.runtime.core.log/LogWriter.write|write(com.davils.kore.kheck.LogLevel;kotlin.Function1<com.davils.kore.kheck.record.LogEventBuilder,kotlin.String>){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.core.log/LogWriter.Companion|null[0]
+        final const val OCCURRENCES // com.davils.kapi.runtime.core.log/LogWriter.Companion.OCCURRENCES|{}OCCURRENCES[0]
+            final fun <get-OCCURRENCES>(): kotlin/String // com.davils.kapi.runtime.core.log/LogWriter.Companion.OCCURRENCES.<get-OCCURRENCES>|<get-OCCURRENCES>(){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.core.log/Occurrences { // com.davils.kapi.runtime.core.log/Occurrences|null[0]
+    constructor <init>() // com.davils.kapi.runtime.core.log/Occurrences.<init>|<init>(){}[0]
+
+    final fun next(): kotlin/Long // com.davils.kapi.runtime.core.log/Occurrences.next|next(){}[0]
 }
 
 final class com.davils.kapi.runtime.core.negotiation/MediaRange { // com.davils.kapi.runtime.core.negotiation/MediaRange|null[0]
@@ -2189,6 +2251,8 @@ final const val com.davils.kapi.runtime.core.pattern/LAST_CODE_POINT // com.davi
 final val com.davils.kapi.runtime.core.response/isSuccess // com.davils.kapi.runtime.core.response/isSuccess|@com.davils.kapi.runtime.core.response.Response{}isSuccess[0]
     final fun (com.davils.kapi.runtime.core.response/Response).<get-isSuccess>(): kotlin/Boolean // com.davils.kapi.runtime.core.response/isSuccess.<get-isSuccess>|<get-isSuccess>@com.davils.kapi.runtime.core.response.Response(){}[0]
 
+final fun (com.davils.kapi.runtime.core.coding/ContentCoding).com.davils.kapi.runtime.core.coding/decoded(kotlinx.io.bytestring/ByteString, kotlin/Long): com.davils.kore.core.outcome/Outcome<kotlinx.io.bytestring/ByteString, com.davils.kompress.core/CompressionFailure> // com.davils.kapi.runtime.core.coding/decoded|decoded@com.davils.kapi.runtime.core.coding.ContentCoding(kotlinx.io.bytestring.ByteString;kotlin.Long){}[0]
+final fun (com.davils.kapi.runtime.core.coding/ContentCoding).com.davils.kapi.runtime.core.coding/encoded(kotlinx.io.bytestring/ByteString): kotlinx.io.bytestring/ByteString // com.davils.kapi.runtime.core.coding/encoded|encoded@com.davils.kapi.runtime.core.coding.ContentCoding(kotlinx.io.bytestring.ByteString){}[0]
 final fun (com.davils.kapi.runtime.core.parameter/ParameterFormat).com.davils.kapi.runtime.core.parameter/cookieTextOrNull(com.davils.kapi.runtime.core.parameter/ParameterValue): kotlin/String? // com.davils.kapi.runtime.core.parameter/cookieTextOrNull|cookieTextOrNull@com.davils.kapi.runtime.core.parameter.ParameterFormat(com.davils.kapi.runtime.core.parameter.ParameterValue){}[0]
 final fun (com.davils.kapi.runtime.core.parameter/ParameterFormat).com.davils.kapi.runtime.core.parameter/entries(com.davils.kapi.runtime.core.parameter/ParameterValue): kotlin.collections/List<com.davils.kapi.runtime.core.parameter/ParameterEntry> // com.davils.kapi.runtime.core.parameter/entries|entries@com.davils.kapi.runtime.core.parameter.ParameterFormat(com.davils.kapi.runtime.core.parameter.ParameterValue){}[0]
 final fun (com.davils.kapi.runtime.core.parameter/ParameterFormat).com.davils.kapi.runtime.core.parameter/headerTextOrNull(com.davils.kapi.runtime.core.parameter/ParameterValue): kotlin/String? // com.davils.kapi.runtime.core.parameter/headerTextOrNull|headerTextOrNull@com.davils.kapi.runtime.core.parameter.ParameterFormat(com.davils.kapi.runtime.core.parameter.ParameterValue){}[0]

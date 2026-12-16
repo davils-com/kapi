@@ -21,8 +21,8 @@ plugins {
 kreate {
     project {
         description = "AsyncAPI of kapi, the API toolkit of Davils: the model of AsyncAPI 3 with its WebSocket " +
-            "binding, a strict reader with located diagnostics and the rules a document has to keep, for the JVM " +
-            "and WebAssembly."
+            "binding, a strict reader with located diagnostics and the rules a document has to keep, for the JVM, " +
+            "WebAssembly and Kotlin/Native."
     }
 }
 

@@ -21,8 +21,8 @@ plugins {
 kreate {
     project {
         description = "Test support of kapi, the API toolkit of Davils: a corpus of OpenAPI documents, hostile " +
-            "documents that probe the limits of a reader and a resolver of documents in memory, for the JVM and " +
-            "WebAssembly; never on a production class path."
+            "documents that probe the limits of a reader and a resolver of documents in memory, for the JVM, " +
+            "WebAssembly and Kotlin/Native; never on a production class path."
     }
 }
 

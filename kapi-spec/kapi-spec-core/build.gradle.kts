@@ -22,7 +22,7 @@ kreate {
     project {
         description = "The specification core of kapi, the API toolkit of Davils: sources and resolvers of API " +
             "documents, located diagnostics, references, extensions and exact values, shared by OpenAPI, AsyncAPI " +
-            "and JSON Schema, for the JVM and WebAssembly."
+            "and JSON Schema, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

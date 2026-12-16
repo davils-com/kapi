@@ -22,6 +22,7 @@ plugins {
     id("kapi.trivy")
     id("kapi.assurance")
     id("kapi.platform")
+    id("kapi.web-platform")
     id("kapi.web-tools")
     id("kapi.testing")
     id("kapi.detekt")
@@ -45,6 +46,12 @@ kreate {
                 "wasmJsRuntimeClasspath",
                 "wasmJsTestCompileClasspath",
                 "wasmJsTestRuntimeClasspath",
+                "linuxX64CompileKlibraries",
+                "linuxX64TestCompileKlibraries",
+                "macosArm64CompileKlibraries",
+                "macosArm64TestCompileKlibraries",
+                "mingwX64CompileKlibraries",
+                "mingwX64TestCompileKlibraries",
             )
         }
     }

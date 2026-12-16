@@ -22,7 +22,7 @@ kreate {
     project {
         description = "JSON Schema of kapi, the API toolkit of Davils: a bounded validator of JSON Schema 2020-12, " +
             "draft-07 and draft-04 with the dialects of OpenAPI 3.0 and 3.1, a linear-time pattern engine and format " +
-            "assertions, for the JVM and WebAssembly."
+            "assertions, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

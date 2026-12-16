@@ -1,5 +1,6 @@
 // Klib ABI Dump
-// Targets: [wasmJs]
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Alias: native => [linuxX64, macosArm64, mingwX64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -439,3 +440,22 @@ final fun com.davils.kapi.runtime.testing.mock/mockApi(kotlin/Function1<com.davi
 final fun com.davils.kapi.runtime.testing.oauth/fakeAuthorizationServer(kotlin/Function1<com.davils.kapi.runtime.testing.oauth/AuthorizationServerBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.testing.oauth/FakeAuthorizationServer // com.davils.kapi.runtime.testing.oauth/fakeAuthorizationServer|fakeAuthorizationServer(kotlin.Function1<com.davils.kapi.runtime.testing.oauth.AuthorizationServerBuilder,kotlin.Unit>){}[0]
 final suspend fun (com.davils.kapi.runtime.testing.contract/ContractCheck).com.davils.kapi.runtime.testing.contract/assertConforms(kotlin.collections/List<com.davils.kapi.runtime.testing.mock/RecordedExchange>): com.davils.kapi.runtime.testing.contract/ContractReport // com.davils.kapi.runtime.testing.contract/assertConforms|assertConforms@com.davils.kapi.runtime.testing.contract.ContractCheck(kotlin.collections.List<com.davils.kapi.runtime.testing.mock.RecordedExchange>){}[0]
 final suspend fun (com.davils.kapi.runtime.testing.mock/MockApi).com.davils.kapi.runtime.testing.contract/assertConforms(com.davils.kapi.spec.openapi/Document, kotlin/Function1<com.davils.kapi.runtime.testing.contract/ContractCheckBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.testing.contract/ContractReport // com.davils.kapi.runtime.testing.contract/assertConforms|assertConforms@com.davils.kapi.runtime.testing.mock.MockApi(com.davils.kapi.spec.openapi.Document;kotlin.Function1<com.davils.kapi.runtime.testing.contract.ContractCheckBuilder,kotlin.Unit>){}[0]
+
+// Targets: [native]
+final val com.davils.kapi.runtime.testing.server/mediaType // com.davils.kapi.runtime.testing.server/mediaType|@com.davils.kapi.runtime.server.reply.Reply{}mediaType[0]
+    final fun (com.davils.kapi.runtime.server.reply/Reply).<get-mediaType>(): com.davils.kapi.runtime.core.negotiation/MediaType? // com.davils.kapi.runtime.testing.server/mediaType.<get-mediaType>|<get-mediaType>@com.davils.kapi.runtime.server.reply.Reply(){}[0]
+
+// Targets: [native]
+final fun (com.davils.kapi.runtime.server.reply/Reply).com.davils.kapi.runtime.testing.server/content(com.davils.kapi.runtime.core.codec/Codecs = ...): kotlinx.io.bytestring/ByteString? // com.davils.kapi.runtime.testing.server/content|content@com.davils.kapi.runtime.server.reply.Reply(com.davils.kapi.runtime.core.codec.Codecs){}[0]
+
+// Targets: [native]
+final fun (com.davils.kapi.runtime.server.reply/Reply).com.davils.kapi.runtime.testing.server/text(com.davils.kapi.runtime.core.codec/Codecs = ...): kotlin/String? // com.davils.kapi.runtime.testing.server/text|text@com.davils.kapi.runtime.server.reply.Reply(com.davils.kapi.runtime.core.codec.Codecs){}[0]
+
+// Targets: [native]
+final fun <#A: kotlin/Any?> (com.davils.kapi.runtime.server.reply/Reply).com.davils.kapi.runtime.testing.server/decoded(kotlinx.serialization/DeserializationStrategy<#A>, com.davils.kapi.runtime.core.codec/Codecs = ...): #A // com.davils.kapi.runtime.testing.server/decoded|decoded@com.davils.kapi.runtime.server.reply.Reply(kotlinx.serialization.DeserializationStrategy<0:0>;com.davils.kapi.runtime.core.codec.Codecs){0§<kotlin.Any?>}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.kapi.runtime.server.operation/Routes).com.davils.kapi.runtime.testing.server/call(kotlin/String, com.davils.kapi.runtime.server.request/Request): com.davils.kapi.runtime.server.reply/Reply // com.davils.kapi.runtime.testing.server/call|call@com.davils.kapi.runtime.server.operation.Routes(kotlin.String;com.davils.kapi.runtime.server.request.Request){}[0]
+
+// Targets: [native]
+final suspend fun (com.davils.kapi.runtime.server.operation/Routes).com.davils.kapi.runtime.testing.server/call(kotlin/String, kotlin/String? = ..., kotlin/Function1<com.davils.kapi.runtime.server.request/RequestBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.server.reply/Reply // com.davils.kapi.runtime.testing.server/call|call@com.davils.kapi.runtime.server.operation.Routes(kotlin.String;kotlin.String?;kotlin.Function1<com.davils.kapi.runtime.server.request.RequestBuilder,kotlin.Unit>){}[0]

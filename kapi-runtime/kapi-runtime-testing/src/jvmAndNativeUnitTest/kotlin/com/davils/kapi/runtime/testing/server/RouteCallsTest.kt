@@ -67,7 +67,7 @@ private val pets: Routes = object : Routes {
 
 private fun shown(request: Request): Reply {
     val id = request.pathParameters[ID]?.toIntOrNull() ?: return reply(status = NOT_FOUND)
-    val tag = request.query.firstOrNull { (name, _) -> name == "tag" }?.second
+    val tag = request.query.firstOrNull { [name, _] -> name == "tag" }?.second
     return reply(OK) { json(Pet.serializer(), Pet(id = id, name = "Rex", tag = tag)) }
 }
 

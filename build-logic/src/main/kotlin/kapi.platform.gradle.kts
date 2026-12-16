@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import com.davils.kreate.platform.WebEnvironment
+import com.davils.kreate.platform.NativeTarget
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
@@ -33,7 +33,7 @@ kreate {
         compiler {
             progressiveMode = true
             extraWarnings = true
-            languageVersion = KotlinVersion.KOTLIN_2_4
+            languageVersion = KotlinVersion.KOTLIN_2_5
             apiVersion = KotlinVersion.KOTLIN_2_4
             jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
         }
@@ -51,7 +51,11 @@ pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
             multiplatform {
                 targets {
                     jvm = true
-                    wasmJs = setOf(WebEnvironment.NODE)
+                    native = setOf(NativeTarget.LINUX_X64, NativeTarget.MACOS_ARM64, NativeTarget.MINGW_X64)
+                }
+
+                sharedSourceSets {
+                    jvmAndNative = true
                 }
             }
         }
