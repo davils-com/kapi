@@ -21,6 +21,7 @@ import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kapi.runtime.core.codec.codecs
 import com.davils.kapi.runtime.core.codec.fixture.Pet
 import com.davils.kapi.runtime.core.codec.internal.fixture.floatVectors
+import com.davils.kapi.runtime.core.codec.internal.fixture.onWorker
 import com.davils.kapi.runtime.core.codec.internal.fixture.readJson
 import com.davils.kapi.runtime.core.codec.internal.fixture.readVectors
 import com.davils.kapi.runtime.core.codec.internal.fixture.reasonOf
@@ -34,6 +35,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.io.bytestring.ByteString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonUnquotedLiteral
 import kotlinx.serialization.json.double
@@ -67,6 +69,21 @@ class CborTest : FunSpec({
         test("refuses what nests deeper than it follows") {
             reasonOf("81".repeat(DEEP) + "00").shouldNotBeNull() shouldContain "nests deeper"
             reasonOf("c0".repeat(DEEP) + "00").shouldNotBeNull() shouldContain "nests deeper"
+        }
+
+        test("reads arrays, maps and tags at the hard depth within the stack of a worker thread") {
+            val nested = listOf("81", "a16161", "c0").map { prefix ->
+                (prefix.repeat(Codecs.HARD_DEPTH) + "00").hexToByteArray()
+            }
+            val deeper = ("81".repeat(Codecs.HARD_DEPTH + 1) + "00").hexToByteArray()
+            onWorker {
+                nested.forEach { bytes ->
+                    val read = CborReader(bytes, Codecs.HARD_DEPTH).read()
+                    read.shouldBeInstanceOf<Decoding.Decoded<JsonElement>>()
+                }
+                val refused = CborReader(deeper, Codecs.HARD_DEPTH).read()
+                refused.shouldBeInstanceOf<Decoding.Failed>()
+            }
         }
 
         test("keeps the first reason when more than one thing is wrong") {

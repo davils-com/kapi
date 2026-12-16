@@ -49,14 +49,16 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
 
     private var failure: String? = null
 
+    private val reading = DeepRecursiveFunction<Int, JsonElement> { depth -> item(depth) }
+
     fun read(): Decoding<JsonElement> {
-        val element = item(0)
+        val element = reading(0)
         if (position != bytes.size) fail("The CBOR item is followed by more bytes")
         val failed = failure?.let { reason -> Decoding.Failed(reason) }
         return failed ?: Decoding.Decoded(element)
     }
 
-    private fun item(depth: Int): JsonElement {
+    private suspend fun DeepRecursiveScope<Int, JsonElement>.item(depth: Int): JsonElement {
         if (depth > maxDepth) fail("The CBOR item nests deeper than $maxDepth levels")
         if (failure != null) return JsonNull
         val head = head()
@@ -65,7 +67,7 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
             CborMajor.Negative -> JsonPrimitive(-1 - whole(head))
             CborMajor.Binary -> JsonPrimitive(Base64.encode(binary(head)))
             CborMajor.Text -> JsonPrimitive(text(head))
-            CborMajor.Items -> JsonArray(each(head, 1) { item(depth + 1) })
+            CborMajor.Items -> JsonArray(each(head, 1) { callRecursive(depth + 1) })
             CborMajor.Members -> members(head, depth)
             CborMajor.Tag -> tagged(head, depth)
             CborMajor.Simple -> simple(head)
@@ -83,14 +85,14 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
         return argument
     }
 
-    private fun tagged(head: CborHead, depth: Int): JsonElement {
+    private suspend fun DeepRecursiveScope<Int, JsonElement>.tagged(head: CborHead, depth: Int): JsonElement {
         argument(head.info)
-        return item(depth + 1)
+        return callRecursive(depth + 1)
     }
 
     @OptIn(DavilsInternal::class)
-    private fun members(head: CborHead, depth: Int): JsonElement {
-        val entries = each(head, 2) { key() to item(depth + 1) }
+    private suspend fun DeepRecursiveScope<Int, JsonElement>.members(head: CborHead, depth: Int): JsonElement {
+        val entries = each(head, 2) { key() to callRecursive(depth + 1) }
         val members = OrderedMap<String, JsonElement>()
         entries.forEach { [key, value] ->
             if (key in members) fail("A CBOR map repeats a key")
@@ -137,7 +139,7 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
         return take(length(argument(info), 1))
     }
 
-    private fun <T> each(head: CborHead, width: Int, item: () -> T): List<T> {
+    private inline fun <T> each(head: CborHead, width: Int, item: () -> T): List<T> {
         if (head.info == CborFormat.INDEFINITE) return until(item)
         val count = length(argument(head.info), width)
         val items = ArrayList<T>()
@@ -145,7 +147,7 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
         return items
     }
 
-    private fun <T> until(item: () -> T): List<T> {
+    private inline fun <T> until(item: () -> T): List<T> {
         val items = ArrayList<T>()
         while (failure == null && !isBreak()) items += item()
         position += 1
