@@ -49,8 +49,8 @@ check:
       - ":kapi-runtime:kapi-runtime-client:jvmJar"
       - ":kapi-runtime:kapi-runtime-xml:jvmJar"
       - ":kapi-runtime:kapi-runtime-yaml:jvmJar"
-      - ":kapi-runtime:kapi-runtime-server:jar"
-      - ":kapi-runtime:kapi-runtime-server-ipc:jar"
+      - ":kapi-runtime:kapi-runtime-server:jvmJar"
+      - ":kapi-runtime:kapi-runtime-server-ipc:jvmJar"
       - ":kapi-runtime:kapi-runtime-server-tls:jar"
       - ":kapi-runtime:kapi-runtime-testing:jvmJar"
       - ":kapi-codegen:kapi-codegen-core:jar"
@@ -72,22 +72,38 @@ check:
       - "kapi-codegen/kapi-codegen-core/build/libs/*.jar"
       - "kapi-codegen/kapi-codegen-gradle/build/libs/*.jar"
 
+# The whole check, with the native tests of every module, runs past the default timeout of a check leg on Windows and
+# macOS.
+timeout:
+  check-os:
+    windows-latest: 90
+    macos-latest: 120
+
 policy:
   # Line breaks, paths and timers differ on Windows, and kapi reads documents from files and serves real sockets in
-  # its tests, so develop, main and a tag run there too.
+  # its tests, so develop, main and a tag run there too, and on macOS, the only host whose tests reach the macosArm64
+  # target. On develop and main kotlin-workflow makes macOS an optional runner, which runs only the tests of its own
+  # platform and holds nothing up; a tag needs it.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   tag:
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
+
+# The native backend of krypt-primitive, which every native test binary of kapi links, needs libcrypto of OpenSSL 3.
+tools:
+  packages:
+    apt: [libssl-dev]
+    brew: [openssl@3]
+    msys2: [mingw-w64-x86_64-openssl]
 
 security:
   gradle:
@@ -96,7 +112,9 @@ security:
   dependency-submission:
     enabled: false
 
+# The macosArm64 klibs need a macOS host, which builds every other target too.
 publish:
+  runs-on: macos-latest
   build-tasks: [assemble]
   tasks:
     - ":kapi-spec:kapi-spec-core:publishAllPublicationsToDavilsRepository"
@@ -131,6 +149,15 @@ release:
       - path: com/davils/kapi-spec-core-wasm-js
         artifact: kapi-spec-core-wasm-js
         task: ":kapi-spec:kapi-spec-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-core-linuxx64
+        artifact: kapi-spec-core-linuxx64
+        task: ":kapi-spec:kapi-spec-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-core-macosarm64
+        artifact: kapi-spec-core-macosarm64
+        task: ":kapi-spec:kapi-spec-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-core-mingwx64
+        artifact: kapi-spec-core-mingwx64
+        task: ":kapi-spec:kapi-spec-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-spec-core
         artifact: kapi-spec-core
         task: ":kapi-spec:kapi-spec-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -140,6 +167,15 @@ release:
       - path: com/davils/kapi-spec-schema-wasm-js
         artifact: kapi-spec-schema-wasm-js
         task: ":kapi-spec:kapi-spec-schema:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-schema-linuxx64
+        artifact: kapi-spec-schema-linuxx64
+        task: ":kapi-spec:kapi-spec-schema:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-schema-macosarm64
+        artifact: kapi-spec-schema-macosarm64
+        task: ":kapi-spec:kapi-spec-schema:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-schema-mingwx64
+        artifact: kapi-spec-schema-mingwx64
+        task: ":kapi-spec:kapi-spec-schema:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-spec-schema
         artifact: kapi-spec-schema
         task: ":kapi-spec:kapi-spec-schema:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -149,6 +185,15 @@ release:
       - path: com/davils/kapi-spec-openapi-wasm-js
         artifact: kapi-spec-openapi-wasm-js
         task: ":kapi-spec:kapi-spec-openapi:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-openapi-linuxx64
+        artifact: kapi-spec-openapi-linuxx64
+        task: ":kapi-spec:kapi-spec-openapi:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-openapi-macosarm64
+        artifact: kapi-spec-openapi-macosarm64
+        task: ":kapi-spec:kapi-spec-openapi:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-openapi-mingwx64
+        artifact: kapi-spec-openapi-mingwx64
+        task: ":kapi-spec:kapi-spec-openapi:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-spec-openapi
         artifact: kapi-spec-openapi
         task: ":kapi-spec:kapi-spec-openapi:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -158,6 +203,15 @@ release:
       - path: com/davils/kapi-spec-asyncapi-wasm-js
         artifact: kapi-spec-asyncapi-wasm-js
         task: ":kapi-spec:kapi-spec-asyncapi:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-asyncapi-linuxx64
+        artifact: kapi-spec-asyncapi-linuxx64
+        task: ":kapi-spec:kapi-spec-asyncapi:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-asyncapi-macosarm64
+        artifact: kapi-spec-asyncapi-macosarm64
+        task: ":kapi-spec:kapi-spec-asyncapi:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-asyncapi-mingwx64
+        artifact: kapi-spec-asyncapi-mingwx64
+        task: ":kapi-spec:kapi-spec-asyncapi:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-spec-asyncapi
         artifact: kapi-spec-asyncapi
         task: ":kapi-spec:kapi-spec-asyncapi:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -167,6 +221,15 @@ release:
       - path: com/davils/kapi-spec-testing-wasm-js
         artifact: kapi-spec-testing-wasm-js
         task: ":kapi-spec:kapi-spec-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-testing-linuxx64
+        artifact: kapi-spec-testing-linuxx64
+        task: ":kapi-spec:kapi-spec-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-testing-macosarm64
+        artifact: kapi-spec-testing-macosarm64
+        task: ":kapi-spec:kapi-spec-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-spec-testing-mingwx64
+        artifact: kapi-spec-testing-mingwx64
+        task: ":kapi-spec:kapi-spec-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-spec-testing
         artifact: kapi-spec-testing
         task: ":kapi-spec:kapi-spec-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -176,6 +239,15 @@ release:
       - path: com/davils/kapi-runtime-core-wasm-js
         artifact: kapi-runtime-core-wasm-js
         task: ":kapi-runtime:kapi-runtime-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-core-linuxx64
+        artifact: kapi-runtime-core-linuxx64
+        task: ":kapi-runtime:kapi-runtime-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-core-macosarm64
+        artifact: kapi-runtime-core-macosarm64
+        task: ":kapi-runtime:kapi-runtime-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-core-mingwx64
+        artifact: kapi-runtime-core-mingwx64
+        task: ":kapi-runtime:kapi-runtime-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-runtime-core
         artifact: kapi-runtime-core
         task: ":kapi-runtime:kapi-runtime-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -185,6 +257,15 @@ release:
       - path: com/davils/kapi-runtime-client-wasm-js
         artifact: kapi-runtime-client-wasm-js
         task: ":kapi-runtime:kapi-runtime-client:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-client-linuxx64
+        artifact: kapi-runtime-client-linuxx64
+        task: ":kapi-runtime:kapi-runtime-client:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-client-macosarm64
+        artifact: kapi-runtime-client-macosarm64
+        task: ":kapi-runtime:kapi-runtime-client:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-client-mingwx64
+        artifact: kapi-runtime-client-mingwx64
+        task: ":kapi-runtime:kapi-runtime-client:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-runtime-client
         artifact: kapi-runtime-client
         task: ":kapi-runtime:kapi-runtime-client:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -194,6 +275,15 @@ release:
       - path: com/davils/kapi-runtime-xml-wasm-js
         artifact: kapi-runtime-xml-wasm-js
         task: ":kapi-runtime:kapi-runtime-xml:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-xml-linuxx64
+        artifact: kapi-runtime-xml-linuxx64
+        task: ":kapi-runtime:kapi-runtime-xml:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-xml-macosarm64
+        artifact: kapi-runtime-xml-macosarm64
+        task: ":kapi-runtime:kapi-runtime-xml:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-xml-mingwx64
+        artifact: kapi-runtime-xml-mingwx64
+        task: ":kapi-runtime:kapi-runtime-xml:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-runtime-xml
         artifact: kapi-runtime-xml
         task: ":kapi-runtime:kapi-runtime-xml:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -203,15 +293,48 @@ release:
       - path: com/davils/kapi-runtime-yaml-wasm-js
         artifact: kapi-runtime-yaml-wasm-js
         task: ":kapi-runtime:kapi-runtime-yaml:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-yaml-linuxx64
+        artifact: kapi-runtime-yaml-linuxx64
+        task: ":kapi-runtime:kapi-runtime-yaml:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-yaml-macosarm64
+        artifact: kapi-runtime-yaml-macosarm64
+        task: ":kapi-runtime:kapi-runtime-yaml:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-yaml-mingwx64
+        artifact: kapi-runtime-yaml-mingwx64
+        task: ":kapi-runtime:kapi-runtime-yaml:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-runtime-yaml
         artifact: kapi-runtime-yaml
         task: ":kapi-runtime:kapi-runtime-yaml:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-server-jvm
+        artifact: kapi-runtime-server-jvm
+        task: ":kapi-runtime:kapi-runtime-server:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-server-linuxx64
+        artifact: kapi-runtime-server-linuxx64
+        task: ":kapi-runtime:kapi-runtime-server:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-server-macosarm64
+        artifact: kapi-runtime-server-macosarm64
+        task: ":kapi-runtime:kapi-runtime-server:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-server-mingwx64
+        artifact: kapi-runtime-server-mingwx64
+        task: ":kapi-runtime:kapi-runtime-server:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-runtime-server
         artifact: kapi-runtime-server
-        task: ":kapi-runtime:kapi-runtime-server:publishMavenPublicationToDavilsRepository"
+        task: ":kapi-runtime:kapi-runtime-server:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-server-ipc-jvm
+        artifact: kapi-runtime-server-ipc-jvm
+        task: ":kapi-runtime:kapi-runtime-server-ipc:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-server-ipc-linuxx64
+        artifact: kapi-runtime-server-ipc-linuxx64
+        task: ":kapi-runtime:kapi-runtime-server-ipc:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-server-ipc-macosarm64
+        artifact: kapi-runtime-server-ipc-macosarm64
+        task: ":kapi-runtime:kapi-runtime-server-ipc:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-server-ipc-mingwx64
+        artifact: kapi-runtime-server-ipc-mingwx64
+        task: ":kapi-runtime:kapi-runtime-server-ipc:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-runtime-server-ipc
         artifact: kapi-runtime-server-ipc
-        task: ":kapi-runtime:kapi-runtime-server-ipc:publishMavenPublicationToDavilsRepository"
+        task: ":kapi-runtime:kapi-runtime-server-ipc:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kapi-runtime-server-tls
         artifact: kapi-runtime-server-tls
         task: ":kapi-runtime:kapi-runtime-server-tls:publishMavenPublicationToDavilsRepository"
@@ -221,6 +344,15 @@ release:
       - path: com/davils/kapi-runtime-testing-wasm-js
         artifact: kapi-runtime-testing-wasm-js
         task: ":kapi-runtime:kapi-runtime-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-testing-linuxx64
+        artifact: kapi-runtime-testing-linuxx64
+        task: ":kapi-runtime:kapi-runtime-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-testing-macosarm64
+        artifact: kapi-runtime-testing-macosarm64
+        task: ":kapi-runtime:kapi-runtime-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-runtime-testing-mingwx64
+        artifact: kapi-runtime-testing-mingwx64
+        task: ":kapi-runtime:kapi-runtime-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kapi-runtime-testing
         artifact: kapi-runtime-testing
         task: ":kapi-runtime:kapi-runtime-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -257,7 +389,9 @@ release:
       - "kapi-runtime/kapi-runtime-yaml/build/libs/*.jar"
       - "kapi-runtime/kapi-runtime-yaml/build/libs/*.klib"
       - "kapi-runtime/kapi-runtime-server/build/libs/*.jar"
+      - "kapi-runtime/kapi-runtime-server/build/libs/*.klib"
       - "kapi-runtime/kapi-runtime-server-ipc/build/libs/*.jar"
+      - "kapi-runtime/kapi-runtime-server-ipc/build/libs/*.klib"
       - "kapi-runtime/kapi-runtime-server-tls/build/libs/*.jar"
       - "kapi-runtime/kapi-runtime-testing/build/libs/*.jar"
       - "kapi-runtime/kapi-runtime-testing/build/libs/*.klib"
