@@ -186,6 +186,36 @@
             }
         },
         {
+            "id": "rfc:1950",
+            "reviewedOn": "2026-12-16",
+            "note": "Reviewed on 2026-12-16 for kapi 2.0.0: kapi-runtime-core codes and decodes the content coding through kompress 1.0.0, which implements the format; kapi bounds decoding with the limits of the client and the server.",
+            "snapshot": {
+                "title": "ZLIB Compressed Data Format Specification version 3.3",
+                "status": "INFORMATIONAL",
+                "published": "May 1996",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:1952",
+            "reviewedOn": "2026-12-16",
+            "note": "Reviewed on 2026-12-16 for kapi 2.0.0: kapi-runtime-core codes and decodes the content coding through kompress 1.0.0, which implements the format; kapi bounds decoding with the limits of the client and the server.",
+            "snapshot": {
+                "title": "GZIP file format specification version 4.3",
+                "status": "INFORMATIONAL",
+                "published": "May 1996",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "7517": "VERIFIED"
+                }
+            }
+        },
+        {
             "id": "rfc:2046",
             "reviewedOn": "2026-11-23",
             "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
@@ -1065,6 +1095,25 @@
             }
         },
         {
+            "id": "rfc:7932",
+            "reviewedOn": "2026-12-16",
+            "note": "Reviewed on 2026-12-16 for kapi 2.0.0: kapi-runtime-core codes and decodes the content coding through kompress 1.0.0, which implements the format; kapi bounds decoding with the limits of the client and the server.",
+            "snapshot": {
+                "title": "Brotli Compressed Data Format",
+                "status": "INFORMATIONAL",
+                "published": "July 2016",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [
+                    "RFC9841"
+                ],
+                "errata": {
+                    "5948": "VERIFIED",
+                    "6977": "REPORTED"
+                }
+            }
+        },
+        {
             "id": "rfc:8187",
             "reviewedOn": "2026-11-23",
             "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
@@ -1211,8 +1260,8 @@
         },
         {
             "id": "rfc:8949",
-            "reviewedOn": "2026-11-23",
-            "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
+            "reviewedOn": "2026-12-16",
+            "note": "Reviewed the reported errata 9408 and 9409 on 2026-12-16: they restate the extended generic data models and that the bignums of tags 2 and 3 are integers. The CBOR codec of kapi-runtime-core reads a tagged item by its content and maps CBOR into the JSON data model, which has no bignums; nothing changes.",
             "snapshot": {
                 "title": "Concise Binary Object Representation (CBOR)",
                 "status": "INTERNET STANDARD",
@@ -1221,7 +1270,9 @@
                 "replacedBy": [],
                 "updatedBy": [],
                 "errata": {
-                    "8589": "VERIFIED"
+                    "8589": "VERIFIED",
+                    "9408": "REPORTED",
+                    "9409": "REPORTED"
                 }
             }
         },

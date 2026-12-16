@@ -74,6 +74,12 @@ kreate {
             rfc(1123) {
                 note = "Host names: the hostname format assertion of kapi-spec-schema."
             }
+            rfc(1950) {
+                note = "ZLIB: the content coding deflate, which kapi-runtime-core codes and decodes with kompress."
+            }
+            rfc(1952) {
+                note = "GZIP: the content coding gzip, which kapi-runtime-core codes and decodes with kompress."
+            }
             rfc(2046) {
                 note = "Multipart media types: the boundaries and parts of the multipart codecs of kapi-runtime-core."
             }
@@ -161,6 +167,9 @@ kreate {
             }
             rfc(7692) {
                 note = "Compression extensions for WebSocket: the limits of the channel sessions."
+            }
+            rfc(7932) {
+                note = "Brotli: the content coding br, which kapi-runtime-core codes and decodes with kompress."
             }
             rfc(8187) {
                 note = "Encoding of header parameter values: filename* and title* of kapi-runtime-core."
