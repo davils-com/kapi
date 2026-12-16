@@ -40,11 +40,9 @@ import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.Url
-import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.content.OutgoingContent
 import io.ktor.util.toMap
 import io.ktor.utils.io.readAvailable
@@ -78,6 +76,8 @@ internal class Transport(
     private val telemetry: ClientTelemetry,
 ) {
     private val destinations: Destinations = Destinations(settings.destinations)
+
+    private val codings: ClientCodings = ClientCodings(settings)
 
     suspend fun send(trip: RoundTrip): Exchange {
         val sink = currentCoroutineContext()[StreamSink]
@@ -164,8 +164,8 @@ internal class Transport(
     private suspend fun exchanged(outgoing: Outgoing, delivery: Delivery): Exchange {
         val result = attempted {
             val binding = outgoing.binding
-            val proof = binding?.let { found ->
-                found.proofs.proof(method = outgoing.method, url = outgoing.url, accessToken = found.token)
+            val proof = binding?.let { [proofs, token] ->
+                proofs.proof(method = outgoing.method, url = outgoing.url, accessToken = token)
             }
             val statement = http.prepareRequest {
                 build(request = this, outgoing = outgoing, proof = proof, limits = delivery.limits)
@@ -195,16 +195,20 @@ internal class Transport(
             request.headers.append(name = HttpHeaders.Accept, value = outgoing.accept.joinToString(ACCEPT_SEPARATOR))
         }
         proof?.let { found -> request.headers.append(name = DPOP, value = found) }
+        codings.accepted(outgoing)?.let { tokens ->
+            request.headers.append(name = HttpHeaders.AcceptEncoding, value = tokens)
+        }
         limitsOf(request, limits)
+        codings.requestCodingOf(outgoing)?.let { coding ->
+            request.headers.append(name = HttpHeaders.ContentEncoding, value = coding)
+        }
         contentOf(outgoing)?.let { content -> request.setBody(content) }
         outgoing.upgrade?.let { upgrade -> request.attributes.put(RequestAttributes.upgrade, upgrade) }
     }
 
     private fun contentOf(outgoing: Outgoing): OutgoingContent? {
         val upload = outgoing.upload?.let(::UploadContent)
-        val body = outgoing.body?.let { found ->
-            ByteArrayContent(found.content.toByteArray(), ContentType.parse(found.contentType.toString()))
-        }
+        val body = outgoing.body?.let { found -> codings.bodyContentOf(found.content, found.contentType.toString()) }
         return upload ?: body
     }
 
@@ -228,7 +232,7 @@ internal class Transport(
     private suspend fun streamed(response: HttpResponse, headers: Headers, sink: StreamSink): Exchange {
         val refusal = sink.open(response.status.value, headers)
         if (refusal != null) return Exchange.Failed(refusal)
-        val channel = response.bodyAsChannel()
+        val channel = codings.channelOf(response)
         val chunk = ByteArray(CHUNK)
         var failure: CallFailure? = null
         var count = channel.readAvailable(chunk)
@@ -246,7 +250,11 @@ internal class Transport(
         val channel = response.bodyAsChannel()
         val content = channel.readBuffer(limit + 1).readByteArray()
         if (content.size > limit) return Exchange.Failed(CallFailure.TooLarge(limit))
-        return Exchange.Answered(status = response.status.value, headers = headers, content = ByteString(content))
+        val status = response.status.value
+        return when (val decoded = codings.decoded(response = response, content = ByteString(content), limit = limit)) {
+            is Outcome.Success -> Exchange.Answered(status = status, headers = headers, content = decoded.value)
+            is Outcome.Failure -> Exchange.Failed(decoded.failure)
+        }
     }
 
     private data class Delivery(val trip: RoundTrip, val limits: Timeout, val sink: StreamSink?)

@@ -227,6 +227,23 @@ public sealed interface CallFailure {
     }
 
     /**
+     * The content of an answer in a content coding the client accepted could not be decoded, such as a body that is
+     * truncated, corrupt or not what its coding says; a body that decodes beyond the limit ends as [TooLarge] instead.
+     *
+     * @property coding the token of the coding, such as `gzip`.
+     * @property reason why the content was refused, the name of the failure of kompress, such as `Corrupt`.
+     * @since 2.0.0
+     */
+    public class Encoding(public val coding: String, public val reason: String) : CallFailure {
+        override fun equals(other: Any?): Boolean =
+            other is Encoding && coding == other.coding && reason == other.reason
+
+        override fun hashCode(): Int = listOf(coding, reason).hashCode()
+
+        override fun toString(): String = "Encoding(${SafeText.text(coding)}, ${SafeText.text(reason)})"
+    }
+
+    /**
      * The `HttpClient` of the application has no `WebSockets` plugin, so a channel cannot be opened.
      *
      * @since 1.0.0

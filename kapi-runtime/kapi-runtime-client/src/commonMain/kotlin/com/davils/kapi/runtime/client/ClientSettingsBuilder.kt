@@ -24,6 +24,7 @@ import com.davils.kapi.runtime.client.pipeline.Interception
 import com.davils.kapi.runtime.client.pipeline.Interceptor
 import com.davils.kapi.runtime.client.redirect.RedirectPolicy
 import com.davils.kapi.runtime.core.codec.Codecs
+import com.davils.kapi.runtime.core.coding.ContentCoding
 import com.davils.kapi.runtime.core.destination.DestinationPolicy
 import com.davils.kapi.runtime.core.framing.FramingLimits
 import com.davils.kapi.runtime.core.security.Credentials
@@ -33,6 +34,7 @@ import com.davils.konfetti.core.EventBus
 import com.davils.kontinuity.policy.Policy
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import com.davils.kore.kheck.Logger
 import kotlin.time.TimeSource
 
 /**
@@ -45,15 +47,13 @@ import kotlin.time.TimeSource
 @DavilsDsl
 public class ClientSettingsBuilder internal constructor(internal val isFollowingRedirects: Boolean) :
     ValidatingBuilder<ClientSettings>() {
-    private val added: MutableList<Interception> = mutableListOf()
-
-    private val bound: MutableList<Pair<String, DpopProofs>> = mutableListOf()
-
     override val subject: String get() = "client settings"
 
-    internal val interceptions: List<Interception> get() = added
+    internal val interceptions: List<Interception>
+        field = mutableListOf()
 
-    internal val bindings: List<Pair<String, DpopProofs>> get() = bound
+    internal val bindings: List<Pair<String, DpopProofs>>
+        field = mutableListOf()
 
     /**
      * The name of the client in telemetry, lower case words joined by a dot, a dash or an underscore; `api` by
@@ -301,6 +301,59 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
         }
 
     /**
+     * The content codings the client accepts in answers, in order of preference; none by default, which leaves the
+     * coding of answers to the `HttpClient` of the application.
+     *
+     * With codings, the client asks for them in `Accept-Encoding` unless a call names its own, and decodes an answer in
+     * one of them with kompress on every target before it reads it: the coded content counts against
+     * [maxResponseBytes] and so does the decoded content, so a small bomb ends as
+     * [com.davils.kapi.runtime.client.call.CallFailure.TooLarge], and content that is not what its coding says ends as
+     * [com.davils.kapi.runtime.client.call.CallFailure.Encoding]. Streams are decoded as they arrive, bounded by the
+     * ratio and the window that kompress allows. Do not install the `ContentEncoding` plugin of Ktor beside it; an
+     * answer is decoded once.
+     *
+     * @since 2.0.0
+     */
+    public var contentCodings: List<ContentCoding> = emptyList()
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * The content coding the client writes the bodies of its calls in, with `Content-Encoding`; `null` by default,
+     * which sends them as they are. Only a server that accepts the coding should be sent coded bodies; an upload that
+     * streams is never coded.
+     *
+     * @since 2.0.0
+     */
+    public var requestCoding: ContentCoding? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * The logger of kore-kheck the client writes to, below its child `client`; [Logger.None] by default, which writes
+     * nothing.
+     *
+     * The client logs only what an operator acts on, never a call that succeeds: a retried attempt, a call the
+     * protection refuses, a stream that ends before its last event, and the transitions of the circuit breaker of the
+     * default protection, below the child `resilience`. A record that repeats is written at its first, second, fourth
+     * and every further power-of-two occurrence, with the count as `kapi.occurrences`. Messages are constant
+     * sentences; the API and the operation appear as fields. No record ever shows a body, a credential, a token, a URL
+     * with its query or a header such as `Authorization`, `Cookie` or a signature. A logger that throws writes nothing
+     * and never changes the outcome of a call.
+     *
+     * @since 2.0.0
+     */
+    public var logger: Logger = Logger.None
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * Adds [interceptor] to [phase] under [name], after the interceptors already added to it.
      *
      * @param phase the phase.
@@ -310,7 +363,7 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
      */
     public fun intercept(phase: CallPhase, name: String, interceptor: Interceptor) {
         checkOpen()
-        added += Interception(phase, name, interceptor)
+        interceptions += Interception(phase, name, interceptor)
     }
 
     /**
@@ -323,7 +376,7 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
      */
     public fun dpop(scheme: String, proofs: DpopProofs) {
         checkOpen()
-        bound += scheme to proofs
+        bindings += scheme to proofs
     }
 
     override fun assemble(): ClientSettings = ClientSettings(this)

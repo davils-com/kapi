@@ -25,6 +25,7 @@ import com.davils.kapi.runtime.client.internal.Texts
 import com.davils.kapi.runtime.client.pipeline.Interception
 import com.davils.kapi.runtime.client.redirect.RedirectPolicy
 import com.davils.kapi.runtime.core.codec.Codecs
+import com.davils.kapi.runtime.core.coding.ContentCoding
 import com.davils.kapi.runtime.core.destination.DestinationPolicy
 import com.davils.kapi.runtime.core.framing.FramingLimits
 import com.davils.kapi.runtime.core.security.Credentials
@@ -36,6 +37,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
+import com.davils.kore.kheck.Logger
 import kotlin.time.TimeSource
 
 /**
@@ -172,6 +174,29 @@ public class ClientSettings internal constructor(builder: ClientSettingsBuilder)
     public val timeSource: TimeSource.WithComparableMarks = builder.timeSource
 
     /**
+     * The content codings the client accepts in answers, in order of preference; see
+     * [ClientSettingsBuilder.contentCodings].
+     *
+     * @since 2.0.0
+     */
+    public val contentCodings: List<ContentCoding> = builder.contentCodings.distinct()
+
+    /**
+     * The content coding of the bodies of calls, or `null`; see [ClientSettingsBuilder.requestCoding].
+     *
+     * @since 2.0.0
+     */
+    public val requestCoding: ContentCoding? = builder.requestCoding
+
+    /**
+     * The logger the client writes its retries, refusals and aborted streams to, and the default resilience and
+     * protection their transitions; [Logger.None] by default.
+     *
+     * @since 2.0.0
+     */
+    public val logger: Logger = builder.logger
+
+    /**
      * The interceptors in the order they were added.
      *
      * @since 1.0.0
@@ -185,7 +210,7 @@ public class ClientSettings internal constructor(builder: ClientSettingsBuilder)
      */
     public val dpop: Map<String, DpopProofs> = builder.bindings.toMap()
 
-    private val boundSchemes: List<String> = builder.bindings.map { (scheme, _) -> scheme }
+    private val boundSchemes: List<String> = builder.bindings.map { [scheme, _] -> scheme }
 
     private val isFollowingRedirects: Boolean = builder.isFollowingRedirects
 

@@ -68,17 +68,20 @@ public final class com/davils/kapi/runtime/client/ClientSettings : com/davils/ko
 	public static final field HARD_RESPONSE_BYTES J
 	public final fun getBaseUrl ()Ljava/lang/String;
 	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getContentCodings ()Ljava/util/List;
 	public final fun getCredentials ()Lcom/davils/kapi/runtime/core/security/Credentials;
 	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
 	public final fun getDpop ()Ljava/util/Map;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getFraming ()Lcom/davils/kapi/runtime/core/framing/FramingLimits;
 	public final fun getInterceptions ()Ljava/util/List;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMaxResponseBytes ()J
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getProtection ()Lcom/davils/kontinuity/policy/Policy;
 	public final fun getRedirects ()Lcom/davils/kapi/runtime/client/redirect/RedirectPolicy;
+	public final fun getRequestCoding ()Lcom/davils/kapi/runtime/core/coding/ContentCoding;
 	public final fun getResilience ()Lcom/davils/kontinuity/policy/Policy;
 	public final fun getSensitiveHeaders ()Ljava/util/Set;
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
@@ -100,15 +103,18 @@ public final class com/davils/kapi/runtime/client/ClientSettingsBuilder : com/da
 	public final fun dpop (Ljava/lang/String;Lcom/davils/kapi/runtime/client/dpop/DpopProofs;)V
 	public final fun getBaseUrl ()Ljava/lang/String;
 	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getContentCodings ()Ljava/util/List;
 	public final fun getCredentials ()Lcom/davils/kapi/runtime/core/security/Credentials;
 	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getFraming ()Lcom/davils/kapi/runtime/core/framing/FramingLimits;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMaxResponseBytes ()J
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getProtection ()Lcom/davils/kontinuity/policy/Policy;
 	public final fun getRedirects ()Lcom/davils/kapi/runtime/client/redirect/RedirectPolicy;
+	public final fun getRequestCoding ()Lcom/davils/kapi/runtime/core/coding/ContentCoding;
 	public final fun getResilience ()Lcom/davils/kontinuity/policy/Policy;
 	public final fun getSensitiveHeaders ()Ljava/util/Set;
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
@@ -120,17 +126,20 @@ public final class com/davils/kapi/runtime/client/ClientSettingsBuilder : com/da
 	public final fun isDefaultResilience ()Z
 	public final fun setBaseUrl (Ljava/lang/String;)V
 	public final fun setCodecs (Lcom/davils/kapi/runtime/core/codec/Codecs;)V
+	public final fun setContentCodings (Ljava/util/List;)V
 	public final fun setCredentials (Lcom/davils/kapi/runtime/core/security/Credentials;)V
 	public final fun setDefaultProtection (Z)V
 	public final fun setDefaultResilience (Z)V
 	public final fun setDestinations (Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;)V
 	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
 	public final fun setFraming (Lcom/davils/kapi/runtime/core/framing/FramingLimits;)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setMaxResponseBytes (J)V
 	public final fun setMeters (Lcom/davils/kollect/core/MeterRegistry;)V
 	public final fun setName (Ljava/lang/String;)V
 	public final fun setProtection (Lcom/davils/kontinuity/policy/Policy;)V
 	public final fun setRedirects (Lcom/davils/kapi/runtime/client/redirect/RedirectPolicy;)V
+	public final fun setRequestCoding (Lcom/davils/kapi/runtime/core/coding/ContentCoding;)V
 	public final fun setResilience (Lcom/davils/kontinuity/policy/Policy;)V
 	public final fun setSensitiveHeaders (Ljava/util/Set;)V
 	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
@@ -273,6 +282,15 @@ public final class com/davils/kapi/runtime/client/call/CallFailure$DestinationRe
 	public fun <init> (Lcom/davils/kapi/runtime/core/destination/DestinationRefusal;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getRefusal ()Lcom/davils/kapi/runtime/core/destination/DestinationRefusal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/client/call/CallFailure$Encoding : com/davils/kapi/runtime/client/call/CallFailure {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCoding ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -902,6 +920,7 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthSettings : com/davi
 	public final fun getGrant ()Lcom/davils/kapi/runtime/client/oauth/Grant;
 	public final fun getIssuer ()Ljava/lang/String;
 	public final fun getLeeway-UwyO8pc ()J
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMetadataLifetime-UwyO8pc ()J
 	public final fun getRevocationUrl ()Ljava/lang/String;
 	public final fun getScopes ()Ljava/util/Set;
@@ -927,6 +946,7 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthSettingsBuilder : c
 	public final fun getGrant ()Lcom/davils/kapi/runtime/client/oauth/Grant;
 	public final fun getIssuer ()Ljava/lang/String;
 	public final fun getLeeway-UwyO8pc ()J
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMetadataLifetime-UwyO8pc ()J
 	public final fun getRevocationUrl ()Ljava/lang/String;
 	public final fun getScopes ()Ljava/util/Set;
@@ -945,6 +965,7 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthSettingsBuilder : c
 	public final fun setGrant (Lcom/davils/kapi/runtime/client/oauth/Grant;)V
 	public final fun setIssuer (Ljava/lang/String;)V
 	public final fun setLeeway-LRDsOJo (J)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setMetadataLifetime-LRDsOJo (J)V
 	public final fun setRevocationUrl (Ljava/lang/String;)V
 	public final fun setScopes (Ljava/util/Set;)V

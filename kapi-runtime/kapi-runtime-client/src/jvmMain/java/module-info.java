@@ -25,6 +25,7 @@ module com.davils.kapi.runtime.client {
     requires transitive kotlinx.serialization.core;
     requires transitive kotlinx.serialization.json;
     requires transitive com.davils.kore.core;
+    requires transitive com.davils.kore.kheck;
     requires transitive com.davils.kapi.runtime.core;
     requires transitive com.davils.kollect.core;
     requires transitive com.davils.konfetti.core;

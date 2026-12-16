@@ -17,7 +17,7 @@
  * The runtime core of kapi: codecs, wire types, parameter styles, content negotiation, HTTP semantics, credentials,
  * problem details, validation and the destination policy that generated clients and servers run on.
  */
-@SuppressWarnings({"module", "requires-automatic"})
+@SuppressWarnings({"module", "requires-automatic", "requires-transitive-automatic"})
 module com.davils.kapi.runtime.core {
     requires transitive kotlin.stdlib;
     requires transitive kotlinx.coroutines.core;
@@ -25,6 +25,13 @@ module com.davils.kapi.runtime.core {
     requires transitive kotlinx.serialization.core;
     requires transitive kotlinx.serialization.json;
     requires transitive com.davils.kore.core;
+    requires transitive com.davils.kore.kheck;
+    requires transitive com.davils.kompress.core;
+    requires transitive com.davils.kompress.deflate;
+    requires transitive com.davils.kompress.gzip;
+    requires transitive com.davils.kompress.brotli;
+    requires transitive io.ktor.utils;
+    requires transitive io.ktor.io;
     requires com.davils.konnect.core;
     requires com.davils.konnect.internetprotocol;
 
@@ -33,11 +40,13 @@ module com.davils.kapi.runtime.core {
     exports com.davils.kapi.runtime.core.codec;
     exports com.davils.kapi.runtime.core.codec.form;
     exports com.davils.kapi.runtime.core.codec.multipart;
+    exports com.davils.kapi.runtime.core.coding;
     exports com.davils.kapi.runtime.core.conditional;
     exports com.davils.kapi.runtime.core.destination;
     exports com.davils.kapi.runtime.core.digest;
     exports com.davils.kapi.runtime.core.framing;
     exports com.davils.kapi.runtime.core.header;
+    exports com.davils.kapi.runtime.core.log;
     exports com.davils.kapi.runtime.core.negotiation;
     exports com.davils.kapi.runtime.core.parameter;
     exports com.davils.kapi.runtime.core.pattern;
