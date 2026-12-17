@@ -21,6 +21,7 @@ package com.davils.kapi.runtime.server.internal
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.codec.multipart.MultipartFailure
 import com.davils.kapi.runtime.core.coding.ContentCoding
+import com.davils.kapi.runtime.core.coding.encoded
 import com.davils.kapi.runtime.core.header.FieldSyntax
 import com.davils.kapi.runtime.core.response.HttpStatus
 import com.davils.kapi.runtime.core.structured.BareItem
@@ -40,6 +41,7 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.server.routing.get
 import io.ktor.server.testing.runTestApplication
+import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 
 private const val OAUTH: String = "oauth"
@@ -51,6 +53,12 @@ private const val OK: Int = 200
 private const val LONG: Int = 2_049
 
 private const val HUGE: Int = 65_537
+
+private const val GZIP_METHOD: Int = 2
+
+private const val OTHER_METHOD: Byte = 7
+
+private const val GZIP_TRAILER: Int = 8
 
 class InternalsTest : FunSpec({
     context("the grammar of path templates and methods") {
@@ -118,6 +126,32 @@ class InternalsTest : FunSpec({
             BodyCoding.of("deflate") shouldBe BodyCoding.Coded(ContentCoding.Deflate)
             BodyCoding.of("br") shouldBe BodyCoding.Coded(ContentCoding.Brotli)
             BodyCoding.of("compress") shouldBe BodyCoding.Unsupported
+        }
+
+        test("inflates within its limit and refuses each failure of the coding as what it is") {
+            val gzip = BodyCoding.Coded(ContentCoding.Gzip)
+            val abc = "abc".encodeToByteString()
+            val member = ContentCoding.Gzip.encoded(abc).toByteArray()
+            val unsupported = member.copyOf().also { bytes -> bytes[GZIP_METHOD] = OTHER_METHOD }
+            val mismatched = member.copyOf()
+            val crc = mismatched.size - GZIP_TRAILER
+            mismatched[crc] = mismatched[crc].inc()
+
+            gzip.inflate(ByteString(member), limit = abc.size.toLong()) shouldBe BodyRead.Read(abc)
+            gzip.inflate(ByteString(member), limit = 1L) shouldBe BodyRead.Refused(BodyRefusal.TooLarge)
+            gzip.inflate(ContentCoding.Gzip.encoded("a".encodeToByteString()), limit = 0L) shouldBe
+                BodyRead.Refused(BodyRefusal.TooLarge)
+            gzip.inflate(ByteString(unsupported), limit = LONG.toLong()) shouldBe
+                BodyRead.Refused(BodyRefusal.UnsupportedEncoding)
+            listOf(
+                mismatched,
+                member + "xy".encodeToByteArray(),
+                member.copyOf(member.size - GZIP_TRAILER / 2),
+                "no gzip".encodeToByteArray(),
+            ).forEach { bytes ->
+                gzip.inflate(ByteString(bytes), limit = LONG.toLong()) shouldBe
+                    BodyRead.Refused(BodyRefusal.MalformedEncoding)
+            }
         }
     }
 

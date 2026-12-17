@@ -39,19 +39,8 @@ internal object PathTemplates {
         val opened = segment.count { char -> char == '{' }
         val closed = segment.count { char -> char == '}' }
         val isPlain = opened == 0 && closed == 0
-        val isTemplated = opened == closed && namesOf(segment).size == opened && isBalanced(segment)
+        val isTemplated = opened == closed && namesOf(segment).size == opened
         return segment.none(::isSpecial) && (isPlain || isTemplated)
-    }
-
-    private fun isBalanced(segment: String): Boolean {
-        var depth = 0
-        var isValid = true
-        segment.forEach { char ->
-            if (char == '{') depth += 1
-            if (char == '}') depth -= 1
-            isValid = isValid && depth in 0..1
-        }
-        return isValid && depth == 0
     }
 
     private fun namesOf(segment: String): List<String> {
