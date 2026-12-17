@@ -23,11 +23,14 @@ import com.davils.kapi.spec.core.collection.KeyedMap
 import com.davils.kapi.spec.core.collection.collidingKeys
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.model.fixture.onWorker
+import com.davils.kapi.spec.core.policy.ReadLimits
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldEndWith
 
 private val here: Location = Location(
     DocumentUri.MEMORY,
@@ -39,6 +42,14 @@ private const val SEVEN: Long = 7L
 private const val COLLIDING: Int = 4096
 
 private val seven: NumberValue = NumberValue.of(SEVEN)
+
+private const val LEVELS: Int = ReadLimits.HARD_DEPTH / 2
+
+private fun nested(leaf: Value): Value {
+    var value = leaf
+    repeat(LEVELS) { value = Value.Mapping(mapOf("a" to Value.Sequence(listOf(value)))) }
+    return value
+}
 
 class ValueTest : FunSpec({
     context("a value") {
@@ -142,6 +153,21 @@ class ValueTest : FunSpec({
 
             shouldThrowAny { (sequence.items as MutableList<Value>).add(Value.Null()) }
             sequence.items.size shouldBe 1
+        }
+    }
+
+    context("a value nested to the hard depth") {
+        test("is compared, hashed and shown within the stack of a worker thread") {
+            val first = nested(Value.Null())
+            val same = nested(Value.Null())
+            val other = nested(Value.Flag(isTrue = true))
+
+            onWorker {
+                (first == same) shouldBe true
+                (first == other) shouldBe false
+                first.hashCode() shouldBe same.hashCode()
+                first.toString() shouldEndWith "null" + "]}".repeat(LEVELS)
+            }
         }
     }
 })

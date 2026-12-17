@@ -19,6 +19,7 @@
 package com.davils.kapi.spec.core.value
 
 import com.davils.kapi.spec.core.collection.frozen
+import com.davils.kapi.spec.core.model.Structure
 import com.davils.kore.core.annotation.DavilsInternal
 
 /**
@@ -113,11 +114,12 @@ public class Extensions(entries: Map<ExtensionName, Value>) {
     public fun mapping(name: ExtensionName): ExtensionReading<Map<String, Value>> =
         read(name, ValueKind.Mapping) { value -> (value as? Value.Mapping)?.entries }
 
-    override fun equals(other: Any?): Boolean = other is Extensions && entries == other.entries
+    override fun equals(other: Any?): Boolean = Structure.isSame(left = this, right = other)
 
-    override fun hashCode(): Int = entries.hashCode()
+    override fun hashCode(): Int = Structure.hashOf(this)
 
-    override fun toString(): String = entries.toString()
+    override fun toString(): String =
+        entries.entries.joinToString(prefix = "{", postfix = "}") { [name, value] -> "$name=$value" }
 
     private fun <T : Any> read(name: ExtensionName, expected: ValueKind, convert: (Value) -> T?): ExtensionReading<T> {
         val value = entries[name] ?: return ExtensionReading.Absent

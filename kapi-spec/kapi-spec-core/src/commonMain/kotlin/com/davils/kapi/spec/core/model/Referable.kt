@@ -32,9 +32,9 @@ public sealed interface Referable<out T : Element> {
      * @since 1.0.0
      */
     public class Inline<out T : Element>(public val value: T) : Referable<T> {
-        override fun equals(other: Any?): Boolean = other is Inline<*> && value == other.value
+        override fun equals(other: Any?): Boolean = Structure.isSame(left = this, right = other)
 
-        override fun hashCode(): Int = value.hashCode()
+        override fun hashCode(): Int = Structure.hashOf(this)
 
         override fun toString(): String = "Inline($value)"
     }

@@ -62,6 +62,8 @@ public abstract class Element protected constructor(builder: ElementBuilder<*>) 
 
     internal val children: List<Element> get() = ElementWalk.childrenOf(identity)
 
+    internal val parts: List<Any?> get() = identity + extensions
+
     /**
      * Returns this element and every element it holds, inline or in collections, depth first in the order of their
      * fields; references are not followed.
@@ -73,16 +75,13 @@ public abstract class Element protected constructor(builder: ElementBuilder<*>) 
 
     override fun ValidationScope.validate(): Unit = Unit
 
-    final override fun equals(other: Any?): Boolean =
-        other is Element && other::class == this::class && sameContent(other)
+    final override fun equals(other: Any?): Boolean = Structure.isSame(left = this, right = other)
 
-    final override fun hashCode(): Int = identity.hashCode()
+    final override fun hashCode(): Int = Structure.hashOf(this)
 
     final override fun toString(): String {
         val place = location ?: BUILT
         val name = this::class.simpleName ?: ELEMENT
         return "$name($place)"
     }
-
-    private fun sameContent(other: Element): Boolean = identity == other.identity && extensions == other.extensions
 }

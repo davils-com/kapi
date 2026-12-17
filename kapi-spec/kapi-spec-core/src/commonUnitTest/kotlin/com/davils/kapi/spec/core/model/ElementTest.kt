@@ -24,6 +24,8 @@ import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.model.fixture.Node
 import com.davils.kapi.spec.core.model.fixture.NodeBuilder
 import com.davils.kapi.spec.core.model.fixture.node
+import com.davils.kapi.spec.core.model.fixture.onWorker
+import com.davils.kapi.spec.core.policy.ReadLimits
 import com.davils.kapi.spec.core.value.ExtensionName
 import com.davils.kapi.spec.core.value.Extensions
 import com.davils.kapi.spec.core.value.Value
@@ -36,6 +38,8 @@ private const val PET: String = "pet"
 
 private const val SECOND: String = "second"
 
+private const val NODES_PER_LEVEL: Int = 3
+
 private val vendor: ExtensionName = ExtensionName("x-vendor")
 
 private val place: Location = Location(DocumentUri("memory:/api.yaml"), JsonPointer.of("paths"))
@@ -43,6 +47,17 @@ private val place: Location = Location(DocumentUri("memory:/api.yaml"), JsonPoin
 private val target: Target = Target(DocumentUri("memory:/api.yaml"), JsonPointer.of("components"))
 
 private fun names(nodes: Sequence<Element>): List<String> = nodes.map { element -> (element as Node).name }.toList()
+
+private fun nested(leaf: String): Node {
+    var nested = node(leaf)
+    repeat(ReadLimits.HARD_DEPTH / NODES_PER_LEVEL) {
+        val inner = nested
+        val listed = node(PET) { items += inner }
+        val keyed = node(PET) { named[PET] = listed }
+        nested = node(PET) { referable = Referable.Inline(keyed) }
+    }
+    return nested
+}
 
 class ElementTest : FunSpec({
     context("the walk of an element") {
@@ -107,6 +122,20 @@ class ElementTest : FunSpec({
 
             builder.extensions shouldBe read
             builder.build().extensions shouldBe read
+        }
+    }
+
+    context("an element nested to the hard depth") {
+        test("is compared and hashed within the stack of a worker thread") {
+            val first = nested(PET)
+            val same = nested(PET)
+            val other = nested(SECOND)
+
+            onWorker {
+                (first == same) shouldBe true
+                (first == other) shouldBe false
+                first.hashCode() shouldBe same.hashCode()
+            }
         }
     }
 })

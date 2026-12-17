@@ -20,6 +20,7 @@ package com.davils.kapi.spec.core.value
 
 import com.davils.kapi.spec.core.collection.frozen
 import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.model.Structure
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
@@ -143,11 +144,11 @@ public sealed interface Value {
 
         override val kind: ValueKind get() = ValueKind.Sequence
 
-        override fun equals(other: Any?): Boolean = other is Sequence && items == other.items
+        override fun equals(other: Any?): Boolean = Structure.isSame(left = this, right = other)
 
-        override fun hashCode(): Int = items.hashCode()
+        override fun hashCode(): Int = Structure.hashOf(this)
 
-        override fun toString(): String = items.toString()
+        override fun toString(): String = Structure.textOf(this)
     }
 
     /**
@@ -179,12 +180,10 @@ public sealed interface Value {
          */
         public operator fun get(key: String): Value? = entries[key]
 
-        override fun equals(other: Any?): Boolean = other is Mapping && entries == other.entries
+        override fun equals(other: Any?): Boolean = Structure.isSame(left = this, right = other)
 
-        override fun hashCode(): Int = entries.hashCode()
+        override fun hashCode(): Int = Structure.hashOf(this)
 
-        override fun toString(): String = entries.entries.joinToString(prefix = "{", postfix = "}") { [key, value] ->
-            "${SafeText.quoted(key)}=$value"
-        }
+        override fun toString(): String = Structure.textOf(this)
     }
 }
