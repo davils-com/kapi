@@ -23,31 +23,26 @@ import com.davils.kaml.core.node.string
 import com.davils.kapi.spec.openapi.read.shape.Keys
 
 internal object SchemaUpgrade {
-    private val nested: Set<String> = setOf(Keys.ADDITIONAL_PROPERTIES, Keys.NOT, Keys.ITEMS)
-
-    private val lists: Set<String> = setOf(Keys.ALL_OF, Keys.ANY_OF, Keys.ONE_OF)
-
-    private val transforms: Map<String, (YamlNode) -> YamlNode> by lazy {
-        val nestedTransform: (YamlNode) -> YamlNode = ::schemaOrItems
-        val listTransform: (YamlNode) -> YamlNode = ::each
-        val schemas = nested.associateWith { _ -> nestedTransform }
-        val alternatives = lists.associateWith { _ -> listTransform }
-        val keywords = mapOf(
-            Keys.PROPERTIES to ::properties,
-            Keys.REFERENCE to ::reference,
-            Keys.DISCRIMINATOR to ::discriminator,
-            Keys.TYPE to ::type,
-        )
-        schemas + alternatives + keywords
+    private val changes: Map<String, Change> = buildMap {
+        listOf(Keys.ADDITIONAL_PROPERTIES, Keys.NOT, Keys.ITEMS).forEach { key -> put(key, Change.Schema) }
+        listOf(Keys.ALL_OF, Keys.ANY_OF, Keys.ONE_OF).forEach { key -> put(key, Change.Schemas) }
+        put(Keys.PROPERTIES, Change.Properties)
+        put(Keys.REFERENCE, Change.Reference)
+        put(Keys.DISCRIMINATOR, Change.Discriminator)
+        put(Keys.TYPE, Change.Type)
     }
 
-    fun upgraded(node: YamlNode): YamlNode {
+    private val upgrading = DeepRecursiveFunction<YamlNode, YamlNode> { node -> schema(node) }
+
+    fun upgraded(node: YamlNode): YamlNode = upgrading(node)
+
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.schema(node: YamlNode): YamlNode {
         val mapping = node as? YamlNode.Mapping ?: return node
         return schemaOf(mapping)
     }
 
-    private fun schemaOf(mapping: YamlNode.Mapping): YamlNode.Mapping {
-        val entries = mapping.entries.mapNotNull(::entryOf)
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.schemaOf(mapping: YamlNode.Mapping): YamlNode.Mapping {
+        val entries = mapping.entries.mapNotNull { entry -> entryOf(entry) }
         val maximum = bounded(entries = entries, limit = Keys.MAXIMUM, exclusive = Keys.EXCLUSIVE_MAXIMUM)
         val bounded = bounded(entries = maximum, limit = Keys.MINIMUM, exclusive = Keys.EXCLUSIVE_MINIMUM)
         val schema = Trees.mappingAt(mapping, binary(mapping, bounded))
@@ -55,24 +50,43 @@ internal object SchemaUpgrade {
         return schema.takeUnless { isNullable } ?: Nullability.nullable(schema)
     }
 
-    private fun entryOf(entry: YamlEntry): YamlEntry? {
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.entryOf(entry: YamlEntry): YamlEntry? {
         val key = Trees.keyOf(entry)
-        val transform = key?.let(transforms::get)
-        val upgraded = transform?.let { change -> YamlEntry(key = entry.key, value = change(entry.value)) } ?: entry
+        val change = key?.let(changes::get)
+        val upgraded = change?.let { kind -> YamlEntry(key = entry.key, value = changed(kind, entry.value)) } ?: entry
         return upgraded.takeUnless { key == SwaggerKeys.NULLABLE }
     }
 
-    private fun schemaOrItems(value: YamlNode): YamlNode {
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.changed(change: Change, value: YamlNode): YamlNode =
+        when (change) {
+            Change.Schema -> schemaOrItems(value)
+            Change.Schemas -> each(value)
+            Change.Properties -> properties(value)
+            Change.Reference -> reference(value)
+            Change.Discriminator -> discriminator(value)
+            Change.Type -> type(value)
+        }
+
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.schemaOrItems(value: YamlNode): YamlNode {
         if (value is YamlNode.Sequence) return each(value)
-        return upgraded(value)
+        return callRecursive(value)
     }
 
-    private fun each(value: YamlNode): YamlNode {
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.each(value: YamlNode): YamlNode {
         val sequence = value as? YamlNode.Sequence ?: return value
-        return Trees.sequenceAt(sequence, sequence.items.map(::upgraded))
+        return Trees.sequenceAt(sequence, sequence.items.map { item -> callRecursive(item) })
     }
 
-    private fun properties(value: YamlNode): YamlNode = Trees.mapped(value) { _, schema -> upgraded(schema) }
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.properties(value: YamlNode): YamlNode {
+        val entries = Trees.entriesOf(value).map { entry -> property(entry) }
+        return Trees.mappingAt(value, entries)
+    }
+
+    private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.property(entry: YamlEntry): YamlEntry {
+        val isSchema = Trees.keyOf(entry) != null && !Trees.isExtension(entry)
+        if (!isSchema) return entry
+        return YamlEntry(key = entry.key, value = callRecursive(entry.value))
+    }
 
     private fun reference(value: YamlNode): YamlNode {
         val reference = value.string() ?: return value
@@ -105,4 +119,6 @@ internal object SchemaUpgrade {
         val kept = entries.filterNot { entry -> Trees.keyOf(entry) in removed }
         return kept + listOfNotNull(replacement)
     }
+
+    private enum class Change { Schema, Schemas, Properties, Reference, Discriminator, Type }
 }

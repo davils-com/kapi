@@ -22,18 +22,22 @@ import com.davils.kaml.core.node.get
 import com.davils.kapi.spec.openapi.read.shape.Keys
 
 internal class SimpleSchemaUpgrade(private val styles: CollectionStyles) {
-    fun schemaOf(place: Located): YamlNode? {
+    private val upgrading = DeepRecursiveFunction<Located, YamlNode?> { place -> schema(place) }
+
+    fun schemaOf(place: Located): YamlNode? = upgrading(place)
+
+    private suspend fun DeepRecursiveScope<Located, YamlNode?>.schema(place: Located): YamlNode? {
         val entries = Trees.only(place.node, keys)
         if (entries.isEmpty()) return null
         val items = itemsOf(place)
         return SchemaUpgrade.upgraded(Trees.mappingAt(place.node, entries.map { entry -> withItems(entry, items) }))
     }
 
-    private fun itemsOf(place: Located): YamlNode? {
+    private suspend fun DeepRecursiveScope<Located, YamlNode?>.itemsOf(place: Located): YamlNode? {
         val items = place.node[Keys.ITEMS] ?: return null
         val nested = Located(items, place.pointer.child(Keys.ITEMS))
         styles.checkNested(nested)
-        return schemaOf(nested) ?: items
+        return callRecursive(nested) ?: items
     }
 
     private fun withItems(entry: YamlEntry, items: YamlNode?): YamlEntry {

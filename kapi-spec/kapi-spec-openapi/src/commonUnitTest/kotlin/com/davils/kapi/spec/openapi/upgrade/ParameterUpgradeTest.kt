@@ -20,6 +20,10 @@ import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.get
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.openapi.DiagnosticCodes
+import com.davils.kapi.spec.openapi.fixture.HARD_DEPTH
+import com.davils.kapi.spec.openapi.fixture.depthOf
+import com.davils.kapi.spec.openapi.fixture.nested
+import com.davils.kapi.spec.openapi.fixture.onWorker
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
@@ -49,6 +53,22 @@ private suspend fun operationWith(vararg parameters: String): Upgraded {
 }
 
 private val Upgraded.parameters: YamlNode? get() = root[PATHS_FIELD][PET_FIELD]["get"][PARAMETERS]
+
+private const val ITEMS_LEVEL: Int = 8
+
+private val deepItems: String =
+    nested(open = "{type: array, items: ", leaf = "{type: string}", close = "}", levels = HARD_DEPTH - ITEMS_LEVEL)
+
+private val itemsAtHardDepth: List<String> = listOf(
+    SWAGGER,
+    "info: {title: Deep, version: 1.0.0}",
+    PATHS,
+    "  /deep:",
+    "    get:",
+    "      parameters:",
+    "        - {name: p, in: query, type: array, items: $deepItems}",
+    "      responses: {'200': {description: OK}}",
+)
 
 class ParameterUpgradeTest : FunSpec({
     context("a parameter") {
@@ -209,6 +229,14 @@ class ParameterUpgradeTest : FunSpec({
                 "/none: null",
                 "x-paths: kept",
             )
+        }
+    }
+
+    context("the items of a parameter nested to the hard depth") {
+        test("are upgraded within the stack of a worker thread") {
+            val upgraded = onWorker { rootAtHardDepth(itemsAtHardDepth) }
+
+            depthOf(upgraded) shouldBe HARD_DEPTH + 1
         }
     }
 })

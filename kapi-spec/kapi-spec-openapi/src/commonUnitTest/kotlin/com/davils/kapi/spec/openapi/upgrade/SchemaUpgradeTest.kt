@@ -18,6 +18,10 @@ package com.davils.kapi.spec.openapi.upgrade
 
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.get
+import com.davils.kapi.spec.openapi.fixture.HARD_DEPTH
+import com.davils.kapi.spec.openapi.fixture.depthOf
+import com.davils.kapi.spec.openapi.fixture.nested
+import com.davils.kapi.spec.openapi.fixture.onWorker
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
@@ -50,6 +54,19 @@ private suspend fun schemaOfLines(lines: List<String>): YamlNode? {
     val root = upgradedOf(listOf("definitions:", "  Subject:") + indented).root
     return root["components"]["schemas"]["Subject"]
 }
+
+private const val DEFINITION_LEVEL: Int = 4
+
+private val deepDefinition: String =
+    nested(open = "{type: array, items: ", leaf = "{type: string}", close = "}", levels = HARD_DEPTH - DEFINITION_LEVEL)
+
+private val definitionAtHardDepth: List<String> = listOf(
+    SWAGGER,
+    "info: {title: Deep, version: 1.0.0}",
+    "paths: {}",
+    "definitions:",
+    "  Deep: $deepDefinition",
+)
 
 class SchemaUpgradeTest : FunSpec({
     context("a reference") {
@@ -153,6 +170,14 @@ class SchemaUpgradeTest : FunSpec({
 
         test("drop an exclusive flag without a bound and keep a numeric one") {
             schemaOf("exclusiveMaximum: true", "exclusiveMinimum: 2") shouldBe nodeOf("exclusiveMinimum: 2")
+        }
+    }
+
+    context("a schema of Swagger 2.0 nested to the hard depth") {
+        test("is upgraded within the stack of a worker thread") {
+            val upgraded = onWorker { rootAtHardDepth(definitionAtHardDepth) }
+
+            depthOf(upgraded) shouldBe HARD_DEPTH + 1
         }
     }
 })

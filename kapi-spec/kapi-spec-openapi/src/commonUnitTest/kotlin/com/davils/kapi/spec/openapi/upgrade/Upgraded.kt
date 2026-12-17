@@ -23,6 +23,7 @@ import com.davils.kaml.core.YamlParseResult
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kapi.spec.core.diagnostic.Diagnostic
 import com.davils.kapi.spec.core.source.Source
+import com.davils.kapi.spec.openapi.fixture.HARD_DEPTH
 import com.davils.kapi.spec.openapi.fixture.petstoreUri
 import com.davils.kapi.spec.openapi.fixture.yamlOf
 import com.davils.kapi.spec.openapi.load.Loading
@@ -48,6 +49,12 @@ internal suspend fun upgradedOf(lines: List<String>): Upgraded {
     val loading = Loading(Source.Text(yamlOf(listOf(SWAGGER) + lines), petstoreUri))
     val document = loading.loader.root().shouldNotBeNull()
     return Upgraded(document.root, loading.diagnostics)
+}
+
+internal suspend fun rootAtHardDepth(lines: List<String>): YamlNode {
+    val loading = Loading(Source.Text(yamlOf(lines), petstoreUri)) { limits { maximumDepth = HARD_DEPTH } }
+    val document = loading.loader.root().shouldNotBeNull()
+    return document.root
 }
 
 internal fun nodeOf(vararg lines: String): YamlNode = nodeOfLines(lines.asList())
