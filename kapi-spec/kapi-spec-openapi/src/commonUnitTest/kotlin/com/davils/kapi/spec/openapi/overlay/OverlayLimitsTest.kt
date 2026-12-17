@@ -19,8 +19,13 @@ package com.davils.kapi.spec.openapi.overlay
 import com.davils.kaml.core.node.get
 import com.davils.kapi.spec.core.policy.ReadLimitsBuilder
 import com.davils.kapi.spec.openapi.DiagnosticCodes
+import com.davils.kapi.spec.openapi.fixture.HARD_DEPTH
+import com.davils.kapi.spec.openapi.fixture.depthOf
+import com.davils.kapi.spec.openapi.fixture.nestedNode
+import com.davils.kapi.spec.openapi.fixture.onWorker
 import com.davils.kapi.spec.openapi.upgrade.nodeOf
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
 private const val NODES: Long = 40
@@ -66,6 +71,18 @@ class OverlayLimitsTest : FunSpec({
 
             result.root["a"] shouldBe nodeOf("[{}, {}, {}, {}, {}]")
             result.codes shouldBe listOf(DiagnosticCodes.OVERLAY_UPDATE)
+        }
+
+        test("merges an update nested to the hard depth within the stack of a worker thread") {
+            val target = nestedNode(levels = HARD_DEPTH - 2, key = "a", leaf = nodeOf("{b: 1}"))
+            val update = nestedNode(levels = HARD_DEPTH - 2, key = "a", leaf = nodeOf("{c: 2}"))
+
+            val merged = onWorker { OverlayMerge.merged(target, update) }.shouldNotBeNull()
+
+            depthOf(merged) shouldBe HARD_DEPTH
+            val leaf = (2 until HARD_DEPTH).fold(merged) { node, _ -> node["a"].shouldNotBeNull() }
+            leaf["b"].shouldNotBeNull()
+            leaf["c"].shouldNotBeNull()
         }
 
         test("leaves out an action whose patch goes past the operations of an overlay instead of failing the reading") {
