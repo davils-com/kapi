@@ -50,11 +50,11 @@ internal class Out {
         node(key, Nodes.texts(values).takeIf { values.isNotEmpty() })
     }
 
-    fun <T> list(key: String, values: List<T>, write: (T) -> YamlNode) {
+    inline fun <T> list(key: String, values: List<T>, write: (T) -> YamlNode) {
         node(key, yamlSequence(values.map(write)).takeIf { values.isNotEmpty() })
     }
 
-    fun <T> map(key: String, values: Map<String, T>, write: (T) -> YamlNode) {
+    inline fun <T> map(key: String, values: Map<String, T>, write: (T) -> YamlNode) {
         node(key, Nodes.mapping(values, write).takeIf { values.isNotEmpty() })
     }
 

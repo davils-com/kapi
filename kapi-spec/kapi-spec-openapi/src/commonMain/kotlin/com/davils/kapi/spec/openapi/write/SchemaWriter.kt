@@ -31,12 +31,16 @@ internal class SchemaWriter(family: VersionFamily, private val info: InfoWriter)
 
     private val keywords: SchemaKeywordWriter = SchemaKeywordWriter(family)
 
-    fun schema(schema: Schema): YamlNode = when (schema) {
+    private val writing = DeepRecursiveFunction<Schema, YamlNode> { schema -> node(schema) }
+
+    fun schema(schema: Schema): YamlNode = writing(schema)
+
+    private suspend fun DeepRecursiveScope<Schema, YamlNode>.node(schema: Schema): YamlNode = when (schema) {
         is FixedSchema -> yamlScalar(schema.isAccepting)
         is SchemaDefinition -> definition(schema)
     }
 
-    private fun definition(schema: SchemaDefinition): YamlNode {
+    private suspend fun DeepRecursiveScope<Schema, YamlNode>.definition(schema: SchemaDefinition): YamlNode {
         val out = Out()
         out[Keys.REFERENCE] = schema.reference?.text
         identity(out, schema)
@@ -49,40 +53,45 @@ internal class SchemaWriter(family: VersionFamily, private val info: InfoWriter)
         return out.build(schema)
     }
 
-    private fun identity(out: Out, schema: SchemaDefinition) {
+    private suspend fun DeepRecursiveScope<Schema, YamlNode>.identity(out: Out, schema: SchemaDefinition) {
         out[Keys.SCHEMA_ID] = schema.id
         out[Keys.DIALECT] = schema.dialect
         out[Keys.ANCHOR] = schema.anchor
         out[Keys.DYNAMIC_ANCHOR] = schema.dynamicAnchor
         out[Keys.DYNAMIC_REFERENCE] = schema.dynamicReference
         out[Keys.COMMENT] = schema.comment
-        out.map(Keys.DEFINITIONS, schema.definitions, ::schema)
+        out.map(Keys.DEFINITIONS, schema.definitions) { nested -> callRecursive(nested) }
         out[Keys.TITLE] = schema.title
         out[Keys.DESCRIPTION] = schema.description
     }
 
-    private fun structure(out: Out, schema: SchemaDefinition) {
-        out.node(Keys.ITEMS, schema.items?.let(::schema))
-        out.list(Keys.PREFIX_ITEMS, schema.prefixItems, ::schema)
-        out.node(Keys.CONTAINS, schema.contains?.let(::schema))
-        out.node(Keys.UNEVALUATED_ITEMS, schema.unevaluatedItems?.let(::schema))
-        out.map(Keys.PROPERTIES, schema.properties, ::schema)
-        out.map(Keys.PATTERN_PROPERTIES, schema.patternProperties, ::schema)
-        out.node(Keys.ADDITIONAL_PROPERTIES, schema.additionalProperties?.let(::schema))
-        out.node(Keys.PROPERTY_NAMES, schema.propertyNames?.let(::schema))
-        out.map(Keys.DEPENDENT_SCHEMAS, schema.dependentSchemas, ::schema)
-        out.node(Keys.UNEVALUATED_PROPERTIES, schema.unevaluatedProperties?.let(::schema))
+    private suspend fun DeepRecursiveScope<Schema, YamlNode>.structure(out: Out, schema: SchemaDefinition) {
+        out.node(Keys.ITEMS, nested(schema.items))
+        out.list(Keys.PREFIX_ITEMS, schema.prefixItems) { nested -> callRecursive(nested) }
+        out.node(Keys.CONTAINS, nested(schema.contains))
+        out.node(Keys.UNEVALUATED_ITEMS, nested(schema.unevaluatedItems))
+        out.map(Keys.PROPERTIES, schema.properties) { nested -> callRecursive(nested) }
+        out.map(Keys.PATTERN_PROPERTIES, schema.patternProperties) { nested -> callRecursive(nested) }
+        out.node(Keys.ADDITIONAL_PROPERTIES, nested(schema.additionalProperties))
+        out.node(Keys.PROPERTY_NAMES, nested(schema.propertyNames))
+        out.map(Keys.DEPENDENT_SCHEMAS, schema.dependentSchemas) { nested -> callRecursive(nested) }
+        out.node(Keys.UNEVALUATED_PROPERTIES, nested(schema.unevaluatedProperties))
     }
 
-    private fun composition(out: Out, schema: SchemaDefinition) {
-        out.list(Keys.ALL_OF, schema.allOf, ::schema)
-        out.list(Keys.ANY_OF, schema.anyOf, ::schema)
-        out.list(Keys.ONE_OF, schema.oneOf, ::schema)
-        out.node(Keys.NOT, schema.not?.let(::schema))
-        out.node(Keys.IF, schema.condition?.let(::schema))
-        out.node(Keys.THEN, schema.consequence?.let(::schema))
-        out.node(Keys.ELSE, schema.alternative?.let(::schema))
-        out.node(Keys.CONTENT_SCHEMA, schema.contentSchema?.let(::schema))
+    private suspend fun DeepRecursiveScope<Schema, YamlNode>.composition(out: Out, schema: SchemaDefinition) {
+        out.list(Keys.ALL_OF, schema.allOf) { nested -> callRecursive(nested) }
+        out.list(Keys.ANY_OF, schema.anyOf) { nested -> callRecursive(nested) }
+        out.list(Keys.ONE_OF, schema.oneOf) { nested -> callRecursive(nested) }
+        out.node(Keys.NOT, nested(schema.not))
+        out.node(Keys.IF, nested(schema.condition))
+        out.node(Keys.THEN, nested(schema.consequence))
+        out.node(Keys.ELSE, nested(schema.alternative))
+        out.node(Keys.CONTENT_SCHEMA, nested(schema.contentSchema))
+    }
+
+    private suspend fun DeepRecursiveScope<Schema, YamlNode>.nested(schema: Schema?): YamlNode? {
+        val present = schema ?: return null
+        return callRecursive(present)
     }
 
     private fun annotations(out: Out, schema: SchemaDefinition) {

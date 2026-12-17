@@ -30,14 +30,9 @@ import com.davils.kapi.spec.core.value.Value
 internal object Nodes {
     private const val MINUS: String = "-"
 
-    fun of(value: Value): YamlNode = when (value) {
-        is Value.Null -> yamlNull()
-        is Value.Flag -> yamlScalar(value.isTrue)
-        is Value.Number -> of(value.value)
-        is Value.Text -> yamlScalar(value.value)
-        is Value.Sequence -> yamlSequence(value.items.map(::of))
-        is Value.Mapping -> mapping(value.entries, ::of)
-    }
+    private val writing = DeepRecursiveFunction<Value, YamlNode> { value -> node(value) }
+
+    fun of(value: Value): YamlNode = writing(value)
 
     fun of(number: NumberValue): YamlNode {
         val tag = YamlTag.INTEGER.takeIf { isInteger(number.literal) } ?: YamlTag.FLOAT
@@ -51,6 +46,15 @@ internal object Nodes {
 
     fun texts(values: List<String>): YamlNode = yamlSequence(values.map { value -> yamlScalar(value) })
 
-    fun <T> mapping(values: Map<String, T>, write: (T) -> YamlNode): YamlNode =
+    inline fun <T> mapping(values: Map<String, T>, write: (T) -> YamlNode): YamlNode =
         yamlMapping(values.map { [key, value] -> YamlEntry(key = yamlScalar(key), value = write(value)) })
+
+    private suspend fun DeepRecursiveScope<Value, YamlNode>.node(value: Value): YamlNode = when (value) {
+        is Value.Null -> yamlNull()
+        is Value.Flag -> yamlScalar(value.isTrue)
+        is Value.Number -> of(value.value)
+        is Value.Text -> yamlScalar(value.value)
+        is Value.Sequence -> yamlSequence(value.items.map { item -> callRecursive(item) })
+        is Value.Mapping -> mapping(value.entries) { item -> callRecursive(item) }
+    }
 }
