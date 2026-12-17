@@ -3,10 +3,10 @@
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :kapi-codegen:kapi-codegen-gradle:dependencies --write-locks
 at.yawk.lz4:lz4-java:1.16.0=detekt,detektPlugins
-com.davils:kaml-core-jvm:1.2.0=compileClasspath,functionalTestGenerator,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:kaml-core:1.2.0=compileClasspath,functionalTestGenerator,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:kaml-document-jvm:1.2.0=compileClasspath,functionalTestGenerator,unitTestCompileClasspath,unitTestRuntimeClasspath
-com.davils:kaml-document:1.2.0=compileClasspath,functionalTestGenerator,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kaml-core-jvm:1.2.1=compileClasspath,functionalTestGenerator,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kaml-core:1.2.1=compileClasspath,functionalTestGenerator,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kaml-document-jvm:1.2.1=compileClasspath,functionalTestGenerator,unitTestCompileClasspath,unitTestRuntimeClasspath
+com.davils:kaml-document:1.2.1=compileClasspath,functionalTestGenerator,unitTestCompileClasspath,unitTestRuntimeClasspath
 com.davils:katalog-files-jvm:2.0.0=functionalTestGenerator,functionalTestJvm,unitTestRuntimeClasspath
 com.davils:katalog-files-linux-aarch64:2.0.0=functionalTestGenerator,functionalTestJvm,unitTestRuntimeClasspath
 com.davils:katalog-files-linux-x86_64:2.0.0=functionalTestGenerator,functionalTestJvm,unitTestRuntimeClasspath

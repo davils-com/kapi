@@ -11,7 +11,7 @@ kapi runs on Kotlin/Native and logs through `kore-kheck`: the readers, the runti
 test support gain the targets `linuxX64`, `macosArm64` and `mingwX64`, the server and its bridge to Konnect become
 Kotlin Multiplatform for the JVM and Kotlin/Native, and the generator puts servers, mocks and receivers where both can
 compile them. Built with Kotlin 2.5.0, Kreate 5.12.0 and Ktor 3.6.2 on Kore 3.4.1, konfetti 2.1.1, kollect 3.0.0,
-kontinuity 3.0.0, Konnect 2.0.0, kaml 1.2.0, kxml 1.1.0 and krypt 2.0.0.
+kontinuity 3.0.0, Konnect 2.0.0, kaml 1.2.1, kxml 1.1.0 and krypt 2.0.0.
 
 ### Changed
 
@@ -89,7 +89,8 @@ kontinuity 3.0.0, Konnect 2.0.0, kaml 1.2.0, kxml 1.1.0 and krypt 2.0.0.
   schema at `SchemaLimits.CEILING_EVALUATION_DEPTH`, `CEILING_INSTANCE_DEPTH`, `CEILING_SCHEMA_DEPTH` or
   `Codecs.HARD_DEPTH` overflowed a thread with a small stack, such as the main thread of Windows or a worker of
   Kotlin/Native, and ended the process instead of being validated or refused. They descend on the heap through
-  `DeepRecursiveFunction` now, and tests prove every ceiling on a worker thread.
+  `DeepRecursiveFunction` now, and tests prove every ceiling on a worker thread. The YAML codec reads a document at
+  `YamlCodec.HARD_DEPTH` on such a thread too, since kaml 1.2.1 converts deep nodes on the heap as well.
 
 ### Migration
 

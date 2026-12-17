@@ -21,6 +21,7 @@ import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kapi.runtime.core.codec.codecs
 import com.davils.kapi.runtime.yaml.fixture.FailingSerializer
 import com.davils.kapi.runtime.yaml.fixture.Order
+import com.davils.kapi.runtime.yaml.fixture.onWorker
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -181,6 +182,17 @@ class YamlCodecTest : FunSpec({
             within.shouldBeInstanceOf<Decoding.Decoded<JsonElement>>()
             codec.decode(trees, nested(DEPTH).encodeToByteString()) shouldBe
                 Decoding.Failed("The document nests deeper than $DEPTH levels")
+        }
+
+        test("reads collections nested to the hard depth within the stack of a worker thread") {
+            val deepest = yamlCodec { limits { maximumDepth = YamlCodec.HARD_DEPTH } }
+            val within = nested(YamlCodec.HARD_DEPTH - 1).encodeToByteString()
+            val deeper = nested(YamlCodec.HARD_DEPTH).encodeToByteString()
+
+            onWorker {
+                deepest.decode(JsonElement.serializer(), within).shouldBeInstanceOf<Decoding.Decoded<JsonElement>>()
+                deepest.decode(JsonElement.serializer(), deeper).shouldBeInstanceOf<Decoding.Failed>()
+            }
         }
 
         test("refuses a document longer than its limit") {
