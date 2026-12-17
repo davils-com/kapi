@@ -44,7 +44,9 @@ import com.davils.kore.core.collection.OrderedSet
 public class SchemaComparison(private val log: ChangeLog) {
     private val visited: OrderedSet<String> = OrderedSet()
 
-    private val objects: ObjectRules = ObjectRules(peek = ::peek, nested = ::nested)
+    private val objects: ObjectRules = ObjectRules(peek = ::peek)
+
+    private val nesting = DeepRecursiveFunction<Pairing, Unit> { pairing -> nested(pairing) }
 
     /**
      * Compares [baseline] with [candidate] as schemas of data that flows in [direction].
@@ -55,10 +57,10 @@ public class SchemaComparison(private val log: ChangeLog) {
      * @since 1.0.0
      */
     public fun compare(baseline: SchemaView, candidate: SchemaView, direction: Direction) {
-        nested(Pairing(baseline = baseline, candidate = candidate, direction = direction, depth = 0, log = log))
+        nesting(Pairing(baseline = baseline, candidate = candidate, direction = direction, depth = 0, log = log))
     }
 
-    private fun nested(pairing: Pairing) {
+    private suspend fun DeepRecursiveScope<Pairing, Unit>.nested(pairing: Pairing) {
         val baseline = resolved(view = pairing.baseline, pairing = pairing)
         val candidate = resolved(view = pairing.candidate, pairing = pairing)
         if (baseline == null || candidate == null) return
@@ -66,20 +68,20 @@ public class SchemaComparison(private val log: ChangeLog) {
         if (isWithin(resolved) && isFirstVisit(resolved)) rules(resolved)
     }
 
-    private fun rules(pairing: Pairing) {
+    private suspend fun DeepRecursiveScope<Pairing, Unit>.rules(pairing: Pairing) {
         val isStructured = ScalarRules.compare(pairing)
         if (!isStructured) return
-        objects.compare(pairing)
+        with(objects) { compare(pairing) }
         items(pairing)
         alternatives(pairing = pairing, keyword = Keyword.AllOf) { view -> view.allOf }
         alternatives(pairing = pairing, keyword = Keyword.AnyOf) { view -> view.anyOf }
         alternatives(pairing = pairing, keyword = Keyword.OneOf) { view -> view.oneOf }
     }
 
-    private fun items(pairing: Pairing) {
+    private suspend fun DeepRecursiveScope<Pairing, Unit>.items(pairing: Pairing) {
         val before = pairing.baseline.items
         val after = pairing.candidate.items
-        if (before != null && after != null) nested(pairing.child(baseline = before, candidate = after))
+        if (before != null && after != null) callRecursive(pairing.child(baseline = before, candidate = after))
         if (before == null && after != null) {
             val message = "The items of an array ${pairing.label} are now described by a schema"
             pairing.report(rule = "items", impacts = pairing.narrowed, message = message)
@@ -90,7 +92,11 @@ public class SchemaComparison(private val log: ChangeLog) {
         }
     }
 
-    private fun alternatives(pairing: Pairing, keyword: Keyword, read: (SchemaView) -> List<SchemaView>) {
+    private suspend inline fun DeepRecursiveScope<Pairing, Unit>.alternatives(
+        pairing: Pairing,
+        keyword: Keyword,
+        read: (SchemaView) -> List<SchemaView>,
+    ) {
         val before = read(pairing.baseline)
         val after = read(pairing.candidate)
         if (before.size != after.size) {
@@ -100,7 +106,8 @@ public class SchemaComparison(private val log: ChangeLog) {
             val message = "The ${keyword.text} of a schema ${pairing.label} changes $counts"
             pairing.report(rule = keyword.rule, impacts = impacts, message = message)
         }
-        before.zip(after).forEach { [old, new] -> nested(pairing.child(baseline = old, candidate = new)) }
+        val pairs = before.zip(after)
+        pairs.forEach { [old, new] -> callRecursive(pairing.child(baseline = old, candidate = new)) }
     }
 
     private fun resolved(view: SchemaView, pairing: Pairing): SchemaView? {

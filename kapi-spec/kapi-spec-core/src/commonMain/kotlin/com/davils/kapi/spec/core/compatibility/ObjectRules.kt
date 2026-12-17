@@ -26,11 +26,8 @@ private val removal: Pair<Impact, Impact> = Impact.Breaking to Impact.NonBreakin
 
 private val addition: Pair<Impact, Impact> = Impact.NonBreaking to Impact.NonBreaking
 
-internal class ObjectRules(
-    private val peek: (SchemaView) -> SchemaView,
-    private val nested: (Pairing) -> Unit,
-) {
-    fun compare(pairing: Pairing) {
+internal class ObjectRules(private val peek: (SchemaView) -> SchemaView) {
+    suspend fun DeepRecursiveScope<Pairing, Unit>.compare(pairing: Pairing) {
         val old = pairing.baseline.properties
         val new = pairing.candidate.properties
         val names = old.size + new.size + pairing.baseline.required.size + pairing.candidate.required.size
@@ -42,7 +39,11 @@ internal class ObjectRules(
         if (isWithin) properties(pairing = pairing, old = old, new = new)
     }
 
-    private fun properties(pairing: Pairing, old: Map<String, SchemaView>, new: Map<String, SchemaView>) {
+    private suspend fun DeepRecursiveScope<Pairing, Unit>.properties(
+        pairing: Pairing,
+        old: Map<String, SchemaView>,
+        new: Map<String, SchemaView>,
+    ) {
         val before = OrderedSet(pairing.baseline.required)
         val after = OrderedSet(pairing.candidate.required)
         old.forEach { [name, schema] -> if (name !in new) removed(pairing = pairing, name = name, schema = schema) }
@@ -72,7 +73,12 @@ internal class ObjectRules(
         report(pairing = pairing, rule = rule, impacts = impacts, name = name, what = what)
     }
 
-    private fun common(pairing: Pairing, property: Property, baseline: SchemaView, candidate: SchemaView) {
+    private suspend fun DeepRecursiveScope<Pairing, Unit>.common(
+        pairing: Pairing,
+        property: Property,
+        baseline: SchemaView,
+        candidate: SchemaView,
+    ) {
         val isRelevant = !isIgnored(pairing.direction, candidate)
         val isNowRequired = property.isRequiredAfter && !property.isRequiredBefore
         val isNowOptional = property.isRequiredBefore && !property.isRequiredAfter
@@ -86,7 +92,7 @@ internal class ObjectRules(
                 what = "optional",
             )
         }
-        nested(pairing.child(baseline = baseline, candidate = candidate))
+        callRecursive(pairing.child(baseline = baseline, candidate = candidate))
     }
 
     private fun required(pairing: Pairing, name: String) {
@@ -94,7 +100,7 @@ internal class ObjectRules(
         report(pairing = pairing, rule = "property-required", impacts = impacts, name = name, what = "required")
     }
 
-    private fun additional(pairing: Pairing) {
+    private suspend fun DeepRecursiveScope<Pairing, Unit>.additional(pairing: Pairing) {
         val before = pairing.baseline.additionalProperties
         val after = pairing.candidate.additionalProperties
         val isClosedBefore = before?.isAccepting == false
@@ -107,7 +113,7 @@ internal class ObjectRules(
             val message = "An object ${pairing.label} now allows properties it does not name"
             pairing.report(rule = "additional-properties", impacts = pairing.widened, message = message)
         }
-        if (before != null && after != null) nested(pairing.child(baseline = before, candidate = after))
+        if (before != null && after != null) callRecursive(pairing.child(baseline = before, candidate = after))
     }
 
     private fun isIgnored(direction: Direction, schema: SchemaView): Boolean {

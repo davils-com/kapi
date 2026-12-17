@@ -18,6 +18,8 @@
 
 package com.davils.kapi.spec.core.compatibility
 
+import com.davils.kapi.spec.core.model.fixture.onWorker
+import com.davils.kapi.spec.core.policy.ReadLimits
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
@@ -40,6 +42,10 @@ private const val NAME: String = "name"
 private const val TYPE_NARROWED: String = "type-narrowed"
 
 private const val TYPE_WIDENED: String = "type-widened"
+
+private const val TYPE_CHANGED: String = "type-changed"
+
+private const val SCHEMAS_PER_LEVEL: Int = 4
 
 private const val INTEGER: String = "integer"
 
@@ -96,6 +102,24 @@ private fun nested(): FakeSchema {
     return root
 }
 
+private fun nestedSchema(type: String): FakeSchema {
+    var nested = schema { types = setOf(type) }
+    repeat(ReadLimits.HARD_DEPTH / SCHEMAS_PER_LEVEL) {
+        val inner = nested
+        val listed = schema { items = inner }
+        val property = schema { properties = mapOf(NAME to listed) }
+        val alternative = schema { allOf = listOf(property) }
+        nested = schema { additionalProperties = alternative }
+    }
+    return nested
+}
+
+private fun nestedValue(leaf: Value): Value {
+    var value = leaf
+    repeat(ReadLimits.HARD_DEPTH / 2) { value = Value.Mapping(mapOf(NAME to Value.Sequence(listOf(value)))) }
+    return value
+}
+
 class SchemaComparisonTest : FunSpec({
     context("the types of a schema") {
         test("narrow, widen or change") {
@@ -107,7 +131,7 @@ class SchemaComparisonTest : FunSpec({
             (string to any).compared().rules() shouldBe listOf(TYPE_WIDENED)
             (both to string).compared().rules() shouldBe listOf(TYPE_NARROWED)
             (string to both).compared().rules() shouldBe listOf(TYPE_WIDENED)
-            (string to schema { types = setOf(INTEGER) }).compared().rules() shouldBe listOf("type-changed")
+            (string to schema { types = setOf(INTEGER) }).compared().rules() shouldBe listOf(TYPE_CHANGED)
             (string to schema { types = setOf(STRING) }).compared().changes.shouldBeEmpty()
         }
 
@@ -133,7 +157,7 @@ class SchemaComparisonTest : FunSpec({
             val nullable = schema { types = setOf(STRING, "null") }
 
             (numbers to number).compared().changes.shouldBeEmpty()
-            (nullable to schema { types = setOf(STRING, INTEGER) }).compared().rules() shouldBe listOf("type-changed")
+            (nullable to schema { types = setOf(STRING, INTEGER) }).compared().rules() shouldBe listOf(TYPE_CHANGED)
         }
 
         test("judge by the direction of the data") {
@@ -424,6 +448,30 @@ class SchemaComparisonTest : FunSpec({
 
             (before to after).compared { limits { maximumDepth = FIVE.toInt() } }.rules() shouldBe listOf(INCOMPLETE)
             (before to after).compared().changes.shouldBeEmpty()
+        }
+    }
+
+    context("schemas nested to the hard depth") {
+        test("are compared within the stack of a worker thread") {
+            val baseline = nestedSchema(STRING)
+            val candidate = nestedSchema(INTEGER)
+
+            val comparison = onWorker {
+                (baseline to candidate).compared { limits { maximumDepth = ReadLimits.HARD_DEPTH } }
+            }
+
+            comparison.rules() shouldBe listOf(TYPE_CHANGED)
+        }
+
+        test("order values of an enum nested to the hard depth within the stack of a worker thread") {
+            val before = schema { enumeration = listOf(nestedValue(Value.Null())) }
+            val after = schema {
+                enumeration = listOf(nestedValue(Value.Null()), nestedValue(Value.Flag(isTrue = true)))
+            }
+
+            val comparison = onWorker { (before to after).compared() }
+
+            comparison.rules() shouldBe listOf("enum-value-added")
         }
     }
 })
