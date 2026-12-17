@@ -21,7 +21,7 @@ package com.davils.kapi.spec.openapi.read
 import com.davils.kaml.core.model.YamlTag
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.boolean
-import com.davils.kapi.spec.core.collection.associateKeyed
+import com.davils.kapi.spec.core.collection.toKeyedMap
 import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.value.NumberValue
 import com.davils.kapi.spec.core.value.Value
@@ -37,21 +37,25 @@ internal object Values {
         YamlTag.STRING to { scalar, location -> Value.Text(scalar.value, location) },
     )
 
-    fun of(cursor: Cursor): Value = when (val node = cursor.node) {
+    private val reading = DeepRecursiveFunction<Cursor, Value> { cursor -> value(cursor) }
+
+    fun of(cursor: Cursor): Value = reading(cursor)
+
+    private suspend fun DeepRecursiveScope<Cursor, Value>.value(cursor: Cursor): Value = when (val node = cursor.node) {
         is YamlNode.Scalar -> scalar(cursor, node)
         is YamlNode.Sequence -> sequence(cursor)
         is YamlNode.Mapping -> mapping(cursor)
     }
 
-    private fun sequence(cursor: Cursor): Value {
+    private suspend fun DeepRecursiveScope<Cursor, Value>.sequence(cursor: Cursor): Value {
         val items = cursor.items()
-        return Value.Sequence(items.map(::of), cursor.location)
+        return Value.Sequence(items.map { item -> callRecursive(item) }, cursor.location)
     }
 
-    private fun mapping(cursor: Cursor): Value {
+    private suspend fun DeepRecursiveScope<Cursor, Value>.mapping(cursor: Cursor): Value {
         val entries = cursor.entries()
-        val values = entries.associateKeyed { entry -> entry.key to of(entry.value) }
-        return Value.Mapping(values, cursor.location)
+        val values = entries.map { entry -> entry.key to callRecursive(entry.value) }
+        return Value.Mapping(values.toKeyedMap(), cursor.location)
     }
 
     private fun scalar(cursor: Cursor, node: YamlNode.Scalar): Value {

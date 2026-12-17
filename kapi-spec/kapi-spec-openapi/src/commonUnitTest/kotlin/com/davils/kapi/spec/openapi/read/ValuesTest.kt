@@ -28,10 +28,15 @@ import com.davils.kapi.spec.core.value.Value
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.diagnostic.Findings
+import com.davils.kapi.spec.openapi.fixture.codes
 import com.davils.kapi.spec.openapi.fixture.configuration
+import com.davils.kapi.spec.openapi.fixture.onWorker
 import com.davils.kapi.spec.openapi.fixture.petstoreUri
+import com.davils.kapi.spec.openapi.fixture.readingAtHardDepth
+import com.davils.kapi.spec.openapi.fixture.valuesAtHardDepth
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.io.bytestring.ByteString
 
@@ -55,6 +60,16 @@ class ValuesTest : FunSpec({
             Values.of(cursor) shouldBe Value.Text(PHOTO)
             findings.sorted(emptyMap()).map(Diagnostic::code) shouldBe
                 listOf(DiagnosticCodes.SOURCE_NON_JSON_VALUE)
+        }
+    }
+
+    context("a value nested to the hard depth") {
+        test("is read as an extension and as an example within the stack of a worker thread") {
+            valuesAtHardDepth.forEach { lines ->
+                val reading = onWorker { readingAtHardDepth(lines) }
+
+                reading.codes().shouldBeEmpty()
+            }
         }
     }
 })

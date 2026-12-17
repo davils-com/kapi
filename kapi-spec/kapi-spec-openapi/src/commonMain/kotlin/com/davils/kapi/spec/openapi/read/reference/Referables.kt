@@ -21,7 +21,7 @@ import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.read.Cursor
 
 internal object Referables {
-    fun <T : Element> read(cursor: Cursor, kind: ReferenceKind, inline: (Cursor) -> T?): Referable<T>? {
+    inline fun <T : Element> read(cursor: Cursor, kind: ReferenceKind, inline: (Cursor) -> T?): Referable<T>? {
         if (!References.isReference(cursor)) {
             return inline(cursor)?.let { element -> Referable.Inline(element) }
         }

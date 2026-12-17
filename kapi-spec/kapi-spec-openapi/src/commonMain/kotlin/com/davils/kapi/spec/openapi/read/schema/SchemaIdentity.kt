@@ -23,7 +23,6 @@ import com.davils.kapi.spec.openapi.model.schema.SchemaDefinitionBuilder
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
 import com.davils.kapi.spec.openapi.read.Cursor
 import com.davils.kapi.spec.openapi.read.Values
-import com.davils.kapi.spec.openapi.read.mapped
 import com.davils.kapi.spec.openapi.read.reference.ReferenceKind
 import com.davils.kapi.spec.openapi.read.reference.References
 import com.davils.kapi.spec.openapi.read.shape.Fields
@@ -44,7 +43,6 @@ internal object SchemaIdentity {
         builder.anchor = fields.text(Keys.ANCHOR)
         builder.dynamicAnchor = fields.text(Keys.DYNAMIC_ANCHOR)
         builder.comment = fields.text(Keys.COMMENT)
-        builder.definitions.putAll(fields.entries(Keys.DEFINITIONS).mapped(SchemaReader::read))
         builder.dynamicReference = fields.text(Keys.DYNAMIC_REFERENCE)
         builder.format = fields.text(Keys.FORMAT)
         builder.reference = referenceOf(fields)

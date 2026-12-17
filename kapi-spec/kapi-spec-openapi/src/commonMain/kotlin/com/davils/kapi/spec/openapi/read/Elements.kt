@@ -32,7 +32,7 @@ import com.davils.kapi.spec.openapi.read.shape.ObjectShape
 import com.davils.kapi.spec.openapi.read.shape.ShapeCheck
 import com.davils.kore.core.annotation.DavilsInternal
 
-internal fun <B : ElementBuilder<*>> Cursor.fill(shape: ObjectShape, builder: B, fill: B.(Fields) -> Unit): B {
+internal inline fun <B : ElementBuilder<*>> Cursor.fill(shape: ObjectShape, builder: B, fill: B.(Fields) -> Unit): B {
     builder.location = location
     val fields = ShapeCheck.fields(this, shape)
     fields?.let { present ->
@@ -42,20 +42,24 @@ internal fun <B : ElementBuilder<*>> Cursor.fill(shape: ObjectShape, builder: B,
     return builder
 }
 
-internal fun <T : Element, B : ElementBuilder<T>> Cursor.read(
+internal inline fun <T : Element, B : ElementBuilder<T>> Cursor.read(
     shape: ObjectShape,
     builder: B,
     fill: B.(Fields) -> Unit,
 ): T = fill(shape, builder, fill).build()
 
-internal fun <T : Element, B : ElementBuilder<T>> Cursor.keyed(
+internal inline fun <T : Element, B : ElementBuilder<T>> Cursor.keyed(
     subject: String,
     builder: B,
     add: B.(Entry) -> Unit,
 ): T {
     builder.location = location
     if (!isMapping) report(DiagnosticCodes.FIELD_TYPE, "$subject must be an object")
-    entries().forEach { entry -> builder.keyed(entry, add) }
+    entries().forEach { entry ->
+        val extension = ExtensionName.parseOrNull(entry.key)
+        extension?.let { name -> builder.extension(name, Values.of(entry.value)) }
+        if (extension == null) builder.add(entry)
+    }
     return builder.build()
 }
 
@@ -63,16 +67,10 @@ internal fun <V : Any> List<Entry>.mapped(read: (Cursor) -> V): Map<String, V> =
     entry.key to read(entry.value)
 }
 
-internal fun <T : Element> List<Entry>.referables(
+internal inline fun <T : Element> List<Entry>.referables(
     kind: ReferenceKind,
     inline: (Cursor) -> T?,
 ): Map<String, Referable<T>> {
     val read = mapNotNull { entry -> Referables.read(entry.value, kind, inline)?.let { found -> entry.key to found } }
     return read.toKeyedMap()
-}
-
-private fun <B : ElementBuilder<*>> B.keyed(entry: Entry, add: B.(Entry) -> Unit) {
-    val extension = ExtensionName.parseOrNull(entry.key)
-    if (extension != null) return extension(extension, Values.of(entry.value))
-    add(entry)
 }

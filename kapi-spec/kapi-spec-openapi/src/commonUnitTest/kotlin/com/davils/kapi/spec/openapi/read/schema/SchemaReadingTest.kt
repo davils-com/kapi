@@ -22,9 +22,12 @@ import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.Reading
 import com.davils.kapi.spec.openapi.fixture.codes
 import com.davils.kapi.spec.openapi.fixture.document
+import com.davils.kapi.spec.openapi.fixture.onWorker
 import com.davils.kapi.spec.openapi.fixture.partial
 import com.davils.kapi.spec.openapi.fixture.reading30
 import com.davils.kapi.spec.openapi.fixture.reading31
+import com.davils.kapi.spec.openapi.fixture.readingAtHardDepth
+import com.davils.kapi.spec.openapi.fixture.schemasAtHardDepth
 import com.davils.kapi.spec.openapi.model.schema.Bound
 import com.davils.kapi.spec.openapi.model.schema.FixedSchema
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
@@ -181,6 +184,16 @@ class SchemaReadingTest : FunSpec({
 
             reading.codes() shouldBe listOf(DiagnosticCodes.FIELD_TYPE)
             reading.diagnostics.single().message shouldBe "A schema must be an object"
+        }
+    }
+
+    context("a schema nested to the hard depth") {
+        test("is read through items, properties, allOf and not within the stack of a worker thread") {
+            schemasAtHardDepth.forEach { lines ->
+                val reading = onWorker { readingAtHardDepth(lines) }
+
+                reading.codes().shouldBeEmpty()
+            }
         }
     }
 })
