@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.1
+
+### Fixed
+
+- **The specification modules read, write and compare documents at their hard depth within the stack of every
+  thread (#4).** A document may nest up to `ReadLimits.HARD_DEPTH` (1000) levels, but the readers of OpenAPI and
+  AsyncAPI descended through the call stack for every nested schema, value and callback, and so did the upgrade of
+  Swagger 2.0, the merge of an overlay update, the writers, the comparison of two versions and `equals`, `hashCode`
+  and `toString` of `Element`, `Referable.Inline`, `Value` and `Extensions`. A document at that depth overflowed a
+  thread with a small stack, such as a worker of Kotlin/Native, and ended the process instead of being read or
+  refused. Every one of these walks descends on the heap through `DeepRecursiveFunction` now, and tests prove each of
+  them at the hard depth on a worker thread.
+
 ## 2.0.0 - 2026-12-16
 
 kapi runs on Kotlin/Native and logs through `kore-kheck`: the readers, the runtime core, the client, the codecs and the
