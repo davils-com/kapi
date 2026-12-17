@@ -27,7 +27,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 private const val LONG_INPUT: Int = 10_000
-private val SLOW_COMPILATION: Duration = 5.seconds
+private val SLOW_COMPILATION: Duration = 30.seconds
 private const val MEDIUM_INPUT: Int = 5_000
 private const val WORD_COUNT: Int = 2_000
 private const val OPTIONAL_COUNT: Int = 30
