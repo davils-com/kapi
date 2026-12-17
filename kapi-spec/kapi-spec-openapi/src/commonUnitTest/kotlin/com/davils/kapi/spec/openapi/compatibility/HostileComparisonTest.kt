@@ -18,8 +18,13 @@ package com.davils.kapi.spec.openapi.compatibility
 
 import com.davils.kapi.spec.core.source.Source
 import com.davils.kapi.spec.openapi.CompatibilityCodes
+import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.openapi.OpenApi
+import com.davils.kapi.spec.openapi.fixture.HARD_DEPTH
+import com.davils.kapi.spec.openapi.fixture.nested
+import com.davils.kapi.spec.openapi.fixture.onWorker
 import com.davils.kapi.spec.openapi.fixture.readable
+import com.davils.kapi.spec.openapi.fixture.readingAtHardDepth
 import com.davils.kapi.spec.testing.HostileDocuments
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
@@ -71,6 +76,13 @@ private fun enumOf(skip: Int): String {
     return "{type: string, enum: $values}"
 }
 
+private const val BODY_LEVEL: Int = 9
+
+private suspend fun bodyAtHardDepth(leaf: String): Document {
+    val schema = nested(open = "{type: array, items: ", leaf = leaf, close = "}", levels = HARD_DEPTH - BODY_LEVEL)
+    return readingAtHardDepth(body(schema).lines()).readable()
+}
+
 class HostileComparisonTest : FunSpec({
     context("a hostile pair of documents") {
         test("of deep schemas is compared within the depth of the limits") {
@@ -79,6 +91,17 @@ class HostileComparisonTest : FunSpec({
 
             (before to after).rules() shouldBe listOf("type-changed")
             (before to after).rules { limits { maximumDepth = SHALLOW } } shouldBe listOf(INCOMPLETE)
+        }
+
+        test("of schemas nested to the hard depth is compared within the stack of a worker thread") {
+            val before = bodyAtHardDepth("{type: string}")
+            val after = bodyAtHardDepth("{type: integer}")
+
+            val comparison = onWorker {
+                OpenApi.compare(baseline = before, candidate = after) { limits { maximumDepth = HARD_DEPTH } }
+            }
+
+            comparison.changes.map(::ruleOf) shouldBe listOf("type-changed")
         }
 
         test("of cyclic schemas ends") {

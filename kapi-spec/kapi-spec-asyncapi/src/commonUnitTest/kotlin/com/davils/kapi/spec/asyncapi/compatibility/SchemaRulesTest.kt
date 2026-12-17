@@ -18,6 +18,13 @@
 
 package com.davils.kapi.spec.asyncapi.compatibility
 
+import com.davils.kapi.spec.asyncapi.AsyncApi
+import com.davils.kapi.spec.asyncapi.Document
+import com.davils.kapi.spec.asyncapi.StructureCheck
+import com.davils.kapi.spec.asyncapi.fixture.HARD_DEPTH
+import com.davils.kapi.spec.asyncapi.fixture.onWorker
+import com.davils.kapi.spec.asyncapi.fixture.readable
+import com.davils.kapi.spec.asyncapi.fixture.readingOf
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
@@ -34,6 +41,8 @@ private const val VALUES: Int = 20_000
 private const val PAYLOAD: String = "      payload: {type: string}"
 
 private const val INCOMPLETE: String = "incomplete"
+
+private const val TYPE_CHANGED: String = "type-changed"
 
 private const val INLINE: String = "      payload: "
 
@@ -86,12 +95,25 @@ private fun nested(leaf: String): String = "{type: array, items: ".repeat(DEPTH)
 private fun enumOf(skip: Int): String =
     (skip until VALUES).joinToString(prefix = "{type: string, enum: [", postfix = "]}") { index -> "v$index" }
 
+private const val PAYLOAD_LEVEL: Int = 6
+
+private suspend fun payloadAtHardDepth(leaf: String): Document {
+    val levels = HARD_DEPTH - PAYLOAD_LEVEL
+    val payload = "{type: array, items: ".repeat(levels) + leaf + "}".repeat(levels)
+    val body = left(INLINE + payload)
+    val reading = readingOf(body) {
+        structure = StructureCheck.Reader
+        limits { maximumDepth = HARD_DEPTH }
+    }
+    return reading.readable()
+}
+
 class SchemaRulesTest : FunSpec({
     context("the payload of a message") {
         test("is compared keyword by keyword") {
             val rules = (left(EVERYTHING) to left(PAYLOAD)).rules()
 
-            rules shouldContainAll listOf("type-changed", "format", "pattern", "enum", "const", "min-length", "maximum")
+            rules shouldContainAll listOf(TYPE_CHANGED, "format", "pattern", "enum", "const", "min-length", "maximum")
             rules shouldContainAll listOf("multiple-of", "unique-items", "max-properties", "property-removed")
             rules shouldContainAll listOf("additional-properties", "items", "all-of", "discriminator")
             (left(EVERYTHING) to left(EVERYTHING)).rules().shouldBeEmpty()
@@ -139,8 +161,19 @@ class SchemaRulesTest : FunSpec({
             val before = left(INLINE + nested("{type: string}"))
             val after = left(INLINE + nested("{type: integer}"))
 
-            (before to after).rules() shouldBe listOf("type-changed")
+            (before to after).rules() shouldBe listOf(TYPE_CHANGED)
             (before to after).rules { limits { maximumDepth = SHALLOW } } shouldBe listOf(INCOMPLETE)
+        }
+
+        test("of schemas nested to the hard depth is compared within the stack of a worker thread") {
+            val before = payloadAtHardDepth("{type: string}")
+            val after = payloadAtHardDepth("{type: integer}")
+
+            val comparison = onWorker {
+                AsyncApi.compare(baseline = before, candidate = after) { limits { maximumDepth = HARD_DEPTH } }
+            }
+
+            comparison.changes.map(::ruleOf) shouldBe listOf(TYPE_CHANGED)
         }
 
         test("of cyclic schemas ends") {
