@@ -50,6 +50,8 @@ internal object SchemaReader {
         SchemaFormat.OpenApi,
     )
 
+    private val scanning = DeepRecursiveFunction<Scan, Unit> { scan -> scan(scan) }
+
     fun slot(fields: Fields, name: String): Referable<Schema>? =
         fields.cursor(name)?.referable(ReferenceKind.Schema, ::schema)
 
@@ -90,14 +92,22 @@ internal object SchemaReader {
     }
 
     private fun nested(cursor: Cursor, isNameMap: Boolean) {
-        val entries = cursor.entries()
-        val isReference = !isNameMap && entries.any(References::isNested)
+        scanning(Scan(cursor = cursor, isNameMap = isNameMap))
+    }
+
+    private suspend fun DeepRecursiveScope<Scan, Unit>.scan(scan: Scan) {
+        val entries = scan.cursor.entries()
+        val isReference = !scan.isNameMap && entries.any(References::isNested)
         if (isReference) {
-            References.read(cursor, ReferenceKind.Schema)
+            References.read(scan.cursor, ReferenceKind.Schema)
             return
         }
-        val schemas = entries.filterNot { entry -> !isNameMap && entry.key in data }
-        schemas.forEach { entry -> nested(entry.value, isNameMap = !isNameMap && entry.key in names) }
-        cursor.items().forEach { item -> nested(item, isNameMap = false) }
+        val schemas = entries.filterNot { entry -> !scan.isNameMap && entry.key in data }
+        schemas.forEach { entry ->
+            callRecursive(Scan(cursor = entry.value, isNameMap = !scan.isNameMap && entry.key in names))
+        }
+        scan.cursor.items().forEach { item -> callRecursive(Scan(cursor = item, isNameMap = false)) }
     }
+
+    private data class Scan(val cursor: Cursor, val isNameMap: Boolean)
 }

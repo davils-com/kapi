@@ -30,19 +30,23 @@ import com.davils.kapi.spec.core.value.Value
 internal object Nodes {
     private val fractional: Set<Char> = setOf('.', 'e', 'E')
 
-    fun of(value: Value): YamlNode = when (value) {
+    private val writing = DeepRecursiveFunction<Value, YamlNode> { value -> node(value) }
+
+    fun of(value: Value): YamlNode = writing(value)
+
+    fun texts(values: List<String>): YamlNode = yamlSequence(values.map { value -> yamlScalar(value) })
+
+    inline fun <T> mapping(values: Map<String, T>, write: (T) -> YamlNode): YamlNode =
+        yamlMapping(values.map { [key, value] -> YamlEntry(key = yamlScalar(key), value = write(value)) })
+
+    private suspend fun DeepRecursiveScope<Value, YamlNode>.node(value: Value): YamlNode = when (value) {
         is Value.Null -> yamlNull()
         is Value.Flag -> yamlScalar(value.isTrue)
         is Value.Number -> of(value.value)
         is Value.Text -> yamlScalar(value.value)
-        is Value.Sequence -> yamlSequence(value.items.map(::of))
-        is Value.Mapping -> mapping(value.entries, ::of)
+        is Value.Sequence -> yamlSequence(value.items.map { item -> callRecursive(item) })
+        is Value.Mapping -> mapping(value.entries) { item -> callRecursive(item) }
     }
-
-    fun texts(values: List<String>): YamlNode = yamlSequence(values.map { value -> yamlScalar(value) })
-
-    fun <T> mapping(values: Map<String, T>, write: (T) -> YamlNode): YamlNode =
-        yamlMapping(values.map { [key, value] -> YamlEntry(key = yamlScalar(key), value = write(value)) })
 
     private fun of(number: NumberValue): YamlNode {
         val literal = number.literal

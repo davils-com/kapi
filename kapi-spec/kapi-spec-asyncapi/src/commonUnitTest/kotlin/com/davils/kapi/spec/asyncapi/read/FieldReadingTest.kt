@@ -20,10 +20,14 @@ import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.fixture.codes
 import com.davils.kapi.spec.asyncapi.fixture.document
 import com.davils.kapi.spec.asyncapi.fixture.head
+import com.davils.kapi.spec.asyncapi.fixture.onWorker
 import com.davils.kapi.spec.asyncapi.fixture.reading
+import com.davils.kapi.spec.asyncapi.fixture.readingAtHardDepth
 import com.davils.kapi.spec.asyncapi.fixture.readingOf
+import com.davils.kapi.spec.asyncapi.fixture.valueAtHardDepth
 import com.davils.kore.core.validation.violation.Severity
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -124,6 +128,14 @@ class FieldReadingTest : FunSpec({
 
         test("refuses a value that JSON cannot express") {
             readingOf("x-when: .nan").codes() shouldContainExactly listOf(DiagnosticCodes.SOURCE_NON_JSON_VALUE)
+        }
+    }
+
+    context("an extension nested to the hard depth") {
+        test("is read within the stack of a worker thread") {
+            val reading = onWorker { readingAtHardDepth(valueAtHardDepth) }
+
+            reading.codes().shouldBeEmpty()
         }
     }
 })

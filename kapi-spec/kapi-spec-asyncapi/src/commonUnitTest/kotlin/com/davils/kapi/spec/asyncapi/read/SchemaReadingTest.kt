@@ -20,16 +20,22 @@ import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.Document
 import com.davils.kapi.spec.asyncapi.fixture.codes
 import com.davils.kapi.spec.asyncapi.fixture.document
+import com.davils.kapi.spec.asyncapi.fixture.onWorker
+import com.davils.kapi.spec.asyncapi.fixture.parts
 import com.davils.kapi.spec.asyncapi.fixture.readable
+import com.davils.kapi.spec.asyncapi.fixture.readingAtHardDepth
 import com.davils.kapi.spec.asyncapi.fixture.readingOf
+import com.davils.kapi.spec.asyncapi.fixture.schemasAtHardDepth
 import com.davils.kapi.spec.asyncapi.model.message.Message
 import com.davils.kapi.spec.asyncapi.model.schema.Schema
 import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kore.core.validation.violation.Severity
+import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -215,6 +221,17 @@ class SchemaReadingTest : FunSpec({
                     |      payload: {}
                 """.trimMargin(),
             ).diagnostics.shouldBeEmpty()
+        }
+    }
+
+    context("a schema nested to the hard depth") {
+        test("is read, also in a schema format of its own, within the stack of a worker thread") {
+            schemasAtHardDepth.forEach { lines ->
+                val reading = onWorker { readingAtHardDepth(lines) }
+
+                reading.codes() shouldNotContain ViolationCode("kaml.limit.depth")
+                reading.parts().schemas.keys shouldBe setOf("Deep")
+            }
         }
     }
 })
