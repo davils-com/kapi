@@ -26,4 +26,13 @@ kreate {
             configurations = setOf("runtimeClasspath")
         }
     }
+    project {
+        tests {
+            suites {
+                named("unitTest") {
+                    timeoutMinutes = 30L
+                }
+            }
+        }
+    }
 }
