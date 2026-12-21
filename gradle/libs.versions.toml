@@ -20,10 +20,10 @@ kotlinx-io = "0.9.3"
 serialization = "1.13.0"
 
 # http: the engine-neutral client and the server of the runtime
-ktor = "3.6.2"
+ktor = "3.6.3"
 
 # code generation of kapi-codegen
-kotlinpoet = "2.4.0"
+kotlinpoet = "2.5.0"
 
 # alignment: versions the workspace check of the assurance gate wants equal in every module
 jetbrains-annotations = "23.0.0"
