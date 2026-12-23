@@ -31,6 +31,7 @@ import com.davils.kapi.spec.openapi.OpenApi
 import com.davils.kapi.spec.openapi.Reading
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 
@@ -102,7 +103,7 @@ class InternalVisibilityTest : FunSpec({
         test("compiles without a warning and keeps the rules") {
             val files = generated()
 
-            KotlinCompilation.problems(files).shouldBeEmpty()
+            KotlinCompilation.problems(files).joinToString(LINE) shouldBe ""
             KotlinStyle.problems(files).shouldBeEmpty()
         }
 
@@ -120,7 +121,7 @@ class InternalVisibilityTest : FunSpec({
             test("$name compile without a warning") {
                 val files = Golden.generated(name, Visibility.Internal).files
 
-                KotlinCompilation.problems(files).shouldBeEmpty()
+                KotlinCompilation.problems(files).joinToString(LINE) shouldBe ""
             }
         }
     }

@@ -21,6 +21,7 @@ import com.davils.kapi.codegen.core.GeneratedFile
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.asyncapi.GeneratorBuilder
 import com.davils.kapi.codegen.core.options.Artifact
+import com.davils.kapi.codegen.core.options.Visibility
 import com.davils.kapi.spec.asyncapi.AsyncApi
 import com.davils.kapi.spec.asyncapi.Reading
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
@@ -55,3 +56,8 @@ internal suspend fun filesOf(name: String, text: String = resource(name)): List<
 
 internal fun rendered(files: List<GeneratedFile>): String =
     files.joinToString("") { file -> "===== ${file.path}\n${file.content}" }
+
+internal suspend fun internalFilesOf(name: String): List<GeneratedFile> {
+    val generation = generationOf(name = name, text = resource(name)) { visibility = Visibility.Internal }
+    return generation.shouldBeInstanceOf<Generation.Generated>().files
+}

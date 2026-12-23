@@ -117,7 +117,6 @@ internal class ServerEmitter(
         builder.addAnnotation(Annotations.generated(origin))
         operations.sortedBy(OperationPlan::name).forEach { operation ->
             val function = FunSpec.builder(operation.name)
-            function.addModifiers(listOf(KModifier.PUBLIC).filter { open -> open == visibility })
             function.addModifiers(KModifier.ABSTRACT, KModifier.SUSPEND)
             Docs.on(function, operation.summary, operation.description)
             function.addParameters(signatures.parameters(operation))

@@ -540,13 +540,13 @@ internal object QuotesQuotesCorrelation {
     private val serverPaths: Map<String, List<String>> =
             mapOf("price" to listOf("request", "id"), "confirm" to listOf("request", "id"))
 
-    public fun clientId(element: JsonElement): String? = clientPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
+    fun clientId(element: JsonElement): String? = clientPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
 
-    public fun clientMessageId(message: QuotesQuotesClientMessage): String? = clientId(json.encodeToJsonElement(QuotesQuotesClientMessageSerializer, message))
+    fun clientMessageId(message: QuotesQuotesClientMessage): String? = clientId(json.encodeToJsonElement(QuotesQuotesClientMessageSerializer, message))
 
-    public fun serverId(element: JsonElement): String? = serverPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
+    fun serverId(element: JsonElement): String? = serverPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
 
-    public fun serverMessageId(message: QuotesQuotesServerMessage): String? = serverId(json.encodeToJsonElement(QuotesQuotesServerMessageSerializer, message))
+    fun serverMessageId(message: QuotesQuotesServerMessage): String? = serverId(json.encodeToJsonElement(QuotesQuotesServerMessageSerializer, message))
 
     private fun tagOf(element: JsonElement, `property`: String): String? {
         val fields = element as? JsonObject
@@ -886,7 +886,6 @@ public class QuotesRoutes(
     )
 
     private suspend fun serveQuotesQuotes(session: ChannelSession<QuotesQuotesClientMessage, QuotesQuotesServerMessage>) {
-        val request = session.request
         quotesQuotesService.serve(QuotesQuotesServerSession(session = session))
     }
 }
@@ -946,7 +945,7 @@ public class QuotesRoutes(
     },
     {
       "name": "com/example/quotes/channel/QuotesQuotesCorrelation.kt",
-      "digest": "sha256:01100ef1ab04af7619014bebfcaf2578e8ea16375ae4c372d23e62f30bc28e25"
+      "digest": "sha256:fe5f137777f098dd7313ab3d1618f7200c4b00615ae383175264844e96905f4b"
     },
     {
       "name": "com/example/quotes/client/QuotesQuotesChannel.kt",
@@ -966,7 +965,7 @@ public class QuotesRoutes(
     },
     {
       "name": "com/example/quotes/server/QuotesRoutes.kt",
-      "digest": "sha256:1c09e132c41ba2e6d701121c008c87374429a658b3980e1f7015cbe378996cab"
+      "digest": "sha256:0a8c2245e458aff6fc3e675ec80e6a7c2ea3ac49d2efa995b82c0e495c341fc3"
     }
   ]
 }

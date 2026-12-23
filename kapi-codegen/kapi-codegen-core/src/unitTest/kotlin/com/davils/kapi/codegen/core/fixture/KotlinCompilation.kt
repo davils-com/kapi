@@ -106,6 +106,8 @@ internal object KotlinCompilation {
         arguments.noStdlib = true
         arguments.noReflect = true
         arguments.allWarningsAsErrors = true
+        arguments.extraWarnings = true
+        arguments.progressiveMode = true
         arguments.explicitApi = "strict"
         arguments.jvmTarget = "21"
         arguments.pluginClasspaths = arrayOf(plugin)

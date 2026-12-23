@@ -35,8 +35,10 @@ private val invisible: Set<CharCategory> = setOf(
 internal object Sources {
     fun of(file: FileSpec.Builder): String {
         file.indent(INDENT)
-        return visible(file.build().toString())
+        return visible(narrowed(file.build().toString()))
     }
+
+    fun narrowed(text: String): String = NarrowedText(text).written()
 
     fun visible(text: String): String {
         val isClean = text.none(::isHidden)

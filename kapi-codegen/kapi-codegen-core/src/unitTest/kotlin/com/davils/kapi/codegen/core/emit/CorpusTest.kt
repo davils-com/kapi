@@ -22,6 +22,7 @@ import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.fixture.KotlinCompilation
 import com.davils.kapi.codegen.core.fixture.KotlinStyle
 import com.davils.kapi.codegen.core.options.Artifact
+import com.davils.kapi.codegen.core.options.Visibility
 import com.davils.kapi.spec.openapi.OpenApi
 import com.davils.kapi.spec.openapi.Reading
 import com.davils.kapi.spec.testing.Corpus
@@ -48,13 +49,14 @@ private val refused: Map<String, List<String>> = mapOf(
     ),
 )
 
-private suspend fun generationOf(name: String): Generation {
+private suspend fun generationOf(name: String, visible: Visibility = Visibility.Public): Generation {
     val reading = OpenApi.reader().read(Corpus.openApi(name))
     val read = reading.shouldBeInstanceOf<Reading.Read>()
     val generator = Codegen.openApi {
         packageName = "com.example.corpus"
         apiName = "Corpus"
         artifacts = Artifact.entries.toSet()
+        visibility = visible
     }
     return generator.generate(read.document, read.sources)
 }
@@ -75,6 +77,13 @@ class CorpusTest : FunSpec({
 
                 KotlinCompilation.problems(generated.files).shouldBeEmpty()
                 KotlinStyle.problems(generated.files).shouldBeEmpty()
+            }
+
+            test("$name becomes an internal api that compiles without a warning of a strict project") {
+                val generation = generationOf(name, Visibility.Internal)
+                val files = generation.shouldBeInstanceOf<Generation.Generated>().files
+
+                KotlinCompilation.problems(files).joinToString("\n") shouldBe ""
             }
         }
 

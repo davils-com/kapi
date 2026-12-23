@@ -23,6 +23,8 @@ private const val HIDDEN: Char = '\u200B'
 
 private const val ESCAPED: String = "\\u200B"
 
+private const val LINE: String = "\n"
+
 private val raw: String = "\"".repeat(3)
 
 class SourcesTest : FunSpec({
@@ -43,6 +45,64 @@ class SourcesTest : FunSpec({
             val clean = """val a = ${raw}x$raw"""
 
             Sources.visible(clean) shouldBe clean
+        }
+    }
+
+    context("narrowed text") {
+        val declared = listOf(
+            "/**",
+            "public fun of a text",
+            " */",
+            "internal sealed interface Answer {",
+            "    public data class Ok(",
+            """        public val text: String = "\"public val",""",
+            "    ) : Answer",
+            "",
+            """    public suspend fun ask(`public`: String, mark: Char = '"'): String = $raw""",
+            "public val kept",
+            "    $raw",
+            "}",
+        ).joinToString(LINE)
+
+        test("drops the modifier public inside an internal type and keeps the word in comments and strings") {
+            Sources.narrowed(declared) shouldBe listOf(
+                "/**",
+                "public fun of a text",
+                " */",
+                "internal sealed interface Answer {",
+                "    data class Ok(",
+                """        val text: String = "\"public val",""",
+                "    ) : Answer",
+                "",
+                """    suspend fun ask(`public`: String, mark: Char = '"'): String = $raw""",
+                "public val kept",
+                "    $raw",
+                "}",
+            ).joinToString(LINE)
+        }
+
+        test("keeps the modifier public inside a public type, except inside a private type it holds") {
+            val routes = listOf(
+                "public class Routes(",
+                "    public val name: String,",
+                ") {",
+                "    private fun first(): Int = 1",
+                "",
+                "    public fun second(): Int = 2",
+                "",
+                "    @Serializable",
+                "    private class Form(",
+                "        public val user: String,",
+                "    )",
+                "",
+                "    public class Answer(",
+                "        public val text: String,",
+                "    )",
+                "}",
+            )
+            val expected = routes.map { line -> line.replace(oldValue = "public val user", newValue = "val user") }
+
+            Sources.narrowed(routes.joinToString(LINE)) shouldBe expected.joinToString(LINE)
         }
     }
 })

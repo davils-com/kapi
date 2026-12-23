@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- **Generated code compiles without a warning in a strict project, above all with `visibility = Internal`.** The
+  variants of the sealed results, responses and channel messages, the functions of the services and the members of the
+  channel sessions of an internal API carried the modifier `public` inside an internal type. With every visibility the
+  same was true of the correlations of a channel and the form bodies of a server, and the handler of a channel without
+  parameters read a request it never used. The Kotlin compiler reports all of it with extra warnings, so a project
+  that treats warnings as errors could not use the code. The generator writes no `public` inside an internal or
+  private type now. Tests compile every recorded OpenAPI and AsyncAPI document, public and internal, with explicit
+  API, progressive mode, extra warnings and warnings as errors. No declaration changes its effective visibility.
+
 ## 2.0.2 - 2026-12-23
 
 ### Fixed

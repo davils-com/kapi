@@ -19,6 +19,7 @@ package com.davils.kapi.codegen.core.asyncapi
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.asyncapi.fixture.Compiler
 import com.davils.kapi.codegen.core.asyncapi.fixture.generationOf
+import com.davils.kapi.codegen.core.options.Visibility
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -101,6 +102,12 @@ private suspend fun kotlinOf(name: String): String {
     return generated.files.joinToString("\n") { file -> file.content }
 }
 
+private suspend fun internalProblemsOf(name: String): String {
+    val generation = generationOf(name = NAME, text = shapes.getValue(name)) { visibility = Visibility.Internal }
+    val files = generation.shouldBeInstanceOf<Generation.Generated>().files
+    return Compiler.compile(files).messages
+}
+
 private suspend fun codesOf(name: String): List<String> =
     generationOf(name = NAME, text = shapes.getValue(name)).diagnostics.map { diagnostic -> diagnostic.code.value }
 
@@ -111,7 +118,7 @@ class ChannelShapesTest : FunSpec({
 
             kotlin shouldContain "public suspend fun requestAsk(message: TRoomServerMessage, timeout: Duration): " +
                 "ChannelReply<TRoomAckPayload> = session.request(message, timeout)"
-            kotlin shouldContain """public fun clientId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+            kotlin shouldContain """    fun clientId(element: JsonElement): String? = idAt(element, listOf("id"))"""
         }
 
         test("is sent by the client as any of its messages and paired by the id of the one reply") {
@@ -119,7 +126,7 @@ class ChannelShapesTest : FunSpec({
 
             kotlin shouldContain "public suspend fun requestAsk(message: TRoomClientMessage, timeout: Duration): " +
                 "ChannelReply<TRoomRPayload> = session.request(message, timeout)"
-            kotlin shouldContain """public fun serverId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+            kotlin shouldContain """    fun serverId(element: JsonElement): String? = idAt(element, listOf("id"))"""
         }
     }
 
@@ -127,8 +134,8 @@ class ChannelShapesTest : FunSpec({
         test("are paired by the ids at one place, without telling messages apart") {
             val kotlin = kotlinOf(SINGLE_REQUEST)
 
-            kotlin shouldContain """public fun clientId(element: JsonElement): String? = idAt(element, listOf("id"))"""
-            kotlin shouldContain """public fun serverId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+            kotlin shouldContain """    fun clientId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+            kotlin shouldContain """    fun serverId(element: JsonElement): String? = idAt(element, listOf("id"))"""
             kotlin shouldNotContain "tagOf"
         }
     }
@@ -144,6 +151,14 @@ class ChannelShapesTest : FunSpec({
             val generation = generationOf(name = NAME, text = shapes.getValue(HANDSHAKE))
 
             generation.diagnostics.single().message shouldContain "The header \"Bad Name\""
+        }
+    }
+
+    context("a channel of an internal api") {
+        listOf(SERVER_REQUEST, CLIENT_REQUEST, SINGLE_REQUEST).forEach { shape ->
+            test("compiles without a warning of a strict project as $shape") {
+                internalProblemsOf(shape) shouldBe ""
+            }
         }
     }
 })

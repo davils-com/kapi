@@ -180,7 +180,8 @@ internal class RoutesEmitter(
     private fun handler(plan: ChannelPlan): FunSpec {
         val function = FunSpec.builder(handlerName(plan)).addModifiers(KModifier.PRIVATE, KModifier.SUSPEND)
         function.addParameter(SESSION, servers.runtimeSession(plan))
-        function.addStatement("val %N = %N.request", REQUEST, SESSION)
+        val isRead = plan.parameters.isNotEmpty() || plan.handshake.isNotEmpty()
+        if (isRead) function.addStatement("val %N = %N.request", REQUEST, SESSION)
         plan.parameters.forEach { [name, member] ->
             function.addStatement(
                 "val %N = %N.pathParameters[%L].orEmpty()",

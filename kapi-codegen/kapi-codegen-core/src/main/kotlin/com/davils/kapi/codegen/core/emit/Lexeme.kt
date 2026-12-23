@@ -16,10 +16,36 @@
 
 package com.davils.kapi.codegen.core.emit
 
+private const val ESCAPE: String = "\\"
+
+private const val RAW_QUOTES: String = "\"\"\""
+
+private val transitions: Map<Lexeme, List<Pair<String, Lexeme>>> = mapOf(
+    Lexeme.Code to listOf(
+        "/*" to Lexeme.Comment,
+        RAW_QUOTES to Lexeme.Raw,
+        "\"" to Lexeme.Text,
+        "'" to Lexeme.Character,
+    ),
+    Lexeme.Text to listOf(ESCAPE to Lexeme.Text, "\"" to Lexeme.Code),
+    Lexeme.Character to listOf(ESCAPE to Lexeme.Character, "'" to Lexeme.Code),
+    Lexeme.Comment to listOf("*/" to Lexeme.Code),
+    Lexeme.Raw to listOf(RAW_QUOTES to Lexeme.Code),
+)
+
 internal enum class Lexeme {
     Code,
     Text,
     Character,
     Comment,
     Raw,
+    ;
+
+    fun stepAt(source: String, index: Int): LexemeStep? {
+        val options = transitions.getValue(this)
+        val found = options.firstOrNull { [token, _] -> source.startsWith(token, index) }
+        val [token, next] = found ?: return null
+        val width = (token.length + 1).takeIf { token == ESCAPE } ?: token.length
+        return LexemeStep(end = minOf(a = index + width, b = source.length), next = next)
+    }
 }

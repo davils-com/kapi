@@ -1827,11 +1827,11 @@ public class PetstoreAuthRoutes(
     @Serializable
     private class LoginForm(
         @SerialName("user")
-        public val user: String,
+        val user: String,
         @SerialName("password")
-        public val password: String,
+        val password: String,
         @SerialName("scopes")
-        public val scopes: List<String>? = null,
+        val scopes: List<String>? = null,
     )
 }
 ===== com/example/petstore/server/PetstoreAuthService.kt

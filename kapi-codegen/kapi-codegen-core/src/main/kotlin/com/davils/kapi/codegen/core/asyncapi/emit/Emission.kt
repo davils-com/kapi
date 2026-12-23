@@ -24,6 +24,7 @@ import com.davils.kapi.codegen.core.asyncapi.plan.ChannelPlan
 import com.davils.kapi.codegen.core.asyncapi.plan.MessagePlan
 import com.davils.kapi.codegen.core.asyncapi.plan.Side
 import com.davils.kapi.codegen.core.asyncapi.schema.PayloadTypes
+import com.davils.kapi.codegen.core.emit.Sources
 import com.davils.kapi.codegen.core.emit.Texts
 import com.davils.kapi.codegen.core.options.Visibility
 import com.squareup.kotlinpoet.AnnotationSpec
@@ -61,7 +62,7 @@ internal class Emission(options: GeneratorOptions, private val origin: String, p
         return GeneratedFile(
             path = packageName.replace(oldChar = '.', newChar = '/') + "/" + name + ".kt",
             kind = GeneratedFileKind.Kotlin,
-            content = file.build().toString(),
+            content = Sources.narrowed(file.build().toString()),
             platform = platform,
         )
     }

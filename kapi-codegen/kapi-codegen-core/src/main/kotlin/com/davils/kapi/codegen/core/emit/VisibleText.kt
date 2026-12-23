@@ -16,26 +16,9 @@
 
 package com.davils.kapi.codegen.core.emit
 
-private const val ESCAPE: String = "\\"
-
-private const val RAW_QUOTES: String = "\"\"\""
-
 private const val HEX: Int = 16
 
 private const val WIDTH: Int = 4
-
-private val transitions: Map<Lexeme, List<Pair<String, Lexeme>>> = mapOf(
-    Lexeme.Code to listOf(
-        "/*" to Lexeme.Comment,
-        RAW_QUOTES to Lexeme.Raw,
-        "\"" to Lexeme.Text,
-        "'" to Lexeme.Character,
-    ),
-    Lexeme.Text to listOf(ESCAPE to Lexeme.Text, "\"" to Lexeme.Code),
-    Lexeme.Character to listOf(ESCAPE to Lexeme.Character, "'" to Lexeme.Code),
-    Lexeme.Comment to listOf("*/" to Lexeme.Code),
-    Lexeme.Raw to listOf(RAW_QUOTES to Lexeme.Code),
-)
 
 internal class VisibleText(private val source: String, private val isHidden: (Char) -> Boolean) {
     private val written: StringBuilder = StringBuilder(source.length)
@@ -50,14 +33,11 @@ internal class VisibleText(private val source: String, private val isHidden: (Ch
     }
 
     private fun step(): Int {
-        val options = transitions.getValue(lexeme)
-        val found = options.firstOrNull { [token, _] -> source.startsWith(token, index) }
-        val [token, next] = found ?: return character(source[index])
-        val width = (token.length + 1).takeIf { token == ESCAPE } ?: token.length
-        val end = minOf(a = index + width, b = source.length)
+        val [end, next] = lexeme.stepAt(source, index) ?: return character(source[index])
+        val width = end - index
         written.append(source, index, end)
         lexeme = next
-        return end - index
+        return width
     }
 
     private fun character(char: Char): Int {

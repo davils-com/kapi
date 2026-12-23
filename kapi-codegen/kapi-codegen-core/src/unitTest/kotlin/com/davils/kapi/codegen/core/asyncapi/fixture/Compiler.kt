@@ -53,6 +53,8 @@ internal object Compiler {
                 "-no-reflect",
                 "-Xexplicit-api=strict",
                 "-Werror",
+                "-Wextra",
+                "-progressive",
                 root.resolve("src").toString(),
             )
         }

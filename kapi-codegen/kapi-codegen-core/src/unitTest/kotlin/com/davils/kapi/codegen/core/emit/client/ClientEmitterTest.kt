@@ -105,8 +105,8 @@ class ClientEmitterTest : FunSpec({
             kotlin shouldContain "internal class PetstoreDefaultClient("
             kotlin shouldContain "internal suspend fun listPets(): $LIST_PETS_RESULT {"
             kotlin shouldContain "internal sealed interface $LIST_PETS_RESULT {"
-            kotlin shouldContain "    public data class Failed(\n        internal val failure: CallFailure,"
-            kotlin shouldNotContain "\npublic"
+            kotlin shouldContain "    data class Failed(\n        internal val failure: CallFailure,"
+            kotlin shouldNotContain "public"
         }
     }
 
