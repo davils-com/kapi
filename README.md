@@ -104,7 +104,7 @@ kotlin {
 // build.gradle.kts
 plugins {
     kotlin("jvm") version "2.5.0"
-    id("com.davils.kapi") version "2.0.0"
+    id("com.davils.kapi") version "2.0.2"
 }
 
 kapi {
