@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- **An API generated with `visibility = Internal` compiles.** The generator wrote `internal` in front of the variants
+  of the sealed result of a client operation and of the sealed response of a server operation, which Kotlin refuses
+  inside an interface, so every generated client, server, mock and webhook with internal visibility failed to compile.
+  The variants carry no `internal` of their own now and stay invisible outside of their module through the internal
+  interface that holds them. Tests compile every recorded document as an internal API and prove that another module
+  cannot reach the variants. Code generated with the default visibility is unchanged.
+
 ## 2.0.1 - 2026-12-17
 
 ### Fixed

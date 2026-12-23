@@ -71,7 +71,7 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
     private fun variant(self: ClassName, name: String, fields: List<Pair<String, TypeName>>): TypeSpec {
         val constructor = FunSpec.constructorBuilder()
         val builder = TypeSpec.classBuilder(name)
-        builder.addModifiers(visibility, KModifier.DATA)
+        builder.addModifiers(KModifier.PUBLIC, KModifier.DATA)
         builder.addSuperinterface(self)
         fields.forEach { [field, type] ->
             constructor.addParameter(field, type)

@@ -65,7 +65,7 @@ internal class ResponseEmitter(private val types: TypeNames, private val visibil
         if (fields.isEmpty()) return single(self, response.name)
         val constructor = FunSpec.constructorBuilder()
         val builder = TypeSpec.classBuilder(response.name)
-        builder.addModifiers(visibility, KModifier.DATA)
+        builder.addModifiers(KModifier.PUBLIC, KModifier.DATA)
         builder.addSuperinterface(self)
         fields.forEach { [field, type] ->
             constructor.addParameter(field, type)
@@ -79,7 +79,7 @@ internal class ResponseEmitter(private val types: TypeNames, private val visibil
 
     private fun single(self: ClassName, name: String): TypeSpec {
         val builder = TypeSpec.objectBuilder(name)
-        builder.addModifiers(visibility, KModifier.DATA)
+        builder.addModifiers(KModifier.PUBLIC, KModifier.DATA)
         builder.addSuperinterface(self)
         return builder.build()
     }

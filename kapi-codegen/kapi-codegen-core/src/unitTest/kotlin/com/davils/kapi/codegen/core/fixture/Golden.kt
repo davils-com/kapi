@@ -21,6 +21,7 @@ import com.davils.kapi.codegen.core.GeneratedFile
 import com.davils.kapi.codegen.core.GeneratedFileKind
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.options.Artifact
+import com.davils.kapi.codegen.core.options.Visibility
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.source.Source
 import com.davils.kapi.spec.openapi.OpenApi
@@ -47,7 +48,7 @@ internal object Golden {
         return stream.use { input -> input.readBytes().decodeToString() }
     }
 
-    suspend fun generated(name: String): Generation.Generated {
+    suspend fun generated(name: String, visible: Visibility = Visibility.Public): Generation.Generated {
         val uri = DocumentUri("file:/work/specs/$name.yaml")
         val reading = OpenApi.reader().read(Source.Text(text("$name.yaml"), uri))
         val read = reading.shouldBeInstanceOf<Reading.Read>()
@@ -55,6 +56,7 @@ internal object Golden {
             packageName = "com.example.petstore"
             apiName = "Petstore"
             artifacts = chosen[name] ?: setOf(Artifact.Models, Artifact.Client)
+            visibility = visible
         }
         return generator.generate(read.document, read.sources).shouldBeInstanceOf<Generation.Generated>()
     }

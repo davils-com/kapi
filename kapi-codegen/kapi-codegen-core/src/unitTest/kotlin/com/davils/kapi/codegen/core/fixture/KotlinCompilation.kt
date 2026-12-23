@@ -63,7 +63,24 @@ internal object KotlinCompilation {
         return problems
     }
 
-    private fun compile(root: Path, files: List<GeneratedFile>): List<String> {
+    @OptIn(ExperimentalPathApi::class)
+    fun problemsOfUser(library: List<GeneratedFile>, user: GeneratedFile): List<String> {
+        val root = createTempDirectory(PREFIX)
+        try {
+            val declaring = root.resolve("library")
+            compile(declaring, library).shouldBeEmpty()
+            val declared = declaring.resolve(CLASSES).toString()
+            return compile(root = root.resolve("user"), files = listOf(user), dependencies = listOf(declared))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    private fun compile(
+        root: Path,
+        files: List<GeneratedFile>,
+        dependencies: List<String> = emptyList(),
+    ): List<String> {
         val sources = root.resolve("sources")
         Golden.kotlin(files).forEach { file ->
             val target = sources.resolve(file.path)
@@ -72,6 +89,8 @@ internal object KotlinCompilation {
         }
         val collector = RecordingCollector()
         val arguments = arguments(sources = sources.toString(), classes = root.resolve(CLASSES).toString())
+        val visible = dependencies + arguments.classpath.orEmpty()
+        arguments.classpath = visible.joinToString(File.pathSeparator)
         K2JVMCompiler().exec(collector, Services.EMPTY, arguments)
         return collector.messages
     }
