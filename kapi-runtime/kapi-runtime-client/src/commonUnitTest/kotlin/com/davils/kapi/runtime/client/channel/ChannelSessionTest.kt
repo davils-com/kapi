@@ -19,6 +19,7 @@ package com.davils.kapi.runtime.client.channel
 import com.davils.kapi.runtime.client.channel.fixture.FakeSession
 import com.davils.kapi.runtime.client.channel.fixture.Message
 import com.davils.kapi.runtime.client.channel.fixture.ThrowingCodec
+import com.davils.kapi.runtime.client.internal.OpenedChannel
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import io.kotest.assertions.throwables.shouldThrow
@@ -74,7 +75,7 @@ private suspend fun <T> running(
     block: suspend ChannelSession<Message, Message>.() -> T,
 ): ChannelOutcome<T> {
     val codec = requireNotNull(Codecs.Default.codecFor(spec.settings.mediaType))
-    return ran(session = session, protocol = "chat", spec = spec, codec = codec, block = block)
+    return ran(opened = OpenedChannel(session, "chat"), spec = spec, codec = codec, block = block)
 }
 
 private suspend fun closeOf(session: FakeSession, spec: ChannelSpec<Message, Message>): ChannelClose {
@@ -176,7 +177,9 @@ class ChannelSessionTest : FunSpec({
             val session = FakeSession()
             session.inbound.send(text("""{"text":"a"}"""))
 
-            val outcome = ran(session = session, protocol = null, spec = correlated, codec = ThrowingCodec()) {
+            val opened = OpenedChannel(session, protocol = null)
+
+            val outcome = ran(opened = opened, spec = correlated, codec = ThrowingCodec()) {
                 incoming.toList()
             }
 

@@ -21,32 +21,19 @@ import com.davils.kapi.runtime.client.channel.ChannelReply
 import com.davils.kapi.runtime.client.channel.ChannelSpec
 import com.davils.kapi.runtime.client.channel.CloseKind
 import com.davils.kapi.runtime.core.codec.Codec
-import com.davils.kapi.runtime.core.codec.Decoding
-import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.collection.OrderedMap
-import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
-import io.ktor.websocket.CloseReason
-import io.ktor.websocket.DefaultWebSocketSession
 import io.ktor.websocket.Frame
-import io.ktor.websocket.FrameType
-import io.ktor.websocket.WebSocketSession
-import io.ktor.websocket.close
-import io.ktor.websocket.readReason
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.io.Buffer
 import kotlinx.io.bytestring.ByteString
-import kotlinx.io.readByteArray
-import kotlinx.serialization.DeserializationStrategy
-import kotlinx.serialization.json.JsonElement
 import kotlin.time.Duration
 
 private const val TEXT: String = "text"
@@ -59,52 +46,106 @@ private const val FIRST_APPLICATION_CODE: Int = 3_000
 
 private const val LAST_APPLICATION_CODE: Int = 4_999
 
-private const val THROWN: String = "The codec failed to read the message"
+private val agreeing: Set<Int> = setOf(CloseKind.Normal.code, CloseKind.NoStatus.code)
 
-@OptIn(DavilsInternal::class)
 internal class ChannelEngine<S, R : Any>(
-    private val session: WebSocketSession,
+    private val opened: OpenedChannel,
     private val spec: ChannelSpec<S, R>,
     private val codec: Codec,
 ) {
     private val settings = spec.settings
 
-    private val received: Channel<R> = Channel(settings.incomingCapacity)
+    private val session = opened.session
 
-    private val lock: Mutex = Mutex()
+    private val link: ChannelLink = ChannelLink(opened, settings)
 
-    private val pending: OrderedMap<String, CompletableDeferred<R?>> = OrderedMap()
+    private val inbox: Inbox<R> = Inbox(
+        capacity = settings.incomingCapacity,
+        mostExtra = settings.maxHeldMessages,
+        mostBytes = settings.maxMessageBytes,
+    )
 
-    private val closing: CompletableDeferred<ChannelClose> = CompletableDeferred()
+    private val requests: PendingRequests<R> = PendingRequests(settings.maxPendingRequests, inbox)
 
-    private val assembled: Buffer = Buffer()
+    private val ids: MessageIds<S, R> = MessageIds(spec.correlation, codec)
+
+    private val closed: CompletableDeferred<ChannelClose> = CompletableDeferred()
 
     private val isText: Boolean =
         settings.mediaType.type == TEXT || settings.mediaType.subtype == JSON || settings.mediaType.suffix == JSON
 
-    val incoming: Flow<R> = received.receiveAsFlow()
+    val incoming: Flow<R> get() = inbox.incoming
 
-    val isClosed: Boolean get() = closing.isCompleted
-
-    suspend fun read() {
-        var close: ChannelClose? = null
+    suspend fun run() {
+        val reader = ChannelReader(opened = opened, spec = spec, codec = codec, link = link, deliver = ::routed)
         try {
-            var frame = session.incoming.receiveCatching().getOrNull()
-            while (frame != null && close == null) {
-                close = handled(frame)
-                if (close == null) frame = session.incoming.receiveCatching().getOrNull()
+            coroutineScope {
+                val reading = launch {
+                    reader.read()
+                    stopped()
+                }
+                launch { link.answerPings() }
+                launch { link.beat { inbox.isFull } }
+                val end = link.ended()
+                if (end.cause == ChannelEnd.Cause.Breach) stopped()
+                if (end.cause != ChannelEnd.Cause.Cut) {
+                    withTimeoutOrNull(settings.closeTimeout) { said(end = end, reading = reading) }
+                }
+                closed.complete(outcomeOf(end = end, reader = reader))
+                coroutineContext.cancelChildren()
             }
         } finally {
-            withContext(NonCancellable) { ended(close) }
+            isolated { session.cancel() }
+            withContext(NonCancellable) { stopped() }
+            closed.complete(ChannelClose(code = CloseKind.Abnormal.code))
         }
     }
 
-    suspend fun closed(): ChannelClose = closing.await()
-
     suspend fun send(message: S): Boolean {
-        val encoded = isolated { codec.encode(spec.sendSerializer, message) }.getOrNull() ?: return false
+        val encoded = encodedOf(message) ?: return false
         return sent(encoded)
     }
+
+    suspend fun request(message: S, timeout: Duration): ChannelReply<R> {
+        val encoded = encodedOf(message)
+        val request = ids.sent(message, encoded)?.let { id -> PendingRequest<R>(id) }
+        val isRegistered = !link.isEnding && request != null && requests.register(request)
+        if (request == null || !isRegistered) return ChannelReply.Refused
+        try {
+            return repliedTo(request = request, encoded = encoded, timeout = timeout)
+        } finally {
+            withContext(NonCancellable) { requests.release(request) }
+        }
+    }
+
+    fun close(code: Int, reason: String) {
+        val isCode = code == CloseKind.Normal.code || code in FIRST_APPLICATION_CODE..LAST_APPLICATION_CODE
+        require(isCode && reason.encodeToByteArray().size <= MOST_REASON_BYTES) {
+            "A close names 1000 or a code from 3000 to 4999 and a reason of at most 123 bytes"
+        }
+        link.end(ChannelClose(code = code, reason = reason, isLocal = true), ChannelEnd.Cause.Asked)
+    }
+
+    suspend fun finish(code: Int): ChannelClose {
+        link.end(ChannelClose(code = code, isLocal = true), ChannelEnd.Cause.Asked)
+        inbox.discard()
+        return closed.await()
+    }
+
+    private suspend fun repliedTo(
+        request: PendingRequest<R>,
+        encoded: ByteString?,
+        timeout: Duration,
+    ): ChannelReply<R> {
+        val isSent = encoded != null && sent(encoded)
+        if (!isSent) request.settle(null)
+        val waited = withTimeoutOrNull(timeout) { Result.success(request.replied()) }
+        val reply = waited?.getOrNull()?.let { value -> ChannelReply.Received(value) }
+        val unanswered = ChannelReply.TimedOut.takeIf { waited == null } ?: ChannelReply.Closed
+        return reply ?: unanswered
+    }
+
+    private fun encodedOf(message: S): ByteString? = isolated { codec.encode(spec.sendSerializer, message) }.getOrNull()
 
     private suspend fun sent(encoded: ByteString): Boolean {
         val bytes = encoded.toByteArray()
@@ -112,127 +153,37 @@ internal class ChannelEngine<S, R : Any>(
             true -> Frame.Text(fin = true, data = bytes)
             false -> Frame.Binary(fin = true, data = bytes)
         }
-        return !isClosed && attempted { session.outgoing.send(frame) }.isSuccess
+        return link.send(frame)
     }
 
-    suspend fun request(message: S, timeout: Duration): ChannelReply<R> {
-        val encoded = isolated { codec.encode(spec.sendSerializer, message) }.getOrNull()
-        val id = sentId(message, encoded)
-        val waiter = id?.let { found -> registered(found) } ?: return ChannelReply.Refused
-        val isSent = encoded != null && sent(encoded)
-        if (!isSent) waiter.complete(null)
-        val waited = withTimeoutOrNull(timeout) { Result.success(waiter.await()) }
-        lock.withLock { pending.remove(id) }
-        val reply = waited?.getOrNull()?.let { value -> ChannelReply.Received(value) }
-        val unanswered = ChannelReply.TimedOut.takeIf { waited == null } ?: ChannelReply.Closed
-        return reply ?: unanswered
+    private suspend fun routed(message: R, bytes: ByteString): Boolean {
+        val id = ids.received(message, bytes)
+        val isReply = id != null && requests.settle(id, message)
+        return isReply || inbox.offer(message, bytes.size.toLong())
     }
 
-    suspend fun close(code: Int, reason: String) {
-        val isCode = code == CloseKind.Normal.code || code in FIRST_APPLICATION_CODE..LAST_APPLICATION_CODE
-        require(isCode && reason.encodeToByteArray().size <= MOST_REASON_BYTES) {
-            "A close names 1000 or a code from 3000 to 4999 and a reason of at most 123 bytes"
-        }
-        closeWith(ChannelClose(code = code, reason = reason, isLocal = true))
+    private suspend fun said(end: ChannelEnd, reading: Job) {
+        if (end.cause != ChannelEnd.Cause.Lost) link.sendClose(end.close)
+        reading.join()
     }
 
-    private suspend fun sessionClose(): ChannelClose? {
-        val owned = session as? DefaultWebSocketSession ?: return null
-        val reason = withTimeoutOrNull(settings.closeTimeout) { owned.closeReason.await() }
-        return reason?.let { [code, message] -> ChannelClose(code = code.toInt(), reason = message) }
+    private suspend fun stopped() {
+        inbox.close()
+        requests.end()
     }
 
-    private suspend fun registered(id: String): CompletableDeferred<R?>? = lock.withLock {
-        val isFree = id !in pending && pending.size < settings.maxPendingRequests && !isClosed
-        val waiter = CompletableDeferred<R?>().takeIf { isFree }
-        waiter?.let { found -> pending[id] = found }
-        waiter
+    private fun outcomeOf(end: ChannelEnd, reader: ChannelReader<R>): ChannelClose {
+        if (end.cause != ChannelEnd.Cause.Asked) return end.close
+        val answer = reader.close
+        val isRefused = answer != null && answer.code !in agreeing && answer.code != end.close.code
+        val refusal = answer?.takeIf { found -> isRefused && found.code != CloseKind.Abnormal.code }
+        val isAnswered = answer != null && !isRefused
+        val agreed = end.close.takeIf { isAnswered || isWritten(reader) }
+        return refusal ?: agreed ?: ChannelClose(code = CloseKind.Abnormal.code, isLocal = true)
     }
 
-    private suspend fun handled(frame: Frame): ChannelClose? = when (frame.frameType) {
-        FrameType.TEXT -> data(frame)
-        FrameType.BINARY -> data(frame)
-        FrameType.CLOSE -> peerClose(frame)
-        FrameType.PING -> null
-        FrameType.PONG -> null
-    }
-
-    private fun peerClose(frame: Frame): ChannelClose {
-        val [code, message] = Frame.Close(frame.data).readReason()
-            ?: return ChannelClose(code = CloseKind.NoStatus.code)
-        return ChannelClose(code = code.toInt(), reason = message)
-    }
-
-    private suspend fun data(frame: Frame): ChannelClose? {
-        val isFrameTooBig = frame.data.size > settings.maxFrameBytes
-        if (!isFrameTooBig) assembled.write(frame.data)
-        val isTooBig = isFrameTooBig || assembled.size > settings.maxMessageBytes
-        if (isTooBig) return closeWith(ChannelClose(code = CloseKind.TooBig.code, isLocal = true))
-        return frame.takeIf { found -> found.fin }?.let { delivered(assembled.readByteArray()) }
-    }
-
-    private suspend fun delivered(bytes: ByteArray): ChannelClose? =
-        when (val decoding = decodedOf(spec.receiveDeserializer, ByteString(bytes))) {
-            is Decoding.Decoded -> {
-                routed(decoding.value, ByteString(bytes))
-                null
-            }
-
-            is Decoding.Failed -> {
-                closeWith(ChannelClose(code = CloseKind.InvalidPayload.code, isLocal = true))
-            }
-        }
-
-    private fun sentId(message: S, encoded: ByteString?): String? {
-        val correlation = spec.correlation ?: return null
-        val sentJson = correlation.json?.sent
-        val found = isolated { correlation.sent(message) }.getOrNull()
-        val typed = found.takeIf { sentJson == null }
-        return typed ?: encoded?.let { bytes -> jsonId(bytes, sentJson) }
-    }
-
-    private fun receivedId(message: R, bytes: ByteString): String? {
-        val correlation = spec.correlation ?: return null
-        val receivedJson = correlation.json?.received
-        val found = isolated { correlation.received(message) }.getOrNull()
-        val typed = found.takeIf { receivedJson == null }
-        return typed ?: jsonId(bytes, receivedJson)
-    }
-
-    private fun jsonId(bytes: ByteString, id: ((JsonElement) -> String?)?): String? {
-        val decoded = (decodedOf(JsonElement.serializer(), bytes) as? Decoding.Decoded)?.value
-        val element = decoded?.takeIf { id != null } ?: return null
-        return isolated { id?.invoke(element) }.getOrNull()
-    }
-
-    private fun <T> decodedOf(deserializer: DeserializationStrategy<T>, bytes: ByteString): Decoding<T> {
-        val decoding = isolated { codec.decode(deserializer, bytes) }
-        return decoding.getOrElse { Decoding.Failed(THROWN) }
-    }
-
-    private suspend fun routed(message: R, bytes: ByteString) {
-        val id = receivedId(message, bytes)
-        val waiter = id?.let { found -> lock.withLock { pending.remove(found) } }
-        if (waiter == null) received.send(message)
-        waiter?.complete(message)
-    }
-
-    private suspend fun closeWith(close: ChannelClose): ChannelClose {
-        val reason = CloseReason(code = close.code.toShort(), message = close.reason)
-        if (!isClosed) session.close(reason)
-        closing.complete(close)
-        return close
-    }
-
-    private suspend fun ended(close: ChannelClose?) {
-        val reason = close ?: closing.takeIf(CompletableDeferred<ChannelClose>::isCompleted)?.await() ?: sessionClose()
-        closing.complete(reason ?: ChannelClose(code = CloseKind.Abnormal.code))
-        received.close()
-        val waiting = lock.withLock {
-            val all = pending.entries.map { [_, waiter] -> waiter }
-            pending.clear()
-            all
-        }
-        waiting.forEach { waiter -> waiter.complete(null) }
+    private fun isWritten(reader: ChannelReader<R>): Boolean {
+        val isCancelled = session.coroutineContext[Job]?.isCancelled == true
+        return !opened.isFramed && reader.close == null && reader.isDrained && !isCancelled
     }
 }

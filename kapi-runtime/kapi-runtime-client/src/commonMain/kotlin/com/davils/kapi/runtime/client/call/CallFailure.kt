@@ -33,7 +33,8 @@ import com.davils.kore.core.text.SafeText
  */
 public sealed interface CallFailure {
     /**
-     * The server could not be reached, such as when the connection was refused or broke.
+     * The server could not be reached, such as when the connection was refused or broke, also while the answer still
+     * arrived: an answer that ends before all of it arrived, or before the length it declares, never counts as whole.
      *
      * @property cause the name of the type of the failure, without its message, which may name the address.
      * @since 1.0.0
@@ -81,9 +82,10 @@ public sealed interface CallFailure {
     /**
      * The interceptor [interceptor] of [CallPhase.Receive][com.davils.kapi.runtime.client.pipeline.CallPhase.Receive]
      * handed back a round trip without an exchange, such as one it kept from an earlier phase, so the call has no
-     * answer the client could report.
+     * answer the client could report; or no request could be made of the call, such as one with a header that only the
+     * engine may set.
      *
-     * @property interceptor the name of the interceptor.
+     * @property interceptor the name of the interceptor, or `request` when no request could be made of the call.
      * @since 1.0.0
      */
     public class Unsent(public val interceptor: String) : CallFailure {
@@ -258,6 +260,11 @@ public sealed interface CallFailure {
      * before the limit of the channel applies. Install the plugin with a `maxFrameSize` no larger than the
      * `maxFrameBytes` of every channel, such as `install(WebSockets) { maxFrameSize = 1_048_576 }`.
      *
+     * Only an engine whose frames Ktor reads itself, such as CIO, is judged; any other engine ignores or refuses the
+     * setting, and the channel measures what the engine hands over. The limit of the plugin does not cover a frame
+     * that arrives together with the `101` of the server: the CIO engine of Ktor starts to read such a frame before
+     * it applies any limit, so a server the client does not trust can still announce one frame of any size there.
+     *
      * @property maxFrameSize the limit of the plugin.
      * @since 1.0.0
      */
@@ -268,6 +275,40 @@ public sealed interface CallFailure {
         override fun hashCode(): Int = maxFrameSize.hashCode()
 
         override fun toString(): String = "ChannelFramesUnbounded($maxFrameSize)"
+    }
+
+    /**
+     * The `WebSockets` plugin of the `HttpClient` holds the frames of a session in a queue without a limit, which is
+     * its default, so the channel is not opened: a peer that sends faster than the block reads, or reads slower than
+     * it sends, would fill the memory. Install the plugin with limits, such as
+     * `install(WebSockets) { channels { incoming = bounded(16); outgoing = bounded(16) } }`; the engines of
+     * JavaScript need `bounded(16, ChannelOverflow.CLOSE)` for `incoming`, since a browser cannot be held back.
+     *
+     * @since 2.1.0
+     */
+    public object ChannelQueuesUnbounded : CallFailure {
+        override fun toString(): String = "ChannelQueuesUnbounded"
+    }
+
+    /**
+     * A setting of the `WebSockets` plugin of the `HttpClient` cannot serve a channel on its engine, so the channel
+     * is not opened. These settings are refused:
+     *
+     * - `maxFrameSize` on an engine that cannot limit frames, such as the one of JavaScript; leave it out there.
+     * - `channels.incoming` that suspends on an engine that cannot wait, such as the one of JavaScript; use
+     *   `bounded(16, ChannelOverflow.CLOSE)` there.
+     * - `extensions` when the server agreed to one, such as `permessage-deflate`: an extension unpacks a message
+     *   before the limits of the channel apply.
+     *
+     * @property setting the name of the setting.
+     * @since 2.1.0
+     */
+    public class ChannelSettingRefused(public val setting: String) : CallFailure {
+        override fun equals(other: Any?): Boolean = other is ChannelSettingRefused && setting == other.setting
+
+        override fun hashCode(): Int = setting.hashCode()
+
+        override fun toString(): String = "ChannelSettingRefused(${SafeText.text(setting)})"
     }
 
     /**

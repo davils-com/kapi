@@ -19,20 +19,39 @@ package com.davils.kapi.runtime.client.internal
 import io.ktor.http.URLBuilder
 import io.ktor.http.takeFrom
 
+private const val QUERY: Char = '?'
+
+private const val FRAGMENT: Char = '#'
+
+private const val PARENT: String = ".."
+
+private val dotSegments: Set<String> = setOf(".", PARENT)
+
 internal object References {
     fun resolve(base: String, reference: String): String {
-        val target = reference.substringBefore('#')
-        val whole = base.substringBefore('#')
-        val plain = whole.substringBefore('?')
-        val kept = whole.takeIf { target.isEmpty() }
-        val queried = (plain + target).takeIf { target.startsWith('?') }
-        return kept ?: queried ?: built(plain, target)
+        val target = reference.trim().substringBefore(FRAGMENT)
+        val whole = base.substringBefore(FRAGMENT)
+        if (target.isEmpty()) return whole
+        val path = target.substringBefore(QUERY)
+        val query = (QUERY + QueryText.kept(target.substringAfter(QUERY))).takeIf { QUERY in target }
+        return located(whole.substringBefore(QUERY), path) + query.orEmpty()
     }
 
-    private fun built(base: String, target: String): String {
+    private fun withoutDots(segments: List<String>): List<String> {
+        val kept = mutableListOf<String>()
+        segments.forEach { segment ->
+            if (segment == PARENT && kept.size > 1) kept.removeLast()
+            if (segment !in dotSegments) kept += segment
+        }
+        if (segments.lastOrNull() in dotSegments) kept += ""
+        return kept
+    }
+
+    private fun located(base: String, path: String): String {
+        if (path.isEmpty()) return base
         val builder = URLBuilder(base)
-        builder.takeFrom(target)
-        builder.fragment = ""
+        builder.takeFrom(path)
+        builder.encodedPathSegments = withoutDots(builder.encodedPathSegments)
         return builder.buildString()
     }
 }

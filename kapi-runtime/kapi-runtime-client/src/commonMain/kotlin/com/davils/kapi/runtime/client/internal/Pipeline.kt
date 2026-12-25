@@ -30,17 +30,24 @@ internal class Pipeline(
     private val authorization: Authorization,
     private val transport: Transport,
 ) {
-    suspend fun run(call: Call): RoundTrip {
+    suspend fun run(call: Call, carriage: Carriage): RoundTrip {
         val prepared = phase(CallPhase.Prepare, Passage(RoundTrip(call)))
-        val authorized = phase(CallPhase.Authorize, authorized(prepared))
+        val authorized = phase(CallPhase.Authorize, authorized(prepared, carriage))
         val ready = phase(CallPhase.Send, authorized)
-        return phase(CallPhase.Receive, sent(ready)).trip
+        val sent = sent(ready, call, carriage)
+        val received = phase(CallPhase.Receive, sent).trip
+        return located(received, Whereabouts.of(sent.trip.exchange))
     }
 
-    private suspend fun authorized(passage: Passage): Passage {
+    private fun located(trip: RoundTrip, url: String?): RoundTrip {
+        val exchange = trip.exchange?.takeIf { url != null } ?: return trip
+        return trip.withExchange(Whereabouts.placed(exchange, url))
+    }
+
+    private suspend fun authorized(passage: Passage, carriage: Carriage): Passage {
         val trip = passage.trip
         if (passage.isStopped || trip.exchange != null) return passage
-        return when (val outcome = authorization.of(trip.call)) {
+        return when (val outcome = authorization.of(trip.call, carriage)) {
             is Outcome.Failure -> {
                 Passage(trip.withExchange(Exchange.Failed(outcome.failure)), isStopped = true)
             }
@@ -52,10 +59,10 @@ internal class Pipeline(
         }
     }
 
-    private suspend fun sent(passage: Passage): Passage {
+    private suspend fun sent(passage: Passage, declared: Call, carriage: Carriage): Passage {
         val trip = passage.trip
         if (passage.isStopped || trip.exchange != null) return passage
-        return Passage(trip.withExchange(transport.send(trip)))
+        return Passage(trip.withExchange(transport.send(trip, declared, carriage)))
     }
 
     private suspend fun phase(phase: CallPhase, passage: Passage): Passage {
@@ -75,7 +82,12 @@ internal class Pipeline(
         val unsent = CallFailure.Unsent(interception.name).takeIf { isUnsent }
         val stopped = trip.withExchange(Exchange.Failed(unsent ?: CallFailure.Aborted(interception.name)))
         val passed = next?.takeUnless { isUnsent }
-        return passed?.let { found -> Passage(found) } ?: Passage(stopped, isStopped = true)
+        return passed?.let(::unlessRefused) ?: Passage(stopped, isStopped = true)
+    }
+
+    private fun unlessRefused(trip: RoundTrip): Passage {
+        val refusal = trip.call.refusal.takeIf { trip.exchange == null } ?: return Passage(trip)
+        return Passage(trip.withExchange(Exchange.Failed(refusal)), isStopped = true)
     }
 
     private data class Passage(val trip: RoundTrip, val isStopped: Boolean = false)

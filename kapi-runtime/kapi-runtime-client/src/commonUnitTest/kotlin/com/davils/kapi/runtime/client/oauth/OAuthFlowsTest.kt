@@ -257,6 +257,7 @@ class OAuthFlowsTest : FunSpec({
             response?.run { toString() } shouldBe "AuthorizationResponse(s)"
             AuthorizationResponse.fromRedirect("$REDIRECT?error=access_denied&state=s") shouldBe null
             AuthorizationResponse.fromRedirect("$REDIRECT?state=s") shouldBe null
+            AuthorizationResponse.fromRedirect("$REDIRECT?code=&state=s") shouldBe null
             AuthorizationResponse.fromRedirect("$REDIRECT?code=c") shouldBe null
             AuthorizationResponse.fromRedirect("$REDIRECT?code=%ZZ&state=s") shouldBe null
             AuthorizationResponse.fromRedirect("$REDIRECT?code=c&code=d&state=s") shouldBe null

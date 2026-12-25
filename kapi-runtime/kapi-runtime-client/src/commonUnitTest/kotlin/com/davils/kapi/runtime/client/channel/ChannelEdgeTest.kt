@@ -21,6 +21,7 @@ import com.davils.kapi.runtime.client.call.apiCall
 import com.davils.kapi.runtime.client.channel.fixture.FakeSession
 import com.davils.kapi.runtime.client.channel.fixture.Message
 import com.davils.kapi.runtime.client.fixture.Exchanges
+import com.davils.kapi.runtime.client.internal.OpenedChannel
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kore.core.validation.report.ValidationException
@@ -62,7 +63,7 @@ private suspend fun <T> running(
     block: suspend ChannelSession<Message, Message>.() -> T,
 ): ChannelOutcome<T> {
     val codec = requireNotNull(Codecs.Default.codecFor(spec.settings.mediaType))
-    return ran(session = session, protocol = null, spec = spec, codec = codec, block = block)
+    return ran(opened = OpenedChannel(session, protocol = null), spec = spec, codec = codec, block = block)
 }
 
 class ChannelEdgeTest : FunSpec({
@@ -185,7 +186,13 @@ class ChannelEdgeTest : FunSpec({
             val call = apiCall(operation = "chat", method = "GET") { header(name = "a b", value = "x") }
             val exchanges = Exchanges(http = {
                 followRedirects = false
-                install(WebSockets) { maxFrameSize = ChannelSettings.Default.maxFrameBytes }
+                install(WebSockets) {
+                    maxFrameSize = ChannelSettings.Default.maxFrameBytes
+                    channels {
+                        incoming = bounded(1)
+                        outgoing = bounded(1)
+                    }
+                }
             })
 
             val outcome = exchanges.withClient { client -> client.channel(call, specOf()) { } }

@@ -26,17 +26,18 @@ import com.davils.kapi.runtime.client.fixture.BASE
 import com.davils.kapi.runtime.client.fixture.Exchanges
 import com.davils.kapi.runtime.client.fixture.ok
 import com.davils.kapi.runtime.client.fixture.pets
+import com.davils.kapi.runtime.client.pipeline.CallPhase
 import com.davils.kapi.runtime.client.redirect.redirectPolicy
 import com.davils.kapi.runtime.core.destination.DestinationRefusal
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.security.Secret
-import com.davils.kapi.runtime.core.security.credentials
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -53,6 +54,16 @@ private const val FOUND: Int = 302
 private const val BEARER: String = "bearer"
 
 private const val API_KEY: String = "X-Api-Key"
+
+private const val TENANT: String = "X-Tenant-Secret"
+
+private const val SIGNATURE: String = "X-Signature"
+
+private const val TRACE: String = "X-Trace"
+
+private const val LANGUAGE: String = "Accept-Language"
+
+private const val PERMANENT: Int = 308
 
 private const val SEE_OTHER: Int = 303
 
@@ -71,6 +82,11 @@ private val secured: Call = apiCall(operation = "addPet", method = "POST") {
     body(MediaType.Json, EMPTY.encodeToByteString())
     security(listOf(SecurityUse(BEARER, CredentialPlacement.Bearer)))
 }
+
+private val named: Set<String> =
+    setOf(HttpHeaders.Authorization, API_KEY, TENANT, TRACE, LANGUAGE, SIGNATURE)
+
+private fun namesOf(request: HttpRequestData): Set<String> = named.filter { name -> name in request.headers }.toSet()
 
 private fun MockRequestHandleScope.redirect(status: Int, location: String): HttpResponseData = respond(
     content = "",
@@ -140,6 +156,46 @@ class ApiClientRedirectTest : FunSpec({
             first.headers[API_KEY] shouldBe "t1"
             moved.url.toString() shouldBe OTHER
             moved.headers[API_KEY] shouldBe null
+        }
+
+        listOf(FOUND, SEE_OTHER, TEMPORARY, PERMANENT).forEach { status ->
+            test("goes to another origin without a sensitive field with $status, whoever set it") {
+                val exchanges = Exchanges(configure = {
+                    redirects = redirectPolicy { crossOriginHeaders = setOf(TRACE, API_KEY, TENANT) }
+                    sensitiveHeaders = setOf("x-tenant-secret")
+                    intercept(CallPhase.Send, "keys") { trip ->
+                        val changed = trip.call.change {
+                            header(name = API_KEY, value = "k1")
+                            header(name = TRACE, value = "t")
+                            header(name = SIGNATURE, value = "s")
+                        }
+                        trip.withCall(changed)
+                    }
+                }) { request -> redirect(status, OTHER).takeIf { request.url.toString() == START } ?: ok(EMPTY) }
+                val call = pets.change {
+                    header(name = TENANT, value = "secret")
+                    header(name = LANGUAGE, value = "de")
+                }
+
+                exchanges.execute(call)
+                val [first, moved] = exchanges.requests.map(::namesOf)
+
+                first shouldBe setOf(TENANT, LANGUAGE, API_KEY, TRACE, SIGNATURE)
+                moved shouldBe setOf(LANGUAGE, TRACE)
+            }
+        }
+
+        test("keeps the fields of interceptors and the sensitive ones on its own origin") {
+            val exchanges = Exchanges(configure = {
+                redirects = redirectPolicy()
+                intercept(CallPhase.Prepare, "keys") { trip ->
+                    trip.withCall(trip.call.change { header(name = API_KEY, value = "k1") })
+                }
+            }) { request -> redirect(TEMPORARY, MOVED).takeIf { request.url.toString() == START } ?: ok(EMPTY) }
+
+            exchanges.execute(pets.change { header(name = HttpHeaders.Authorization, value = "Basic x") })
+
+            namesOf(exchanges.requests.last()) shouldBe setOf(HttpHeaders.Authorization, API_KEY)
         }
 
         test("hands the redirect back when the policy keeps calls on their origin") {

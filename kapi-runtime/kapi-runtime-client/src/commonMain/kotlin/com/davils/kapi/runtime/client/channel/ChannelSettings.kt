@@ -101,6 +101,20 @@ public class ChannelSettings internal constructor(builder: ChannelSettingsBuilde
     public val maxPendingRequests: Int = builder.maxPendingRequests
 
     /**
+     * The messages the client holds beyond [incomingCapacity] while a request waits for its reply.
+     *
+     * @since 2.1.0
+     */
+    public val maxHeldMessages: Int = builder.maxHeldMessages
+
+    /**
+     * How long the handshake may take when neither the call nor the client limits its request.
+     *
+     * @since 2.1.0
+     */
+    public val handshakeTimeout: Duration = builder.handshakeTimeout
+
+    /**
      * Returns a builder that starts from these settings, such as to change one of them for one channel.
      *
      * @return a new builder with every setting of these settings.
@@ -117,6 +131,8 @@ public class ChannelSettings internal constructor(builder: ChannelSettingsBuilde
         builder.closeTimeout = closeTimeout
         builder.incomingCapacity = incomingCapacity
         builder.maxPendingRequests = maxPendingRequests
+        builder.maxHeldMessages = maxHeldMessages
+        builder.handshakeTimeout = handshakeTimeout
         return builder
     }
 
@@ -127,12 +143,12 @@ public class ChannelSettings internal constructor(builder: ChannelSettingsBuilde
         if (maxFrameBytes !in 1..HARD_FRAME_BYTES || maxMessageBytes !in 1..HARD_MESSAGE_BYTES) {
             fail(::maxFrameBytes, "must be above zero and within the hard ceilings", ClientViolationCodes.LIMIT_INVALID)
         }
-        if (incomingCapacity !in 1..HARD_COUNT || maxPendingRequests !in 1..HARD_COUNT) {
+        if (listOf(incomingCapacity, maxPendingRequests, maxHeldMessages).any { count -> count !in 1..HARD_COUNT }) {
             fail(::incomingCapacity, "must be from 1 to $HARD_COUNT", ClientViolationCodes.LIMIT_INVALID)
         }
-        val times = listOf(pingInterval, pongTimeout, closeTimeout)
-        val isTimeValid = times.all { time -> !time.isNegative() && time <= HARD_TIME } && pongTimeout.isPositive()
-        if (!isTimeValid || !closeTimeout.isPositive()) {
+        val times = listOf(pingInterval, pongTimeout, closeTimeout, handshakeTimeout)
+        val isTimeValid = times.all { time -> !time.isNegative() && time <= HARD_TIME }
+        if (!isTimeValid || times.drop(1).any { time -> !time.isPositive() }) {
             fail(::pingInterval, "must not be negative nor above an hour", ClientViolationCodes.TIMEOUT_INVALID)
         }
     }

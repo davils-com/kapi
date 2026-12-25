@@ -19,5 +19,10 @@ package com.davils.kapi.runtime.client.oauth.internal
 internal sealed interface Answer {
     data class Given(val response: TokenResponse) : Answer
 
-    data class Refused(val reason: String, val error: String? = null) : Answer
+    data class Refused(
+        val reason: String,
+        val error: String? = null,
+        val isPassing: Boolean = false,
+        val isFinal: Boolean = false,
+    ) : Answer
 }

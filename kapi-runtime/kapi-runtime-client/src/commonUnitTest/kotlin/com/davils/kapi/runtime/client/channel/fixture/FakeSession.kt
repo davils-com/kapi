@@ -25,10 +25,13 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
 import kotlin.coroutines.CoroutineContext
 
-internal class FakeSession : WebSocketSession {
+internal class FakeSession(
+    writable: Int = Channel.UNLIMITED,
+    answer: (Frame) -> Frame? = { close -> Frame.Close(close.data) },
+) : WebSocketSession {
     val inbound: Channel<Frame> = Channel(Channel.UNLIMITED)
 
-    val sent: Channel<Frame> = Channel(Channel.UNLIMITED)
+    val sent: Channel<Frame> = Channel(writable)
 
     override val coroutineContext: CoroutineContext = Job()
 
@@ -38,7 +41,7 @@ internal class FakeSession : WebSocketSession {
 
     override val incoming: ReceiveChannel<Frame> get() = inbound
 
-    override val outgoing: SendChannel<Frame> get() = sent
+    override val outgoing: SendChannel<Frame> = Answering(inbound = inbound, sent = sent, answer = answer)
 
     override val extensions: List<WebSocketExtension<*>> = emptyList()
 
@@ -59,5 +62,19 @@ internal class FakeSession : WebSocketSession {
             frame = sent.tryReceive().getOrNull()
         }
         return all
+    }
+
+    private class Answering(
+        private val inbound: Channel<Frame>,
+        private val sent: Channel<Frame>,
+        private val answer: (Frame) -> Frame?,
+    ) : SendChannel<Frame> by sent {
+        override suspend fun send(element: Frame) {
+            sent.send(element)
+            if (element is Frame.Close) {
+                answer(element)?.let(inbound::trySend)
+                inbound.close()
+            }
+        }
     }
 }

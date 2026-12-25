@@ -43,7 +43,7 @@ private val unique: List<String> = listOf(CODE, STATE, ISSUER)
  * @property code the authorization code.
  * @property state the state of the request.
  * @property issuer the `iss` parameter of RFC 9207, or `null`; when present it must name the issuer of the client, and
- * it must be present when the metadata of the server announce it ([ServerMetadata.isIssuerReturned]).
+ * it must be present when the metadata of the server announce it ([ServerMetadata.isIssuerReturned]) or cannot be read.
  * @since 1.0.0
  */
 public class AuthorizationResponse(

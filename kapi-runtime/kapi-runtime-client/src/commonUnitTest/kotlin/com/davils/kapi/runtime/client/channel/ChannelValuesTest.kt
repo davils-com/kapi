@@ -51,7 +51,13 @@ private val spec: ChannelSpec<Message, Message> = ChannelSpec(Message.serializer
 private fun sockets(configure: ClientSettingsBuilder.() -> Unit = {}): Exchanges =
     Exchanges(configure = configure, http = {
         followRedirects = false
-        install(WebSockets) { maxFrameSize = ChannelSettings.Default.maxFrameBytes }
+        install(WebSockets) {
+            maxFrameSize = ChannelSettings.Default.maxFrameBytes
+            channels {
+                incoming = bounded(1)
+                outgoing = bounded(1)
+            }
+        }
     })
 
 private suspend fun outcomeOf(

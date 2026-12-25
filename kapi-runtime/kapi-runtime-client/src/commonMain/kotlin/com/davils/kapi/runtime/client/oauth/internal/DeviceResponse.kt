@@ -41,7 +41,7 @@ internal class DeviceResponse(
                 userCode = present[1],
                 verificationUri = present[2],
                 verificationUriComplete = OAuthJson.text(json, "verification_uri_complete"),
-                expiresIn = OAuthJson.number(json, "expires_in"),
+                expiresIn = OAuthJson.lifetime(json, "expires_in"),
                 interval = OAuthJson.number(json, "interval"),
             )
         }

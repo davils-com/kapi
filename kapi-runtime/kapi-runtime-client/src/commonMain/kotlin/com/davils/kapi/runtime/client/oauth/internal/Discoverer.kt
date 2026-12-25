@@ -31,6 +31,7 @@ import com.davils.kontinuity.core.environment
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.kheck.LogLevel
+import kotlinx.coroutines.CoroutineScope
 
 private const val OK: Int = 200
 
@@ -40,8 +41,6 @@ private const val OAUTH_PATH: String = "/.well-known/oauth-authorization-server"
 
 private const val OPENID_PATH: String = "/.well-known/openid-configuration"
 
-private const val CACHE_NAME: String = "kapi-oauth-metadata"
-
 private const val LOGGER: String = "oauth"
 
 private const val ISSUER_FIELD: String = "kapi.oauth.issuer"
@@ -50,9 +49,15 @@ private const val FAILURE_FIELD: String = "kapi.failure"
 
 private const val UNNAMED: String = "unknown"
 
-internal class Discoverer(private val transport: OAuthHttp, private val settings: OAuthSettings) {
+internal class Discoverer(
+    private val transport: OAuthHttp,
+    private val settings: OAuthSettings,
+    scope: CoroutineScope,
+) {
+    private val requests: SharedRequest<ServerMetadata> = SharedRequest(scope)
+
     private val published: Cache<String, ServerMetadata> =
-        cache(name = CACHE_NAME, environment = environmentOf(settings)) {
+        cache(name = MetadataName.of(settings), environment = environmentOf(settings)) {
             maximumSize = 1
             expireAfterWrite = settings.metadataLifetime
         }
@@ -63,6 +68,10 @@ internal class Discoverer(private val transport: OAuthHttp, private val settings
 
     suspend fun metadata(): ServerMetadata? {
         if (settings.issuer.isEmpty()) return null
+        return requests.join { _ -> discovered() }
+    }
+
+    private suspend fun discovered(): ServerMetadata? {
         val loaded = attempted {
             published.getOrLoad(settings.issuer) { fetched() ?: throw MetadataUnavailableException() }
         }

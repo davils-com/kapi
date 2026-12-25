@@ -19,27 +19,55 @@ package com.davils.kapi.runtime.client.channel
 import com.davils.kapi.runtime.client.ApiClient
 import com.davils.kapi.runtime.client.call.Call
 import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.client.internal.ChannelDial
 import com.davils.kapi.runtime.client.internal.ChannelEngine
-import com.davils.kapi.runtime.client.internal.ChannelOpening
+import com.davils.kapi.runtime.client.internal.OpenedChannel
+import com.davils.kapi.runtime.client.internal.SocketPlugin
 import com.davils.kapi.runtime.core.codec.Codec
-import com.davils.kore.core.failure.isolated
-import com.davils.kore.core.outcome.Outcome
-import io.ktor.websocket.WebSocketSession
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withContext
+
+private const val SWITCHING: Int = 101
 
 /**
  * Opens the WebSocket channel of [call] by RFC 6455, runs [block] with its session and closes it.
  *
- * The call is authorized like any other: its credentials go into the headers, the query or the cookies of the
- * handshake, and its URL, `ws` and `wss` judged as `http` and `https`, passes the destination policy. The client
- * offers the subprotocols of the spec and refuses a server that chooses another. The `HttpClient` must have the
- * `WebSockets` plugin; pings run in the session of Ktor when [ChannelSettings.pingInterval] is above zero. The block
- * runs in the coroutine of the caller; when it returns, the client closes the channel with 1000, waits at most
- * [ChannelSettings.closeTimeout] for the peer and ends the session. Whatever the block throws passes on after the
- * channel closed.
+ * The handshake is a call like any other: it passes the interceptors of every phase, the credentials of the client,
+ * its protection and its telemetry, and its URL, `ws` and `wss` judged as `http` and `https`, passes the destination
+ * policy. It goes out once more after a `401` when a source of its credentials refreshed or a DPoP nonce arrived; it
+ * is not retried and follows no redirect. [Call.timeout], then the timeout of the client, then
+ * [ChannelSettings.handshakeTimeout] limits it, and an attempt that times out or is cancelled leaves no connection
+ * open. The client offers the subprotocols of the spec and refuses a server that chooses another.
+ *
+ * The `HttpClient` must have the `WebSockets` plugin with limits, or the channel fails before anything is sent:
+ *
+ * ```kotlin
+ * install(WebSockets) {
+ *     maxFrameSize = 1_048_576
+ *     channels {
+ *         incoming = bounded(16)
+ *         outgoing = bounded(16)
+ *     }
+ * }
+ * ```
+ *
+ * The engine of JavaScript takes no `maxFrameSize` and needs `bounded(16, ChannelOverflow.CLOSE)` for `incoming`; in
+ * a browser it sends no header of the handshake but the subprotocols, so credentials belong into the query or a
+ * cookie there. A server that agrees to an extension, such as `permessage-deflate`, is refused, since an extension
+ * unpacks a message before the limits of the channel apply.
+ *
+ * The block runs in the coroutine of the caller, and so do the reader and the pings, which run when
+ * [ChannelSettings.pingInterval] is above zero. When the block returns, the client closes the channel with 1000 after
+ * every message [ChannelSession.send] took, and waits at most [ChannelSettings.closeTimeout] until the peer answered.
+ * The close of the outcome is 1000 only then; it is 1006 when the peer did not confirm in time, so that messages may
+ * be lost, and the close of the peer when it refused with a code of its own. An engine that hides the answer of the
+ * peer, such as the one of Java, counts as confirmed once it wrote everything. Whatever the block throws passes on
+ * after the channel closed the same way with 1011. A caller that is cancelled ends the connection at once.
  *
  * @receiver the client.
  * @param S the type of the messages the client sends.
@@ -59,34 +87,62 @@ public suspend fun <S, R : Any, T> ApiClient.channel(
     val mediaType = spec.settings.mediaType
     val codec = settings.codecs.codecFor(mediaType)
         ?: return ChannelOutcome.Failed(CallFailure.ParameterRefused(mediaType.toString()))
-    return when (val opened = ChannelOpening(this).open(call, spec.settings)) {
-        is Outcome.Failure -> {
-            ChannelOutcome.Failed(opened.failure)
-        }
+    return opened(call = call, spec = spec, codec = codec, block = block)
+}
 
-        is Outcome.Success -> {
-            val [session, protocol] = opened.value
-            ran(session = session, protocol = protocol, spec = spec, codec = codec, block = block)
+private suspend fun <S, R : Any, T> ApiClient.opened(
+    call: Call,
+    spec: ChannelSpec<S, R>,
+    codec: Codec,
+    block: suspend ChannelSession<S, R>.() -> T,
+): ChannelOutcome<T> {
+    val sockets = SocketPlugin(http)
+    val refusal = call.refusal ?: sockets.refusal(spec.settings)
+    if (refusal != null) return ChannelOutcome.Failed(refusal)
+    return coroutineScope {
+        val dial = ChannelDial(
+            scope = this,
+            settings = spec.settings,
+            sockets = sockets,
+            timeSource = this@opened.settings.timeSource,
+        )
+        try {
+            val exchange = dialed(call, dial)
+            val opened = dial.opened?.takeIf { isSwitched(exchange) }
+            opened?.let { found -> ran(opened = found, spec = spec, codec = codec, block = block) }
+                ?: ChannelOutcome.Failed(failureOf(exchange))
+        } finally {
+            dial.hangUp()
         }
     }
 }
 
+private fun isSwitched(exchange: Exchange): Boolean = (exchange as? Exchange.Answered)?.status == SWITCHING
+
+private fun failureOf(exchange: Exchange): CallFailure = when (exchange) {
+    is Exchange.Answered -> CallFailure.HandshakeRefused(exchange.status)
+    is Exchange.Failed -> exchange.failure
+}
+
 internal suspend fun <S, R : Any, T> ran(
-    session: WebSocketSession,
-    protocol: String?,
+    opened: OpenedChannel,
     spec: ChannelSpec<S, R>,
     codec: Codec,
     block: suspend ChannelSession<S, R>.() -> T,
 ): ChannelOutcome<T> = coroutineScope {
-    val engine = ChannelEngine(session = session, spec = spec, codec = codec)
-    val reader = launch { engine.read() }
+    val engine = ChannelEngine(opened = opened, spec = spec, codec = codec)
+    val work = launch { engine.run() }
+    var isReturned = false
     try {
-        val value = ChannelSession(engine, protocol).block()
-        if (!engine.isClosed) engine.close(code = CloseKind.Normal.code, reason = "")
-        withTimeoutOrNull(spec.settings.closeTimeout) { reader.join() }
-        ChannelOutcome.Completed(value, engine.closed())
+        val value = ChannelSession(engine, opened.protocol).block()
+        isReturned = true
+        ChannelOutcome.Completed(value, engine.finish(CloseKind.Normal.code))
     } finally {
-        reader.cancel()
-        isolated { session.cancel() }
+        val isFailed = !isReturned && isActive
+        if (isFailed) {
+            withContext(NonCancellable) { engine.finish(CloseKind.InternalError.code) }
+            ensureActive()
+        }
+        work.cancel()
     }
 }

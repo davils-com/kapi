@@ -29,7 +29,8 @@ import kotlinx.io.bytestring.ByteString
  *
  * @property contentType the media type of the content.
  * @property chunks the content in the order it is sent.
- * @property length the number of bytes, or `null` to send the content in chunks.
+ * @property length the number of bytes, or `null` to send the content in chunks; [chunks] that hold more or fewer bytes
+ * fail the call.
  * @since 1.0.0
  */
 public class Upload(

@@ -26,7 +26,6 @@ import com.davils.kapi.runtime.client.fixture.ok
 import com.davils.kapi.runtime.client.fixture.pets
 import com.davils.kapi.runtime.client.fixture.unauthorized
 import com.davils.kapi.runtime.client.redirect.redirectPolicy
-import com.davils.kapi.runtime.core.security.credentials
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.meterRegistry
 import com.davils.kollect.core.name.MetricName

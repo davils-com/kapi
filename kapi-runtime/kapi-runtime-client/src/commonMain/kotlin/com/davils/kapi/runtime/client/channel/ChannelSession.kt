@@ -17,7 +17,9 @@
 package com.davils.kapi.runtime.client.channel
 
 import com.davils.kapi.runtime.client.internal.ChannelEngine
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 import kotlin.time.Duration
 
 /**
@@ -25,11 +27,13 @@ import kotlin.time.Duration
  * closing.
  *
  * [incoming] holds at most [ChannelSettings.incomingCapacity] messages for its collector; while it is full, the client
- * stops reading, which passes the backpressure on to the peer through the transport. A frame larger than
- * [ChannelSettings.maxFrameBytes] or a message larger than [ChannelSettings.maxMessageBytes] closes the channel with
- * 1009, and a message the codec cannot read with 1007; nothing is cut or skipped silently. A reply to a request goes
- * to the request, not to [incoming]. A session is safe to use from several coroutines inside its block and must not
- * be used after it.
+ * stops reading, which passes the backpressure on to the peer through the transport. While a request waits, the client
+ * reads on for its reply and holds [ChannelSettings.maxHeldMessages] messages more; one beyond them closes the channel
+ * with 1008. A frame larger than [ChannelSettings.maxFrameBytes] or a message larger than
+ * [ChannelSettings.maxMessageBytes] closes the channel with 1009, and a message the codec cannot read with 1007;
+ * nothing is cut or skipped silently. A reply to a request goes to the request, not to [incoming], and one that comes
+ * after its request timed out or was cancelled is dropped. A session is safe to use from several coroutines inside
+ * its block and must not be used after it.
  *
  * @param S the type of the messages the client sends.
  * @param R the type of the messages the client receives.
@@ -50,16 +54,21 @@ public class ChannelSession<S, R : Any> internal constructor(
     public val incoming: Flow<R> get() = engine.incoming
 
     /**
-     * Sends [message], suspending while the transport cannot take it.
+     * Sends [message], suspending while the transport cannot take it, at most [ChannelSettings.pingInterval] and
+     * [ChannelSettings.pongTimeout] together; a peer that takes nothing for that long ends the channel with 1006.
      *
      * @param message the message.
-     * @return `false` if the codec cannot write it or the channel is closed.
+     * @return `false` if the codec cannot write it or the channel is closed; `true` once the transport took it, which
+     * the close of the channel confirms at its end.
      * @since 1.0.0
      */
     public suspend fun send(message: S): Boolean = engine.send(message)
 
     /**
      * Sends [message] and waits for the first message with its correlation id.
+     *
+     * A request frees its place and its id when it ends, also when its caller is cancelled. A reply that arrives after
+     * [timeout] belongs to no request any more and is dropped.
      *
      * @param message the request.
      * @param timeout how long to wait for the reply.
@@ -69,7 +78,9 @@ public class ChannelSession<S, R : Any> internal constructor(
     public suspend fun request(message: S, timeout: Duration): ChannelReply<R> = engine.request(message, timeout)
 
     /**
-     * Closes the channel with [code] and [reason]; [incoming] ends once the peer answers.
+     * Closes the channel with [code] and [reason] after every message [send] took; [incoming] still hands over what
+     * the peer sends until it answers, or until [ChannelSettings.closeTimeout] passed. The engine of Java reads
+     * nothing more once it closed.
      *
      * @param code the close code: 1000 or one of 3000 to 4999.
      * @param reason the reason, at most 123 bytes of UTF-8.
@@ -77,7 +88,7 @@ public class ChannelSession<S, R : Any> internal constructor(
      * @since 1.0.0
      */
     public suspend fun close(code: Int = CloseKind.Normal.code, reason: String = "") {
-        engine.close(code, reason)
+        withContext(NonCancellable) { engine.close(code, reason) }
     }
 
     override fun toString(): String = "ChannelSession(${subprotocol ?: "no subprotocol"})"

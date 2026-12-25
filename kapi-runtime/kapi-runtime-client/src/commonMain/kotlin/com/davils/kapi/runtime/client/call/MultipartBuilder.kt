@@ -14,14 +14,19 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.client.call
 
+import com.davils.kapi.runtime.client.internal.QueryText
 import com.davils.kapi.runtime.core.codec.multipart.Boundary
 import com.davils.kapi.runtime.core.codec.multipart.MultipartFormData
 import com.davils.kapi.runtime.core.codec.multipart.MultipartPart
 import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.wire.FileNames
 import com.davils.kapi.runtime.core.wire.FilePart
 import com.davils.kore.core.annotation.DavilsDsl
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import kotlinx.io.bytestring.ByteString
 
@@ -32,7 +37,7 @@ private const val MULTIPART: String = "multipart"
 /**
  * Adds the parts of a `multipart/form-data` body of RFC 7578, encoded by the multipart encoder of the runtime core.
  *
- * A file is named by its safe file name, the last segment of its name without control characters, so a client never
+ * A file is named by the last segment of its name without control characters, so a client never
  * sends a path. A builder is not thread-safe.
  *
  * @since 1.0.0
@@ -52,7 +57,7 @@ public class MultipartBuilder internal constructor() {
      * @since 1.0.0
      */
     public fun text(name: String, value: String) {
-        if (isName(name)) parts += MultipartPart.field(name, value)
+        if (isWritable(name, value)) parts += MultipartPart.field(name, value)
     }
 
     /**
@@ -77,8 +82,8 @@ public class MultipartBuilder internal constructor() {
     public fun file(name: String, file: FilePart, contentType: MediaType? = null) {
         val own = file.contentType?.let(MediaType::parseOrNull)
         val type = own ?: contentType ?: MediaType.OctetStream
-        val filename = file.safeFilename
-        if (!isName(name)) return
+        val filename = file.filename?.let(FileNames::segmentOrNull)
+        if (!isWritable(name, filename.orEmpty())) return
         val part = filename?.let { safe ->
             MultipartPart.file(name = name, filename = safe, content = file.content, contentType = type)
         }
@@ -106,7 +111,7 @@ public class MultipartBuilder internal constructor() {
      * @since 1.0.0
      */
     public fun part(name: String, contentType: MediaType, content: ByteString) {
-        if (isName(name)) parts += unnamed(name = name, contentType = contentType, content = content)
+        if (isWritable(name)) parts += unnamed(name = name, contentType = contentType, content = content)
     }
 
     internal fun build(boundary: Boundary): Body {
@@ -115,8 +120,8 @@ public class MultipartBuilder internal constructor() {
         return Body(MultipartFormData.contentType(boundary), encoded ?: ByteString())
     }
 
-    private fun isName(name: String): Boolean {
-        val isSafe = name.none(Char::isISOControl)
+    private fun isWritable(name: String, text: String = ""): Boolean {
+        val isSafe = name.none(Char::isISOControl) && QueryText.isWellFormed(name) && QueryText.isWellFormed(text)
         if (!isSafe) refusal = refusal ?: CallFailure.ParameterRefused(name)
         return isSafe
     }

@@ -30,7 +30,8 @@ private const val HASH_FACTOR: Int = 31
  *
  * @property code the close code.
  * @property reason the reason, empty when there is none.
- * @property isLocal whether the client closed the channel, such as after its block or for a message too large.
+ * @property isLocal whether the client closed the channel, such as after its block, for a message too large or for a
+ * pong that did not come.
  * @since 1.0.0
  */
 public class ChannelClose(public val code: Int, public val reason: String = "", public val isLocal: Boolean = false) {

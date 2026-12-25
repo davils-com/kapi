@@ -70,6 +70,13 @@ public object OAuthViolationCodes {
     public val TIME_INVALID: ViolationCode = ViolationCode("kapi.client.oauth.time-invalid")
 
     /**
+     * A limit is below one or above its hard ceiling.
+     *
+     * @since 2.1.0
+     */
+    public val LIMIT_INVALID: ViolationCode = ViolationCode("kapi.client.oauth.limit-invalid")
+
+    /**
      * The `HttpClient` follows redirects itself, which would hand the client secret to wherever a server points.
      *
      * @since 1.0.0

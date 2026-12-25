@@ -19,6 +19,8 @@ package com.davils.kapi.runtime.client.oauth.internal
 import com.davils.kapi.runtime.core.security.Secret
 import kotlin.time.ComparableTimeMark
 
-internal class HeldToken(val access: Secret, val expires: ComparableTimeMark?, val refresh: Secret?) {
+internal class HeldToken(val access: Secret, val renewal: ComparableTimeMark?, val expires: ComparableTimeMark?) {
+    val isFresh: Boolean get() = renewal?.hasPassedNow() != true
+
     val isValid: Boolean get() = expires?.hasPassedNow() != true
 }

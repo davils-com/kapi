@@ -21,6 +21,8 @@ import com.davils.kapi.runtime.client.call.Exchange
 import com.davils.kapi.runtime.client.call.apiCall
 import com.davils.kapi.runtime.client.fixture.Exchanges
 import com.davils.kapi.runtime.client.fixture.pets
+import com.davils.kapi.runtime.client.range.RangeOutcome
+import com.davils.kapi.runtime.client.range.ranged
 import com.davils.kapi.runtime.client.stream.StreamEvent
 import com.davils.kapi.runtime.client.stream.bytes
 import com.davils.kapi.runtime.core.coding.ContentCoding
@@ -36,6 +38,7 @@ import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.request.HttpResponseData
+import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -58,6 +61,15 @@ private const val NOTES: String = "/notes"
 
 private const val BOMB: Int = 1_000_000
 
+private const val PART: Int = 10
+
+private val withoutContent: List<Pair<String, HttpStatusCode>> = listOf(
+    "HEAD" to HttpStatusCode.OK,
+    "GET" to HttpStatusCode.NotModified,
+    "DELETE" to HttpStatusCode.NoContent,
+    "GET" to HttpStatusCode.OK,
+)
+
 private val note: ByteString = NOTE.encodeToByteString()
 
 private fun MockRequestHandleScope.coded(coding: ContentCoding, content: ByteString): HttpResponseData = respond(
@@ -67,6 +79,9 @@ private fun MockRequestHandleScope.coded(coding: ContentCoding, content: ByteStr
 )
 
 private fun contentOf(exchange: Exchange): ByteString? = (exchange as? Exchange.Answered)?.content
+
+private fun lengthOf(exchange: Exchange): String? =
+    exchange.shouldBeInstanceOf<Exchange.Answered>().headers["content-length"]
 
 private val posted = apiCall(operation = "addNote", method = "POST") {
     path(NOTES)
@@ -81,6 +96,28 @@ class ClientCodingTest : FunSpec({
             contentOf(exchanges.execute(pets)) shouldBe note
             exchanges.requests.single().headers[HttpHeaders.AcceptEncoding] shouldBe "gzip, deflate, br"
         }
+    }
+
+    test("names no length for an answer it decoded, whole or as a stream") {
+        val content = ContentCoding.Gzip.encoded(note)
+        val headers = Headers.build {
+            append(name = HttpHeaders.ContentEncoding, value = "gzip")
+            append(name = HttpHeaders.ContentLength, value = content.size.toString())
+        }
+        val answer: MockRequestHandleScope.() -> HttpResponseData = {
+            respond(content.toByteArray(), headers = headers)
+        }
+        val decoding = Exchanges(configure = { contentCodings = listOf(ContentCoding.Gzip) }) { answer() }
+        val plain = Exchanges { answer() }
+        val opened = mutableListOf<String?>()
+
+        lengthOf(decoding.execute(pets)).shouldBeNull()
+        lengthOf(plain.execute(pets)) shouldBe content.size.toString()
+        decoding.withClient { client ->
+            val events = client.bytes(pets) { opening -> opened += opening.headers["content-length"] }
+            events.toList()
+        }
+        opened shouldBe listOf(null)
     }
 
     test("leaves an answer in a coding it does not accept as it is and asks for none by default") {
@@ -137,16 +174,22 @@ class ClientCodingTest : FunSpec({
             path(NOTES)
             upload(MediaType.OctetStream, flowOf(note))
         }
+        val attached = apiCall(operation = "attach", method = "POST") {
+            path(NOTES)
+            upgrade("tcp")
+        }
 
         exchanges.execute(own)
         exchanges.execute(streamed)
-        val [first, second] = exchanges.requests
+        exchanges.execute(attached)
+        val [first, second, third] = exchanges.requests
 
         first.headers.getAll(HttpHeaders.AcceptEncoding) shouldBe listOf(IDENTITY)
         second.headers[HttpHeaders.ContentEncoding].shouldBeNull()
+        third.headers[HttpHeaders.AcceptEncoding].shouldBeNull()
     }
 
-    test("decodes a stream as it arrives") {
+    test("decodes a stream that a server codes although the client asked for none") {
         val exchanges = Exchanges(configure = { contentCodings = listOf(ContentCoding.Deflate) }) {
             coded(ContentCoding.Deflate, note)
         }
@@ -155,6 +198,64 @@ class ClientCodingTest : FunSpec({
 
         val chunks = events.filterIsInstance<StreamEvent.Item<ByteString>>()
         chunks.joinToString("") { item -> item.value.toByteArray().decodeToString() } shouldBe NOTE
+        exchanges.requests.single().headers[HttpHeaders.AcceptEncoding] shouldBe IDENTITY
+    }
+
+    test("leaves an answer in more than one coding as it is, whether one line names them or two") {
+        val coded = ContentCoding.Gzip.encoded(note)
+
+        listOf(listOf("gzip, br"), listOf("gzip", "br")).forEach { lines ->
+            val exchanges = Exchanges(configure = { contentCodings = ContentCoding.entries }) {
+                respond(content = coded.toByteArray(), headers = headersOf(HttpHeaders.ContentEncoding to lines))
+            }
+
+            contentOf(exchanges.execute(pets)) shouldBe coded
+        }
+    }
+
+    context("an answer that is not the whole coded content") {
+        withoutContent.forEach { [method, status] ->
+            test("to $method with $status and no content is answered as without codings") {
+                val call = apiCall(operation = "note", method = method) { path(NOTES) }
+
+                ContentCoding.entries.forEach { coding ->
+                    val headers = headersOf(name = HttpHeaders.ContentEncoding, value = coding.token)
+                    val accepting = Exchanges(configure = { contentCodings = listOf(coding) }) {
+                        respond(content = "", status = status, headers = headers)
+                    }
+                    val plain = Exchanges { respond(content = "", status = status, headers = headers) }
+                    val expected = plain.execute(call).shouldBeInstanceOf<Exchange.Answered>()
+
+                    accepting.execute(call) shouldBe expected
+                    accepting.withClient { client -> client.bytes(call).toList() } shouldBe
+                        plain.withClient { client -> client.bytes(call).toList() }
+                }
+            }
+        }
+
+        test("is the part of a 206 as it came, whose call asks for no coding") {
+            val ranged = pets.change { header(name = HttpHeaders.Range, value = "bytes=0-9") }
+
+            ContentCoding.entries.forEach { coding ->
+                val part = coding.encoded(note).substring(startIndex = 0, endIndex = PART)
+                val headers = headersOf(
+                    HttpHeaders.ContentEncoding to listOf(coding.token),
+                    HttpHeaders.ContentRange to listOf("bytes 0-9/100"),
+                )
+                val exchanges = Exchanges(configure = { contentCodings = listOf(coding) }) {
+                    respond(content = part.toByteArray(), status = HttpStatusCode.PartialContent, headers = headers)
+                }
+
+                val exchange = exchanges.execute(ranged)
+                val events = exchanges.withClient { client -> client.bytes(ranged).toList() }
+
+                exchange.ranged().shouldBeInstanceOf<RangeOutcome.Partial>()
+                contentOf(exchange) shouldBe part
+                events.first() shouldBe StreamEvent.Item(part)
+                exchanges.requests.map { request -> request.headers[HttpHeaders.AcceptEncoding] } shouldBe
+                    listOf(IDENTITY, IDENTITY)
+            }
+        }
     }
 
     test("shows an encoding failure by its coding and reason, and is equal by them") {

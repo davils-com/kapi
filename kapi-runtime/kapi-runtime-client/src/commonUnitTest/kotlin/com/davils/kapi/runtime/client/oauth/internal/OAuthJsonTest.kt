@@ -45,6 +45,11 @@ private val json: JsonObject = buildJsonObject {
     put(NUMBER_NAME, JsonPrimitive(NUMBER))
     put("quoted", JsonPrimitive("8"))
     put("word", JsonPrimitive("x"))
+    put("decimal", JsonPrimitive("7.9"))
+    put("endless", JsonPrimitive("1e999"))
+    put("yes", JsonPrimitive(true))
+    put("no", JsonPrimitive(false))
+    put("saidYes", JsonPrimitive("true"))
     put(key = "list", element = list)
 }
 
@@ -66,8 +71,18 @@ class OAuthJsonTest : FunSpec({
             OAuthJson.number(json, "quoted") shouldBe NUMBER + 1
             OAuthJson.number(json, "word") shouldBe null
             OAuthJson.number(json, "missing") shouldBe null
+            OAuthJson.number(json, "text") shouldBe null
+            OAuthJson.number(json, "list") shouldBe null
+            OAuthJson.number(json, "decimal") shouldBe NUMBER
+            OAuthJson.number(json, "endless") shouldBe null
             OAuthJson.texts(json, "list") shouldBe listOf("S256")
             OAuthJson.texts(json, "text") shouldBe emptyList()
+        }
+
+        test("takes only the literal true for a yes") {
+            val names = listOf("yes", "no", "saidYes", "list", "missing")
+
+            names.filter { name -> OAuthJson.isTrue(json, name) } shouldBe listOf("yes")
         }
 
         test("names an error only as a short code of visible characters") {

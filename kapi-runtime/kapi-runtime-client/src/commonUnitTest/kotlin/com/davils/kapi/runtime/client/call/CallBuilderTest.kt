@@ -31,6 +31,7 @@ import com.davils.kapi.runtime.core.wire.FilePart
 import com.davils.kore.core.concurrency.Criticality
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
@@ -42,6 +43,8 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.decodeToString
 import kotlinx.io.bytestring.encodeToByteString
+import kotlinx.serialization.json.Json
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private const val QUERY_STRING: String = "querystring"
@@ -76,6 +79,9 @@ private fun simple(name: String): ParameterFormat =
 private fun form(name: String): ParameterFormat =
     ParameterFormat(name = name, style = ParameterStyle.Form, isExploded = true)
 
+private fun raw(name: String): ParameterFormat =
+    ParameterFormat(name = name, style = ParameterStyle.Cookie, isExploded = false)
+
 private fun text(value: String): ParameterValue = ParameterValue.Text(value)
 
 private fun entries(vararg pairs: Pair<String, String>): List<ParameterEntry> =
@@ -88,6 +94,8 @@ private fun contentOf(call: Call): String = call.body?.run { content.decodeToStr
 
 private fun file(content: String, filename: String? = null, contentType: String? = null): FilePart =
     FilePart(content = content.encodeToByteString(), filename = filename, contentType = contentType)
+
+private val idempotent: List<String> = listOf("GET", "HEAD", "PUT", "DELETE")
 
 class CallBuilderTest : FunSpec({
     context("a call that is built") {
@@ -154,13 +162,46 @@ class CallBuilderTest : FunSpec({
         test("is refused when a header or a cookie could inject another field") {
             val header = apiCall(operation = GET_PET, method = "GET") { header(simple(TRACE), text("a\r\nX-Evil: 1")) }
             val raw = apiCall(operation = GET_PET, method = "GET") { header(name = "X Bad", value = "v") }
-            val cookie = apiCall(operation = GET_PET, method = "GET") { cookie(form(SESSION), text("a; admin=1")) }
+            val cookie = apiCall(operation = GET_PET, method = "GET") { cookie(raw(SESSION), text("a; admin=1")) }
 
             header.refusal shouldBe CallFailure.ParameterRefused(TRACE)
             raw.refusal shouldBe CallFailure.ParameterRefused("X Bad")
             cookie.refusal shouldBe CallFailure.ParameterRefused(SESSION)
             header.headers.shouldBeEmpty()
             cookie.cookies.shouldBeEmpty()
+        }
+
+        test("encodes a cookie in the form style and refuses in the cookie style what it cannot carry") {
+            val encoded = apiCall(operation = GET_PET, method = "GET") { cookie(form(SESSION), text("a; admin=100%")) }
+            val list = ParameterValue.Items(listOf("a,admin"))
+            val joined = apiCall(operation = GET_PET, method = "GET") { cookie(raw(SESSION), list) }
+
+            encoded.cookies shouldBe entries(SESSION to "a%3B%20admin%3D100%25")
+            encoded.refusal shouldBe null
+            joined.refusal shouldBe CallFailure.ParameterRefused(SESSION)
+        }
+
+        test("is refused when a value would leave its segment empty") {
+            val call = apiCall(operation = GET_PET, method = "DELETE") {
+                path("/users/")
+                path(simple, text(""))
+                path("/sessions")
+            }
+
+            call.refusal shouldBe CallFailure.PathRefused(ID)
+        }
+
+        test("is refused when an item holds the delimiter its style cannot encode") {
+            val list = ParameterValue.Items(listOf("a|b"))
+            val piped = ParameterFormat(name = "tag", style = ParameterStyle.PipeDelimited, isExploded = false)
+            val query = apiCall(operation = GET_PET, method = "GET") { query(piped, list) }
+            val header = apiCall(operation = GET_PET, method = "GET") {
+                header(simple(TRACE), ParameterValue.Items(listOf("a,b")))
+            }
+
+            query.refusal shouldBe CallFailure.ParameterRefused("tag")
+            query.query.shouldBeEmpty()
+            header.refusal shouldBe CallFailure.ParameterRefused(TRACE)
         }
 
         test("sends a query string encoded strictly, before its query parameters") {
@@ -204,6 +245,40 @@ class CallBuilderTest : FunSpec({
             paired.queryString shouldBe "%F0%9F%98%80"
         }
 
+        test("refuses half an emoji in a path, a query, a form and the parts of a form") {
+            val half = "a\uD83D"
+            val whole = apiCall(operation = GET_PET, method = "GET") {
+                query(name = "q", value = "😀")
+                form { field(name = "q", value = "😀") }
+            }
+            val refusals = listOf<CallBuilder.() -> Unit>(
+                { query(name = "q", value = half) },
+                { query(ParameterFormat("q", ParameterStyle.Form, isExploded = true), ParameterValue.Text(half)) },
+                { form { field(name = "q", value = half) } },
+                { multipart { text(name = "q", value = half) } },
+                { multipart { file(name = "q", file = FilePart(content = ByteString(), filename = half)) } },
+            ).map { configure -> apiCall(operation = GET_PET, method = "GET", configure = configure).refusal }
+            val names = listOf<CallBuilder.() -> Unit>(
+                { query(name = half, value = "a") },
+                { multipart { text(name = half, value = "a") } },
+                {
+                    form {
+                        field(name = half, value = "a")
+                        field(name = "q", value = half)
+                    }
+                },
+            ).map { configure -> apiCall(operation = GET_PET, method = "GET", configure = configure).refusal }
+            val path = apiCall(operation = GET_PET, method = "GET") {
+                path(ParameterFormat("id", ParameterStyle.Simple, isExploded = false), ParameterValue.Text(half))
+            }
+
+            whole.refusal shouldBe null
+            whole.body.shouldNotBeNull().content shouldBe "q=%F0%9F%98%80".encodeToByteString()
+            refusals.toSet() shouldBe setOf(CallFailure.ParameterRefused("q"))
+            names.toSet() shouldBe setOf(CallFailure.ParameterRefused(half))
+            path.refusal shouldBe CallFailure.PathRefused("id")
+        }
+
         test("is idempotent by its method or by its document, and retryable with a key as well") {
             val get = apiCall(operation = GET_PET, method = "GET")
             val post = apiCall(operation = GET_PET, method = "POST")
@@ -215,6 +290,42 @@ class CallBuilderTest : FunSpec({
             calls.map(Call::isIdempotent) shouldBe listOf(true, false, true, false)
             calls.map(Call::isRetryable) shouldBe listOf(true, false, true, true)
             random.idempotencyKey shouldNotBe null
+        }
+
+        test("is not idempotent when it says so, whatever its method is, and stays so when it changes") {
+            idempotent.forEach { method ->
+                val once = apiCall(operation = GET_PET, method = method) { isIdempotent = false }
+                val changed = once.change { path("/pets") }
+                val keyed = once.change { idempotencyKey(IdempotencyKey("k-1")) }
+
+                listOf(once, changed).map(Call::isRetryable) shouldBe listOf(false, false)
+                changed.isIdempotent shouldBe false
+                keyed.isRetryable shouldBe true
+                once.change { idempotent() }.isRetryable shouldBe true
+            }
+        }
+
+        test("is refused for a time that is not above zero, and allows one without an end") {
+            listOf(Duration.ZERO, (-1).seconds).forEach { limit ->
+                val calls = listOf(
+                    apiCall(operation = GET_PET, method = "GET") { timeout(request = limit) },
+                    apiCall(operation = GET_PET, method = "GET") { timeout(connect = limit) },
+                    apiCall(operation = GET_PET, method = "GET") { timeout(socket = limit) },
+                )
+
+                calls.map(Call::refusal).toSet() shouldBe setOf(CallFailure.ParameterRefused("timeout"))
+            }
+            apiCall(operation = GET_PET, method = "GET") { timeout(request = Duration.INFINITE) }.refusal shouldBe null
+        }
+
+        test("is refused for a value JSON cannot hold, when it is built and when it changes") {
+            val refused = CallFailure.ParameterRefused("body")
+            val writing: CallBuilder.() -> Unit = {
+                body(MediaType.Json, Json.encodeToString(Double.NaN).encodeToByteString())
+            }
+
+            apiCall(operation = GET_PET, method = "POST", configure = writing).refusal shouldBe refused
+            apiCall(operation = GET_PET, method = "POST").change(writing).refusal shouldBe refused
         }
 
         test("allows no time and no repetition of its own unless it says so") {
@@ -280,6 +391,8 @@ class CallBuilderTest : FunSpec({
             Upload(MediaType.OctetStream, emptyFlow()).toString() shouldBe
                 "Upload(application/octet-stream, length=unknown)"
             Upgrade("tcp").toString() shouldBe "Upgrade(tcp)"
+            val silent = apiCall(operation = "attach", method = "POST") { upgrade("tcp") }
+            silent.upgrade?.run { input.toList() } shouldBe emptyList()
         }
 
         test("reads the content of a channel when it is sent") {

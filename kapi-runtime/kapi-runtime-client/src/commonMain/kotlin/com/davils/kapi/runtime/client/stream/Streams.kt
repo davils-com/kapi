@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.client.stream
 
 import com.davils.kapi.runtime.client.ApiClient
@@ -25,16 +27,17 @@ import com.davils.kapi.runtime.client.internal.Lines
 import com.davils.kapi.runtime.client.internal.Records
 import com.davils.kapi.runtime.client.internal.StreamSink
 import com.davils.kapi.runtime.core.codec.Decoding
+import com.davils.kapi.runtime.core.framing.EventObjects
 import com.davils.kapi.runtime.core.framing.FramingFailure
 import com.davils.kapi.runtime.core.framing.ServerSentEvent
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.DeserializationStrategy
@@ -95,7 +98,7 @@ public fun ApiClient.bytes(call: Call, opened: suspend (StreamOpening) -> Unit):
                 result.exceptionOrNull()?.let { CallFailure.Aborted(OPENED) }
             },
         )
-        send(StreamEvent.Ended(withContext(sink) { streamed(call) }))
+        send(StreamEvent.Ended(streamed(call, sink)))
     }
 
 /**
@@ -122,7 +125,7 @@ public fun ApiClient.lines(call: Call): Flow<StreamEvent<String>> = channelFlow 
             null
         },
     )
-    send(StreamEvent.Ended(withContext(sink) { streamed(call) }))
+    send(StreamEvent.Ended(streamed(call, sink)))
 }
 
 /**
@@ -149,7 +152,7 @@ public fun <T> ApiClient.records(
         handled(outcome) { record -> send(decoded(deserializer = deserializer, text = record, id = null, type = null)) }
     }
     val sink = StreamSink(accept = { chunk -> deliver(records.feed(chunk)) }, finish = { deliver(records.finish()) })
-    send(StreamEvent.Ended(withContext(sink) { streamed(call) }))
+    send(StreamEvent.Ended(streamed(call, sink)))
 }
 
 /**
@@ -201,6 +204,39 @@ public fun <T> ApiClient.events(
     }
 }
 
+/**
+ * Streams the server-sent events of [call] like [events], with each whole event read as [deserializer], as the
+ * `itemSchema` of OpenAPI 3.2 describes it: an object with the fields `data`, `event`, `id` and `retry`.
+ *
+ * An event that names no type has the type `message`; its object has no field `event` unless [deserializer] needs one.
+ * The `id` is the last event ID of the stream, as the WHATWG HTML standard defines it. An event that is not what
+ * [deserializer] expects is [StreamEvent.Malformed] and the stream goes on.
+ *
+ * @receiver the client.
+ * @param T the type of an event.
+ * @param deserializer the deserializer of an event, which reads an object.
+ * @param call the call.
+ * @param reconnection how the stream reconnects, or `null`.
+ * @return the events, then [StreamEvent.Ended].
+ * @since 2.1.0
+ */
+public fun <T> ApiClient.itemEvents(
+    deserializer: DeserializationStrategy<T>,
+    call: Call,
+    reconnection: Reconnection? = null,
+): Flow<StreamEvent<T>> = events(call, reconnection).map { event ->
+    val ended = event as? StreamEvent.Ended
+    ended ?: whole(deserializer, (event as StreamEvent.Item<ServerSentEvent>).value)
+}
+
+private fun <T> ApiClient.whole(deserializer: DeserializationStrategy<T>, event: ServerSentEvent): StreamEvent<T> {
+    val items = EventObjects.objectsOf(event)
+    val read = items.map { item ->
+        decoded(deserializer = deserializer, text = item.toString(), id = event.id, type = event.type)
+    }
+    return read.firstOrNull { found -> found is StreamEvent.Item } ?: read.first()
+}
+
 private fun <T> ApiClient.decoded(
     deserializer: DeserializationStrategy<T>,
     text: String,
@@ -223,10 +259,12 @@ internal suspend fun <R> handled(outcome: Outcome<List<R>, FramingFailure>, each
         }
     }
 
-internal fun resumed(call: Call, lastId: String): Call {
-    val isWritable = lastId.isNotEmpty() && FieldText.isValue(lastId)
-    if (!isWritable) return call
-    return call.change { header(name = LAST_EVENT_ID, value = lastId) }
+internal fun resumed(call: Call, lastId: String?): Call {
+    val resumable = lastId?.takeIf(FieldText::isValue) ?: return call
+    return call.change {
+        headerEntries.removeAll { entry -> entry.name.equals(LAST_EVENT_ID, ignoreCase = true) }
+        if (resumable.isNotEmpty()) header(name = LAST_EVENT_ID, value = resumable)
+    }
 }
 
 internal fun isEventStream(status: Int, headers: Headers): Boolean {

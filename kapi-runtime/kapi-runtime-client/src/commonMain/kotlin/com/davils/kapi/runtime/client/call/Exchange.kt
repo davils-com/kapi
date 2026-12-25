@@ -47,12 +47,21 @@ public sealed interface Exchange {
         override val headers: Headers,
         public val content: ByteString,
     ) : Exchange, Response {
+        internal var location: String? = null
+            private set
+
         /**
          * The media type the `Content-Type` field names, or `null` without one or for one that is no media type.
          *
          * @since 1.0.0
          */
         public val contentType: MediaType? get() = headers[CONTENT_TYPE]?.let(MediaType::parseOrNull)
+
+        internal fun at(url: String): Answered {
+            val moved = Answered(status, headers, content)
+            moved.location = url
+            return moved
+        }
 
         override fun equals(other: Any?): Boolean = other is Answered &&
             status == other.status &&

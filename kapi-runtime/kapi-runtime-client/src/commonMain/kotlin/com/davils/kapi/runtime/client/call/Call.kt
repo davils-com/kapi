@@ -64,7 +64,9 @@ public class Call internal constructor(builder: CallBuilder) {
      *
      * @since 1.0.0
      */
-    public val query: List<ParameterEntry> = builder.queryEntries.toList()
+    public val query: List<ParameterEntry> = builder.queryFields.map(QueryField::entry)
+
+    internal val queryFields: List<QueryField> = builder.queryFields.toList()
 
     /**
      * The whole query of a parameter `in: querystring`, already percent-encoded, which comes before [query], or
@@ -82,7 +84,7 @@ public class Call internal constructor(builder: CallBuilder) {
     public val headers: List<ParameterEntry> = builder.headerEntries.toList()
 
     /**
-     * The cookies in their order.
+     * The cookies in their order, as they are sent.
      *
      * @since 1.0.0
      */
@@ -124,12 +126,14 @@ public class Call internal constructor(builder: CallBuilder) {
     public val timeout: Timeout? = builder.limits
 
     /**
-     * Whether the call may be sent again with the same effect: its method is idempotent by RFC 9110 §9.2.2, or the
-     * document declares the operation idempotent.
+     * Whether the call may be sent again with the same effect: what the document declares for the operation, else
+     * whether its method is idempotent by RFC 9110 §9.2.2.
      *
      * @since 1.0.0
      */
-    public val isIdempotent: Boolean = builder.isMarkedIdempotent || method in idempotentMethods
+    public val isIdempotent: Boolean = builder.isIdempotent ?: (method in idempotentMethods)
+
+    internal val isMarkedIdempotent: Boolean? = builder.isIdempotent
 
     /**
      * The key of the `Idempotency-Key` field, which lets a server recognize a repeated call, or `null`.
@@ -187,7 +191,7 @@ public class Call internal constructor(builder: CallBuilder) {
             operation,
             method,
             path,
-            query,
+            queryFields,
             queryString,
             headers,
             cookies,
@@ -213,14 +217,13 @@ public class Call internal constructor(builder: CallBuilder) {
      */
     public fun change(configure: CallBuilder.() -> Unit): Call {
         val builder = CallBuilder.from(this)
-        builder.configure()
-        return builder.build()
+        return builder.configured(configure)
     }
 
     internal fun withCredentials(granted: Granted): Call {
         val builder = CallBuilder.from(this)
         builder.headerEntries += granted.headers
-        builder.queryEntries += granted.query
+        builder.queryFields += granted.query.map(::QueryField)
         builder.cookieEntries += granted.cookies
         return builder.build()
     }

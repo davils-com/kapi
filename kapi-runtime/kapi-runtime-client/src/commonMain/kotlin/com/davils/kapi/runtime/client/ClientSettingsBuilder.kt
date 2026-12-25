@@ -24,10 +24,12 @@ import com.davils.kapi.runtime.client.pipeline.Interception
 import com.davils.kapi.runtime.client.pipeline.Interceptor
 import com.davils.kapi.runtime.client.redirect.RedirectPolicy
 import com.davils.kapi.runtime.core.codec.Codecs
+import com.davils.kapi.runtime.core.codec.CodecsBuilder
 import com.davils.kapi.runtime.core.coding.ContentCoding
 import com.davils.kapi.runtime.core.destination.DestinationPolicy
 import com.davils.kapi.runtime.core.framing.FramingLimits
 import com.davils.kapi.runtime.core.security.Credentials
+import com.davils.kapi.runtime.core.security.CredentialsBuilder
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.trace.Tracer
 import com.davils.konfetti.core.EventBus
@@ -36,6 +38,8 @@ import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import com.davils.kore.kheck.Logger
 import kotlin.time.TimeSource
+import com.davils.kapi.runtime.core.codec.codecs as codecsOf
+import com.davils.kapi.runtime.core.security.credentials as credentialsOf
 
 /**
  * Configures the [ClientSettings] of an [ApiClient]; every option has a safe default.
@@ -57,7 +61,8 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
 
     /**
      * The name of the client in telemetry, lower case words joined by a dot, a dash or an underscore; `api` by
-     * default.
+     * default. The default resilience and protection carry it in their names, such as `kapi-client-breaker.api`, so
+     * clients that share a meter registry or an event bus need names of their own to be told apart.
      *
      * @since 1.0.0
      */
@@ -116,6 +121,10 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
      * The largest answer the client reads into memory, in bytes; 16 MiB by default and at most
      * [ClientSettings.HARD_RESPONSE_BYTES].
      *
+     * An answer that a codec reads also keeps the
+     * [maxContentBytes][com.davils.kapi.runtime.core.codec.CodecsBuilder.maxContentBytes] of [codecs], 16 MiB by
+     * default: raise both for larger ones.
+     *
      * @since 1.0.0
      */
     public var maxResponseBytes: Long = DEFAULT_RESPONSE_BYTES
@@ -136,8 +145,8 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
         }
 
     /**
-     * Header fields to mask when an answer is shown, next to `Authorization`, `Cookie` and the others the runtime
-     * core always masks.
+     * Header fields to mask when an answer is shown and to leave behind when a redirect leads to another origin, next
+     * to `Authorization`, `Cookie` and the others that always count as sensitive.
      *
      * @since 1.0.0
      */
@@ -149,6 +158,8 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
 
     /**
      * The time a call may take unless it sets its own; nothing by default, which leaves it to the engine.
+     *
+     * [Timeout.request] bounds the whole call, its retries and the pauses a server asks for included.
      *
      * @since 1.0.0
      */
@@ -163,6 +174,9 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
      * [com.davils.kapi.runtime.client.retry.CallRetry]; `null` by default, which gives every client the default policy
      * of [ClientSettings.resilience] unless [isDefaultResilience] is `false`. With [unserved], a call that is
      * replayable but not idempotent runs under it as well, and is sent again only after an answer [unserved] accepts.
+     *
+     * Assign it, `resilience = resilience("payments") { … }`: the function of kontinuity alone builds a policy that
+     * nothing uses.
      *
      * @since 1.0.0
      */
@@ -235,7 +249,8 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
      * [com.davils.kapi.runtime.client.retry.CallProtection] that stops sending calls once half of the recent ones could
      * not reach the server, timed out or ended with a server error, reporting through the meters, the tracer and the
      * event bus of the client. A call the open breaker refuses ends as
-     * [com.davils.kapi.runtime.client.call.CallFailure.Rejected]. `true` by default; `false` sends every call.
+     * [com.davils.kapi.runtime.client.call.CallFailure.Rejected]. A stream is a call as well, and is judged by the
+     * head of its answer. `true` by default; `false` sends every call.
      *
      * @since 1.2.0
      */
@@ -308,9 +323,15 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
      * one of them with kompress on every target before it reads it: the coded content counts against
      * [maxResponseBytes] and so does the decoded content, so a small bomb ends as
      * [com.davils.kapi.runtime.client.call.CallFailure.TooLarge], and content that is not what its coding says ends as
-     * [com.davils.kapi.runtime.client.call.CallFailure.Encoding]. Streams are decoded as they arrive, bounded by the
-     * ratio and the window that kompress allows. Do not install the `ContentEncoding` plugin of Ktor beside it; an
-     * answer is decoded once.
+     * [com.davils.kapi.runtime.client.call.CallFailure.Encoding]. An answer without content, such as one to `HEAD` or
+     * a 304, has nothing to decode, and a 206 holds a part of the coded bytes and is handed out as it came; a call with
+     * a `Range` asks for `identity` unless it names its own `Accept-Encoding`.
+     *
+     * A stream asks for `identity` instead, unless its call names its own `Accept-Encoding`, because the decoder hands
+     * out content only once it read 4 MiB of coded bytes ahead or the content ended, which would hold back the events
+     * of a live stream. A stream a server codes all the same is decoded that way, bounded by the ratio and the window
+     * that kompress allows. A decoded answer carries no `Content-Length`, which would count the coded bytes. Do not
+     * install the `ContentEncoding` plugin of Ktor beside it; an answer is decoded once.
      *
      * @since 2.0.0
      */
@@ -352,6 +373,40 @@ public class ClientSettingsBuilder internal constructor(internal val isFollowing
             checkOpen()
             field = value
         }
+
+    /**
+     * Builds the codecs with [configure] and sets them, so `codecs { … }` and `codecs = codecs { … }`
+     * do the same.
+     *
+     * [configure] starts from the defaults; a later call or assignment replaces what an earlier one set.
+     *
+     * @param configure changes the codecs from their defaults.
+     * @return the codecs that were set.
+     * @throws com.davils.kore.core.validation.report.ValidationException if a limit is out of range.
+     * @since 2.1.0
+     */
+    @IgnorableReturnValue
+    public fun codecs(configure: CodecsBuilder.() -> Unit): Codecs {
+        codecs = codecsOf(configure)
+        return codecs
+    }
+
+    /**
+     * Builds the credentials with [configure] and sets them, so `credentials { … }` and
+     * `credentials = credentials { … }` do the same.
+     *
+     * [configure] starts from the defaults; a later call or assignment replaces what an earlier one set.
+     *
+     * @param configure changes the credentials from their defaults.
+     * @return the credentials that were set.
+     * @throws com.davils.kore.core.validation.report.ValidationException if a scheme is blank or named twice.
+     * @since 2.1.0
+     */
+    @IgnorableReturnValue
+    public fun credentials(configure: CredentialsBuilder.() -> Unit): Credentials {
+        credentials = credentialsOf(configure)
+        return credentials
+    }
 
     /**
      * Adds [interceptor] to [phase] under [name], after the interceptors already added to it.

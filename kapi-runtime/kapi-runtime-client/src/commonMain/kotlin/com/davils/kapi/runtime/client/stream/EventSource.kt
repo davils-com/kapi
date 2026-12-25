@@ -23,6 +23,7 @@ import com.davils.kapi.runtime.client.ClientEvent
 import com.davils.kapi.runtime.client.call.Call
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.client.internal.InstanceNames
 import com.davils.kapi.runtime.client.internal.StreamSink
 import com.davils.kapi.runtime.client.resilienceEnvironment
 import com.davils.kapi.runtime.core.framing.FramingFailure
@@ -32,7 +33,6 @@ import com.davils.kontinuity.core.backoff.fixed
 import com.davils.kontinuity.retry.RetryConfig
 import com.davils.kontinuity.retry.retry
 import com.davils.kore.core.outcome.Outcome
-import kotlinx.coroutines.withContext
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -45,7 +45,7 @@ private const val RETRY_NAME: String = "kapi-event-stream"
 private const val ROUND: Int = RetryConfig.HARD_ATTEMPTS - 1
 
 internal class EventSource(private val client: ApiClient, private val call: Call) {
-    private val lastId = AtomicReference("")
+    private val lastId = AtomicReference<String?>(null)
     private val serverRetry = AtomicReference<Long?>(null)
     private val reconnects = AtomicInt(0)
 
@@ -59,8 +59,8 @@ internal class EventSource(private val client: ApiClient, private val call: Call
             accept = { chunk -> handle(reader.feed(chunk)) },
             finish = { handle(reader.finish()) },
         )
-        val exchange = withContext(sink) { client.streamed(resumed(call = call, lastId = lastId.load())) }
-        lastId.store(reader.lastEventId.ifEmpty { lastId.load() })
+        val exchange = client.streamed(resumed(call = call, lastId = lastId.load()), sink)
+        lastId.store(reader.announcedEventId ?: lastId.load())
         serverRetry.store(reader.retry ?: serverRetry.load())
         return exchange
     }
@@ -82,7 +82,8 @@ internal class EventSource(private val client: ApiClient, private val call: Call
         previous: Exchange,
         deliver: suspend (ServerSentEvent) -> Unit,
     ): Exchange {
-        val retry = retry(name = RETRY_NAME, environment = client.settings.resilienceEnvironment()) {
+        val name = InstanceNames.of(kind = RETRY_NAME, client = client.settings.name)
+        val retry = retry(name = name, environment = client.settings.resilienceEnvironment()) {
             maxAttempts = round + 1
             backoff = fixed(reconnection.delay.coerceAtMost(reconnection.maximumDelay))
             isFailingAfterMaxAttempts = false
@@ -100,7 +101,7 @@ internal class EventSource(private val client: ApiClient, private val call: Call
     private fun announced(reconnection: Reconnection): Duration {
         val wait = (serverRetry.load()?.milliseconds ?: reconnection.delay).coerceAtMost(reconnection.maximumDelay)
         val attempt = reconnects.incrementAndFetch()
-        val isResumed = lastId.load().isNotEmpty()
+        val isResumed = !lastId.load().isNullOrEmpty()
         client.telemetry.emit {
             ClientEvent.Reconnecting(
                 api = client.settings.name,
@@ -113,8 +114,11 @@ internal class EventSource(private val client: ApiClient, private val call: Call
         return wait
     }
 
+    private fun isTransient(failure: CallFailure): Boolean =
+        failure is CallFailure.Unreachable || failure is CallFailure.Rejected || failure == CallFailure.TimedOut
+
     private fun isReconnectable(exchange: Exchange): Boolean = when (exchange) {
-        is Exchange.Failed -> exchange.failure is CallFailure.Unreachable || exchange.failure == CallFailure.TimedOut
+        is Exchange.Failed -> isTransient(exchange.failure)
         is Exchange.Answered -> isEventStream(exchange.status, exchange.headers)
     }
 }

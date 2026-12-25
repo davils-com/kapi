@@ -17,10 +17,9 @@
 package com.davils.kapi.runtime.client.internal
 
 import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.client.call.Exchange
 import com.davils.kapi.runtime.core.response.Headers
 import kotlinx.io.bytestring.ByteString
-import kotlin.coroutines.AbstractCoroutineContextElement
-import kotlin.coroutines.CoroutineContext
 
 private const val FIRST_SUCCESS: Int = 200
 
@@ -33,8 +32,18 @@ internal class StreamSink(
     val accept: suspend (ByteString) -> CallFailure?,
     val finish: suspend () -> CallFailure? = { null },
     val open: suspend (Int, Headers) -> CallFailure? = { _, _ -> null },
-) : AbstractCoroutineContextElement(Key) {
-    companion object Key : CoroutineContext.Key<StreamSink> {
+) {
+    fun announcing(announce: (Exchange) -> Unit): StreamSink = StreamSink(
+        isStreamed = isStreamed,
+        accept = accept,
+        finish = finish,
+        open = { status, headers ->
+            announce(Exchange.Answered(status = status, headers = headers, content = ByteString()))
+            open(status, headers)
+        },
+    )
+
+    companion object {
         fun isOpened(status: Int): Boolean = status in FIRST_SUCCESS..LAST_SUCCESS || status == SWITCHING
     }
 }

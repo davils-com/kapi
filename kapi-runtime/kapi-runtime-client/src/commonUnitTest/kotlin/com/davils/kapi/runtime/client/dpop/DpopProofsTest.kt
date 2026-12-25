@@ -22,14 +22,15 @@ import com.davils.kapi.runtime.client.call.CredentialPlacement
 import com.davils.kapi.runtime.client.call.Exchange
 import com.davils.kapi.runtime.client.call.SecurityUse
 import com.davils.kapi.runtime.client.fixture.Exchanges
+import com.davils.kapi.runtime.client.fixture.SignIn
 import com.davils.kapi.runtime.client.fixture.ok
 import com.davils.kapi.runtime.client.fixture.pets
+import com.davils.kapi.runtime.client.internal.Challenges
 import com.davils.kapi.runtime.client.oauth.ClientAuthentication
 import com.davils.kapi.runtime.client.oauth.fixture.Jwts
 import com.davils.kapi.runtime.client.oauth.fixture.TokenServer
 import com.davils.kapi.runtime.client.oauth.fixture.json
 import com.davils.kapi.runtime.core.security.Secret
-import com.davils.kapi.runtime.core.security.credentials
 import com.davils.kore.core.outcome.Outcome
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
@@ -180,6 +181,43 @@ class DpopProofsTest : FunSpec({
             request.headers[HttpHeaders.Authorization] shouldBe "DPoP t1"
             Jwts.text(claims, "htu") shouldBe TARGET
             exchanges.requests.size shouldBe 2
+        }
+
+        test("finds the challenge in every line and asks its source for no other token") {
+            val secured = pets.change { security(listOf(SecurityUse(SCHEME, CredentialPlacement.Bearer))) }
+            val basic = """Basic realm="a, DPoP b""""
+            val asking = """DPoP algs="ES256", error="use_dpop_nonce""""
+
+            listOf(listOf("$basic, $asking"), listOf(asking, basic), listOf(basic, asking)).forEach { lines ->
+                val [proofs, _] = proofs()
+                val source = SignIn(TOKEN) { error("The token is good") }
+                val challenge = headersOf(HttpHeaders.WWWAuthenticate to lines, NONCE_FIELD to listOf(FIRST_NONCE))
+                val exchanges = Exchanges(configure = {
+                    credentials = credentials { scheme(SCHEME, source) }
+                    dpop(SCHEME, proofs)
+                }) { request ->
+                    val claims = Jwts.claims(request.headers[DPOP].orEmpty())
+                    val refused = respond(content = "", status = HttpStatusCode.Unauthorized, headers = challenge)
+                    refused.takeIf { Jwts.text(claims, NONCE) == null } ?: ok("[]")
+                }
+
+                val answered = exchanges.execute(secured).shouldBeInstanceOf<Exchange.Answered>()
+
+                answered.status shouldBe HttpStatusCode.OK.value
+                exchanges.requests.size shouldBe 2
+            }
+        }
+
+        test("reads the error of the DPoP challenge only") {
+            val quoted = """DPoP realm="say \"a\", error=no", error="use\_dpop""""
+
+            Challenges.dpopError(listOf("""Bearer error="use_dpop_nonce"""")) shouldBe null
+            Challenges.dpopError(listOf("""DPoP error_description="use_dpop_nonce"""")) shouldBe null
+            Challenges.dpopError(listOf("""DPoP algs=ES256, Bearer error="x"""", "dpop ERROR = y")) shouldBe "y"
+            Challenges.dpopError(listOf(quoted)) shouldBe "use_dpop"
+            Challenges.dpopError(listOf("""DPoP error="use""")) shouldBe "\"use"
+            Challenges.dpopError(listOf("""DPoP error="""")) shouldBe "\""
+            Challenges.dpopError(listOf("", ",", "DPoP", "DPoP error", "DPoP abc==", "\"")) shouldBe null
         }
 
         test("is refused when it binds a scheme twice") {

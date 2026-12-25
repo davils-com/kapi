@@ -79,7 +79,8 @@ public class ChannelSettingsBuilder internal constructor() : ValidatingBuilder<C
         }
 
     /**
-     * The time between two pings that keep the channel alive; zero for none; 30 seconds by default.
+     * The time between two pings that keep the channel alive; zero for none; 30 seconds by default. An engine that
+     * keeps its connections alive itself, such as the one of JavaScript, sends none.
      *
      * @since 1.0.0
      */
@@ -90,7 +91,7 @@ public class ChannelSettingsBuilder internal constructor() : ValidatingBuilder<C
         }
 
     /**
-     * How long the client waits for a pong before it closes the channel; 15 seconds by default.
+     * How long the client waits for a pong, or any other frame, before it closes the channel; 15 seconds by default.
      *
      * @since 1.0.0
      */
@@ -101,7 +102,8 @@ public class ChannelSettingsBuilder internal constructor() : ValidatingBuilder<C
         }
 
     /**
-     * How long the client waits for the close frame of the peer after its own; 5 seconds by default.
+     * How long the client takes to write what it still holds and to wait for the close frame of the peer; 5 seconds
+     * by default.
      *
      * @since 1.0.0
      */
@@ -113,7 +115,8 @@ public class ChannelSettingsBuilder internal constructor() : ValidatingBuilder<C
 
     /**
      * The messages the client holds for a slow collector of [ChannelSession.incoming] before it stops reading, which
-     * passes the backpressure on to the peer; 64 by default.
+     * passes the backpressure on to the peer; 64 by default. It stops earlier once these messages have
+     * [maxMessageBytes] together.
      *
      * @since 1.0.0
      */
@@ -134,6 +137,30 @@ public class ChannelSettingsBuilder internal constructor() : ValidatingBuilder<C
             field = value
         }
 
+    /**
+     * The messages the client holds beyond [incomingCapacity] while a request waits for its reply, so that a slow
+     * collector of [ChannelSession.incoming] never keeps the reply away; one more closes the channel with 1008, and so
+     * does one that comes when the client holds four times [maxMessageBytes]; 256 by default.
+     *
+     * @since 2.1.0
+     */
+    public var maxHeldMessages: Int = DEFAULT_HELD
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * How long the handshake may take when neither the call nor the client limits its request; 30 seconds by default.
+     *
+     * @since 2.1.0
+     */
+    public var handshakeTimeout: Duration = 30.seconds
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
     override fun assemble(): ChannelSettings = ChannelSettings(this)
 
     private companion object {
@@ -144,6 +171,8 @@ public class ChannelSettingsBuilder internal constructor() : ValidatingBuilder<C
         const val DEFAULT_CAPACITY: Int = 64
 
         const val DEFAULT_PENDING: Int = 256
+
+        const val DEFAULT_HELD: Int = 256
     }
 }
 

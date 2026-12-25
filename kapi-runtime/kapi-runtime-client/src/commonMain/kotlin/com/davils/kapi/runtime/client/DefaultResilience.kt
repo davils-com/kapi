@@ -16,6 +16,8 @@
 
 package com.davils.kapi.runtime.client
 
+import com.davils.kapi.runtime.client.internal.CallDeadline
+import com.davils.kapi.runtime.client.internal.InstanceNames
 import com.davils.kapi.runtime.client.retry.CallProtection
 import com.davils.kapi.runtime.client.retry.CallRetry
 import com.davils.kontinuity.core.Environment
@@ -40,15 +42,23 @@ internal fun defaultResilienceOf(builder: ClientSettingsBuilder): Policy? {
     if (!builder.isDefaultResilience) return null
     val environment = environmentOf(builder)
     val backoff = exponential(initial = 200.milliseconds, maximum = 10.seconds).jittered(proportional())
-    val retry = CallRetry.retry(name = RETRY_NAME, backoff = backoff, environment = environment)
-    return resilience(name = POLICY_NAME, environment = environment) { retry(retry) }
+    val retry = CallRetry.retry(
+        name = InstanceNames.of(kind = RETRY_NAME, client = builder.name),
+        backoff = backoff,
+        environment = environment,
+        remaining = CallDeadline::left,
+    )
+    val name = InstanceNames.of(kind = POLICY_NAME, client = builder.name)
+    return resilience(name = name, environment = environment) { retry(retry) }
 }
 
 internal fun defaultProtectionOf(builder: ClientSettingsBuilder): Policy? {
     if (!builder.isDefaultProtection) return null
     val environment = environmentOf(builder)
-    val breaker = CallProtection.circuitBreaker(name = BREAKER_NAME, environment = environment)
-    return resilience(name = PROTECTION_NAME, environment = environment) { circuitBreaker(breaker) }
+    val breakerName = InstanceNames.of(kind = BREAKER_NAME, client = builder.name)
+    val breaker = CallProtection.circuitBreaker(name = breakerName, environment = environment)
+    val name = InstanceNames.of(kind = PROTECTION_NAME, client = builder.name)
+    return resilience(name = name, environment = environment) { circuitBreaker(breaker) }
 }
 
 internal fun ClientSettings.resilienceEnvironment(): Environment = environment {

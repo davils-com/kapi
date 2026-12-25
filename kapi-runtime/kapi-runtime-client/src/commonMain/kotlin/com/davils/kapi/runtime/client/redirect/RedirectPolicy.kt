@@ -28,6 +28,8 @@ import com.davils.kore.core.validation.ValidationScope
  * the content, and are not followed for a call whose content is streamed and cannot be sent again. Every hop passes
  * the destination policy of the client. The credentials, cookies and DPoP proofs of a call go only to its own origin
  * of RFC 6454: a hop to another origin goes without them, or is not followed when [isCrossOriginAllowed] is `false`.
+ * It also goes without `X-API-Key` and the other fields that always count as sensitive, without the `sensitiveHeaders`
+ * of the client, whoever set them, and without a field an interceptor added, unless [crossOriginHeaders] names it.
  * A call that is redirected more than [maxHops] times fails with
  * [com.davils.kapi.runtime.client.call.CallFailure.TooManyRedirects]. A policy is immutable and safe to share.
  *
@@ -47,6 +49,14 @@ public class RedirectPolicy internal constructor(builder: RedirectPolicyBuilder)
      * @since 1.0.0
      */
     public val isCrossOriginAllowed: Boolean = builder.isCrossOriginAllowed
+
+    /**
+     * The names of the header fields of interceptors that a hop to another origin carries, in lower case; see
+     * [RedirectPolicyBuilder.crossOriginHeaders].
+     *
+     * @since 2.1.0
+     */
+    public val crossOriginHeaders: Set<String> = builder.crossOriginHeaders.map(String::lowercase).toSet()
 
     override fun ValidationScope.validate() {
         if (maxHops !in 1..HARD_HOPS) {

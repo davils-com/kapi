@@ -52,4 +52,5 @@ configurations.matching { configuration -> configuration.name == "jvmUnitTestImp
     dependencies.add(project.dependencies.create(libs.ktor.server.cio.get()))
     dependencies.add(project.dependencies.create(libs.ktor.server.websockets.get()))
     dependencies.add(project.dependencies.create(libs.ktor.client.cio.get()))
+    dependencies.add(project.dependencies.create(libs.ktor.client.java.get()))
 }

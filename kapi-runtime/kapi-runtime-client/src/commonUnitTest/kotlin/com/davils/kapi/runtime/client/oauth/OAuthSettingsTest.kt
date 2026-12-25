@@ -157,10 +157,25 @@ class OAuthSettingsTest : FunSpec({
             }
         }
 
+        listOf(Duration.ZERO, OAuthSettingsBuilder.HARD_METADATA_LIFETIME + 1.seconds).forEach { time ->
+            test("refuse metadata that are kept for $time") {
+                codesOf { metadataLifetime = time } shouldBe listOf(OAuthViolationCodes.TIME_INVALID)
+            }
+        }
+
         test("default to half a minute of leeway and of patience") {
             OAuthSettingsBuilder.DEFAULT_LEEWAY shouldBe 30.seconds
             OAuthSettingsBuilder.DEFAULT_TIMEOUT shouldBe 30.seconds
             codesOf { leeway = Duration.ZERO }.shouldBeEmpty()
+        }
+    }
+
+    context("the people a source holds tokens of") {
+        test("are at least one and at most a million") {
+            codesOf { maxSubjects = 1 }.shouldBeEmpty()
+            listOf(0, OAuthSettingsBuilder.HARD_SUBJECTS + 1).forEach { most ->
+                codesOf { maxSubjects = most } shouldBe listOf(OAuthViolationCodes.LIMIT_INVALID)
+            }
         }
     }
 

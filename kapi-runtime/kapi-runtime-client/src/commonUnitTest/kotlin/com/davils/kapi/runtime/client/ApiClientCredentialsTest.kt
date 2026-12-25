@@ -27,6 +27,7 @@ import com.davils.kapi.runtime.client.fixture.Tokens
 import com.davils.kapi.runtime.client.fixture.ok
 import com.davils.kapi.runtime.client.fixture.pets
 import com.davils.kapi.runtime.client.fixture.unauthorized
+import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.security.Credentials
 import com.davils.kapi.runtime.core.security.Secret
 import com.davils.kapi.runtime.core.security.TokenSource
@@ -36,6 +37,8 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.http.HttpHeaders
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.io.bytestring.encodeToByteString
 
 private const val BEARER: String = "bearer"
 
@@ -46,6 +49,8 @@ private const val UNAUTHORIZED: Int = 401
 private const val OK: Int = 200
 
 private const val TOKEN: String = "t1"
+
+private const val AUTHORIZED: String = "Bearer $TOKEN"
 
 private const val KEY_HEADER: String = "X-Api-Key"
 
@@ -82,6 +87,15 @@ class ApiClientCredentialsTest : FunSpec({
         }
     }
 
+    context("the credentials of a client") {
+        test("take effect as a block") {
+            val exchanges = Exchanges(configure = { credentials { scheme(BEARER) { Secret(TOKEN) } } })
+
+            statusOf(exchanges) shouldBe OK
+            exchanges.requests.single().headers[HttpHeaders.Authorization] shouldBe AUTHORIZED
+        }
+    }
+
     context("the credentials of a call") {
         test("are placed where each scheme wants them") {
             val uses = listOf(
@@ -94,7 +108,7 @@ class ApiClientCredentialsTest : FunSpec({
             exchanges.execute(securedBy(uses))
             val request = exchanges.requests.single()
 
-            request.headers[HttpHeaders.Authorization] shouldBe "Bearer $TOKEN"
+            request.headers[HttpHeaders.Authorization] shouldBe AUTHORIZED
             request.headers[KEY_HEADER] shouldBe "k1"
             request.url.parameters["key"] shouldBe "k1"
             request.headers[HttpHeaders.Cookie] shouldBe "key=k1"
@@ -116,6 +130,22 @@ class ApiClientCredentialsTest : FunSpec({
 
             request.headers[KEY_HEADER] shouldBe "k1"
             request.headers[HttpHeaders.Authorization] shouldBe null
+        }
+
+        test("are sent when the call only allows to send none, in either order") {
+            listOf(securedBy(emptyList(), listOf(bearer)), securedBy(listOf(bearer), emptyList())).forEach { call ->
+                val exchanges = Exchanges(configure = { credentials = tokens(TOKEN) })
+                exchanges.execute(call)
+
+                exchanges.requests.single().headers[HttpHeaders.Authorization] shouldBe AUTHORIZED
+            }
+        }
+
+        test("are none when the call allows it first and the source has no token") {
+            val exchanges = Exchanges(configure = { credentials = tokens(null) })
+            exchanges.execute(securedBy(emptyList(), listOf(bearer)))
+
+            exchanges.requests.single().headers[HttpHeaders.Authorization] shouldBe null
         }
 
         test("are none when the call asks for none") {
@@ -144,6 +174,25 @@ class ApiClientCredentialsTest : FunSpec({
             malformed.requests.shouldBeEmpty()
         }
 
+        test("is not sent in a header with a character no header of a call may hold, and never blocks the others") {
+            val header = SecurityUse(BEARER, CredentialPlacement.Header(KEY_HEADER))
+            val encoded = listOf(CredentialPlacement.Basic, CredentialPlacement.Query("key"))
+
+            listOf("t\u20131", "t\u200B1", "\uFEFFt1").forEach { token ->
+                val exchanges = Exchanges(configure = { credentials = tokens(token) })
+
+                listOf(bearer, header).forEach { use ->
+                    exchanges.execute(securedBy(listOf(use))) shouldBe
+                        Exchange.Failed(CallFailure.CredentialMalformed(BEARER))
+                }
+                exchanges.requests.shouldBeEmpty()
+                encoded.forEach { placement ->
+                    val call = securedBy(listOf(SecurityUse(BEARER, placement)))
+                    exchanges.execute(call).shouldBeInstanceOf<Exchange.Answered>()
+                }
+            }
+        }
+
         test("is not sent in a cookie when it would end the cookie or start another") {
             val cookie = securedBy(listOf(SecurityUse(BEARER, CredentialPlacement.Cookie("session"))))
 
@@ -167,6 +216,23 @@ class ApiClientCredentialsTest : FunSpec({
             statusOf(exchanges) shouldBe OK
             exchanges.requests.size shouldBe 2
             source.rejected shouldBe listOf(Secret(OLD))
+        }
+
+        test("is sent only once when it streams an upload, while the next call carries the new token") {
+            val source = Tokens(listOf(OLD, FRESH))
+            val upload = apiCall(operation = "store", method = "PUT") {
+                path("/pets")
+                security(listOf(bearer))
+                upload(MediaType.OctetStream, flowOf("x".encodeToByteString()))
+            }
+            val exchanges = Exchanges(configure = { credentials = refreshing(source) }) { unauthorized() }
+
+            exchanges.execute(upload).shouldBeInstanceOf<Exchange.Answered>().status shouldBe UNAUTHORIZED
+            exchanges.requests.size shouldBe 1
+            exchanges.execute(secured)
+
+            exchanges.requests.map { request -> request.headers[HttpHeaders.Authorization] } shouldBe
+                listOf("Bearer $OLD", "Bearer $FRESH")
         }
 
         test("is not sent again when the source refreshed into no token") {

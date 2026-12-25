@@ -33,11 +33,16 @@ internal class Destinations(private val policy: DestinationPolicy) {
     private suspend fun parsedRefusal(url: String, allowed: DestinationDecision.Allowed): CallFailure? {
         val parsed = parseUrl(url) ?: return CallFailure.DestinationRefused(DestinationRefusal.Url)
         val destination = destinationOf(parsed)
-        val decision = allowed.addresses.takeIf(List<*>::isNotEmpty)?.let { addresses ->
-            policy.checkResolved(destination, addresses)
-        } ?: policy.check(destination)
-        val refused = decision as? DestinationDecision.Refused
-        return refused?.let { found -> CallFailure.DestinationRefused(found.refusal) }
+        val decision = when (allowed.addresses.isEmpty()) {
+            true -> policy.check(destination)
+            false -> policy.checkResolved(destination, allowed.addresses)
+        }
+        return refusalOf(decision)
+    }
+
+    private fun refusalOf(decision: DestinationDecision): CallFailure? = when (decision) {
+        is DestinationDecision.Refused -> CallFailure.DestinationRefused(decision.refusal)
+        is DestinationDecision.Allowed -> null
     }
 
     companion object {

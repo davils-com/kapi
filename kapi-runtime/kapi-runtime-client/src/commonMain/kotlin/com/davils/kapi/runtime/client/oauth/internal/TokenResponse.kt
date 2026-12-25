@@ -16,24 +16,39 @@
 
 package com.davils.kapi.runtime.client.oauth.internal
 
+import com.davils.kapi.runtime.core.security.Secret
+import kotlinx.serialization.json.JsonObject
+
 internal class TokenResponse(
     val accessToken: String,
     val tokenType: String,
     val expiresIn: Long?,
-    val refreshToken: String?,
+    val refreshToken: Secret?,
+    val scopes: Set<String>?,
 ) {
     companion object {
         fun of(text: String): TokenResponse? {
             val json = OAuthJson.objectOf(text)
-            val token = json?.let { found -> OAuthJson.text(found, "access_token") }
-            val type = json?.let { found -> OAuthJson.text(found, "token_type") }
-            if (json == null || token == null || type == null) return null
+            return json?.let(::of)
+        }
+
+        private fun of(json: JsonObject): TokenResponse? {
+            val token = OAuthJson.text(json, "access_token")
+            val type = OAuthJson.text(json, "token_type")
+            val refresh = OAuthJson.text(json, "refresh_token")?.takeIf(String::isNotEmpty)
+            if (refresh == null && (token == null || type == null)) return null
             return TokenResponse(
-                accessToken = token,
-                tokenType = type,
-                expiresIn = OAuthJson.number(json, "expires_in"),
-                refreshToken = OAuthJson.text(json, "refresh_token"),
+                accessToken = token.orEmpty(),
+                tokenType = type.orEmpty(),
+                expiresIn = OAuthJson.lifetime(json, "expires_in"),
+                refreshToken = refresh?.let(::Secret),
+                scopes = OAuthJson.text(json, "scope")?.let(::scopesOf),
             )
+        }
+
+        private fun scopesOf(text: String): Set<String>? {
+            val names = text.split(' ').filter(String::isNotEmpty)
+            return names.toSet().takeIf { found -> found.isNotEmpty() }
         }
     }
 }

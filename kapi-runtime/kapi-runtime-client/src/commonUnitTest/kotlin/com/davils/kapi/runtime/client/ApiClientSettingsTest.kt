@@ -34,6 +34,8 @@ import io.ktor.client.engine.mock.respondOk
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+private const val DEPTH: Int = 8
+
 private const val HOPS: Int = 21
 
 private const val DEFAULT_HOPS: Int = 5
@@ -51,6 +53,12 @@ private fun codesOf(configure: ClientSettingsBuilder.() -> Unit): List<Violation
     builder.baseUrl = BASE
     builder.configure()
     return builder.validate().violations.map { violation -> violation.code }
+}
+
+private fun depthOf(configure: ClientSettingsBuilder.() -> Unit): Int {
+    val builder = ClientSettingsBuilder(isFollowingRedirects = false)
+    builder.configure()
+    return builder.codecs.maxDepth
 }
 
 class ApiClientSettingsTest : FunSpec({
@@ -89,6 +97,13 @@ class ApiClientSettingsTest : FunSpec({
 
         test("may be empty") {
             codesOf { baseUrl = "" }.shouldBeEmpty()
+        }
+    }
+
+    context("the codecs of a client") {
+        test("take effect as a block and as an assignment") {
+            depthOf { codecs { maxDepth = DEPTH } } shouldBe DEPTH
+            depthOf { codecs = codecs { maxDepth = DEPTH } } shouldBe DEPTH
         }
     }
 

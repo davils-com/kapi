@@ -166,6 +166,13 @@ public class OAuthSettings internal constructor(builder: OAuthSettingsBuilder) :
     public val dpop: DpopProofs? = builder.dpop
 
     /**
+     * The most pairs of a subject and an actor whose tokens a token exchange holds at once.
+     *
+     * @since 2.1.0
+     */
+    public val maxSubjects: Int = builder.maxSubjects
+
+    /**
      * The event bus, or `null`.
      *
      * @since 1.0.0
@@ -199,6 +206,9 @@ public class OAuthSettings internal constructor(builder: OAuthSettingsBuilder) :
             fail(::scopes, "must each be a non-empty token of RFC 6749 §3.3", CODES.SCOPE_INVALID)
         }
         validateTimes()
+        if (maxSubjects !in 1..OAuthSettingsBuilder.HARD_SUBJECTS) {
+            fail(::maxSubjects, "must be from 1 to ${OAuthSettingsBuilder.HARD_SUBJECTS}", CODES.LIMIT_INVALID)
+        }
         if (isFollowingRedirects) {
             fail(::tokenUrl, FOLLOWED, CODES.REDIRECTS_FOLLOWED)
         }

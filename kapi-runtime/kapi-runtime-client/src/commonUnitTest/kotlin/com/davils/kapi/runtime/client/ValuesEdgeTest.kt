@@ -17,11 +17,14 @@
 package com.davils.kapi.runtime.client
 
 import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.client.call.Exchange
 import com.davils.kapi.runtime.client.call.Timeout
 import com.davils.kapi.runtime.client.call.apiCall
 import com.davils.kapi.runtime.client.dpop.dpopProofs
 import com.davils.kapi.runtime.client.fixture.pets
 import com.davils.kapi.runtime.client.internal.Texts
+import com.davils.kapi.runtime.client.oauth.OAuthEvent
+import com.davils.kapi.runtime.client.oauth.Revocation
 import com.davils.kapi.runtime.client.oauth.fixture.Jwts
 import com.davils.kapi.runtime.client.oauth.internal.OAuthJson
 import com.davils.kapi.runtime.client.pipeline.RoundTrip
@@ -68,6 +71,9 @@ class ValuesEdgeTest : FunSpec({
 
             RoundTrip(pets).toString() shouldBe "RoundTrip($pets, not sent, schemes=[])"
             StreamEvent.Item(null).toString() shouldBe "Item(null, id=none, type=none)"
+            RoundTrip(pets, Exchange.Failed(CallFailure.TimedOut)).toString() shouldBe
+                "RoundTrip($pets, ${Exchange.Failed(CallFailure.TimedOut)}, schemes=[])"
+            OAuthEvent.Revoked("app", Revocation.Revoked).toString() shouldBe "Revoked(app, ${Revocation.Revoked})"
             StreamEvent.Item("v", id = "1", type = "t").toString() shouldBe "Item(v, id=1, type=t)"
             val socketOnly = Timeout(socket = 1.seconds)
             val upload = apiCall(operation = "up", method = "PUT") {
@@ -87,7 +93,9 @@ class ValuesEdgeTest : FunSpec({
                 { reconnection { delay = (-1).seconds } },
                 { reconnection { delay = 2.minutes } },
             ).forEach { build -> shouldThrow<ValidationException> { build() } }
-            shouldThrow<ValidationException> { redirectPolicy { maxHops = RedirectPolicy.HARD_HOPS + 1 } }
+            listOf(0, RedirectPolicy.HARD_HOPS + 1).forEach { hops ->
+                shouldThrow<ValidationException> { redirectPolicy { maxHops = hops } }
+            }
             val crypto = Crypto()
             val pair = crypto.keys.generate(KeyType.P256)
             val proofs = dpopProofs(
@@ -128,14 +136,15 @@ class ValuesEdgeTest : FunSpec({
 
     context("the texts of the client") {
         test("refuse upper case words, invisible characters, empty hosts and backslashes") {
-            listOf("aB", "a b").forEach { name -> Texts.isLowerWords(name) shouldBe false }
+            listOf("aB", "a b", "a{b").forEach { name -> Texts.isLowerWords(name) shouldBe false }
             listOf(
                 "https://a b.example.com",
                 "https://a.example.com/é",
                 "https://a.example.com/x\\y",
                 "$HTTP:///x",
+                "https:a.example.com",
                 "file:///x",
-            ).map(Texts::isPlainUrl) shouldBe List(size = 5) { false }
+            ).map(Texts::isPlainUrl) shouldBe List(size = 6) { false }
             listOf("""{"error":"bad\\\\x"}""", """{"error":"é"}""", """{"error":"a\u0001"}""").map { text ->
                 OAuthJson.errorOf(text)
             } shouldBe listOf(null, null, null)

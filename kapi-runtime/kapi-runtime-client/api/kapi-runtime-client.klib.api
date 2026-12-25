@@ -208,6 +208,17 @@ sealed interface com.davils.kapi.runtime.client.call/CallFailure { // com.davils
         final fun toString(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.ChannelFramesUnbounded.toString|toString(){}[0]
     }
 
+    final class ChannelSettingRefused : com.davils.kapi.runtime.client.call/CallFailure { // com.davils.kapi.runtime.client.call/CallFailure.ChannelSettingRefused|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.runtime.client.call/CallFailure.ChannelSettingRefused.<init>|<init>(kotlin.String){}[0]
+
+        final val setting // com.davils.kapi.runtime.client.call/CallFailure.ChannelSettingRefused.setting|{}setting[0]
+            final fun <get-setting>(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.ChannelSettingRefused.setting.<get-setting>|<get-setting>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.client.call/CallFailure.ChannelSettingRefused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.client.call/CallFailure.ChannelSettingRefused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.ChannelSettingRefused.toString|toString(){}[0]
+    }
+
     final class CredentialMalformed : com.davils.kapi.runtime.client.call/CallFailure { // com.davils.kapi.runtime.client.call/CallFailure.CredentialMalformed|null[0]
         constructor <init>(kotlin/String) // com.davils.kapi.runtime.client.call/CallFailure.CredentialMalformed.<init>|<init>(kotlin.String){}[0]
 
@@ -344,6 +355,10 @@ sealed interface com.davils.kapi.runtime.client.call/CallFailure { // com.davils
 
     final object BaseUrlMissing : com.davils.kapi.runtime.client.call/CallFailure { // com.davils.kapi.runtime.client.call/CallFailure.BaseUrlMissing|null[0]
         final fun toString(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.BaseUrlMissing.toString|toString(){}[0]
+    }
+
+    final object ChannelQueuesUnbounded : com.davils.kapi.runtime.client.call/CallFailure { // com.davils.kapi.runtime.client.call/CallFailure.ChannelQueuesUnbounded|null[0]
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.client.call/CallFailure.ChannelQueuesUnbounded.toString|toString(){}[0]
     }
 
     final object ChannelsNotInstalled : com.davils.kapi.runtime.client.call/CallFailure { // com.davils.kapi.runtime.client.call/CallFailure.ChannelsNotInstalled|null[0]
@@ -898,6 +913,9 @@ final class com.davils.kapi.runtime.client.call/CallBuilder { // com.davils.kapi
     final var criticality // com.davils.kapi.runtime.client.call/CallBuilder.criticality|{}criticality[0]
         final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality? // com.davils.kapi.runtime.client.call/CallBuilder.criticality.<get-criticality>|<get-criticality>(){}[0]
         final fun <set-criticality>(com.davils.kore.core.concurrency/Criticality?) // com.davils.kapi.runtime.client.call/CallBuilder.criticality.<set-criticality>|<set-criticality>(com.davils.kore.core.concurrency.Criticality?){}[0]
+    final var isIdempotent // com.davils.kapi.runtime.client.call/CallBuilder.isIdempotent|{}isIdempotent[0]
+        final fun <get-isIdempotent>(): kotlin/Boolean? // com.davils.kapi.runtime.client.call/CallBuilder.isIdempotent.<get-isIdempotent>|<get-isIdempotent>(){}[0]
+        final fun <set-isIdempotent>(kotlin/Boolean?) // com.davils.kapi.runtime.client.call/CallBuilder.isIdempotent.<set-isIdempotent>|<set-isIdempotent>(kotlin.Boolean?){}[0]
 
     final fun accept(com.davils.kapi.runtime.core.negotiation/MediaRange) // com.davils.kapi.runtime.client.call/CallBuilder.accept|accept(com.davils.kapi.runtime.core.negotiation.MediaRange){}[0]
     final fun body(com.davils.kapi.runtime.client.call/Body) // com.davils.kapi.runtime.client.call/CallBuilder.body|body(com.davils.kapi.runtime.client.call.Body){}[0]
@@ -1008,10 +1026,14 @@ final class com.davils.kapi.runtime.client.channel/ChannelClose { // com.davils.
 final class com.davils.kapi.runtime.client.channel/ChannelSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.client.channel/ChannelSettings|null[0]
     final val closeTimeout // com.davils.kapi.runtime.client.channel/ChannelSettings.closeTimeout|{}closeTimeout[0]
         final fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kapi.runtime.client.channel/ChannelSettings.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
+    final val handshakeTimeout // com.davils.kapi.runtime.client.channel/ChannelSettings.handshakeTimeout|{}handshakeTimeout[0]
+        final fun <get-handshakeTimeout>(): kotlin.time/Duration // com.davils.kapi.runtime.client.channel/ChannelSettings.handshakeTimeout.<get-handshakeTimeout>|<get-handshakeTimeout>(){}[0]
     final val incomingCapacity // com.davils.kapi.runtime.client.channel/ChannelSettings.incomingCapacity|{}incomingCapacity[0]
         final fun <get-incomingCapacity>(): kotlin/Int // com.davils.kapi.runtime.client.channel/ChannelSettings.incomingCapacity.<get-incomingCapacity>|<get-incomingCapacity>(){}[0]
     final val maxFrameBytes // com.davils.kapi.runtime.client.channel/ChannelSettings.maxFrameBytes|{}maxFrameBytes[0]
         final fun <get-maxFrameBytes>(): kotlin/Long // com.davils.kapi.runtime.client.channel/ChannelSettings.maxFrameBytes.<get-maxFrameBytes>|<get-maxFrameBytes>(){}[0]
+    final val maxHeldMessages // com.davils.kapi.runtime.client.channel/ChannelSettings.maxHeldMessages|{}maxHeldMessages[0]
+        final fun <get-maxHeldMessages>(): kotlin/Int // com.davils.kapi.runtime.client.channel/ChannelSettings.maxHeldMessages.<get-maxHeldMessages>|<get-maxHeldMessages>(){}[0]
     final val maxMessageBytes // com.davils.kapi.runtime.client.channel/ChannelSettings.maxMessageBytes|{}maxMessageBytes[0]
         final fun <get-maxMessageBytes>(): kotlin/Long // com.davils.kapi.runtime.client.channel/ChannelSettings.maxMessageBytes.<get-maxMessageBytes>|<get-maxMessageBytes>(){}[0]
     final val maxPendingRequests // com.davils.kapi.runtime.client.channel/ChannelSettings.maxPendingRequests|{}maxPendingRequests[0]
@@ -1048,12 +1070,18 @@ final class com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder : com.
     final var closeTimeout // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.closeTimeout|{}closeTimeout[0]
         final fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
         final fun <set-closeTimeout>(kotlin.time/Duration) // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.closeTimeout.<set-closeTimeout>|<set-closeTimeout>(kotlin.time.Duration){}[0]
+    final var handshakeTimeout // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.handshakeTimeout|{}handshakeTimeout[0]
+        final fun <get-handshakeTimeout>(): kotlin.time/Duration // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.handshakeTimeout.<get-handshakeTimeout>|<get-handshakeTimeout>(){}[0]
+        final fun <set-handshakeTimeout>(kotlin.time/Duration) // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.handshakeTimeout.<set-handshakeTimeout>|<set-handshakeTimeout>(kotlin.time.Duration){}[0]
     final var incomingCapacity // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.incomingCapacity|{}incomingCapacity[0]
         final fun <get-incomingCapacity>(): kotlin/Int // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.incomingCapacity.<get-incomingCapacity>|<get-incomingCapacity>(){}[0]
         final fun <set-incomingCapacity>(kotlin/Int) // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.incomingCapacity.<set-incomingCapacity>|<set-incomingCapacity>(kotlin.Int){}[0]
     final var maxFrameBytes // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxFrameBytes|{}maxFrameBytes[0]
         final fun <get-maxFrameBytes>(): kotlin/Long // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxFrameBytes.<get-maxFrameBytes>|<get-maxFrameBytes>(){}[0]
         final fun <set-maxFrameBytes>(kotlin/Long) // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxFrameBytes.<set-maxFrameBytes>|<set-maxFrameBytes>(kotlin.Long){}[0]
+    final var maxHeldMessages // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxHeldMessages|{}maxHeldMessages[0]
+        final fun <get-maxHeldMessages>(): kotlin/Int // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxHeldMessages.<get-maxHeldMessages>|<get-maxHeldMessages>(){}[0]
+        final fun <set-maxHeldMessages>(kotlin/Int) // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxHeldMessages.<set-maxHeldMessages>|<set-maxHeldMessages>(kotlin.Int){}[0]
     final var maxMessageBytes // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxMessageBytes|{}maxMessageBytes[0]
         final fun <get-maxMessageBytes>(): kotlin/Long // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxMessageBytes.<get-maxMessageBytes>|<get-maxMessageBytes>(){}[0]
         final fun <set-maxMessageBytes>(kotlin/Long) // com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder.maxMessageBytes.<set-maxMessageBytes>|<set-maxMessageBytes>(kotlin.Long){}[0]
@@ -1170,6 +1198,8 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettings : com.davils.kore
         final fun <get-leeway>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettings.leeway.<get-leeway>|<get-leeway>(){}[0]
     final val logger // com.davils.kapi.runtime.client.oauth/OAuthSettings.logger|{}logger[0]
         final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.client.oauth/OAuthSettings.logger.<get-logger>|<get-logger>(){}[0]
+    final val maxSubjects // com.davils.kapi.runtime.client.oauth/OAuthSettings.maxSubjects|{}maxSubjects[0]
+        final fun <get-maxSubjects>(): kotlin/Int // com.davils.kapi.runtime.client.oauth/OAuthSettings.maxSubjects.<get-maxSubjects>|<get-maxSubjects>(){}[0]
     final val metadataLifetime // com.davils.kapi.runtime.client.oauth/OAuthSettings.metadataLifetime|{}metadataLifetime[0]
         final fun <get-metadataLifetime>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettings.metadataLifetime.<get-metadataLifetime>|<get-metadataLifetime>(){}[0]
     final val revocationUrl // com.davils.kapi.runtime.client.oauth/OAuthSettings.revocationUrl|{}revocationUrl[0]
@@ -1227,6 +1257,9 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder : com.davi
     final var logger // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.logger|{}logger[0]
         final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.logger.<get-logger>|<get-logger>(){}[0]
         final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
+    final var maxSubjects // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.maxSubjects|{}maxSubjects[0]
+        final fun <get-maxSubjects>(): kotlin/Int // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.maxSubjects.<get-maxSubjects>|<get-maxSubjects>(){}[0]
+        final fun <set-maxSubjects>(kotlin/Int) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.maxSubjects.<set-maxSubjects>|<set-maxSubjects>(kotlin.Int){}[0]
     final var metadataLifetime // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime|{}metadataLifetime[0]
         final fun <get-metadataLifetime>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime.<get-metadataLifetime>|<get-metadataLifetime>(){}[0]
         final fun <set-metadataLifetime>(kotlin.time/Duration) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime.<set-metadataLifetime>|<set-metadataLifetime>(kotlin.time.Duration){}[0]
@@ -1247,6 +1280,9 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder : com.davi
         final fun <set-tokenUrl>(kotlin/String) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.tokenUrl.<set-tokenUrl>|<set-tokenUrl>(kotlin.String){}[0]
 
     final object Companion { // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.Companion|null[0]
+        final const val HARD_SUBJECTS // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.Companion.HARD_SUBJECTS|{}HARD_SUBJECTS[0]
+            final fun <get-HARD_SUBJECTS>(): kotlin/Int // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.Companion.HARD_SUBJECTS.<get-HARD_SUBJECTS>|<get-HARD_SUBJECTS>(){}[0]
+
         final val DEFAULT_LEEWAY // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.Companion.DEFAULT_LEEWAY|{}DEFAULT_LEEWAY[0]
             final fun <get-DEFAULT_LEEWAY>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.Companion.DEFAULT_LEEWAY.<get-DEFAULT_LEEWAY>|<get-DEFAULT_LEEWAY>(){}[0]
         final val DEFAULT_METADATA_LIFETIME // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.Companion.DEFAULT_METADATA_LIFETIME|{}DEFAULT_METADATA_LIFETIME[0]
@@ -1265,6 +1301,7 @@ final class com.davils.kapi.runtime.client.oauth/OAuthTokens : com.davils.kapi.r
         final fun <get-settings>(): com.davils.kapi.runtime.client.oauth/OAuthSettings // com.davils.kapi.runtime.client.oauth/OAuthTokens.settings.<get-settings>|<get-settings>(){}[0]
 
     final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/OAuthTokens.toString|toString(){}[0]
+    final suspend fun grantedScopes(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.client.oauth/OAuthTokens.grantedScopes|grantedScopes(){}[0]
     final suspend fun metadata(): com.davils.kapi.runtime.client.oauth/ServerMetadata? // com.davils.kapi.runtime.client.oauth/OAuthTokens.metadata|metadata(){}[0]
     final suspend fun refresh(com.davils.kapi.runtime.core.security/Secret?): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/OAuthTokens.refresh|refresh(com.davils.kapi.runtime.core.security.Secret?){}[0]
     final suspend fun revoke(): com.davils.kapi.runtime.client.oauth/Revocation // com.davils.kapi.runtime.client.oauth/OAuthTokens.revoke|revoke(){}[0]
@@ -1317,6 +1354,8 @@ final class com.davils.kapi.runtime.client.pipeline/RoundTrip { // com.davils.ka
 }
 
 final class com.davils.kapi.runtime.client.redirect/RedirectPolicy : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.client.redirect/RedirectPolicy|null[0]
+    final val crossOriginHeaders // com.davils.kapi.runtime.client.redirect/RedirectPolicy.crossOriginHeaders|{}crossOriginHeaders[0]
+        final fun <get-crossOriginHeaders>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.client.redirect/RedirectPolicy.crossOriginHeaders.<get-crossOriginHeaders>|<get-crossOriginHeaders>(){}[0]
     final val isCrossOriginAllowed // com.davils.kapi.runtime.client.redirect/RedirectPolicy.isCrossOriginAllowed|{}isCrossOriginAllowed[0]
         final fun <get-isCrossOriginAllowed>(): kotlin/Boolean // com.davils.kapi.runtime.client.redirect/RedirectPolicy.isCrossOriginAllowed.<get-isCrossOriginAllowed>|<get-isCrossOriginAllowed>(){}[0]
     final val maxHops // com.davils.kapi.runtime.client.redirect/RedirectPolicy.maxHops|{}maxHops[0]
@@ -1332,6 +1371,9 @@ final class com.davils.kapi.runtime.client.redirect/RedirectPolicy : com.davils.
 }
 
 final class com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.runtime.client.redirect/RedirectPolicy> { // com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder|null[0]
+    final var crossOriginHeaders // com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder.crossOriginHeaders|{}crossOriginHeaders[0]
+        final fun <get-crossOriginHeaders>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder.crossOriginHeaders.<get-crossOriginHeaders>|<get-crossOriginHeaders>(){}[0]
+        final fun <set-crossOriginHeaders>(kotlin.collections/Set<kotlin/String>) // com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder.crossOriginHeaders.<set-crossOriginHeaders>|<set-crossOriginHeaders>(kotlin.collections.Set<kotlin.String>){}[0]
     final var isCrossOriginAllowed // com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder.isCrossOriginAllowed|{}isCrossOriginAllowed[0]
         final fun <get-isCrossOriginAllowed>(): kotlin/Boolean // com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder.isCrossOriginAllowed.<get-isCrossOriginAllowed>|<get-isCrossOriginAllowed>(){}[0]
         final fun <set-isCrossOriginAllowed>(kotlin/Boolean) // com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder.isCrossOriginAllowed.<set-isCrossOriginAllowed>|<set-isCrossOriginAllowed>(kotlin.Boolean){}[0]
@@ -1418,6 +1460,7 @@ final class com.davils.kapi.runtime.client/ApiClient { // com.davils.kapi.runtim
         final fun <get-settings>(): com.davils.kapi.runtime.client/ClientSettings // com.davils.kapi.runtime.client/ApiClient.settings.<get-settings>|<get-settings>(){}[0]
 
     final fun <#A1: kotlin/Any?> decode(kotlinx.serialization/DeserializationStrategy<#A1>, com.davils.kapi.runtime.client.call/Exchange.Answered): com.davils.kapi.runtime.core.codec/Decoding<#A1> // com.davils.kapi.runtime.client/ApiClient.decode|decode(kotlinx.serialization.DeserializationStrategy<0:0>;com.davils.kapi.runtime.client.call.Exchange.Answered){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> decode(kotlinx.serialization/DeserializationStrategy<#A1>, com.davils.kapi.runtime.client.call/Exchange.Answered, kotlin.collections/List<com.davils.kapi.runtime.core.negotiation/MediaRange>, kotlin/Function2<com.davils.kore.core.validation/ValidationScope, #A1, kotlin/Unit>? = ...): com.davils.kapi.runtime.core.codec/Decoding<#A1> // com.davils.kapi.runtime.client/ApiClient.decode|decode(kotlinx.serialization.DeserializationStrategy<0:0>;com.davils.kapi.runtime.client.call.Exchange.Answered;kotlin.collections.List<com.davils.kapi.runtime.core.negotiation.MediaRange>;kotlin.Function2<com.davils.kore.core.validation.ValidationScope,0:0,kotlin.Unit>?){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> encode(kotlinx.serialization/SerializationStrategy<#A1>, #A1, com.davils.kapi.runtime.core.negotiation/MediaType = ...): com.davils.kapi.runtime.client.call/Body? // com.davils.kapi.runtime.client/ApiClient.encode|encode(kotlinx.serialization.SerializationStrategy<0:0>;0:0;com.davils.kapi.runtime.core.negotiation.MediaType){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> fields(kotlinx.serialization/SerializationStrategy<#A1>, #A1): com.davils.kapi.runtime.core.parameter/ParameterValue.Fields // com.davils.kapi.runtime.client/ApiClient.fields|fields(kotlinx.serialization.SerializationStrategy<0:0>;0:0){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> json(kotlinx.serialization/SerializationStrategy<#A1>, #A1): kotlinx.io.bytestring/ByteString // com.davils.kapi.runtime.client/ApiClient.json|json(kotlinx.serialization.SerializationStrategy<0:0>;0:0){0§<kotlin.Any?>}[0]
@@ -1549,6 +1592,8 @@ final class com.davils.kapi.runtime.client/ClientSettingsBuilder : com.davils.ko
         final fun <get-unserved>(): kotlin/Function1<com.davils.kapi.runtime.client.call/Exchange.Answered, kotlin/Boolean>? // com.davils.kapi.runtime.client/ClientSettingsBuilder.unserved.<get-unserved>|<get-unserved>(){}[0]
         final fun <set-unserved>(kotlin/Function1<com.davils.kapi.runtime.client.call/Exchange.Answered, kotlin/Boolean>?) // com.davils.kapi.runtime.client/ClientSettingsBuilder.unserved.<set-unserved>|<set-unserved>(kotlin.Function1<com.davils.kapi.runtime.client.call.Exchange.Answered,kotlin.Boolean>?){}[0]
 
+    final fun codecs(kotlin/Function1<com.davils.kapi.runtime.core.codec/CodecsBuilder, kotlin/Unit>): com.davils.kapi.runtime.core.codec/Codecs // com.davils.kapi.runtime.client/ClientSettingsBuilder.codecs|codecs(kotlin.Function1<com.davils.kapi.runtime.core.codec.CodecsBuilder,kotlin.Unit>){}[0]
+    final fun credentials(kotlin/Function1<com.davils.kapi.runtime.core.security/CredentialsBuilder, kotlin/Unit>): com.davils.kapi.runtime.core.security/Credentials // com.davils.kapi.runtime.client/ClientSettingsBuilder.credentials|credentials(kotlin.Function1<com.davils.kapi.runtime.core.security.CredentialsBuilder,kotlin.Unit>){}[0]
     final fun dpop(kotlin/String, com.davils.kapi.runtime.client.dpop/DpopProofs) // com.davils.kapi.runtime.client/ClientSettingsBuilder.dpop|dpop(kotlin.String;com.davils.kapi.runtime.client.dpop.DpopProofs){}[0]
     final fun intercept(com.davils.kapi.runtime.client.pipeline/CallPhase, kotlin/String, com.davils.kapi.runtime.client.pipeline/Interceptor) // com.davils.kapi.runtime.client/ClientSettingsBuilder.intercept|intercept(com.davils.kapi.runtime.client.pipeline.CallPhase;kotlin.String;com.davils.kapi.runtime.client.pipeline.Interceptor){}[0]
 
@@ -1572,6 +1617,8 @@ final object com.davils.kapi.runtime.client.oauth/OAuthViolationCodes { // com.d
         final fun <get-CLIENT_ID_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.CLIENT_ID_INVALID.<get-CLIENT_ID_INVALID>|<get-CLIENT_ID_INVALID>(){}[0]
     final val GRANT_INVALID // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.GRANT_INVALID|{}GRANT_INVALID[0]
         final fun <get-GRANT_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.GRANT_INVALID.<get-GRANT_INVALID>|<get-GRANT_INVALID>(){}[0]
+    final val LIMIT_INVALID // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.LIMIT_INVALID|{}LIMIT_INVALID[0]
+        final fun <get-LIMIT_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.LIMIT_INVALID.<get-LIMIT_INVALID>|<get-LIMIT_INVALID>(){}[0]
     final val REDIRECTS_FOLLOWED // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.REDIRECTS_FOLLOWED|{}REDIRECTS_FOLLOWED[0]
         final fun <get-REDIRECTS_FOLLOWED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.REDIRECTS_FOLLOWED.<get-REDIRECTS_FOLLOWED>|<get-REDIRECTS_FOLLOWED>(){}[0]
     final val SCOPE_INVALID // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.SCOPE_INVALID|{}SCOPE_INVALID[0]
@@ -1652,6 +1699,7 @@ final fun (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.cli
 final fun (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/events(com.davils.kapi.runtime.client.call/Call, com.davils.kapi.runtime.client.stream/Reconnection? = ...): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<com.davils.kapi.runtime.core.framing/ServerSentEvent>> // com.davils.kapi.runtime.client.stream/events|events@com.davils.kapi.runtime.client.ApiClient(com.davils.kapi.runtime.client.call.Call;com.davils.kapi.runtime.client.stream.Reconnection?){}[0]
 final fun (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/lines(com.davils.kapi.runtime.client.call/Call): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<kotlin/String>> // com.davils.kapi.runtime.client.stream/lines|lines@com.davils.kapi.runtime.client.ApiClient(com.davils.kapi.runtime.client.call.Call){}[0]
 final fun <#A: kotlin/Any?> (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/events(kotlinx.serialization/DeserializationStrategy<#A>, com.davils.kapi.runtime.client.call/Call, com.davils.kapi.runtime.client.stream/Reconnection? = ...): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<#A>> // com.davils.kapi.runtime.client.stream/events|events@com.davils.kapi.runtime.client.ApiClient(kotlinx.serialization.DeserializationStrategy<0:0>;com.davils.kapi.runtime.client.call.Call;com.davils.kapi.runtime.client.stream.Reconnection?){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/itemEvents(kotlinx.serialization/DeserializationStrategy<#A>, com.davils.kapi.runtime.client.call/Call, com.davils.kapi.runtime.client.stream/Reconnection? = ...): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<#A>> // com.davils.kapi.runtime.client.stream/itemEvents|itemEvents@com.davils.kapi.runtime.client.ApiClient(kotlinx.serialization.DeserializationStrategy<0:0>;com.davils.kapi.runtime.client.call.Call;com.davils.kapi.runtime.client.stream.Reconnection?){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (com.davils.kapi.runtime.client/ApiClient).com.davils.kapi.runtime.client.stream/records(kotlinx.serialization/DeserializationStrategy<#A>, com.davils.kapi.runtime.client.call/Call, com.davils.kapi.runtime.client.stream/RecordFraming = ...): kotlinx.coroutines.flow/Flow<com.davils.kapi.runtime.client.stream/StreamEvent<#A>> // com.davils.kapi.runtime.client.stream/records|records@com.davils.kapi.runtime.client.ApiClient(kotlinx.serialization.DeserializationStrategy<0:0>;com.davils.kapi.runtime.client.call.Call;com.davils.kapi.runtime.client.stream.RecordFraming){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> com.davils.kapi.runtime.client.page/cursorPages(kotlin/Function1<#A, kotlin/String?>, kotlin.coroutines/SuspendFunction1<kotlin/String?, #A>): kotlinx.coroutines.flow/Flow<#A> // com.davils.kapi.runtime.client.page/cursorPages|cursorPages(kotlin.Function1<0:0,kotlin.String?>;kotlin.coroutines.SuspendFunction1<kotlin.String?,0:0>){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> com.davils.kapi.runtime.client.page/numberedPages(kotlin/Function1<#A, kotlin/Int?>, kotlin.coroutines/SuspendFunction1<kotlin/Long, #A>): kotlinx.coroutines.flow/Flow<#A> // com.davils.kapi.runtime.client.page/numberedPages|numberedPages(kotlin.Function1<0:0,kotlin.Int?>;kotlin.coroutines.SuspendFunction1<kotlin.Long,0:0>){0§<kotlin.Any?>}[0]

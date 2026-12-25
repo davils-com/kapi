@@ -17,6 +17,7 @@
 package com.davils.kapi.runtime.client.oauth.internal
 
 import com.davils.kapi.runtime.client.internal.Destinations
+import com.davils.kapi.runtime.client.internal.ResponseBody
 import com.davils.kapi.runtime.client.oauth.OAuthSettings
 import com.davils.kapi.runtime.core.codec.form.FormUrlEncoding
 import com.davils.kapi.runtime.core.response.headersOf
@@ -28,7 +29,6 @@ import io.ktor.client.request.prepareRequest
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
@@ -77,20 +77,21 @@ internal class OAuthHttp(private val http: HttpClient, private val settings: OAu
                 statement.execute { response -> read(response) }
             }
         }
-        return result?.getOrElse(::failedOf) ?: Reply.Failed(TIMEOUT)
+        return result?.getOrElse(::failedOf) ?: Reply.Failed(TIMEOUT, isPassing = true)
     }
 
     private fun failedOf(failure: Throwable): Reply {
         val name = failure::class.simpleName.orEmpty()
         val reason = TIMEOUT.takeIf { name.endsWith("TimeoutException") } ?: name
-        return Reply.Failed(reason)
+        return Reply.Failed(reason, isPassing = true)
     }
 
     private suspend fun read(response: HttpResponse): Reply {
-        val channel = response.bodyAsChannel()
-        val content = channel.readBuffer(LIMIT + 1).readByteArray()
-        if (content.size > LIMIT) return Reply.Failed(TOO_LARGE)
+        val body = ResponseBody.of(response)
+        val content = body.channel.readBuffer(LIMIT + 1).readByteArray()
+        val tooLarge = Reply.Failed(TOO_LARGE).takeIf { content.size > LIMIT }
         val headers = headersOf(response.headers.toMap())
-        return Reply.Answered(status = response.status.value, headers = headers, content = content.decodeToString())
+        val answered = Reply.Answered(response.status.value, headers, content = content.decodeToString())
+        return tooLarge ?: body.failure?.let(::failedOf) ?: answered
     }
 }

@@ -55,6 +55,8 @@ private val failures: List<CallFailure> = listOf(
     CallFailure.Framing(FramingFailure.NotUtf8),
     CallFailure.ChannelsNotInstalled,
     CallFailure.ChannelFramesUnbounded(HOPS.toLong()),
+    CallFailure.ChannelQueuesUnbounded,
+    CallFailure.ChannelSettingRefused("extensions"),
     CallFailure.HandshakeRefused(STATUS),
 )
 
@@ -76,6 +78,8 @@ private val texts: List<String> = listOf(
     "Framing(NotUtf8)",
     "ChannelsNotInstalled",
     "ChannelFramesUnbounded(3)",
+    "ChannelQueuesUnbounded",
+    "ChannelSettingRefused(extensions)",
     "HandshakeRefused(418)",
 )
 

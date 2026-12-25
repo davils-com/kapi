@@ -23,5 +23,5 @@ internal sealed interface Reply {
         override fun toString(): String = "Answered($status, $headers, ${content.length} characters)"
     }
 
-    data class Failed(val reason: String) : Reply
+    data class Failed(val reason: String, val isPassing: Boolean = false) : Reply
 }

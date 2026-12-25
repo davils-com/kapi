@@ -29,6 +29,7 @@ import com.davils.kapi.runtime.core.parameter.ParameterEntry
 import com.davils.kapi.runtime.core.response.headersOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldMatch
 import io.ktor.http.Url
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
@@ -73,6 +74,26 @@ private fun entries(vararg names: String): List<ParameterEntry> = names.map { na
         value = "v",
     )
 }
+
+private val references: Map<String, List<String>> = mapOf(
+    "/b/c/g" to listOf("g", "./g"),
+    "/b/c/g/" to listOf("g/", "./g/."),
+    "/g" to listOf("/g", "../../g", "../../../g", "/./g", "/../g"),
+    "/b/c/d;p?y" to listOf("?y"),
+    "/b/c/g?y" to listOf("g?y"),
+    "/b/c/g?y/../x" to listOf("g?y/../x"),
+    "/b/c/;x" to listOf(";x"),
+    "/b/c/g;x?y" to listOf("g;x?y#s"),
+    "/b/c/" to listOf(".", "./"),
+    "/b/" to listOf("..", "../"),
+    "/b/g" to listOf("../g", "./../g"),
+    "/" to listOf("../..", "../../"),
+    "/b/c/g." to listOf("g."),
+    "/b/c/..g" to listOf("..g"),
+    "/b/c/g/h" to listOf("g/./h"),
+    "/b/c/h" to listOf("g/../h"),
+    "/b/c/y" to listOf("g;x=1/../y"),
+)
 
 class InternalsTest : FunSpec({
     context("the text of a field") {
@@ -133,6 +154,26 @@ class InternalsTest : FunSpec({
             References.resolve(base = BASE, reference = "/z") shouldBe "https://a.example.com/z"
             References.resolve(base = BASE, reference = "w") shouldBe "https://a.example.com/x/w"
             References.resolve(base = BASE, reference = "$TARGET#g") shouldBe TARGET
+        }
+    }
+
+    context("a relative reference of RFC 3986 §5.4") {
+        references.forEach { [path, written] ->
+            test("is resolved without its dot segments to $path") {
+                written.forEach { reference ->
+                    References.resolve(base = "http://a/b/c/d;p?q", reference = reference) shouldBe "http://a$path"
+                }
+            }
+        }
+    }
+
+    context("the query of a URL") {
+        test("keeps what a URL can carry and escapes the rest") {
+            QueryText.kept("a=%2f&&b[]=/?:@!$'()*,;+=-._~") shouldBe "a=%2f&&b[]=/?:@!$'()*,;+=-._~"
+            QueryText.kept("a|%zz\u00E9\r\nX: 1#%4") shouldBe "a%7C%25zz%C3%A9%0D%0AX:%201%23%254"
+            QueryText.kept("\uD83D\uDE00") shouldBe "%F0%9F%98%80"
+            QueryText.kept("%aF%Fa%0g%G0%:0%`0") shouldBe "%aF%Fa%250g%25G0%25:0%25%600"
+            QueryText.kept("a\uD83D") shouldMatch "a(%[0-9A-F]{2})+"
         }
     }
 

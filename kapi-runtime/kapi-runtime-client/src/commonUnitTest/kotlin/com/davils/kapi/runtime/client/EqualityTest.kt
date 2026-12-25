@@ -34,6 +34,7 @@ import com.davils.kapi.runtime.client.oauth.Grant
 import com.davils.kapi.runtime.client.range.RangeOutcome
 import com.davils.kapi.runtime.client.retry.Attempt
 import com.davils.kapi.runtime.client.stream.StreamEvent
+import com.davils.kapi.runtime.client.stream.StreamOpening
 import com.davils.kapi.runtime.core.conditional.EntityTag
 import com.davils.kapi.runtime.core.conditional.HttpDate
 import com.davils.kapi.runtime.core.destination.DestinationRefusal
@@ -58,6 +59,10 @@ import kotlin.time.Duration.Companion.seconds
 private const val OK: Int = 200
 
 private const val OTHER_STATUS: Int = 201
+
+private const val GZIP: String = "gzip"
+
+private const val CORRUPT: String = "Corrupt"
 
 private const val DATE: Long = 1_700_000_000
 
@@ -169,6 +174,21 @@ class EqualityTest : FunSpec({
                     CallFailure.ChannelFramesUnbounded(2L),
                 ),
                 listOf(
+                    CallFailure.ChannelSettingRefused("a"),
+                    CallFailure.ChannelSettingRefused("a"),
+                    CallFailure.ChannelSettingRefused("b"),
+                ),
+                listOf(
+                    CallFailure.Encoding(coding = GZIP, reason = CORRUPT),
+                    CallFailure.Encoding(coding = GZIP, reason = CORRUPT),
+                    CallFailure.Encoding(coding = "br", reason = CORRUPT),
+                ),
+                listOf(
+                    CallFailure.Encoding(coding = GZIP, reason = CORRUPT),
+                    CallFailure.Encoding(coding = GZIP, reason = CORRUPT),
+                    CallFailure.Encoding(coding = GZIP, reason = "Truncated"),
+                ),
+                listOf(
                     CallFailure.HandshakeRefused(1),
                     CallFailure.HandshakeRefused(1),
                     CallFailure.HandshakeRefused(2),
@@ -194,6 +214,12 @@ class EqualityTest : FunSpec({
             )
             StreamEvent.Item("a").hashCode() shouldBe StreamEvent.Item("a").hashCode()
             StreamEvent.Item(null).hashCode() shouldBe StreamEvent.Item(null).hashCode()
+            distinct(
+                StreamOpening(OK, headersOf(emptyMap())),
+                StreamOpening(OK, headersOf(emptyMap())),
+                StreamOpening(OTHER_STATUS, headersOf(emptyMap())),
+                StreamOpening(OK, headersOf(mapOf("etag" to listOf("a")))),
+            )
             distinct(StreamEvent.Malformed("a"), StreamEvent.Malformed("a"), StreamEvent.Malformed("b"))
             distinct(
                 StreamEvent.Ended(Exchange.Failed(CallFailure.TimedOut)),

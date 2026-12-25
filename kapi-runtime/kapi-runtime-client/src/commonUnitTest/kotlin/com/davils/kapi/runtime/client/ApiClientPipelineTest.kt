@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.client
 
+import com.davils.kapi.runtime.client.call.CallBuilder
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.client.call.CredentialPlacement
 import com.davils.kapi.runtime.client.call.Exchange
@@ -27,13 +28,18 @@ import com.davils.kapi.runtime.client.pipeline.CallPhase
 import com.davils.kapi.runtime.client.pipeline.Interception
 import com.davils.kapi.runtime.client.pipeline.Interceptor
 import com.davils.kapi.runtime.client.pipeline.RoundTrip
+import com.davils.kapi.runtime.client.stream.StreamEvent
+import com.davils.kapi.runtime.client.stream.bytes
 import com.davils.kapi.runtime.core.parameter.ParameterEntry
+import com.davils.kapi.runtime.core.parameter.ParameterFormat
+import com.davils.kapi.runtime.core.parameter.ParameterStyle
+import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kapi.runtime.core.response.headersOf
-import com.davils.kapi.runtime.core.security.credentials
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
+import kotlinx.coroutines.flow.toList
 import kotlinx.io.bytestring.ByteString
 
 private const val TRACE: String = "X-Trace"
@@ -44,11 +50,25 @@ private const val TEAPOT: Int = 418
 
 private const val CACHE: String = "cache"
 
+private const val TENANT: String = "X-Tenant"
+
+private const val SEGMENT: String = "tenant"
+
+private val segment: ParameterFormat =
+    ParameterFormat(name = SEGMENT, style = ParameterStyle.Simple, isExploded = false)
+
 private val cached: Exchange = Exchange.Answered(TEAPOT, headersOf(emptyMap()), ByteString())
 
 private val answering: Interceptor = Interceptor { trip -> trip.withExchange(cached) }
 
 private val secured = pets.change { security(listOf(SecurityUse(BEARER, CredentialPlacement.Bearer))) }
+
+private val refused: List<Pair<CallBuilder.() -> Unit, CallFailure>> = listOf(
+    Pair({ header(name = TENANT, value = "M\u00FCller") }, CallFailure.ParameterRefused(TENANT)),
+    Pair({ encoded(null) }, CallFailure.ParameterRefused("body")),
+    Pair({ queryString("\uD83D") }, CallFailure.ParameterRefused("querystring")),
+    Pair({ path(segment, ParameterValue.Text("..")) }, CallFailure.PathRefused(SEGMENT)),
+)
 
 class ApiClientPipelineTest : FunSpec({
     context("the phases of a client") {
@@ -123,6 +143,36 @@ class ApiClientPipelineTest : FunSpec({
             trip.exchange shouldBe null
             trip.toString() shouldNotContain "token-1"
             trip.toString() shouldBe "RoundTrip(Call(listPets, GET), not sent, schemes=[bearer])"
+        }
+
+        listOf(CallPhase.Prepare, CallPhase.Authorize, CallPhase.Send).forEach { phase ->
+            test("end a call an interceptor of $phase gave a value it cannot carry, unsent and with the refusal") {
+                refused.forEach { [change, refusal] ->
+                    val exchanges = Exchanges(configure = {
+                        intercept(phase, "change") { trip -> trip.withCall(trip.call.change(change)) }
+                        intercept(phase, "after") { trip -> trip.withCall(trip.call.change { path("/after") }) }
+                    })
+                    val failed = Exchange.Failed(refusal)
+
+                    pets.change(change).refusal shouldBe refusal
+                    exchanges.execute(pets) shouldBe failed
+                    exchanges.withClient { client -> client.bytes(pets).toList() } shouldBe
+                        listOf(StreamEvent.Ended(failed))
+                    exchanges.requests.shouldBeEmpty()
+                }
+            }
+        }
+
+        test("let an interceptor answer a call it refused, which is not sent either") {
+            val exchanges = Exchanges(configure = {
+                intercept(CallPhase.Prepare, CACHE) { trip ->
+                    val refused = trip.withCall(trip.call.change { encoded(null) })
+                    refused.withExchange(cached)
+                }
+            })
+
+            exchanges.execute(pets) shouldBe cached
+            exchanges.requests.shouldBeEmpty()
         }
 
         test("are named in the interceptions of the settings") {

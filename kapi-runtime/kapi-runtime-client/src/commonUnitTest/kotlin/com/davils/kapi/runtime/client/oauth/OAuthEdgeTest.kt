@@ -17,6 +17,7 @@
 package com.davils.kapi.runtime.client.oauth
 
 import com.davils.kapi.runtime.client.dpop.dpopProofs
+import com.davils.kapi.runtime.client.fixture.RecordingLogger
 import com.davils.kapi.runtime.client.oauth.fixture.Jwts
 import com.davils.kapi.runtime.client.oauth.fixture.TOKEN_URL
 import com.davils.kapi.runtime.client.oauth.fixture.TokenServer
@@ -27,6 +28,7 @@ import com.davils.kapi.runtime.core.destination.HostResolution
 import com.davils.kapi.runtime.core.destination.destinationPolicy
 import com.davils.kapi.runtime.core.security.Secret
 import com.davils.kore.core.validation.violation.ViolationCode
+import com.davils.kore.kheck.LogLevel
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.jose.JoseKey
 import com.davils.krypt.jose.jws.JwsAlgorithm
@@ -56,6 +58,8 @@ private const val REFRESH: String = "r0"
 private const val DPOP: String = "DPoP"
 
 private const val HINT: String = "token_type_hint"
+
+private const val LONGEST: Int = 64 * 1_024
 
 private const val IMMEDIATE: String = ""","interval":0"""
 
@@ -133,6 +137,20 @@ class OAuthEdgeTest : FunSpec({
         }
     }
 
+    context("an issuer whose metadata cannot be read") {
+        test("is named in the log of the application, with the reason") {
+            val written = RecordingLogger()
+            val tokens = issued("<html>", configure = { logger = written })
+
+            tokens.withTokens { source -> source.token() } shouldBe null
+
+            val record = written.records.single { record -> "kapi.oauth.issuer" in record.fields }
+            record.level shouldBe LogLevel.Warn
+            record.fields["kapi.oauth.issuer"] shouldBe """"$HOST""""
+            record.fields["kapi.failure"] shouldBe """"MetadataUnavailableException""""
+        }
+    }
+
     context("the device authorization") {
         test("is given up when the server refuses, cannot be reached, answers no JSON or an unusable grant") {
             val answers = listOf<suspend MockRequestHandleScope.() -> HttpResponseData>(
@@ -195,6 +213,18 @@ class OAuthEdgeTest : FunSpec({
             Jwts.fields(untyped.forms.single()).keys.contains("actor_token_type") shouldBe false
             Jwts.fields(untyped.forms.single())["actor_token"] shouldBe "a"
         }
+
+        test("holds nothing to show or to revoke without a subject") {
+            val tokens = TokenServer(configure = {
+                authentication = basic
+                revocationUrl = REVOKE
+                grant = Grant.TokenExchange(subject = { null })
+            })
+
+            tokens.withTokens { source -> source.grantedScopes() to source.revoke() } shouldBe
+                (emptySet<String>() to Revocation.NothingHeld)
+            tokens.requests.size shouldBe 0
+        }
     }
 
     context("a request at an endpoint") {
@@ -233,6 +263,17 @@ class OAuthEdgeTest : FunSpec({
             unproven.withTokens { source -> source.token() } shouldBe Secret(TOKEN)
             unproven.requests.single().headers[DPOP] shouldBe null
             nameless.withTokens { source -> source.token() } shouldBe null
+        }
+    }
+
+    context("an answer longer than any token needs") {
+        test("is refused instead of read") {
+            val padding = "x".repeat(LONGEST)
+            val tokens = TokenServer(configure = { authentication = basic }) {
+                granted(TOKEN, more = ""","padding":"$padding"""")
+            }
+
+            tokens.withTokens { source -> source.token() } shouldBe null
         }
     }
 
@@ -316,7 +357,7 @@ class OAuthEdgeTest : FunSpec({
 
         test("refuse redirect URIs without a scheme, with a fragment or invisible characters, and odd scopes") {
             val redirect = AuthorizationRedirect { _ -> null }
-            listOf(":/cb", "1app:/cb", "a_b:/cb", "app:/c b", "app").forEach { uri ->
+            listOf(":/cb", "1app:/cb", "a_b:/cb", "app:/c b", "app:/é", "app:/cb#x", "app").forEach { uri ->
                 codesOf {
                     authorizationUrl = "$HOST/authorize"
                     grant = Grant.AuthorizationCode(uri, redirect)

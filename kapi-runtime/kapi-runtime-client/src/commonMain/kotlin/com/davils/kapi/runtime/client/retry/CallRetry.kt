@@ -191,7 +191,8 @@ public object CallRetry {
     }
 
     private fun resetOf(answered: Exchange.Answered): Duration? {
-        val limits = answered.headers[RATE_LIMIT]?.let(RateLimits::parseLimits).orEmpty()
+        val field = answered.headers.joined(RATE_LIMIT)
+        val limits = field?.let(RateLimits::parseLimits).orEmpty()
         val spent = limits.filter { limit -> limit.remaining <= 0 }
         val resets = spent.mapNotNull { limit -> limit.reset }
         val longest = resets.maxOrNull()?.takeIf { seconds -> seconds > 0 }

@@ -25,11 +25,12 @@ import kotlin.time.Duration.Companion.hours
 /**
  * How a stream of server-sent events reconnects, as the event source of the WHATWG HTML standard does.
  *
- * A stream reconnects when its connection broke or the server closed a stream it answered with `text/event-stream`,
- * never after `204 No Content`, another status or another media type. It waits the `retry` the server sent, else
- * [delay], at most [maximumDelay], and names the last event ID it saw in `Last-Event-ID` so the server resumes the
- * stream. After [maxReconnects] reconnections the stream ends. The waits run in the coroutine of the collector. A
- * reconnection is immutable and safe to share.
+ * A stream reconnects when its connection broke, the protection of the client held it back or the server closed a
+ * stream it answered with `text/event-stream`, never after `204 No Content`, another status or another media type. It
+ * waits the `retry` the server sent, else [delay], at most [maximumDelay], and names the last event ID it saw in
+ * `Last-Event-ID` so the server resumes the stream; an empty ID resets it, and none is named then. After
+ * [maxReconnects] reconnections the stream ends. The waits run in the coroutine of the collector. A reconnection is
+ * immutable and safe to share.
  *
  * @since 1.0.0
  */

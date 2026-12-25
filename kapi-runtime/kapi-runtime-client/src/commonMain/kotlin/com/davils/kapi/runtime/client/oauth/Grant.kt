@@ -72,6 +72,9 @@ public sealed interface Grant {
     /**
      * The authorization code grant of RFC 6749 §4.1 with the proof key for code exchange of RFC 7636, method `S256`.
      *
+     * The source gives a sign-in up after 15 minutes, or as soon as every caller that waits for it was cancelled; a
+     * caller whose time limit expired leaves it running.
+     *
      * @property redirectUri the redirect URI registered for the client.
      * @property redirect the step that lets the user authorize the client.
      * @since 1.0.0
@@ -86,7 +89,8 @@ public sealed interface Grant {
      * The device authorization grant of RFC 8628, for a device without a browser.
      *
      * @property prompt shows the user what to do.
-     * @property maxWait the longest the source polls, whatever the server allows.
+     * @property maxWait the longest the source polls, whatever the server allows. It keeps polling at a longer interval
+     * while the server is out of reach or overloaded.
      * @property minimumInterval the shortest wait between two polls, whatever the server asks for.
      * @since 1.0.0
      */
@@ -103,6 +107,10 @@ public sealed interface Grant {
     /**
      * The token exchange of RFC 8693: the token of [subject] for a token of this client, such as for a call on
      * behalf of a user.
+     *
+     * The source asks [subject] and [actor] before every use, in the coroutine of the caller, so one source serves
+     * many users: a caller only gets a token exchanged for the subject and the actor it has at that moment, and none
+     * without a subject. Neither may take long, since every call waits for them.
      *
      * @property subject the source of the subject token.
      * @property subjectTokenType the type of the subject token, such as [TokenTypes.ACCESS_TOKEN].

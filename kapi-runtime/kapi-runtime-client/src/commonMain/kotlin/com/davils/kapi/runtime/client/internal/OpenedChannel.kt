@@ -18,4 +18,9 @@ package com.davils.kapi.runtime.client.internal
 
 import io.ktor.websocket.WebSocketSession
 
-internal data class OpenedChannel(val session: WebSocketSession, val protocol: String?)
+internal data class OpenedChannel(
+    val session: WebSocketSession,
+    val protocol: String?,
+    val isFramed: Boolean = true,
+    val isManaged: Boolean = false,
+)

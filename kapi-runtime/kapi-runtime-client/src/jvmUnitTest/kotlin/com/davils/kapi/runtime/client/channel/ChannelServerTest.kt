@@ -41,6 +41,8 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val NOT_FOUND: Int = 404
 
+private const val MANY: Int = 1_001
+
 private const val BEARER: String = "bearer"
 
 private val spec: ChannelSpec<Line, Line> = ChannelSpec(
@@ -95,6 +97,20 @@ class ChannelServerTest : FunSpec({
             val completed = outcome.shouldBeInstanceOf<ChannelOutcome.Completed<String>>()
 
             completed.value shouldBe "DPoP t1|true|a%20b%26c&x=y"
+        }
+
+        test("sends every query parameter with the handshake, in its order and spelling") {
+            val call = apiCall(operation = "proof", method = "GET") {
+                path("/proof")
+                query(name = "i", value = "1")
+                query(name = "x", value = "2")
+                repeat(MANY) { query(name = "I", value = "3") }
+            }
+
+            val outcome = withServer { client -> client.channel(call, spec) { incoming.first().text } }
+            val completed = outcome.shouldBeInstanceOf<ChannelOutcome.Completed<String>>()
+
+            completed.value shouldBe "|false|i=1&x=2" + "&I=3".repeat(MANY)
         }
 
         test("surfaces the close code of the server") {

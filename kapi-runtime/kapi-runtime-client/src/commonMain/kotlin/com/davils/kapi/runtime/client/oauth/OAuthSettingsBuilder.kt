@@ -56,6 +56,9 @@ public class OAuthSettingsBuilder internal constructor(internal val isFollowingR
      * The issuer identifier of the authorization server, whose metadata name every endpoint left empty; empty for a
      * source that discovers nothing.
      *
+     * With an issuer, the response to an authorization code request needs the `iss` of RFC 9207 unless the metadata say
+     * that the server returns none, also when they cannot be read.
+     *
      * @since 1.0.0
      */
     public var issuer: String = ""
@@ -153,7 +156,9 @@ public class OAuthSettingsBuilder internal constructor(internal val isFollowingR
         }
 
     /**
-     * How long before its expiry a token is replaced; half a minute by default.
+     * How long before its expiry a token is replaced; half a minute by default, and never more than half of the
+     * lifetime the server names. When the server cannot replace it by then, the source hands out the old token until it
+     * expires.
      *
      * @since 1.0.0
      */
@@ -231,6 +236,18 @@ public class OAuthSettingsBuilder internal constructor(internal val isFollowingR
         }
 
     /**
+     * The most pairs of a subject and an actor whose tokens a [Grant.TokenExchange] holds at once; 1,000 by default.
+     * One more forgets the pair that was not used for the longest time, which is then exchanged again.
+     *
+     * @since 2.1.0
+     */
+    public var maxSubjects: Int = DEFAULT_SUBJECTS
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * The time source of the expiry of tokens and of polling.
      *
      * @since 1.0.0
@@ -290,5 +307,14 @@ public class OAuthSettingsBuilder internal constructor(internal val isFollowingR
          * @since 1.2.0
          */
         public val HARD_METADATA_LIFETIME: Duration = 1.days
+
+        /**
+         * The highest [maxSubjects] any source accepts.
+         *
+         * @since 2.1.0
+         */
+        public const val HARD_SUBJECTS: Int = 1_000_000
+
+        private const val DEFAULT_SUBJECTS: Int = 1_000
     }
 }

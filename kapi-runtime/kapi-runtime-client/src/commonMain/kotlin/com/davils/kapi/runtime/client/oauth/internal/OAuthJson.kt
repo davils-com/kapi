@@ -21,15 +21,23 @@ import com.davils.kore.core.failure.isolated
 import com.davils.krypt.primitive.Crypto
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.longOrNull
+import kotlin.math.floor
 
 private const val MOST_ERROR_LENGTH: Int = 64
 
 private const val MOST_DEPTH: Int = 16
 
 private const val RANDOM_BYTES: Int = 32
+
+private const val DECIMAL: String = "0123456789.eE+-"
+
+private const val SHORT_LIFETIME: Long = 60
+
+private val absent: Set<JsonElement?> = setOf(null, JsonNull)
 
 private const val ERROR: String = "error"
 
@@ -48,8 +56,13 @@ internal object OAuthJson {
         ?.content
 
     fun number(json: JsonObject, name: String): Long? {
-        val value = json[name] as? JsonPrimitive
-        return value?.run { longOrNull ?: content.toLongOrNull() }
+        val text = (json[name] as? JsonPrimitive)?.content ?: return null
+        return text.toLongOrNull() ?: decimalOf(text)
+    }
+
+    fun lifetime(json: JsonObject, name: String): Long? {
+        val isNamed = json[name] !in absent
+        return number(json, name) ?: SHORT_LIFETIME.takeIf { isNamed }
     }
 
     fun isTrue(json: JsonObject, name: String): Boolean {
@@ -70,6 +83,12 @@ internal object OAuthJson {
     fun seconds(value: Long?, most: Long): Long? = value?.coerceIn(minimumValue = 0L, maximumValue = most)
 
     fun random(crypto: Crypto): String = Texts.base64Url.encode(crypto.environment.random.bytes(RANDOM_BYTES))
+
+    private fun decimalOf(text: String): Long? {
+        val isDecimal = text.all { char -> char in DECIMAL }
+        val number = text.toDoubleOrNull()?.takeIf { found -> isDecimal && found.isFinite() }
+        return number?.run { floor(this).toLong() }
+    }
 
     private fun isErrorChar(char: Char): Boolean = char in ' '..'~' && char != '"' && char != '\\'
 

@@ -26,26 +26,31 @@ import com.davils.kompress.core.CompressionFailure
 import com.davils.kompress.core.DecompressionLimits
 import com.davils.kore.core.outcome.Outcome
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.content.OutgoingContent
+import io.ktor.util.toMap
 import io.ktor.utils.io.ByteReadChannel
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.io.bytestring.ByteString
+import kotlinx.io.bytestring.isNotEmpty
+import kotlin.coroutines.CoroutineContext
 
 private const val SEPARATOR: String = ", "
+
+private const val IDENTITY: String = "identity"
 
 internal class ClientCodings(private val settings: ClientSettings) {
     private val streamLimits: DecompressionLimits =
         DecompressionLimits(maximumOutputBytes = DecompressionLimits.HARD_MAXIMUM_OUTPUT_BYTES)
 
-    fun accepted(outgoing: Outgoing): String? {
+    fun accepted(outgoing: Outgoing, isStreamed: Boolean): String? {
         val isOwn = outgoing.headers.any { entry -> entry.name.equals(HttpHeaders.AcceptEncoding, ignoreCase = true) }
         val isOffered = settings.contentCodings.isNotEmpty() && !isOwn && outgoing.upgrade == null
+        val isPart = outgoing.headers.any { entry -> entry.name.equals(HttpHeaders.Range, ignoreCase = true) }
         val tokens = settings.contentCodings.joinToString(SEPARATOR, transform = ContentCoding::token)
-        return tokens.takeIf { isOffered }
+        return (IDENTITY.takeIf { isStreamed || isPart } ?: tokens).takeIf { isOffered }
     }
 
     fun requestCodingOf(outgoing: Outgoing): String? {
@@ -60,18 +65,27 @@ internal class ClientCodings(private val settings: ClientSettings) {
     }
 
     fun decoded(response: HttpResponse, content: ByteString, limit: Long): Outcome<ByteString, CallFailure> {
-        val coding = codingOf(response) ?: return Outcome.Success(content)
+        val coding = codingOf(response).takeIf { content.isNotEmpty() } ?: return Outcome.Success(content)
         return when (val decoded = coding.decoded(content = content, maxBytes = limit)) {
             is Outcome.Success -> decoded
             is Outcome.Failure -> Outcome.Failure(refused(coding, decoded.failure, limit))
         }
     }
 
-    suspend fun channelOf(response: HttpResponse): ByteReadChannel {
-        val channel = response.bodyAsChannel()
-        val coding = codingOf(response) ?: return channel
+    suspend fun channelOf(
+        response: HttpResponse,
+        channel: ByteReadChannel,
+        context: CoroutineContext,
+    ): ByteReadChannel {
+        val coding = codingOf(response)?.takeIf { channel.awaitContent() } ?: return channel
         val encoder = CodingEncoder(coding = coding, limits = streamLimits)
-        return encoder.decode(channel, currentCoroutineContext())
+        return encoder.decode(channel, context)
+    }
+
+    fun headersOf(response: HttpResponse): Map<String, List<String>> {
+        val headers = response.headers.toMap()
+        if (codingOf(response) == null) return headers
+        return headers.filterKeys { name -> !name.equals(HttpHeaders.ContentLength, ignoreCase = true) }
     }
 
     private fun refused(coding: ContentCoding, failure: CompressionFailure, limit: Long): CallFailure {
@@ -80,8 +94,9 @@ internal class ClientCodings(private val settings: ClientSettings) {
     }
 
     private fun codingOf(response: HttpResponse): ContentCoding? {
-        val header = response.headers[HttpHeaders.ContentEncoding] ?: return null
-        val coding = ContentCoding.of(header)
+        val isWhole = !ResponseBody.isBodiless(response) && response.status != HttpStatusCode.PartialContent
+        val lines = response.headers.getAll(HttpHeaders.ContentEncoding)?.takeIf { isWhole } ?: return null
+        val coding = ContentCoding.of(lines.joinToString(SEPARATOR))
         return coding?.takeIf { found -> found in settings.contentCodings }
     }
 }

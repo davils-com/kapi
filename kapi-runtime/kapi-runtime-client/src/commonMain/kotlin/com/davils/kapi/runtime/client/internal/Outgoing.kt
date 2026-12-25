@@ -22,6 +22,7 @@ import com.davils.kapi.runtime.client.call.Upload
 import com.davils.kapi.runtime.client.pipeline.RoundTrip
 import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.parameter.ParameterEntry
+import com.davils.kapi.runtime.core.response.Headers
 
 private const val IDEMPOTENCY_KEY: String = "Idempotency-Key"
 
@@ -35,7 +36,7 @@ private const val SEE_OTHER: Int = 303
 
 private val movedStatuses: Set<Int> = setOf(301, 302)
 
-private val sensitiveNames: Set<String> = setOf("authorization", "cookie", "proxy-authorization", "dpop")
+private const val DPOP: String = "dpop"
 
 private val contentNames: Set<String> = setOf("content-type", "content-length", "content-encoding", "content-language")
 
@@ -49,7 +50,7 @@ internal class Outgoing(
     val upload: Upload?,
     val upgrade: Upgrade?,
     val binding: DpopBinding?,
-    val credentialNames: Set<String> = emptySet(),
+    val guardedNames: Set<String> = emptySet(),
 ) {
     val isReplayable: Boolean get() = upload == null && upgrade == null
 
@@ -67,24 +68,23 @@ internal class Outgoing(
             upload = upload.takeUnless { isGet },
             upgrade = upgrade.takeUnless { isGet },
             binding = binding.takeIf { isSameOrigin },
-            credentialNames = credentialNames,
+            guardedNames = guardedNames,
         )
     }
 
     private fun isKept(entry: ParameterEntry, isGet: Boolean, isSameOrigin: Boolean): Boolean {
         val name = entry.name.lowercase()
-        val isCredential = name in sensitiveNames || name in credentialNames
+        val isGuarded = name in Headers.SENSITIVE || name == DPOP || name in guardedNames
         val isContent = name in contentNames
-        return (isSameOrigin || !isCredential) && (!isGet || !isContent)
+        return (isSameOrigin || !isGuarded) && (!isGet || !isContent)
     }
 
     companion object {
-        fun first(trip: RoundTrip, url: String): Outgoing {
+        fun first(trip: RoundTrip, url: String, guardedNames: Set<String>): Outgoing {
             val call = trip.call
             val key = call.idempotencyKey?.let { found ->
                 ParameterEntry(name = IDEMPOTENCY_KEY, value = found.toString())
             }
-            val granted = trip.granted.headers.map { entry -> entry.name.lowercase() }
             return Outgoing(
                 method = call.method,
                 url = url,
@@ -95,7 +95,7 @@ internal class Outgoing(
                 upload = call.upload,
                 upgrade = call.upgrade,
                 binding = trip.granted.binding,
-                credentialNames = granted.toSet(),
+                guardedNames = guardedNames,
             )
         }
     }

@@ -138,6 +138,17 @@ class CallRetryTest : FunSpec({
             delayOf(answered(TOO_MANY, RATE_LIMIT to "\"default\";r=0;t=0")) shouldBe null
         }
 
+        test("is the longest reset of a spent quota in whichever line of RateLimit it stands") {
+            val burst = "\"burst\";r=5;t=1"
+            val daily = "\"daily\";r=0;t=12"
+
+            listOf(listOf("$burst, $daily"), listOf(daily, burst), listOf(burst, daily)).forEach { lines ->
+                val headers = headersOf(mapOf(RATE_LIMIT to lines))
+
+                delayOf(Exchange.Answered(TOO_MANY, headers, ByteString())) shouldBe 12.seconds
+            }
+        }
+
         test("is left to the backoff for a past date, an unreadable field or a failure") {
             delayOf(answered(UNAVAILABLE, RETRY_AFTER to HttpDate(NOW - LATER).toString())) shouldBe null
             delayOf(answered(UNAVAILABLE, RETRY_AFTER to "soon")) shouldBe null

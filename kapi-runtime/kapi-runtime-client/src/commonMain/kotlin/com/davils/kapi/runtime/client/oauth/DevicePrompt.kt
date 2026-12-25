@@ -20,7 +20,8 @@ package com.davils.kapi.runtime.client.oauth
  * Shows the user what to do to authorize a device, by the device authorization grant of RFC 8628.
  *
  * The prompt is foreign code: the token source runs it inside `attempted` of Kore, and a failure leaves it without a
- * token. It returns at once; the token source then polls the token endpoint in the coroutine that asks for a token.
+ * token. It returns at once; the token source then polls the token endpoint in the scope of the `HttpClient`, with the
+ * context of the coroutine that asks for a token.
  *
  * @since 1.0.0
  */

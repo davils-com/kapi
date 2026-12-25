@@ -23,7 +23,6 @@ import com.davils.kapi.runtime.client.call.Timeout
 import com.davils.kapi.runtime.client.channel.ChannelSettings
 import com.davils.kapi.runtime.core.destination.destinationPolicy
 import com.davils.kapi.runtime.core.security.Secret
-import com.davils.kapi.runtime.core.security.credentials
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.server.application.install
@@ -31,6 +30,7 @@ import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.request.queryString
 import io.ktor.server.response.respondText
+import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.webSocket
@@ -48,7 +48,7 @@ internal const val PROTOCOL: String = "chat"
 
 internal const val GONE: Short = 4_001
 
-private const val HOST: String = "127.0.0.1"
+internal const val HOST: String = "127.0.0.1"
 
 private const val HTTP: String = "http"
 
@@ -56,14 +56,23 @@ private const val DPOP: String = "DPoP"
 
 private const val TIMEOUT_SECONDS: Int = 10
 
+private const val SMALL_QUEUE: Int = 4
+
 internal suspend fun <T> withServer(
     timeout: Duration = TIMEOUT_SECONDS.seconds,
     configure: ClientSettingsBuilder.() -> Unit = {},
+    routes: Route.() -> Unit = {},
     block: suspend (ApiClient) -> T,
 ): T {
     val server = embeddedServer(CIO, port = 0, host = HOST) {
-        install(ServerWebSockets)
+        install(ServerWebSockets) {
+            channels {
+                incoming = bounded(SMALL_QUEUE)
+                outgoing = bounded(SMALL_QUEUE)
+            }
+        }
         routing {
+            routes()
             webSocket("/echo", protocol = PROTOCOL) {
                 val authorization = call.request.headers["Authorization"].orEmpty()
                 outgoing.send(Frame.Text("""{"text":"$authorization"}"""))
@@ -92,20 +101,30 @@ internal suspend fun <T> withServer(
     try {
         val connectors = server.engine.resolvedConnectors()
         val port = connectors.first().port
-        return HttpClient(ClientEngine) {
-            followRedirects = false
-            install(WebSockets) { maxFrameSize = ChannelSettings.Default.maxFrameBytes }
-        }.use { http -> block(clientOf(http = http, port = port, timeout = timeout, configure = configure)) }
+        return socketClient().use { http ->
+            block(clientOf(http = http, port = port, timeout = timeout, configure = configure))
+        }
     } finally {
         server.stop(gracePeriodMillis = 0, timeoutMillis = 0)
     }
 }
 
-private fun clientOf(
+internal fun socketClient(): HttpClient = HttpClient(ClientEngine) {
+    followRedirects = false
+    install(WebSockets) {
+        maxFrameSize = ChannelSettings.Default.maxFrameBytes
+        channels {
+            incoming = bounded(SMALL_QUEUE)
+            outgoing = bounded(SMALL_QUEUE)
+        }
+    }
+}
+
+internal fun clientOf(
     http: HttpClient,
     port: Int,
-    timeout: Duration,
-    configure: ClientSettingsBuilder.() -> Unit,
+    timeout: Duration?,
+    configure: ClientSettingsBuilder.() -> Unit = {},
 ): ApiClient = apiClient(http) {
     baseUrl = "$HTTP://$HOST:$port"
     this.timeout = Timeout(request = timeout)

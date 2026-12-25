@@ -42,12 +42,26 @@ public class RedirectPolicyBuilder internal constructor() : ValidatingBuilder<Re
         }
 
     /**
-     * Whether a hop to another origin is followed, without the credentials and cookies of the call; `true` by
-     * default.
+     * Whether a hop to another origin is followed, without the credentials, the cookies, the sensitive
+     * header fields and the fields of interceptors of the call; `true` by default.
      *
      * @since 1.0.0
      */
     public var isCrossOriginAllowed: Boolean = true
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * The names of the header fields an interceptor adds that a hop to another origin carries, such as `traceparent`,
+     * compared without case; none by default. The client cannot tell a key an interceptor added from any other field,
+     * so it leaves each one behind unless it is named here. `Authorization`, `Cookie`, the other fields that always
+     * count as sensitive and the `sensitiveHeaders` of the client never go to another origin, named here or not.
+     *
+     * @since 2.1.0
+     */
+    public var crossOriginHeaders: Set<String> = emptySet()
         set(value) {
             checkOpen()
             field = value

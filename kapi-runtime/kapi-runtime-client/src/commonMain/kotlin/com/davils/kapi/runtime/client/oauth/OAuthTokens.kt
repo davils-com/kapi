@@ -16,33 +16,15 @@
 
 package com.davils.kapi.runtime.client.oauth
 
-import com.davils.kapi.runtime.client.oauth.internal.Answer
-import com.davils.kapi.runtime.client.oauth.internal.Discoverer
-import com.davils.kapi.runtime.client.oauth.internal.EndpointPost
-import com.davils.kapi.runtime.client.oauth.internal.Grants
-import com.davils.kapi.runtime.client.oauth.internal.HeldToken
-import com.davils.kapi.runtime.client.oauth.internal.OAuthHttp
-import com.davils.kapi.runtime.client.oauth.internal.Reply
-import com.davils.kapi.runtime.client.oauth.internal.TokenEndpoint
+import com.davils.kapi.runtime.client.oauth.internal.ExchangePair
+import com.davils.kapi.runtime.client.oauth.internal.NO_SUBJECT
+import com.davils.kapi.runtime.client.oauth.internal.OAuthParts
+import com.davils.kapi.runtime.client.oauth.internal.TokenHolder
+import com.davils.kapi.runtime.client.oauth.internal.TokenHolders
 import com.davils.kapi.runtime.core.security.RefreshingTokenSource
 import com.davils.kapi.runtime.core.security.Secret
-import com.davils.konfetti.core.publish.Emitter
 import io.ktor.client.HttpClient
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-
-private const val OK: Int = 200
-
-private const val INVALID_GRANT: String = "invalid_grant"
-
-private const val TOKEN_TYPE: String = "token type"
-
-private const val REFRESH: String = "refresh_token"
-
-private const val ACCESS: String = "access_token"
 
 /**
  * An OAuth 2 token source of RFC 6749 that a client hands to its credentials: it gets an access token by its grant,
@@ -51,9 +33,19 @@ private const val ACCESS: String = "access_token"
  * Every endpoint is `https` (`http` only on this machine) and passes the destination policy; every answer is read up
  * to 64 KiB and only a `bearer` token, or a `DPoP` token when the source binds tokens to a DPoP key, is accepted.
  * Tokens are held as [Secret] and never shown; events name the grant and the reason a token was refused, never a
- * token. The metadata of the issuer, when there is one, are discovered once and kept. Concurrent callers wait for one
- * request; the source is safe to share between coroutines and threads. An interactive grant, the authorization code
- * with PKCE or the device authorization, runs in the coroutine that asks for a token and waits for the user.
+ * token. The metadata of the issuer, when there is one, are discovered once and kept.
+ *
+ * Concurrent callers wait for one request and share its result, a failure too; the source is safe to share between
+ * coroutines and threads. The request runs in the scope of the `HttpClient` with the context of the caller that began
+ * it, so a caller that gives up ends only its own wait and a rotated refresh token is never lost. After two failures in
+ * a row that may pass, such as a server out of reach or a status of 500, the source hands out no token for a pause of
+ * two to ten seconds instead of asking again.
+ *
+ * An interactive grant, the authorization code with PKCE or the device authorization, waits for the user. It goes on
+ * when the time limit of its callers expires, so a later call finds the token, and ends once every caller was
+ * cancelled, or after 15 minutes. A token exchange asks its subject and its actor before every use, in the coroutine of
+ * the caller, and holds the tokens of every pair apart, of the last [OAuthSettings.maxSubjects] pairs, so one source
+ * serves many users.
  *
  * @since 1.0.0
  */
@@ -66,36 +58,37 @@ public class OAuthTokens internal constructor(
      */
     public val settings: OAuthSettings,
 ) : RefreshingTokenSource {
-    private val post: EndpointPost = EndpointPost(OAuthHttp(http, settings), settings)
+    private val parts: OAuthParts = OAuthParts(http, settings)
 
-    private val endpoint: TokenEndpoint = TokenEndpoint(post, settings)
+    private val holder: TokenHolder = TokenHolder(parts)
 
-    private val discoverer: Discoverer = Discoverer(OAuthHttp(http, settings), settings)
-
-    private val grants: Grants = Grants(settings = settings, endpoint = endpoint, discoverer = discoverer, post = post)
-
-    private val events: Emitter<OAuthEvent> = Emitter(settings.events, OAuthEvent.TOPIC)
-
-    private val mutex: Mutex = Mutex()
-
-    private var held: HeldToken? = null
-
-    private val mutableGrant: MutableStateFlow<Grant> = MutableStateFlow(settings.grant)
+    private val holders: TokenHolders = TokenHolders(parts)
 
     /**
      * The grant the source asks with next: the configured one until the server hands out a refresh token, then the
-     * refresh token grant with the latest refresh token.
+     * refresh token grant with the latest refresh token, until the server refuses that one for good. A token exchange
+     * stays the configured one, since every subject has a refresh token of its own.
      *
      * @since 1.0.0
      */
-    public val grant: StateFlow<Grant> = mutableGrant.asStateFlow()
+    public val grant: StateFlow<Grant> = holder.grant
 
-    override suspend fun token(): Secret? = mutex.withLock { current()?.access }
+    override suspend fun token(): Secret? = seat(isReported = true)?.run { holder.token(pair) }
 
-    override suspend fun refresh(rejected: Secret?): Boolean = mutex.withLock {
-        held = held?.takeIf { found -> found.access != rejected }
-        val fresh = current()
-        fresh != null && fresh.access != rejected
+    override suspend fun refresh(rejected: Secret?): Boolean =
+        seat(isReported = true)?.run { holder.refresh(rejected, pair) } == true
+
+    /**
+     * Returns the scopes the server granted with the token the source holds, which may be fewer than
+     * [OAuthSettings.scopes]. With a token exchange it is the token of the subject and the actor the caller has now.
+     * It asks the server for nothing.
+     *
+     * @return the scopes the server named; those the source asked for when it named none; empty without a token.
+     * @since 2.1.0
+     */
+    public suspend fun grantedScopes(): Set<String> {
+        val seat = seat(isReported = false)
+        return seat?.run { holder.scopes() }.orEmpty()
     }
 
     /**
@@ -104,68 +97,32 @@ public class OAuthTokens internal constructor(
      * @return the metadata, or `null` without an issuer or when they could not be read or trusted.
      * @since 1.0.0
      */
-    public suspend fun metadata(): ServerMetadata? = discoverer.metadata()
+    public suspend fun metadata(): ServerMetadata? = parts.discoverer.metadata()
 
     /**
      * Asks the server to revoke the refresh token of the source, or its access token when it holds none, by RFC 7009,
-     * and forgets its tokens when the server agrees.
+     * and forgets its tokens when the server agrees. With a token exchange these are the tokens of the subject and the
+     * actor the caller has now, and nothing is held without them. It waits for a running request, but never for a user
+     * who signs in.
      *
      * @return how the revocation ended.
      * @since 1.0.0
      */
-    public suspend fun revoke(): Revocation = mutex.withLock {
-        val revocation = revoked()
-        events.emit { OAuthEvent.Revoked(settings.clientId, revocation) }
-        revocation
-    }
+    public suspend fun revoke(): Revocation =
+        seat(isReported = false)?.run { holder.revoke() } ?: Revocation.NothingHeld
 
     override fun toString(): String = "OAuthTokens($settings)"
 
-    private suspend fun revoked(): Revocation {
-        val refresh = held?.refresh ?: (mutableGrant.value as? Grant.RefreshToken)?.token
-        val access = held?.run { access to ACCESS }
-        val token = refresh?.let { found -> found to REFRESH } ?: access ?: return Revocation.NothingHeld
-        return revokedAt(token)
-    }
-
-    private suspend fun revokedAt(token: Pair<Secret, String>): Revocation {
-        val url = discoverer.revocationUrl() ?: return Revocation.Unsupported
-        val [secret, hint] = token
-        val fields = listOf("token" to secret.reveal(), "token_type_hint" to hint)
-        val reply = post.post(url = url, fields = fields, isProven = false)
-        val isRevoked = (reply as? Reply.Answered)?.status == OK
-        if (isRevoked) forget()
-        return Revocation.Revoked.takeIf { isRevoked } ?: Revocation.Failed
-    }
-
-    private fun forget() {
-        held = null
-        mutableGrant.value = settings.grant
-    }
-
-    private suspend fun current(): HeldToken? = held?.takeIf(HeldToken::isValid) ?: fetched()
-
-    private suspend fun fetched(): HeldToken? {
-        val grant = mutableGrant.value
-        val token = when (val answer = grants.obtain(grant)) {
-            is Answer.Given -> endpoint.held(answer.response) ?: refused(grant, Answer.Refused(TOKEN_TYPE))
-            is Answer.Refused -> refused(grant, answer)
+    private suspend fun seat(isReported: Boolean): Seat? {
+        val exchange = settings.grant as? Grant.TokenExchange ?: return Seat(holder, pair = null)
+        val pair = ExchangePair.of(exchange)
+        if (pair == null && isReported) {
+            parts.events.emit {
+                OAuthEvent.Refused(clientId = settings.clientId, grant = exchange.name, reason = NO_SUBJECT)
+            }
         }
-        held = token
-        token?.let { found -> granted(grant, found) }
-        return token
+        return pair?.let { found -> Seat(holders.of(found), found) }
     }
 
-    private fun granted(grant: Grant, token: HeldToken) {
-        events.emit { OAuthEvent.Granted(clientId = settings.clientId, grant = grant.name) }
-        token.refresh?.let { rotated -> mutableGrant.value = Grant.RefreshToken(rotated) }
-    }
-
-    private fun refused(grant: Grant, answer: Answer.Refused): HeldToken? {
-        val reason = listOfNotNull(answer.reason, answer.error).joinToString(" ")
-        events.emit { OAuthEvent.Refused(clientId = settings.clientId, grant = grant.name, reason = reason) }
-        val isExpiredRefresh = grant is Grant.RefreshToken && answer.error == INVALID_GRANT
-        if (isExpiredRefresh && settings.grant !is Grant.RefreshToken) mutableGrant.value = settings.grant
-        return null
-    }
+    private data class Seat(val holder: TokenHolder, val pair: ExchangePair?)
 }

@@ -17,8 +17,11 @@
 package com.davils.kapi.runtime.client.call
 
 import com.davils.kapi.runtime.client.internal.FieldText
+import kotlinx.serialization.SerializationException
 
 private const val METHOD: String = "method"
+
+private const val BODY: String = "body"
 
 /**
  * Builds the call of the operation [operation] with the method [method].
@@ -28,12 +31,21 @@ private const val METHOD: String = "method"
  * `purge` and `PURGE` are different methods and the standard methods are written in upper case. A method that is no
  * token of RFC 9110 refuses the call with [CallFailure.ParameterRefused] for `method`.
  * @param configure adds the path, the parameters, the content and the security requirement.
- * @return the call; one that cannot be sent safely carries its [Call.refusal].
+ * @return the call; one that cannot be sent safely carries its [Call.refusal]. A value that JSON cannot hold, such as
+ * `NaN`, refuses it with [CallFailure.ParameterRefused] for `body`.
  * @since 1.0.0
  */
 public fun apiCall(operation: String, method: String, configure: CallBuilder.() -> Unit = {}): Call {
     val builder = CallBuilder(operation = operation, method = method)
     if (!FieldText.isToken(method)) builder.refuse(CallFailure.ParameterRefused(METHOD))
-    builder.configure()
-    return builder.build()
+    return builder.configured(configure)
+}
+
+internal fun CallBuilder.configured(configure: CallBuilder.() -> Unit): Call {
+    try {
+        configure()
+    } catch (_: SerializationException) {
+        refuse(CallFailure.ParameterRefused(BODY))
+    }
+    return build()
 }

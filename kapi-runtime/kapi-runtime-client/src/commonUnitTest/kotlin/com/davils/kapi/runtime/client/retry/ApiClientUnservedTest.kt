@@ -139,6 +139,32 @@ private fun unserved(
 )
 
 class ApiClientUnservedTest : FunSpec({
+    context("a call its document marks as not idempotent, although its method is") {
+        listOf("GET", "PUT", "DELETE").forEach { method ->
+            val once = apiCall(operation = "takeNext", method = method) {
+                path("/queue/head")
+                isIdempotent = false
+            }
+
+            test("is sent once with $method after an answer that leaves open whether the server did the work") {
+                val defaults = Exchanges { unavailable() }
+                val marking = unserved { unavailable() }
+
+                listOf(defaults, marking).forEach { exchanges ->
+                    exchanges.execute(once).shouldBeInstanceOf<Exchange.Answered>().status shouldBe UNAVAILABLE
+                    exchanges.requests.size shouldBe 1
+                }
+            }
+
+            test("is sent again with $method after an answer that proves the server did no work") {
+                val exchanges = unserved(answer = answers({ rejected() }, { created() }))
+
+                exchanges.execute(once).shouldBeInstanceOf<Exchange.Answered>().status shouldBe CREATED
+                exchanges.requests.size shouldBe 2
+            }
+        }
+    }
+
     context("a call that is not idempotent, of a client that marks unserved answers") {
         test("is sent again after every answer that proves the server did no work") {
             val exchanges = unserved(answer = answers({ rejected() }, { rejected() }, { created() }))

@@ -18,6 +18,7 @@ package com.davils.kapi.runtime.client.internal
 
 import com.davils.kapi.runtime.client.ClientEvent
 import com.davils.kapi.runtime.client.ClientSettings
+import com.davils.kapi.runtime.client.call.Call
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.client.call.Exchange
 import com.davils.kapi.runtime.client.call.RequestAttributes
@@ -25,32 +26,34 @@ import com.davils.kapi.runtime.client.call.Timeout
 import com.davils.kapi.runtime.client.pipeline.RoundTrip
 import com.davils.kapi.runtime.client.redirect.RedirectPolicy
 import com.davils.kapi.runtime.core.destination.Destination
+import com.davils.kapi.runtime.core.parameter.ParameterEntry
 import com.davils.kapi.runtime.core.response.Headers
 import com.davils.kapi.runtime.core.response.headersOf
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import io.ktor.client.HttpClient
-import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.prepareRequest
 import io.ktor.client.request.setBody
-import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.Url
 import io.ktor.http.content.OutgoingContent
-import io.ktor.util.toMap
+import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.readBuffer
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.readByteArray
+import kotlin.time.Duration
 
 private const val COOKIE_SEPARATOR: String = "; "
 
@@ -64,10 +67,6 @@ private const val LOCATION: String = "location"
 
 private const val CHUNK: Int = 8_192
 
-private const val TIMEOUT: String = "TimeoutException"
-
-private const val UNNAMED: String = "Throwable"
-
 private val redirectStatuses: Set<Int> = setOf(301, 302, 303, 307, 308)
 
 internal class Transport(
@@ -79,44 +78,63 @@ internal class Transport(
 
     private val codings: ClientCodings = ClientCodings(settings)
 
-    suspend fun send(trip: RoundTrip): Exchange {
-        val sink = currentCoroutineContext()[StreamSink]
+    suspend fun send(trip: RoundTrip, declared: Call, carriage: Carriage): Exchange {
         val limits = (trip.call.timeout ?: Timeout()).under(settings.timeout)
-        val limit = limits.request.takeIf { sink == null } ?: return delivered(trip, Delivery(trip, limits, sink))
-        return withTimeoutOrNull(limit) { delivered(trip, Delivery(trip, limits, sink)) }
-            ?: Exchange.Failed(CallFailure.TimedOut)
+        val delivery = Delivery(trip = trip, declared = declared, limits = limits, carriage = carriage)
+        val left = carriage.left(limits.request).takeIf { carriage.sink == null }
+        val limit = left ?: return delivered(delivery)
+        return withTimeoutOrNull(limit) { delivered(delivery) } ?: Exchange.Failed(CallFailure.TimedOut)
     }
 
-    private suspend fun delivered(trip: RoundTrip, delivery: Delivery): Exchange {
+    private suspend fun delivered(delivery: Delivery): Exchange {
+        val trip = delivery.trip
         val base = settings.baseUrl.takeIf(String::isNotEmpty)?.let { found -> found + trip.call.path }
         val raw = trip.call.destination ?: base ?: return Exchange.Failed(CallFailure.BaseUrlMissing)
-        return when (val first = firstOf(trip, raw)) {
+        val target = raw.takeIf { delivery.dial == null } ?: ChannelUrls.http(raw)
+        return when (val first = firstOf(delivery, target)) {
             is Outcome.Failure -> Exchange.Failed(first.failure)
             is Outcome.Success -> followed(first.value, delivery)
         }
     }
 
-    private suspend fun firstOf(trip: RoundTrip, raw: String): Outcome<Outgoing, CallFailure> {
-        val refusal = destinations.refusal(raw) ?: return builtOf(trip, raw)
+    private suspend fun firstOf(delivery: Delivery, raw: String): Outcome<Outgoing, CallFailure> {
+        val refusal = destinations.refusal(raw) ?: return builtOf(delivery, raw)
         return Outcome.Failure(refusal)
     }
 
-    private fun builtOf(trip: RoundTrip, raw: String): Outcome<Outgoing, CallFailure> =
-        Outcome.Success(Outgoing.first(trip, QueryText.built(raw, trip.call)))
+    private fun builtOf(delivery: Delivery, raw: String): Outcome<Outgoing, CallFailure> {
+        val trip = delivery.trip
+        val url = QueryText.built(raw, trip.call)
+        return Outcome.Success(Outgoing.first(trip = trip, url = url, guardedNames = guardedNamesOf(delivery)))
+    }
+
+    private fun guardedNamesOf(delivery: Delivery): Set<String> {
+        val [trip, declared] = delivery
+        val granted = trip.granted.headers
+        val added = namesOf(trip.call.headers - declared.headers.toSet() - granted.toSet())
+        val carried = settings.redirects?.crossOriginHeaders.orEmpty()
+        return namesOf(granted) + settings.sensitiveHeaders.map(String::lowercase) + (added - carried)
+    }
+
+    private fun namesOf(entries: List<ParameterEntry>): Set<String> =
+        entries.map { entry -> entry.name.lowercase() }.toSet()
 
     private suspend fun followed(first: Outgoing, delivery: Delivery): Exchange {
-        val policy = settings.redirects ?: return once(first, delivery)
+        val policy = settings.redirects?.takeIf { delivery.dial == null } ?: return once(first, delivery)
         val origin = Destinations.destinationOf(Url(first.url))
         var exchange = once(first, delivery)
         var next = hopOf(current = first, exchange = exchange, origin = origin, policy = policy)
+        var url: String? = null
         var hops = 0
         while (next != null && hops < policy.maxHops) {
             hops += 1
             reportHop(delivery = delivery, hop = next, number = hops)
+            url = next.outgoing.url
             exchange = once(next.outgoing, delivery)
             next = hopOf(current = next.outgoing, exchange = exchange, origin = origin, policy = policy)
         }
-        return exchange.takeIf { next == null } ?: Exchange.Failed(CallFailure.TooManyRedirects(policy.maxHops))
+        val placed = Whereabouts.placed(exchange, url)
+        return placed.takeIf { next == null } ?: Exchange.Failed(CallFailure.TooManyRedirects(policy.maxHops))
     }
 
     private fun reportHop(delivery: Delivery, hop: Hop, number: Int) {
@@ -162,29 +180,41 @@ internal class Transport(
     }
 
     private suspend fun exchanged(outgoing: Outgoing, delivery: Delivery): Exchange {
+        var isSent = false
         val result = attempted {
             val binding = outgoing.binding
             val proof = binding?.let { [proofs, token] ->
                 proofs.proof(method = outgoing.method, url = outgoing.url, accessToken = token)
             }
             val statement = http.prepareRequest {
-                build(request = this, outgoing = outgoing, proof = proof, limits = delivery.limits)
+                build(request = this, outgoing = outgoing, proof = proof, delivery = delivery)
+                delivery.dial?.prepare(request = this)
             }
-            statement.execute { response -> received(response, outgoing, delivery.sink) }
+            isSent = true
+            val dialed = delivery.dial?.run { connect(statement) { response -> greeted(response, outgoing) } }
+            dialed ?: opened(outgoing, delivery) { arrived ->
+                statement.execute { response ->
+                    arrived()
+                    received(response, outgoing, delivery)
+                }
+            }
         }
-        return result.getOrElse(::failedOf)
+        return result.getOrElse { failure -> Exchange.Failed(BreakReason.of(failure, isSent)) }
     }
 
-    private fun failedOf(failure: Throwable): Exchange {
-        val name = failure::class.simpleName ?: UNNAMED
-        val isTimeout = failure is HttpRequestTimeoutException || name.endsWith(TIMEOUT)
-        val reason = CallFailure.TimedOut.takeIf { isTimeout } ?: CallFailure.Unreachable(name)
-        return Exchange.Failed(reason)
+    private suspend fun opened(
+        outgoing: Outgoing,
+        delivery: Delivery,
+        block: suspend (arrived: () -> Unit) -> Exchange,
+    ): Exchange {
+        val pause = delivery.limits.socket.takeIf { outgoing.body == null && outgoing.upload == null }
+        if (pause == null) return block {}
+        return HeadWait((delivery.limits.connect ?: Duration.ZERO) + pause).within(block)
     }
 
-    private fun build(request: HttpRequestBuilder, outgoing: Outgoing, proof: String?, limits: Timeout) {
+    private fun build(request: HttpRequestBuilder, outgoing: Outgoing, proof: String?, delivery: Delivery) {
         request.method = HttpMethod.parse(outgoing.method)
-        request.url(outgoing.url)
+        RequestUrl.place(request.url, outgoing.url)
         request.expectSuccess = false
         outgoing.headers.forEach { entry -> request.headers.append(name = entry.name, value = entry.value) }
         if (outgoing.cookies.isNotEmpty()) {
@@ -195,10 +225,10 @@ internal class Transport(
             request.headers.append(name = HttpHeaders.Accept, value = outgoing.accept.joinToString(ACCEPT_SEPARATOR))
         }
         proof?.let { found -> request.headers.append(name = DPOP, value = found) }
-        codings.accepted(outgoing)?.let { tokens ->
+        codings.accepted(outgoing, isStreamed = delivery.sink != null)?.let { tokens ->
             request.headers.append(name = HttpHeaders.AcceptEncoding, value = tokens)
         }
-        limitsOf(request, limits)
+        limitsOf(request, delivery)
         codings.requestCodingOf(outgoing)?.let { coding ->
             request.headers.append(name = HttpHeaders.ContentEncoding, value = coding)
         }
@@ -212,44 +242,90 @@ internal class Transport(
         return upload ?: body
     }
 
-    private fun limitsOf(request: HttpRequestBuilder, limits: Timeout) {
-        if (limits.connect == null && limits.socket == null) return
+    private fun limitsOf(request: HttpRequestBuilder, delivery: Delivery) {
+        val limits = delivery.limits
+        val isMeasured = delivery.sink != null || limits.request != null
+        if (!isMeasured && limits.connect == null && limits.socket == null) return
         request.timeout {
-            connectTimeoutMillis = limits.connect?.inWholeMilliseconds
-            socketTimeoutMillis = limits.socket?.inWholeMilliseconds
+            requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS.takeIf { isMeasured }
+            connectTimeoutMillis = limits.connectMillis
+            socketTimeoutMillis = limits.socketMillis
         }
     }
 
-    private suspend fun received(response: HttpResponse, outgoing: Outgoing, sink: StreamSink?): Exchange {
+    private suspend fun greeted(response: HttpResponse, outgoing: Outgoing): Exchange.Answered = Exchange.Answered(
+        status = response.status.value,
+        headers = headersOf(response, outgoing),
+        content = ByteString(),
+    )
+
+    private suspend fun headersOf(response: HttpResponse, outgoing: Outgoing): Headers {
         outgoing.binding?.run { proofs.acceptNonce(url = outgoing.url, nonce = response.headers[DPOP_NONCE]) }
-        val headers = headersOf(response.headers.toMap(), settings.sensitiveHeaders)
-        val status = response.status.value
-        val streaming = sink?.takeIf { found -> found.isStreamed(status, headers) }
-        if (streaming == null) return answered(response, headers)
-        return streamed(response, headers, streaming)
+        return headersOf(codings.headersOf(response), settings.sensitiveHeaders)
     }
 
-    private suspend fun streamed(response: HttpResponse, headers: Headers, sink: StreamSink): Exchange {
+    private suspend fun received(response: HttpResponse, outgoing: Outgoing, delivery: Delivery): Exchange {
+        val headers = headersOf(response, outgoing)
+        val status = response.status.value
+        val streaming = delivery.sink?.takeIf { found -> found.isStreamed(status, headers) }
+        val pause = delivery.limits.socket
+        if (streaming == null) return answered(response, headers, pause)
+        return streamed(
+            response = response,
+            headers = headers,
+            sink = streaming,
+            pause = pause,
+        )
+    }
+
+    private suspend fun streamed(
+        response: HttpResponse,
+        headers: Headers,
+        sink: StreamSink,
+        pause: Duration?,
+    ): Exchange {
         val refusal = sink.open(response.status.value, headers)
         if (refusal != null) return Exchange.Failed(refusal)
-        val channel = codings.channelOf(response)
+        val ended = pumped(response, sink, pause)
+        val answered = Exchange.Answered(status = response.status.value, headers = headers, content = ByteString())
+        return ended?.let { found -> Exchange.Failed(found) } ?: answered
+    }
+
+    private suspend fun pumped(response: HttpResponse, sink: StreamSink, pause: Duration?): CallFailure? {
+        val body = ResponseBody.of(response, pause)
+        val context = currentCoroutineContext()
+        val decoder = Job(context.job)
+        try {
+            val channel = codings.channelOf(response, body.channel, context + decoder)
+            return handed(channel, sink) ?: body.cutOf(channel) ?: sink.finish()
+        } finally {
+            decoder.cancel()
+        }
+    }
+
+    private suspend fun handed(channel: ByteReadChannel, sink: StreamSink): CallFailure? {
         val chunk = ByteArray(CHUNK)
         var failure: CallFailure? = null
         var count = channel.readAvailable(chunk)
         while (count >= 0) {
             failure = sink.accept(ByteString(chunk, startIndex = 0, endIndex = count))
-            count = channel.readAvailable(chunk).takeIf { failure == null } ?: -1
+            if (failure != null) break
+            count = channel.readAvailable(chunk)
         }
-        val ended = failure ?: sink.finish()
-        val answered = Exchange.Answered(status = response.status.value, headers = headers, content = ByteString())
-        return ended?.let { found -> Exchange.Failed(found) } ?: answered
+        return failure
     }
 
-    private suspend fun answered(response: HttpResponse, headers: Headers): Exchange {
+    private suspend fun answered(response: HttpResponse, headers: Headers, pause: Duration?): Exchange {
         val limit = settings.maxResponseBytes
-        val channel = response.bodyAsChannel()
-        val content = channel.readBuffer(limit + 1).readByteArray()
-        if (content.size > limit) return Exchange.Failed(CallFailure.TooLarge(limit))
+        val body = ResponseBody.of(response, pause)
+        val content = body.channel.readBuffer(limit + 1).readByteArray()
+        val tooLarge = CallFailure.TooLarge(limit).takeIf { content.size > limit }
+        val refusal = tooLarge ?: body.cutOf(body.channel) ?: return decoded(response, headers, content)
+        return Exchange.Failed(refusal)
+    }
+
+    private fun decoded(response: HttpResponse, headers: Headers, content: ByteArray): Exchange {
+        val limit = settings.maxResponseBytes
         val status = response.status.value
         return when (val decoded = codings.decoded(response = response, content = ByteString(content), limit = limit)) {
             is Outcome.Success -> Exchange.Answered(status = status, headers = headers, content = decoded.value)
@@ -257,7 +333,16 @@ internal class Transport(
         }
     }
 
-    private data class Delivery(val trip: RoundTrip, val limits: Timeout, val sink: StreamSink?)
+    private data class Delivery(
+        val trip: RoundTrip,
+        val declared: Call,
+        val limits: Timeout,
+        val carriage: Carriage,
+    ) {
+        val sink: StreamSink? get() = carriage.sink
+
+        val dial: ChannelDial? get() = carriage.dial
+    }
 
     private data class Hop(val outgoing: Outgoing, val status: Int, val isSameOrigin: Boolean)
 }

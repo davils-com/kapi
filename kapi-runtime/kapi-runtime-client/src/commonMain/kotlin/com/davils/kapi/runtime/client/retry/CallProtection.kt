@@ -43,7 +43,9 @@ private val defaultWindow: Duration = 2.minutes
  * Unlike a retry, protection applies to every call, whether it is idempotent or not, because it only decides whether
  * a call is sent at all; it never sends one twice. [results] records an [Attempt] as failed when it could not reach
  * the server, timed out or was answered with a status of 500 to 599; a 4xx answer, 429 included, is the server
- * working as intended and counts as a success. Every value here is immutable and safe to share.
+ * working as intended and counts as a success. A call the client refused itself, for want of a credential, a base URL
+ * or an allowed destination or by an interceptor, says nothing about the server and counts neither way. A stream
+ * counts by the head of its answer. Every value here is immutable and safe to share.
  *
  * @since 1.2.0
  */

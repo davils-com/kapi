@@ -23,13 +23,13 @@ import com.davils.kapi.runtime.client.call.SecurityUse
 import com.davils.kapi.runtime.client.call.apiCall
 import com.davils.kapi.runtime.client.dpop.dpopProofs
 import com.davils.kapi.runtime.client.fixture.Exchanges
+import com.davils.kapi.runtime.client.fixture.ok
 import com.davils.kapi.runtime.client.fixture.pets
 import com.davils.kapi.runtime.client.fixture.unauthorized
 import com.davils.kapi.runtime.client.pipeline.CallPhase
 import com.davils.kapi.runtime.client.pipeline.RoundTrip
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.security.Secret
-import com.davils.kapi.runtime.core.security.credentials
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.jose.JoseKey
 import com.davils.krypt.jose.jws.JwsAlgorithm
@@ -37,6 +37,8 @@ import com.davils.krypt.primitive.Crypto
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.http.HttpHeaders
@@ -118,6 +120,14 @@ class ClientEdgeTest : FunSpec({
 
             exchanges.execute(pets.change { security(secured) }).shouldBeInstanceOf<Exchange.Answered>()
             exchanges.requests.size shouldBe 1
+        }
+
+        test("names no server when the client has no base URL") {
+            val outcome = HttpClient(MockEngine { ok("[]") }) { followRedirects = false }.use { http ->
+                apiClient(http).execute(pets)
+            }
+
+            outcome shouldBe Exchange.Failed(CallFailure.BaseUrlMissing)
         }
 
         test("is unsent when an interceptor hands back a trip that was never sent") {

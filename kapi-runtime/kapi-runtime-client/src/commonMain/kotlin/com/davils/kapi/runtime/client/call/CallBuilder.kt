@@ -25,9 +25,11 @@ import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.parameter.ParameterEntry
 import com.davils.kapi.runtime.core.parameter.ParameterFormat
 import com.davils.kapi.runtime.core.parameter.ParameterValue
-import com.davils.kapi.runtime.core.parameter.entries
+import com.davils.kapi.runtime.core.parameter.cookieEntriesOrNull
+import com.davils.kapi.runtime.core.parameter.entriesOrNull
 import com.davils.kapi.runtime.core.parameter.headerTextOrNull
 import com.davils.kapi.runtime.core.parameter.pathSegmentOrNull
+import com.davils.kapi.runtime.core.parameter.queryEntries
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.concurrency.Criticality
 import io.ktor.utils.io.ByteReadChannel
@@ -35,6 +37,7 @@ import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.io.IOException
 import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration
 
@@ -44,13 +47,17 @@ private const val QUERY_STRING: String = "querystring"
 
 private const val BODY: String = "body"
 
+private const val TIMEOUT: String = "timeout"
+
+private const val BROKEN: String = "The source of the upload broke before its end"
+
 /**
  * Builds a [Call]; generated clients call it, and an interceptor changes a call through [Call.change].
  *
  * The builder never throws: a value that cannot be written safely, such as a path segment of `..` or a header value
- * with a line break, records the first [CallFailure] as [Call.refusal], and a refused call is never sent. Path
- * parameters are percent-encoded by their style; query parameters are encoded when the call is sent. A builder is not
- * thread-safe.
+ * with a line break, records the first [CallFailure] as [Call.refusal], and a refused call is never sent, whether the
+ * value came before the call was handed to the client or from one of its interceptors. Path parameters are
+ * percent-encoded by their style; query parameters are encoded when the call is sent. A builder is not thread-safe.
  *
  * @since 1.0.0
  */
@@ -58,7 +65,7 @@ private const val BODY: String = "body"
 public class CallBuilder internal constructor(internal val operation: String, internal val method: String) {
     private val path: StringBuilder = StringBuilder()
 
-    internal val queryEntries: MutableList<ParameterEntry> = mutableListOf()
+    internal val queryFields: MutableList<QueryField> = mutableListOf()
 
     internal var rawQuery: String? = null
 
@@ -75,8 +82,6 @@ public class CallBuilder internal constructor(internal val operation: String, in
     internal var refusal: CallFailure? = null
 
     internal var limits: Timeout? = null
-
-    internal var isMarkedIdempotent: Boolean = false
 
     internal var key: IdempotencyKey? = null
 
@@ -95,6 +100,18 @@ public class CallBuilder internal constructor(internal val operation: String, in
      * @since 1.3.0
      */
     public var criticality: Criticality? = null
+
+    /**
+     * Whether the call may be sent again with the same effect, as the document declares it with `x-kapi-idempotent`, or
+     * `null` to leave it to the method; generated clients set it.
+     *
+     * With `false` a call is sent once, also a `GET`, a `PUT` or a `DELETE` that does something else each time, such as
+     * taking the next entry of a queue. An `idempotencyKey` still lets it be sent again, and so does an answer that
+     * proves the server did no work for it.
+     *
+     * @since 2.1.0
+     */
+    public var isIdempotent: Boolean? = null
 
     internal val pathText: String get() = path.toString()
 
@@ -123,7 +140,8 @@ public class CallBuilder internal constructor(internal val operation: String, in
     /**
      * Appends the path parameter [value] written in the style of [format].
      *
-     * A value that would make the segment `.` or `..` refuses the call with [CallFailure.PathRefused].
+     * A value that would make the segment empty, `.` or `..`, or that its style cannot carry unambiguously, refuses the
+     * call with [CallFailure.PathRefused].
      *
      * @param format the name and style of the parameter.
      * @param value the value.
@@ -138,23 +156,36 @@ public class CallBuilder internal constructor(internal val operation: String, in
     /**
      * Adds the query parameter [value] written in the style of [format].
      *
+     * With [ParameterFormat.isReservedAllowed] the reserved characters and percent-encoded octets of the value are sent
+     * as they are, except `#`, `&`, `=` and `+`.
+     *
+     * A value its style cannot carry unambiguously, such as a list with a pipe inside an item in the pipe-delimited
+     * style, refuses the call with [CallFailure.ParameterRefused].
+     *
      * @param format the name and style of the parameter.
      * @param value the value.
      * @since 1.0.0
      */
     public fun query(format: ParameterFormat, value: ParameterValue) {
-        queryEntries += format.entries(value)
+        val written = format.entriesOrNull(value)
+        if (written == null) refuse(CallFailure.ParameterRefused(format.name))
+        val encoded = format.queryEntries(value).takeIf { format.isReservedAllowed }
+        queryFields += written.orEmpty().mapIndexed { index, entry -> QueryField(entry, encoded?.get(index)) }
     }
 
     /**
      * Adds the query parameter [name] with [value] as it is.
+     *
+     * A name or value with a lone surrogate, which has no UTF-8, refuses the call with [CallFailure.ParameterRefused].
      *
      * @param name the name.
      * @param value the value, percent-encoded when the call is sent.
      * @since 1.0.0
      */
     public fun query(name: String, value: String) {
-        queryEntries += ParameterEntry(name, value)
+        val isSafe = QueryText.isWellFormed(name) && QueryText.isWellFormed(value)
+        if (!isSafe) refuse(CallFailure.ParameterRefused(name))
+        if (isSafe) queryFields += QueryField(ParameterEntry(name, value))
     }
 
     /**
@@ -180,7 +211,8 @@ public class CallBuilder internal constructor(internal val operation: String, in
     /**
      * Adds the header parameter [value] written in the style of [format].
      *
-     * A value a header field cannot carry, such as one with a line break, refuses the call with
+     * A value a header field cannot carry, such as one with a line break, an umlaut or another character that is no
+     * printable one of ASCII, or a list with a comma inside an item, refuses the call with
      * [CallFailure.ParameterRefused].
      *
      * @param format the name and style of the parameter.
@@ -196,8 +228,10 @@ public class CallBuilder internal constructor(internal val operation: String, in
     /**
      * Adds the header field [name] with [value].
      *
-     * A name that is no token or a value with a control character other than a tab refuses the call with
-     * [CallFailure.ParameterRefused], which guards against header injection.
+     * A value holds only the printable characters of ASCII, the space and the tab. A name that is no token of RFC 9110
+     * §5.6.2 or a value with any other character, such as a line break or an umlaut, refuses the call with
+     * [CallFailure.ParameterRefused], which guards against header injection and against engines that write such a value
+     * each in their own way; encode a text that may hold more, such as by RFC 8187.
      *
      * @param name the name of the field.
      * @param value the value.
@@ -212,18 +246,18 @@ public class CallBuilder internal constructor(internal val operation: String, in
     /**
      * Adds the cookie parameter [value] written in the style of [format].
      *
-     * A name that is no token or a value outside the cookie octets of RFC 6265 §4.1.1, such as one with a semicolon
-     * that would inject another cookie, refuses the call with [CallFailure.ParameterRefused].
+     * The value is percent-encoded, except in the cookie style of OpenAPI 3.2, which writes it as it is. A name that is
+     * no token, a value that style cannot carry, such as one with a semicolon that would inject another cookie, or a
+     * list whose items could not be told apart refuses the call with [CallFailure.ParameterRefused].
      *
      * @param format the name and style of the parameter.
      * @param value the value.
      * @since 1.0.0
      */
     public fun cookie(format: ParameterFormat, value: ParameterValue) {
-        val written = format.entries(value)
-        val isSafe = written.all { entry -> FieldText.isToken(entry.name) && FieldText.isCookieValue(entry.value) }
-        if (!isSafe) refuse(CallFailure.ParameterRefused(format.name))
-        if (isSafe) cookieEntries += written
+        val written = format.cookieEntriesOrNull(value)
+        if (written == null) refuse(CallFailure.ParameterRefused(format.name))
+        cookieEntries += written.orEmpty()
     }
 
     /**
@@ -276,6 +310,9 @@ public class CallBuilder internal constructor(internal val operation: String, in
     /**
      * Streams [chunks] as the content of the call, which then is sent once.
      *
+     * With a [length], the client never sends more than it: a chunk that goes beyond it, and [chunks] that end before
+     * it, fail the call, and the connection closes.
+     *
      * @param contentType the media type.
      * @param chunks the content.
      * @param length the number of bytes, or `null` to send the content in chunks.
@@ -287,6 +324,8 @@ public class CallBuilder internal constructor(internal val operation: String, in
 
     /**
      * Streams what [channel] holds as the content of the call, which then is sent once.
+     *
+     * A [channel] that closes with a failure fails the call instead of ending its content early.
      *
      * @param contentType the media type.
      * @param channel the content; it is read once, when the call is sent.
@@ -301,6 +340,7 @@ public class CallBuilder internal constructor(internal val operation: String, in
                 emit(ByteString(buffer, startIndex = 0, endIndex = count))
                 count = channel.readAvailable(buffer)
             }
+            channel.closedCause?.let { cause -> throw IOException(BROKEN, cause) }
         }
         upload(contentType = contentType, chunks = chunks, length = length)
     }
@@ -319,6 +359,8 @@ public class CallBuilder internal constructor(internal val operation: String, in
     /**
      * Sends the fields [configure] adds as `application/x-www-form-urlencoded`.
      *
+     * A field with a lone surrogate, which has no UTF-8, refuses the call with [CallFailure.ParameterRefused].
+     *
      * @param configure adds the fields.
      * @since 1.0.0
      */
@@ -326,12 +368,14 @@ public class CallBuilder internal constructor(internal val operation: String, in
         val builder = FormBuilder()
         builder.configure()
         content = builder.build()
+        builder.refusal?.let(::refuse)
     }
 
     /**
      * Sends the parts [configure] adds as `multipart/form-data` of RFC 7578.
      *
-     * A part name or a file name with a control character refuses the call with [CallFailure.ParameterRefused].
+     * A part name or a file name with a control character refuses the call with [CallFailure.ParameterRefused], and so
+     * does a name or text with a lone surrogate, which has no UTF-8.
      *
      * @param boundary the boundary between the parts; a random one by default, which no content can predict.
      * @param configure adds the parts.
@@ -353,7 +397,9 @@ public class CallBuilder internal constructor(internal val operation: String, in
      * @since 1.0.0
      */
     public fun timeout(request: Duration? = null, connect: Duration? = null, socket: Duration? = null) {
-        limits = Timeout(request = request, connect = connect, socket = socket)
+        val asked = Timeout(request = request, connect = connect, socket = socket)
+        if (!asked.parts.all(Duration::isPositive)) refuse(CallFailure.ParameterRefused(TIMEOUT))
+        limits = asked
     }
 
     /**
@@ -362,7 +408,7 @@ public class CallBuilder internal constructor(internal val operation: String, in
      * @since 1.0.0
      */
     public fun idempotent() {
-        isMarkedIdempotent = true
+        isIdempotent = true
     }
 
     /**
@@ -391,7 +437,7 @@ public class CallBuilder internal constructor(internal val operation: String, in
     }
 
     internal fun clearQuery() {
-        queryEntries.clear()
+        queryFields.clear()
         rawQuery = null
     }
 
@@ -401,7 +447,7 @@ public class CallBuilder internal constructor(internal val operation: String, in
         fun from(call: Call): CallBuilder {
             val builder = CallBuilder(operation = call.operation, method = call.method)
             builder.path.append(call.path)
-            builder.queryEntries += call.query
+            builder.queryFields += call.queryFields
             builder.rawQuery = call.queryString
             builder.headerEntries += call.headers
             builder.cookieEntries += call.cookies
@@ -410,7 +456,7 @@ public class CallBuilder internal constructor(internal val operation: String, in
             builder.content = call.body
             builder.refusal = call.refusal
             builder.limits = call.timeout
-            builder.isMarkedIdempotent = call.isIdempotent
+            builder.isIdempotent = call.isMarkedIdempotent
             builder.key = call.idempotencyKey
             builder.target = call.destination
             builder.streamed = call.upload

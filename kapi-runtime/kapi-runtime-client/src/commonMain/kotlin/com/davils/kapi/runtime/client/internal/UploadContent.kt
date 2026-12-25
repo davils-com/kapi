@@ -28,6 +28,14 @@ internal class UploadContent(private val upload: Upload) : OutgoingContent.Write
     override val contentLength: Long? = upload.length
 
     override suspend fun writeTo(channel: ByteWriteChannel) {
-        upload.chunks.collect { chunk -> channel.writeByteArray(chunk.toByteArray()) }
+        val most = upload.length ?: Long.MAX_VALUE
+        var written = 0L
+        upload.chunks.collect { chunk ->
+            written += chunk.size
+            check(written <= most) { "The upload is longer than the $most bytes it declares" }
+            channel.writeByteArray(chunk.toByteArray())
+        }
+        val declared = upload.length ?: written
+        check(written == declared) { "The upload ended after $written of $declared declared bytes" }
     }
 }

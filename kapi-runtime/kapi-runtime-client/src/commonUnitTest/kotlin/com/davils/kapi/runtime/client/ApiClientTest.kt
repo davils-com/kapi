@@ -35,6 +35,8 @@ import com.davils.kapi.runtime.core.parameter.ParameterFormat
 import com.davils.kapi.runtime.core.parameter.ParameterStyle
 import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kapi.runtime.core.response.headersOf
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kore.core.validation.ValidationScope
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -45,9 +47,11 @@ import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import kotlinx.io.IOException
+import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.SerializationStrategy
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonElement
@@ -55,6 +59,12 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+
+private const val FOUR: Int = 4
+
+private const val CONTENT_TYPE: String = "content-type"
+
+private const val BROKEN: String = "The content breaks the rules of its schema:"
 
 private const val IDEMPOTENCY_KEY: String = "Idempotency-Key"
 
@@ -102,8 +112,23 @@ class ApiClientTest : FunSpec({
             request.body.contentType shouldBe ContentType.Application.Json
         }
 
+        test("is sent with the delimiters inside the items of a list encoded and the ones between them not") {
+            val exchanges = Exchanges()
+            val ids = ParameterFormat(name = "ids", style = ParameterStyle.Form, isExploded = false)
+            val call = apiCall(operation = "listOrders", method = "GET") {
+                path("/orders")
+                query(ids, ParameterValue.Items(listOf("a,b", "c d")))
+                query(name = "q", value = "x,y z")
+            }
+
+            exchanges.execute(call)
+
+            val request = exchanges.requests.single()
+            request.url.toString() shouldBe "$BASE/orders?ids=a%2Cb,c%20d&q=x%2Cy+z"
+        }
+
         test("is answered with the status, the headers and the content, the sensitive headers masked") {
-            val exchanges = Exchanges(configure = { sensitiveHeaders = setOf("content-type") })
+            val exchanges = Exchanges(configure = { sensitiveHeaders = setOf(CONTENT_TYPE) })
             val answered = exchanges.execute(pets).shouldBeInstanceOf<Exchange.Answered>()
 
             answered.status shouldBe OK
@@ -162,10 +187,56 @@ class ApiClientTest : FunSpec({
             decoding.shouldBeInstanceOf<Decoding.Decoded<Note>>().value shouldBe Note("hi")
         }
 
+        test("is read only with a media type the operation declares") {
+            val typed = headersOf(mapOf(CONTENT_TYPE to listOf("application/json; charset=utf-8")))
+            val answered = Exchange.Answered(status = OK, headers = typed, content = NOTE.encodeToByteString())
+
+            Exchanges().withClient { client ->
+                client.decode(Note.serializer(), answered, listOf(MediaRange.of("text/csv"), MediaRange.Json)) shouldBe
+                    Decoding.Decoded(Note("hi"))
+                client.decode(Note.serializer(), answered, listOf(MediaRange.of("application/cbor"))) shouldBe
+                    Decoding.Failed("The answer has a media type the operation does not declare")
+            }
+        }
+
+        test("is checked with the rules of its schema, whose violations name no value") {
+            val short: ValidationScope.(Note) -> Unit = { note ->
+                if (note.text.length > 1) fail(note::text, "is ${note.text}", ConstraintViolationCodes.MAX_LENGTH)
+            }
+            val unknown: ValidationScope.(Note) -> Unit = { _ -> fail("is new", ConstraintViolationCodes.ENUM) }
+            val small: ValidationScope.(Int) -> Unit = { _ -> fail("is small") }
+            val everywhere: ValidationScope.(Note) -> Unit = { note -> repeat(FOUR) { short(note) } }
+
+            Exchanges { ok(NOTE) }.withClient { client ->
+                val answered = client.execute(pets).shouldBeInstanceOf<Exchange.Answered>()
+                val json = listOf(MediaRange.Json)
+                val decoded = listOf(short, everywhere, unknown).map { rule ->
+                    client.decode(
+                        deserializer = Note.serializer(),
+                        answered = answered,
+                        mediaTypes = json,
+                        rule = rule,
+                    )
+                }
+                val number = client.decode(
+                    deserializer = Int.serializer(),
+                    answered = answered,
+                    mediaTypes = json,
+                    rule = small,
+                )
+                val [broken, many, tolerated] = decoded
+
+                broken shouldBe Decoding.Failed("$BROKEN text kapi.runtime.constraint.max-length")
+                many.shouldBeInstanceOf<Decoding.Failed>().reason shouldContain "max-length, …"
+                tolerated shouldBe Decoding.Decoded(Note("hi"))
+                number.shouldBeInstanceOf<Decoding.Failed>()
+            }
+        }
+
         test("is not read without a content type or a codec for it") {
             val content = NOTE.encodeToByteString()
             val bare = Exchange.Answered(status = OK, headers = headersOf(emptyMap()), content = content)
-            val typed = headersOf(mapOf("content-type" to listOf("text/xml")))
+            val typed = headersOf(mapOf(CONTENT_TYPE to listOf("text/xml")))
             val xml = Exchange.Answered(status = OK, headers = typed, content = NOTE.encodeToByteString())
 
             Exchanges().withClient { client ->
@@ -181,6 +252,8 @@ class ApiClientTest : FunSpec({
                 client.encode(Note.serializer(), Note("hi")) shouldBe Body(MediaType.Json, NOTE.encodeToByteString())
                 client.encode(Note.serializer(), Note("hi"), MediaType.parse("image/png")) shouldBe null
                 client.encode(failing, Note("hi")) shouldBe null
+                val latin = MediaType.parse("text/plain; charset=iso-8859-1")
+                client.encode(String.serializer(), "ü", latin) shouldBe Body(latin, ByteString(0xFC.toByte()))
                 client.json(Note.serializer(), Note("hi")) shouldBe NOTE.encodeToByteString()
             }
         }

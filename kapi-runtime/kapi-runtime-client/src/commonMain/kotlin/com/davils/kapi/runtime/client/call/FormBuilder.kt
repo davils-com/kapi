@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.client.call
 
+import com.davils.kapi.runtime.client.internal.QueryText
 import com.davils.kapi.runtime.core.codec.form.FormUrlEncoding
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kore.core.annotation.DavilsDsl
@@ -32,6 +33,9 @@ import kotlinx.io.bytestring.encodeToByteString
 public class FormBuilder internal constructor() {
     private val entries: MutableList<Pair<String, String>> = mutableListOf()
 
+    internal var refusal: CallFailure? = null
+        private set
+
     /**
      * Adds the field [name] with [value].
      *
@@ -40,7 +44,9 @@ public class FormBuilder internal constructor() {
      * @since 1.0.0
      */
     public fun field(name: String, value: String) {
-        entries += name to value
+        val isSafe = QueryText.isWellFormed(name) && QueryText.isWellFormed(value)
+        if (!isSafe) refusal = refusal ?: CallFailure.ParameterRefused(name)
+        if (isSafe) entries += name to value
     }
 
     /**

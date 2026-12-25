@@ -34,7 +34,8 @@ import com.davils.kore.core.text.SafeText
  * @property revocationEndpoint the revocation endpoint of RFC 7009, or `null`.
  * @property codeChallengeMethods the PKCE methods the server supports; empty when it names none.
  * @property isIssuerReturned whether the server returns `iss` with every authorization response by RFC 9207
- * (`authorization_response_iss_parameter_supported`); the client then refuses a response without it.
+ * (`authorization_response_iss_parameter_supported`); the client then refuses a response without it, as
+ * it does when it cannot read the metadata.
  * @since 1.0.0
  */
 public class ServerMetadata internal constructor(

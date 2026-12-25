@@ -21,7 +21,8 @@ package com.davils.kapi.runtime.client.oauth
  * browser of the user and hand back what the authorization server redirected to.
  *
  * The redirect is foreign code: the token source runs it inside `attempted` of Kore, and a failure or `null` leaves it
- * without a token. It runs in the coroutine that asks for a token, which waits until the user is done.
+ * without a token. It runs with the context of the coroutine that asks for a token, such as its dispatcher, but in the
+ * scope of the `HttpClient`, and is cancelled once every caller that waits for it was cancelled, or after 15 minutes.
  *
  * @since 1.0.0
  */
