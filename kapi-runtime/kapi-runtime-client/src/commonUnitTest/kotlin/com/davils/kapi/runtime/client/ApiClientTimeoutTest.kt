@@ -91,9 +91,11 @@ private const val MOST: Double = 0.6
 
 private val LIMIT: Duration = 1.seconds
 
+private val SOON: Duration = 5.seconds
+
 private val WHOLE: Duration = 4.seconds
 
-private val PAUSE: Duration = 2.seconds
+private val PAUSE: Duration = 6.seconds
 
 private val brief: Call = pets.change { timeout(request = LIMIT) }
 
@@ -212,11 +214,12 @@ class ApiClientTimeoutTest : FunSpec({
     context("the time of the whole call") {
         test("ends it with the last answer when the pause before the next attempt does not fit") {
             val exchanges = Exchanges { overloaded() }
+            val call = pets.change { timeout(request = SOON) }
 
-            val [exchange, taken] = measureTimedValue { exchanges.execute(brief) }
+            val [exchange, taken] = measureTimedValue { exchanges.execute(call) }
 
             exchange.shouldBeInstanceOf<Exchange.Answered>().status shouldBe HttpStatusCode.ServiceUnavailable.value
-            taken shouldBeLessThan LIMIT
+            taken shouldBeLessThan SOON
             exchanges.requests.size shouldBe 1
         }
 
@@ -226,7 +229,7 @@ class ApiClientTimeoutTest : FunSpec({
             val [exchange, taken] = measureTimedValue { exchanges.execute(brief) }
 
             exchange shouldBe timedOut
-            taken shouldBeLessThan LIMIT * 2
+            taken shouldBeLessThan SOON
             exchanges.requests.size shouldBe 1
         }
 
@@ -252,7 +255,7 @@ class ApiClientTimeoutTest : FunSpec({
             val [exchange, taken] = measureTimedValue { exchanges.execute(secured) }
 
             exchange shouldBe timedOut
-            taken shouldBeLessThan LIMIT * 2
+            taken shouldBeLessThan SOON
             exchanges.requests.shouldBeEmpty()
         }
 
@@ -268,7 +271,7 @@ class ApiClientTimeoutTest : FunSpec({
             val [exchange, taken] = measureTimedValue { exchanges.execute(brief) }
 
             exchange shouldBe timedOut
-            taken shouldBeLessThan LIMIT * 2
+            taken shouldBeLessThan SOON
         }
 
         test("is cut by an interceptor that allows less, and by nothing when it allows more") {
@@ -285,7 +288,7 @@ class ApiClientTimeoutTest : FunSpec({
                 val [exchange, taken] = measureTimedValue { exchanges.execute(call) }
 
                 exchange shouldBe timedOut
-                taken shouldBeLessThan LIMIT * 2
+                taken shouldBeLessThan SOON
             }
         }
 

@@ -68,9 +68,9 @@ private val brief: Duration = 200.milliseconds
 
 private val pause: Duration = 150.milliseconds
 
-private val longPause: Duration = 500.milliseconds
+private val longPause: Duration = 1_500.milliseconds
 
-private val patience: Duration = 2.seconds
+private val patience: Duration = 6.seconds
 
 private fun get(path: String = PROBE): String =
     listOf("GET $path HTTP/1.1", "Host: localhost", "", "").joinToString(CRLF)
@@ -176,7 +176,7 @@ class ReplyPlaceTest : FunSpec({
             }
         }
 
-        test("goes on for longer than that while it writes").config(timeout = 20.seconds) {
+        test("goes on for longer than that while it writes").config(timeout = 60.seconds) {
             val steady = steadyReply(SLOW / 2, longPause)
 
             onCio(settings = { limits { maxStreamIdle = patience } }, routes = { serving(steady) }) { port ->

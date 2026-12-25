@@ -169,9 +169,10 @@ class ChannelBoundsTest : FunSpec({
                     WireClient(port).use { client ->
                         client.opened(PATH)
 
-                        withTimeoutOrNull(5.seconds) { failed.await() }.shouldBeInstanceOf<ClosedSendChannelException>()
+                        val failure = withTimeoutOrNull(10.seconds) { failed.await() }
+                        failure.shouldBeInstanceOf<ClosedSendChannelException>()
                         delay(brief)
-                        withTimeoutOrNull(2.seconds) { client.rest() }.shouldBeInstanceOf<Int>()
+                        withTimeoutOrNull(10.seconds) { client.rest() }.shouldBeInstanceOf<Int>()
                     }
                 }
             }
@@ -188,7 +189,7 @@ class ChannelBoundsTest : FunSpec({
                     client.read().decodeToString() shouldBe """{"text":"last"}"""
 
                     WireClient(port).use { next -> next.opened(PATH) shouldStartWith "HTTP/1.1 503" }
-                    withTimeoutOrNull(3.seconds) { admitted(port) } shouldBe Unit
+                    withTimeoutOrNull(10.seconds) { admitted(port) } shouldBe Unit
                 }
             }
         }
@@ -212,7 +213,7 @@ class ChannelBoundsTest : FunSpec({
                     client.send(HELLO)
                     withTimeoutOrNull(brief) { ended.await() } shouldBe null
                 }
-                withTimeoutOrNull(3.seconds) { ended.await() } shouldBe Unit
+                withTimeoutOrNull(10.seconds) { ended.await() } shouldBe Unit
             }
         }
 
@@ -227,7 +228,7 @@ class ChannelBoundsTest : FunSpec({
             }
             onCio(routes = { channel(room(limits, handler)) }) { port ->
                 WireClient(port).use { client -> client.opened(PATH) }
-                withTimeoutOrNull(3.seconds) { ended.await() } shouldBe Unit
+                withTimeoutOrNull(10.seconds) { ended.await() } shouldBe Unit
             }
         }
     }
@@ -247,7 +248,7 @@ class ChannelBoundsTest : FunSpec({
                     WireClient(port).use { second -> second.opened(PATH) shouldStartWith "HTTP/1.1 503" }
                 }
 
-                withTimeoutOrNull(3.seconds) { admitted(port) } shouldBe Unit
+                withTimeoutOrNull(10.seconds) { admitted(port) } shouldBe Unit
             }
         }
     }

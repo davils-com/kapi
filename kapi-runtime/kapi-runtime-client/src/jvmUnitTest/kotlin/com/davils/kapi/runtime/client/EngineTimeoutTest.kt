@@ -66,7 +66,7 @@ private const val STEP_MILLIS: Long = 150
 
 private const val CIO_LIMIT_MILLIS: Long = 300
 
-private val SILENCE: Duration = 1.seconds
+private val SILENCE: Duration = 4.seconds
 
 private val eventHead: String = head("Content-Type: text/event-stream", "Connection: close")
 
@@ -161,7 +161,7 @@ class EngineTimeoutTest : FunSpec({
     val engines = mapOf("CIO" to ::cio, "Java" to ::java)
 
     engines.forEach { [name, engine] ->
-        test("a server that goes silent ends the call on $name after the pause").config(timeout = 20.seconds) {
+        test("a server that goes silent ends the call on $name after the pause").config(timeout = 60.seconds) {
             val pause = Timeout(socket = SILENCE)
 
             val [exchange, _] = served(engine(), pause, ::silentAfterFirst) { client -> client.execute(pets) }

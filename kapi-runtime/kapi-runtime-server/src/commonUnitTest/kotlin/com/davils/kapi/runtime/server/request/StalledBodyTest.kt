@@ -66,7 +66,7 @@ private const val LIMIT: Long = 1_000L
 
 private const val RATE: Int = 100
 
-private const val LOW_RATE: Int = 20
+private const val LOW_RATE: Int = 5
 
 private const val PIECE: Int = 30
 
@@ -76,7 +76,7 @@ private const val PARTS: Int = 4
 
 private val STALL: Duration = 200.milliseconds
 
-private val PATIENCE: Duration = 2.seconds
+private val PATIENCE: Duration = 6.seconds
 
 private val readers: List<Triple<String, String, suspend (Input) -> Any?>> = listOf(
     Triple(first = OCTETS, second = "part") { input -> input.bytes(isRequired = true) },

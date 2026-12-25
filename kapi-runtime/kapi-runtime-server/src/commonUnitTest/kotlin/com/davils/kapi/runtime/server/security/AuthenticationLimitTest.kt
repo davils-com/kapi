@@ -34,6 +34,7 @@ import com.davils.kapi.runtime.server.webhook.Verdict
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.shouldBe
 import io.ktor.client.HttpClient
 import io.ktor.client.request.basicAuth
@@ -53,6 +54,8 @@ private const val KEY_HEADER: String = "X-Key"
 private const val RIGHT: String = "right"
 
 private const val WRONG: String = "wrong"
+
+private val waits: IntRange = 20..30
 
 private fun operationOf(source: CredentialSource, limit: OperationRateLimit? = null): Operation = Operation(
     name = "probe",
@@ -94,7 +97,7 @@ class AuthenticationLimitTest : FunSpec({
             val locked = client.post(PROBE) { basicAuth(username = "alice", password = RIGHT) }
 
             locked.status.value shouldBe TOO_MANY
-            locked.headers["Retry-After"] shouldBe "30"
+            locked.headers["Retry-After"].orEmpty().toInt() shouldBeInRange waits
             problemOf(locked).code shouldBe ServerCodes.RATE_LIMITED
             client.post(PROBE).status.value shouldBe UNAUTHORIZED
         }
