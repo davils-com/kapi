@@ -104,6 +104,7 @@ kotlin {
 // build.gradle.kts
 plugins {
     kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
     id("com.davils.kapi") version "2.0.3"
 }
 
@@ -116,7 +117,7 @@ kapi {
         }
         acknowledge("codegen.parameter.reserved-header", "The client sets Accept itself")
         compatibility {
-            baseline = file("api/petstore-1.0.0.yaml")
+            baseline = file("src/main/openapi/petstore-1.0.0.yaml")
         }
     }
     asyncApi("chat") {
@@ -132,11 +133,11 @@ kapi {
 | `kapiCompatibility<Name>`, `kapiCompatibility` | Compare a document with its baseline; skipped without one |
 | `kapiCheck` | Runs every lint and comparison; `check` runs it |
 
-Every task writes a JSON report and a SARIF 2.1.0 log under `build/reports/kapi/<name>` for code scanning. An error
-fails the build; a warning fails it unless the document's `acknowledge(code, reason)` accepts it with a reason, and an
-acknowledgement that matches nothing fails it as well, so none outlives what it was written for. A comparison fails on
-every change that breaks the clients, or the providers or both with `breaking = CompatibilitySide.Providers`, unless
-the `compatibility` block acknowledges it.
+Every task writes a JSON report and a SARIF 2.1.0 log under `build/reports/kapi/<name>` for code scanning, whose
+locations start at the root project. An error fails the build; a warning fails it unless the document's
+`acknowledge(code, reason)` accepts it with a reason, and an acknowledgement that matches nothing fails it as well, so
+none outlives what it was written for. A comparison fails on every change that breaks the clients, or the providers or
+both with `breaking = CompatibilitySide.Providers`, unless the `compatibility` block acknowledges it.
 
 Generated code is deterministic, keeps the rules of this repository and only calls public API of the runtimes, so a
 fix of a runtime reaches every generated client and server without a new generation. Models are immutable classes with
@@ -147,7 +148,7 @@ can inject code.
 A body of XML is written and read by the codec of `kapi-runtime-xml`, which the client and the server register with
 `codecs { xml() }`; its schema must be an object of `components/schemas`, whose name names the root element, and the
 generator refuses with `codegen.xml.unsupported` what it cannot map faithfully, such as the attributes, wrapped arrays
-and namespaces of the `xml` object, maps and free-form values. `x-kapi-rate-limit` on an operation, such as
+and namespaces of the `xml` object, maps and free-form values. `x-kapi-rate-limit` on an operation of OpenAPI, such as
 `{requests: 100, period: PT1M, per: principal}`, makes the generated server count the requests per caller, principal
 or address in addition to the rate limit of the server. `x-kapi-criticality` on an operation, one of `critical-plus`,
 `critical`, `sheddable-plus` and `sheddable`, becomes `Operation.criticality` of the generated server and
@@ -241,16 +242,44 @@ fun Application.module() {
 `TlsPeers` of `kapi-runtime-server-tls` hands only the chain that krypt-tls verified for a mutual TLS connection to the
 server, and `IpcPeers` of `kapi-runtime-server-ipc` the process on the other side of a local connection.
 
+Behind a reverse proxy every caller has the address of the proxy, and all callers without a principal share one budget of
+the rate limit. `trustedProxies = setOf(IpNetwork.parse("10.0.0.0/24"))` names the proxies whose `X-Forwarded-For` the
+server believes, so that each client is counted by its own address; no field of any other caller is believed. A load
+balancer on the level of TCP passes no address in a header: hand over the one of its PROXY protocol as
+`PeerAttributes.clientAddress`.
+
 `admission(OperationAdmission)` lets the application decide about every request of an operation before its body is
 read, such as an adaptive concurrency limit that sheds by `Operation.criticality`: a rejected request costs the server
 no more than its header fields, and an admitted one holds its `AdmissionPermit` until the reply is written, which then
 learns the time the handler took. `telemetry { attribute("exposure", "mesh"); durationBounds(bounds) }` labels every
 span and meter of the server with up to four constant attributes and fixes up to 24 buckets of the request durations.
 
+A request holds its place in `maxConcurrentRequests` while its body arrives, so the server bounds that time: a body
+that keeps it waiting for 20 seconds, or arrives with less than 500 bytes per second once it used them up, is answered
+with `408 Request Timeout` and gives its place back. `limits { maxBodyStall = 5.seconds; minBodyRate = 4_096 }` changes
+both; an upload that keeps the rate may take as long as it needs. The server ends the request and not the connection,
+and kapi reads no request before Ktor parsed its header fields, so a proxy in front of the server, or the engine, has to
+limit the connections of a client and the time its header fields take, and may hold bodies back until they arrived.
+
+A reply keeps that place until it is written, however slowly the client reads it. A stream keeps one of the 4,096 places
+of `maxConcurrentStreams` of its operation instead. It ends within a second once the client is gone, where the engine
+notices it, and in any case when nothing was written for the 5 minutes of `maxStreamIdle`, because the producer is quiet
+or the client reads nothing. Server-sent events send a heartbeat every 15 seconds, which `heartbeat` of the server
+changes for all of them; give a stream of records or bytes that is quiet for longer a larger `maxStreamIdle`. A stream
+whose producer fails closes its connection, or resets its stream over HTTP/2, on CIO and Netty; how another engine of
+Ktor ends it is up to that engine.
+
+`rateLimit(requests = 100, per = 1.minutes)` limits what one caller sends to one operation, and with the same numbers
+how many credentials and webhook signatures of one address may fail on the whole server before it answers `429` without
+checking the next; `authenticationLimit(failures = 20)` sets that number on its own, and `authenticationLimit(null)`
+turns it off. The address is the one of the client that `trustedProxies` tells. Behind a proxy or a gateway the server
+does not name there all callers share one, so raise that limit or limit failed attempts at the proxy.
+
 `install(Kapi) { logger = … }` makes the server log, below its child `server`, a request its admission refuses, one a
-rate limit refuses, one refused because the server is full, one whose caller it cannot authorize, one that breaks the
-document and a handler that fails unexpectedly, each at its powers of two, with the operation, the status, the problem
-code or the type of the failure as fields and never a body, a token, a parameter value or the message of a failure.
+rate limit refuses, one refused because the server is full, one whose caller or signature it cannot authorize or cannot
+check, one that breaks the document or a limit and a handler that fails unexpectedly, each counted per operation and
+written at its powers of two, with the operation, the status, the problem code or the type of the failure as fields and
+never a body, a token, a parameter value or the message of a failure.
 Nothing is logged for a request that is served, and nothing at all without a logger.
 
 ## WebSocket channels
@@ -265,6 +294,29 @@ ChatRoomChannel(api).connect(roomId = "kotlin", nick = "ada") {
     incoming.collect { message -> show(message) }
 }
 ```
+
+A browser lets every page open a WebSocket and sends its cookies along. A channel that authorizes by a cookie, Basic
+credentials or a client certificate therefore opens only for pages of the server's own origin; `allowedOrigins =
+setOf("https://app.example.com")` in `install(Kapi) { … }` names others, and is needed behind a proxy that rewrites
+`Host`.
+
+Client and server need the `WebSockets` plugin of Ktor with limits, or the channel is refused: by default Ktor queues
+frames without a limit, so one peer that sends fast or reads slowly could fill the memory.
+
+```kotlin
+install(WebSockets) {
+    maxFrameSize = 65_536
+    channels {
+        incoming = bounded(16)
+        outgoing = bounded(16)
+    }
+}
+```
+
+`maxFrameSize` must not exceed the `maxFrameBytes` of the channel. The JavaScript engine of the client takes no
+`maxFrameSize` and needs `bounded(16, ChannelOverflow.CLOSE)` for `incoming`. A server gives up
+on a client that takes or answers nothing for `pingInterval` and `timeout`, serves `maxSessions` channels of an endpoint
+at once and cancels a handler `handlerGrace` after its channel ended; `ChannelLimits` holds these limits.
 
 ## Reading and comparing documents
 

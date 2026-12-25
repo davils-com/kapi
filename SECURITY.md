@@ -46,5 +46,19 @@ generated server receives and every response, event and frame a generated client
 - **Compression ratios.** A coded body is decoded within `maxDecompressedBytes` and the default ratio of kompress
   (1100 to 1 beyond the first mebibyte), so extremely compressible but legitimate content above that ratio is refused
   as too large.
+- **Guessed credentials.** `authenticationLimit`, which `rateLimit` turns on, counts failed credentials by the address
+  of the client. Without either, credentials can be guessed at any speed; behind a proxy that `trustedProxies` does not
+  name all callers share one address, so one that guesses can lock the others out unless the proxy limits it, and a
+  caller with many addresses has many budgets.
+- **Queues of WebSocket frames.** Ktor queues the frames of a connection in the `WebSockets` plugin of the application.
+  kapi refuses a channel, on the server when it is mounted and on the client before it opens, unless `maxFrameSize` and
+  both `channels` of the plugin are bounded, such as with `bounded(16)`. Each open channel may then hold several queues
+  of that many frames, each up to the larger one of `maxFrameBytes` and `maxMessageBytes`, so the memory of a server is
+  bounded by them times `ChannelLimits.maxSessions`, which counts the channels of one endpoint in one process, not those
+  of one caller. Choose the smaller queues the larger the messages are. A client holds at most a few times
+  `maxMessageBytes` of messages its application has not collected.
+- **Extensions of WebSockets.** `permessage-deflate` unpacks a message before the limits of a channel apply. kapi
+  refuses it unless the application sets `ChannelLimits.isExtensionAllowed` and then limits what the extension unpacks,
+  such as by the `maxInflatedFrameSize` of `WebSocketDeflateExtension`, which is 256 MiB by default.
 - **Deliveries before authorization.** A webhook delivery is read as a whole within `maxRequestBytes` and verified
   before it is authorized, so an unauthorized sender can make the server read that much.
