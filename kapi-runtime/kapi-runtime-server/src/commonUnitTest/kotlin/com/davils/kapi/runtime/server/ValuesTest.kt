@@ -21,6 +21,10 @@ import com.davils.kapi.runtime.core.codec.multipart.MultipartLimits
 import com.davils.kapi.runtime.core.destination.IpAddress
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.security.Secret
+import com.davils.kapi.runtime.server.admission.AdmissionDecision
+import com.davils.kapi.runtime.server.admission.OperationAdmission
+import com.davils.kapi.runtime.server.channel.ChannelReply
+import com.davils.kapi.runtime.server.channel.Correlation
 import com.davils.kapi.runtime.server.channel.MessageCodec
 import com.davils.kapi.runtime.server.fixture.Note
 import com.davils.kapi.runtime.server.fixture.certificateOf
@@ -48,6 +52,7 @@ import com.davils.kapi.runtime.server.webhook.Verdict
 import com.davils.kapi.runtime.server.webhook.signaturePolicy
 import com.davils.kore.core.principal.principal
 import com.davils.kore.core.validation.report.ValidationException
+import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -56,6 +61,7 @@ import io.kotest.matchers.string.shouldContain
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.builtins.serializer
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private const val OAUTH: String = "oauth"
@@ -65,6 +71,8 @@ private const val NORMAL_CLOSE: Int = 1_000
 private const val OK: Int = 200
 
 private const val PROCESS: Long = 7L
+
+private const val UNAVAILABLE: Int = 503
 
 private const val TOO_LONG: Int = 1_025
 
@@ -211,6 +219,12 @@ class ValuesTest : FunSpec({
 
             shouldDifferIn(codec, MessageCodec(Note.serializer(), MediaType.Cbor), MessageCodec(String.serializer()))
             codec.isText shouldBe true
+            ChannelReply.Received(Note("a")) shouldBe ChannelReply.Received(Note("a"))
+            ChannelReply.Received(Note("a")).hashCode() shouldBe Note("a").hashCode()
+            shouldDifferIn(ChannelReply.Received(Note("a")), ChannelReply.Received(Note("b")), ChannelReply.Closed)
+            ChannelReply.Received(Note("a")).equals(Note("a")) shouldBe false
+            ChannelReply.Received("a\nb").toString() shouldBe "Received(a\\nb)"
+            Correlation<Note, Note>(sent = Note::text, received = Note::text).toString() shouldBe "Correlation"
             MessageCodec(Note.serializer(), MediaType.Cbor).isText shouldBe false
         }
     }
@@ -230,6 +244,10 @@ class ValuesTest : FunSpec({
                 limitsOutOfBounds()
             }.report.violations.size shouldBe 2
             ServerLimits.Default.toString() shouldContain "requestBytes=4194304"
+            violationsOf { maxBodyStall = Duration.ZERO } shouldBe listOf(ServerViolationCodes.DURATION_INVALID)
+            violationsOf { maxStreamIdle = ServerLimits.HARD_STREAM_IDLE + 1.seconds } shouldBe
+                listOf(ServerViolationCodes.DURATION_INVALID)
+            shouldThrow<ValidationException> { settingsWith(Duration.ZERO) }
             isRealm("") shouldBe false
             isRealm("a\u0001") shouldBe false
             isRealm("x".repeat(TOO_LONG)) shouldBe false
@@ -240,6 +258,12 @@ class ValuesTest : FunSpec({
             val verified = ServerSettingsBuilder().apply { verifier = DeliveryVerifier { _, _ -> Verdict.Accepted } }
 
             verified.build().toString() shouldContain "verifier=true"
+            plain.toString() shouldContain "admission=false"
+            val admitted = ServerSettingsBuilder().apply {
+                admission(OperationAdmission { _, _, _ -> AdmissionDecision.Rejected(UNAVAILABLE) })
+            }
+
+            admitted.build().toString() shouldContain "admission=true"
         }
 
         test("of signatures and events show what they hold") {
@@ -267,6 +291,19 @@ private fun isRealm(realm: String): Boolean {
     val builder = ServerSettingsBuilder()
     builder.realm = realm
     return builder.validate().isValid
+}
+
+private fun violationsOf(configure: ServerLimitsBuilder.() -> Unit): List<ViolationCode> {
+    val builder = ServerLimitsBuilder()
+    builder.configure()
+    val report = shouldThrow<ValidationException> { builder.build() }.report
+    return report.violations.map { violation -> violation.code }
+}
+
+private fun settingsWith(heartbeat: Duration): ServerSettings {
+    val builder = ServerSettingsBuilder()
+    builder.heartbeat = heartbeat
+    return builder.build()
 }
 
 private fun limitsOutOfBounds(): ServerLimits {

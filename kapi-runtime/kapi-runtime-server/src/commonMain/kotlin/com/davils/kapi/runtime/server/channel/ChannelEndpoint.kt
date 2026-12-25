@@ -19,6 +19,7 @@
 package com.davils.kapi.runtime.server.channel
 
 import com.davils.kapi.runtime.core.header.FieldSyntax
+import com.davils.kapi.runtime.server.internal.PathRoute
 import com.davils.kapi.runtime.server.internal.PathTemplates
 import com.davils.kapi.runtime.server.operation.SchemeUse
 import com.davils.kapi.runtime.server.reply.Reply
@@ -90,6 +91,8 @@ public class ChannelEndpoint<Receive : Any, Send : Any>(
         require(PathTemplates.isTemplate(path)) { "The path of a channel is a template such as /rooms/{roomId}" }
         require(protocols.all(FieldSyntax::isToken)) { "A subprotocol is a token" }
     }
+
+    internal val route: PathRoute = PathTemplates.parse(path)
 
     override fun toString(): String = "ChannelEndpoint(${SafeText.text(name)}, ${SafeText.text(path)})"
 }

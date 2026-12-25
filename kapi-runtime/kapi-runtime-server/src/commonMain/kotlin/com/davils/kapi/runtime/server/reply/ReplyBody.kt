@@ -18,7 +18,7 @@ package com.davils.kapi.runtime.server.reply
 
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.negotiation.MediaType
-import io.ktor.utils.io.ByteWriteChannel
+import com.davils.kapi.runtime.server.internal.ReplySink
 import kotlinx.io.bytestring.ByteString
 
 private const val UNKNOWN: String = "unknown"
@@ -83,18 +83,20 @@ public sealed interface ReplyBody {
     /**
      * Content written as it is produced, such as a download, JSON Lines or server-sent events.
      *
-     * The writer runs in the coroutine of the response, which Ktor owns; when the client goes away, the writer is
-     * cancelled.
+     * The writer runs in the coroutine of the response, which Ktor owns. It is cancelled within a second once the
+     * client is gone, and when nothing was written for the `maxStreamIdle` of
+     * [ServerLimits][com.davils.kapi.runtime.server.ServerLimits]. A stream takes one of the places of its
+     * `maxConcurrentStreams` until it ends.
      *
      * @property mediaType the media type of the content.
      * @property length the length of the content in bytes, or `null` if it is unknown and the content is chunked.
-     * @param write writes the content to the channel of the response with the codecs of the server.
+     * @param write writes the content to the response with the codecs of the server.
      * @since 1.0.0
      */
     public class Stream internal constructor(
         public val mediaType: MediaType,
         public val length: Long?,
-        internal val write: suspend (ByteWriteChannel, Codecs) -> Unit,
+        internal val write: suspend (ReplySink) -> Unit,
     ) : ReplyBody {
         override fun toString(): String = "Stream($mediaType, ${length ?: UNKNOWN} bytes)"
     }

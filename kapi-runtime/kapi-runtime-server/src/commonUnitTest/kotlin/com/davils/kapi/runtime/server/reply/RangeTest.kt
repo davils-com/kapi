@@ -17,6 +17,7 @@
 package com.davils.kapi.runtime.server.reply
 
 import com.davils.kapi.runtime.core.conditional.EntityTag
+import com.davils.kapi.runtime.core.conditional.HttpDate
 import com.davils.kapi.runtime.core.conditional.RepresentationState
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.server.fixture.PROBE
@@ -49,7 +50,17 @@ private const val NOT_SATISFIABLE: Int = 416
 
 private const val CONTENT: String = "0123456789"
 
+private const val MODIFIED: Long = 784_111_777L
+
 private val state: RepresentationState = RepresentationState(entityTag = EntityTag("v1"))
+
+private val modified: HttpDate = HttpDate(MODIFIED)
+
+private fun dated(isStrong: Boolean, content: String = CONTENT): Operation =
+    Operation(name = "dated", method = "GET", path = PROBE) { request ->
+        val current = RepresentationState(lastModified = modified, isLastModifiedStrong = isStrong)
+        request.ranged(content = content.encodeToByteString(), mediaType = MediaType.TextPlain, state = current)
+    }
 
 private fun ranged(method: String): Operation = Operation(name = "download", method = method, path = PROBE) { request ->
     request.ranged(content = CONTENT.encodeToByteString(), mediaType = MediaType.TextPlain, state = state)
@@ -109,6 +120,26 @@ class RangeTest : FunSpec({
                 response.status.value shouldBe NOT_SATISFIABLE
                 response.headers[CONTENT_RANGE] shouldBe "bytes */10"
                 problemOf(response).code shouldBe ServerCodes.RANGE_NOT_SATISFIABLE
+            }
+        }
+
+        test("gets a range for an If-Range with a date only if the date identifies the content") {
+            serve(routes = { operation(dated(isStrong = false)) }) {
+                val response = fetch(FIRST_TWO, ifRange = modified.toString())
+
+                response.status.value shouldBe OK
+                response.bodyAsText() shouldBe CONTENT
+            }
+            serve(routes = { operation(dated(isStrong = true)) }) {
+                fetch(FIRST_TWO, ifRange = modified.toString()).status.value shouldBe PARTIAL
+                fetch(FIRST_TWO, ifRange = HttpDate(MODIFIED - 1).toString()).status.value shouldBe OK
+            }
+        }
+
+        test("gets the end of an empty representation with 200") {
+            serve(routes = { operation(dated(isStrong = false, content = "")) }) {
+                fetch("bytes=-5").status.value shouldBe OK
+                fetch("bytes=0-").status.value shouldBe NOT_SATISFIABLE
             }
         }
 

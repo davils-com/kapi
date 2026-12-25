@@ -19,6 +19,8 @@
 package com.davils.kapi.runtime.server.internal
 
 import com.davils.kapi.runtime.core.header.FieldSyntax
+import com.davils.kapi.runtime.core.path.PathSegment
+import com.davils.kapi.runtime.core.path.PathTemplate
 import com.davils.kore.core.annotation.DavilsInternal
 
 private const val NAME_SYMBOLS: String = "_-."
@@ -30,27 +32,18 @@ internal object PathTemplates {
 
     fun isTemplate(text: String): Boolean {
         val isShaped = text.startsWith('/') && text.length <= MOST_TEMPLATE_LENGTH && '?' !in text && '#' !in text
-        return isShaped && text.split('/').all(::isSegment)
+        return isShaped && text.none(::isSpecial) && parseOrNull(text) != null
     }
 
-    fun names(template: String): List<String> = template.split('/').flatMap(::namesOf)
+    fun parse(text: String): PathRoute = PathRoute(requireNotNull(parseOrNull(text)) { "The path is no template" })
 
-    private fun isSegment(segment: String): Boolean {
-        val opened = segment.count { char -> char == '{' }
-        val closed = segment.count { char -> char == '}' }
-        val isPlain = opened == 0 && closed == 0
-        val isTemplated = opened == closed && namesOf(segment).size == opened
-        return segment.none(::isSpecial) && (isPlain || isTemplated)
+    private fun parseOrNull(text: String): PathTemplate? {
+        val template = PathTemplate.parseOrNull(text) ?: return null
+        val names = template.segments.flatMap(PathSegment::names)
+        return template.takeIf { names.all { name -> name.all(::isNameChar) } }
     }
 
-    private fun namesOf(segment: String): List<String> {
-        val parts = segment.split('{').drop(1)
-        val names = parts.map { part -> part.substringBefore('}', missingDelimiterValue = "") }
-        return names.filter { name -> name.isNotEmpty() && name.all(::isNameChar) }
-    }
-
-    private fun isSpecial(char: Char): Boolean =
-        char == '*' || char == '?' || char.isWhitespace() || char.code < ' '.code
+    private fun isSpecial(char: Char): Boolean = char == '*' || char.isWhitespace() || char.code < ' '.code
 
     private fun isNameChar(char: Char): Boolean = isAsciiLetterOrDigit(char) || char in NAME_SYMBOLS
 

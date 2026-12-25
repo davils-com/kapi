@@ -26,17 +26,22 @@ import com.davils.kapi.runtime.core.structured.StructuredFields
 import com.davils.kapi.runtime.server.internal.SignatureBase
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.failure.attempted
+import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.MacAlgorithm
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.signature.SignatureFormat
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val SIGNATURE_INPUT: String = "signature-input"
 
 private const val SIGNATURE: String = "signature"
+
+private val PRECISION: Duration = 1.seconds
 
 /**
  * Verifies HTTP message signatures of RFC 9421 on a delivery, with the keys of a [SignatureKeyResolver] and the
@@ -51,8 +56,13 @@ private const val SIGNATURE: String = "signature"
  * of its signatures is. Every other component, such as `@query-param` or a field with the parameter `sf`, makes a
  * signature fail rather than be read in a way the sender did not mean. Unless [SignaturePolicy.isContentBound] is off,
  * a delivery with content also needs a `Content-Digest` that matches its bytes, checked like [ContentDigestVerifier]
- * does, and a signature that covers it, so the signature binds the body. A [SignaturePolicy.replays] guard then
- * refuses a signature it has seen before.
+ * does, and a signature that covers it, so the signature binds the body; a delivery without content whose signature
+ * covers the field needs one that matches no content. A [SignaturePolicy.replays] guard then refuses a delivery when
+ * the signature base of one of its valid signatures was accepted before, whatever the bytes of the signature are, and
+ * uses all of them up together. Inside a server they are given back when the delivery was not processed, so a sender
+ * may send the same request again after `429` or a status from 500. When the resolver fails and no other signature
+ * verifies, or when the guard fails, the verifier throws, which a server answers with 503. With a guard it throws
+ * whenever the resolver fails, since the guard could not use up the signature whose key is not known.
  *
  * @param keys finds the key of a `keyid`.
  * @param crypto the crypto of the verification, whose policy may refuse an algorithm or a key.
@@ -70,15 +80,15 @@ public class MessageSignatureVerifier(
         val candidates = inputs?.entries.orEmpty().filter { [label, _] ->
             policy.label == null || label == policy.label
         }
-        val hasContent = policy.isContentBound && content.size > 0
-        val isBound = !hasContent || isDigestMatching(request, content)
-        val signed = signatures?.takeIf { isBound }?.let { found ->
-            candidates.firstNotNullOfOrNull { [label, member] ->
-                signedOf(request = request, member = member, signature = found[label], hasContent = hasContent)
-            }
+        val delivery = Delivery(request, content)
+        val checks = candidates.map { [label, member] ->
+            attempted { signedOf(delivery = delivery, member = member, signature = signatures?.get(label)) }
         }
-        val isFresh = signed?.let { found -> isFirstUse(found) } != false
-        val reason = UNVERIFIED.takeIf { signed == null } ?: REPLAYED.takeUnless { isFresh }
+        val signed = checks.mapNotNull { check -> check.getOrNull() }
+        val failure = checks.firstNotNullOfOrNull { check -> check.exceptionOrNull() }
+        failure?.takeIf { signed.isEmpty() || policy.replays != null }?.let { found -> throw found }
+        val isFresh = signed.isEmpty() || areFirstUses(request, signed)
+        val reason = UNVERIFIED.takeIf { signed.isEmpty() } ?: REPLAYED.takeUnless { isFresh }
         return reason?.let(Verdict::Refused) ?: Verdict.Accepted
     }
 
@@ -90,33 +100,51 @@ public class MessageSignatureVerifier(
         return text?.let { value -> StructuredFields.parseDictionaryOrNull(value, policy.limits) }
     }
 
-    private suspend fun isDigestMatching(request: Request, content: ByteString): Boolean =
-        ContentDigestVerifier(crypto, policy.limits).verify(request, content) == Verdict.Accepted
-
-    private suspend fun isFirstUse(signed: Signed): Boolean {
-        val guard = policy.replays ?: return true
-        return attempted { guard.isFirstUse(signed.bytes, signed.until) }.getOrNull() == true
+    private suspend fun isDigestMatching(delivery: Delivery): Boolean {
+        val digests = ContentDigestVerifier(crypto, policy.limits)
+        return digests.verify(delivery.request, delivery.content) == Verdict.Accepted
     }
 
-    private suspend fun signedOf(request: Request, member: Member, signature: Member?, hasContent: Boolean): Signed? {
-        val covered = (member as? InnerList)?.takeIf { list -> isAllowed(list, hasContent) }
+    private suspend fun areFirstUses(request: Request, signed: List<Signed>): Boolean {
+        val guard = policy.replays ?: return true
+        val used = signed.distinctBy(Signed::identity).map { found -> isFirstUse(guard, request, found) }
+        val areFresh = used.all { isFirst -> isFirst }
+        if (!areFresh) request.state.release()
+        return areFresh
+    }
+
+    private suspend fun isFirstUse(guard: ReplayGuard, request: Request, signed: Signed): Boolean {
+        val isFirst = guard.isFirstUse(signed.identity, signed.until)
+        if (isFirst) request.state.releasing { attempted { guard.release(signed.identity) } }
+        return isFirst
+    }
+
+    private suspend fun signedOf(delivery: Delivery, member: Member, signature: Member?): Signed? {
+        val covered = (member as? InnerList)?.takeIf { list -> isAllowed(list) && isBound(list, delivery) }
         val bytes = ((signature as? Item)?.value as? BareItem.Bytes)?.value
         val keyId = covered?.let { list -> text(list.parameters, KEY_ID) }
-        val base = covered?.let { list -> SignatureBase.of(request, list) }
+        val base = covered?.let { list -> SignatureBase.of(delivery.request, list) }
         val isComplete = bytes != null && keyId != null && base != null
-        val key = keyId?.takeIf { isComplete }?.let { id -> attempted { keys.resolve(id) }.getOrNull() }
+        val key = keyId?.takeIf { isComplete }?.let { id -> keys.resolve(id) }
         val algorithm = covered?.let { list -> text(list.parameters, ALGORITHM) }
         val isMatching = key != null && (algorithm == null || algorithm == key.algorithm.id)
-        val signed = bytes ?: ByteString()
+        val content = base.orEmpty().encodeToByteString()
         val isVerified = key?.takeIf { isMatching }?.let { found ->
-            val content = base.orEmpty().encodeToByteString()
-            attempted { isSigned(key = found, base = content, signature = signed) }.getOrNull()
+            attempted { isSigned(key = found, base = content, signature = bytes ?: ByteString()) }.getOrNull()
         }
         val until = covered?.takeIf { isVerified == true }?.let { list -> untilOf(list.parameters) }
-        return until?.let { instant -> Signed(bytes = signed, until = instant) }
+        return until?.let { instant ->
+            Signed(identity = crypto.digests.digest(content, DigestAlgorithm.Sha256), until = instant)
+        }
     }
 
-    private fun isAllowed(covered: InnerList, hasContent: Boolean): Boolean {
+    private suspend fun isBound(covered: InnerList, delivery: Delivery): Boolean {
+        val isCovering = CONTENT_DIGEST in covered.items.map(SignatureBase::nameOf)
+        val isEmpty = delivery.content.size == 0 && !isCovering
+        return !policy.isContentBound || isEmpty || (isCovering && isDigestMatching(delivery))
+    }
+
+    private fun isAllowed(covered: InnerList): Boolean {
         val names = covered.items.map(SignatureBase::nameOf)
         val parameters = covered.parameters
         val now = policy.clock.now().epochSeconds
@@ -127,7 +155,7 @@ public class MessageSignatureVerifier(
         val isCreatedPresent = created != null || !policy.isCreatedRequired
         val isUnexpired = expires == null || expires + skew >= now
         val isTagged = policy.tag == null || text(parameters, TAG) == policy.tag
-        val isCovering = names.containsAll(policy.requiredComponents) && (!hasContent || CONTENT_DIGEST in names)
+        val isCovering = names.containsAll(policy.requiredComponents)
         return isCreatedValid && isCreatedPresent && isUnexpired && isTagged && isCovering
     }
 
@@ -136,10 +164,12 @@ public class MessageSignatureVerifier(
         val created = createdAt?.plus(policy.maxAge)
         val expires = number(parameters, EXPIRES)?.let(Instant::fromEpochSeconds)
         val latest = listOfNotNull(created, expires).minOrNull() ?: Instant.DISTANT_FUTURE
-        return latest + policy.clockSkew
+        return latest + policy.clockSkew + PRECISION
     }
 
-    private data class Signed(val bytes: ByteString, val until: Instant)
+    private data class Delivery(val request: Request, val content: ByteString)
+
+    private data class Signed(val identity: ByteString, val until: Instant)
 
     private suspend fun isSigned(key: VerificationKey, base: ByteString, signature: ByteString): Boolean {
         val verification = when (key) {

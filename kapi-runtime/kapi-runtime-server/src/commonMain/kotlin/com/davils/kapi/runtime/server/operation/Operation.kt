@@ -14,8 +14,11 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.server.operation
 
+import com.davils.kapi.runtime.server.internal.PathRoute
 import com.davils.kapi.runtime.server.internal.PathTemplates
 import com.davils.kapi.runtime.server.reply.Reply
 import com.davils.kapi.runtime.server.request.Request
@@ -30,8 +33,10 @@ import com.davils.kore.core.text.SafeText
  * The method is any token of RFC 9110 §9, kept exactly as written because methods are case-sensitive: the methods of
  * OpenAPI in upper case, `QUERY` and the arbitrary methods of the `additionalOperations` of OpenAPI 3.2, so `purge`
  * and `PURGE` are served as different methods. The path template starts with `/` and names its parameters in
- * braces, such as `/pets/{petId}`; a parameter name consists of letters, digits, `_`, `-` and `.`, so no name can
- * smuggle a routing wildcard of Ktor into the template. The security lists the alternatives of OpenAPI 3.2 §4.26: an
+ * braces, such as `/pets/{petId}` or `/files/{name}.{kind}`; a parameter name consists of letters, digits, `_`, `-` and
+ * `.`, two parameters have a text between them, and no segment in the middle is empty. A parameter takes at least one
+ * character and never more than its segment, so no name can smuggle a routing wildcard of Ktor into the template. The
+ * security lists the alternatives of OpenAPI 3.2 §4.26: an
  * empty list asks for nothing, and an empty alternative lets a caller in without credentials. A delivery is a webhook
  * or a callback the server receives, which is verified by the
  * [com.davils.kapi.runtime.server.webhook.DeliveryVerifier] of the server before it is authorized.
@@ -51,7 +56,9 @@ import com.davils.kore.core.text.SafeText
  * [com.davils.kapi.runtime.server.admission.OperationAdmission] reads it, and a caller cannot change it; since 1.3.0.
  * @property isStreaming whether a reply of the operation holds the connection open beyond the handler, such as
  * server-sent events, a stream of records or bytes, or a switch to another protocol, so that an admission can keep
- * such requests apart from short ones; since 1.3.0.
+ * such requests apart from short ones; its requests take a place of
+ * [ServerLimits.maxConcurrentStreams][com.davils.kapi.runtime.server.ServerLimits.maxConcurrentStreams] before the
+ * handler runs; since 1.3.0.
  * @property handler answers a request that passed the checks of the server.
  * @throws IllegalArgumentException if [name] is blank, [method] is no token, or [path] is no path
  * template.
@@ -80,6 +87,8 @@ public class Operation(
         require(PathTemplates.isMethod(method)) { "The method of an operation is a token" }
         require(PathTemplates.isTemplate(path)) { "The path of an operation is a template such as /pets/{petId}" }
     }
+
+    internal val route: PathRoute = PathTemplates.parse(path)
 
     /**
      * Creates an operation without a criticality and not streaming; kept for code compiled against kapi 1.2.

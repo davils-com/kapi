@@ -21,6 +21,7 @@ import com.davils.kapi.runtime.core.response.Headers
 import com.davils.kapi.runtime.server.internal.BodySource
 import com.davils.kapi.runtime.server.internal.HeaderChecks
 import com.davils.kapi.runtime.server.internal.PathTemplates
+import com.davils.kapi.runtime.server.internal.PathValues
 import com.davils.kapi.runtime.server.internal.RequestLine
 import com.davils.kapi.runtime.server.internal.RequestState
 import com.davils.kapi.runtime.server.internal.ServerContext
@@ -45,20 +46,23 @@ private const val MOST_EVENT_ID_LENGTH: Int = 1_024
  * two coroutines.
  *
  * @param line the operation, the method and the target of the request.
- * @param pathParameters the values of the parameters of the path template, percent-decoded.
+ * @param pathValues the values of the parameters of the path template, raw and percent-decoded.
  * @param query the names and values of the query in order, percent-decoded.
  * @property headers the header fields.
  * @property peer what the server knows of the peer.
  * @property principal the principal the request was authorized as, or `null` if the operation asks for no
- * credentials; the handler finds it as `currentPrincipal()` of Kore, too.
+ * credentials; the handler finds it as `currentPrincipal()` of Kore, too. Where an operation demands several schemes
+ * at once, such as the key of an app and the token of a user, it is the one of the scheme the document names first;
+ * [principals] holds all of them.
  * @param body the body, read at most once.
  * @param context the codecs, the limits and the problems of the server.
  * @param state what reading the request decided for its reply.
+ * @param principals the principals by the names of their schemes.
  * @since 1.0.0
  */
 public class Request internal constructor(
     private val line: RequestLine,
-    pathParameters: Map<String, String>,
+    internal val pathValues: PathValues,
     query: List<Pair<String, String>>,
     public val headers: Headers,
     public val peer: Peer,
@@ -66,6 +70,7 @@ public class Request internal constructor(
     internal val body: BodySource,
     internal val context: ServerContext,
     internal val state: RequestState,
+    principals: Map<String, Principal> = emptyMap(),
 ) {
     /**
      * The name of the operation the request is for.
@@ -89,8 +94,12 @@ public class Request internal constructor(
     public val scheme: String get() = line.scheme
 
     /**
-     * The host and port the request was sent to from its `Host`, in lower case and without the
-     * default port of [scheme], or an empty text if it named none.
+     * The host and port the request was sent to from its `Host`, or over HTTP/2 from its `:authority`, in lower case
+     * and without the default port of [scheme], or an empty text if it named none.
+     *
+     * Of the engines of Ktor, Netty shows an `:authority` as it was sent. Another one does not tell whether it named a
+     * port: if it named none and the server listens on another port than the default one, such as behind a load
+     * balancer that maps 443 to 8443, the port of the server is shown.
      *
      * @since 1.0.0
      */
@@ -115,7 +124,7 @@ public class Request internal constructor(
      *
      * @since 1.0.0
      */
-    public val pathParameters: Map<String, String> = pathParameters.toMap()
+    public val pathParameters: Map<String, String> = pathValues.decoded
 
     /**
      * The names and values of the query in order, percent-decoded.
@@ -123,6 +132,17 @@ public class Request internal constructor(
      * @since 1.0.0
      */
     public val query: List<Pair<String, String>> = query.toList()
+
+    /**
+     * The principals the request was authorized as by the names of their security schemes, one for every scheme of the
+     * alternative that granted it, or none if the operation asks for no credentials.
+     *
+     * Read the caller you mean by its scheme, such as `request.principals["user"]`, where an operation demands several
+     * schemes at once: which of them [principal] is depends on the order of the names in the document.
+     *
+     * @since 2.1.0
+     */
+    public val principals: Map<String, Principal> = principals.toMap()
 
     /**
      * The media type of the body, or `null` if the request names none or a malformed one.
@@ -157,14 +177,18 @@ public class Request internal constructor(
      */
     public fun input(): Input = Input(this)
 
-    internal fun authorized(principal: Principal?): Request = copy(principal = principal, body = body)
+    internal fun authorized(principal: Principal?, principals: Map<String, Principal> = emptyMap()): Request =
+        copy(principal = principal, principals = principals, body = body)
 
-    internal fun buffered(content: ByteString): Request =
-        copy(principal = principal, body = BodySource.buffered(content, context.limits))
+    internal fun buffered(content: ByteString): Request = copy(
+        principal = principal,
+        principals = principals,
+        body = BodySource.buffered(content = content, limits = context.limits, coded = body.coded),
+    )
 
-    private fun copy(principal: Principal?, body: BodySource): Request = Request(
+    private fun copy(principal: Principal?, principals: Map<String, Principal>, body: BodySource): Request = Request(
         line = line,
-        pathParameters = pathParameters,
+        pathValues = pathValues,
         query = query,
         headers = headers,
         peer = peer,
@@ -172,6 +196,7 @@ public class Request internal constructor(
         body = body,
         context = context,
         state = state,
+        principals = principals,
     )
 
     @OptIn(DavilsInternal::class)

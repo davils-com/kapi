@@ -53,7 +53,7 @@ private fun readWithin(content: ByteString, limit: Long): BodyRead<ByteString> {
     return BodyRead.Read(content)
 }
 
-private fun refusalOf(failure: CompressionFailure): BodyRefusal = when (failure) {
+internal fun refusalOf(failure: CompressionFailure): BodyRefusal = when (failure) {
     CompressionFailure.LimitExceeded -> {
         BodyRefusal.TooLarge
     }

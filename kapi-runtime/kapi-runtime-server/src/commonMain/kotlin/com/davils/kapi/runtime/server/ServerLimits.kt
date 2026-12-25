@@ -24,6 +24,10 @@ import com.davils.kapi.runtime.core.codec.multipart.MultipartLimits
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
+import kotlin.reflect.KProperty0
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 
 /**
  * The limits a server keeps before it does any work on a request.
@@ -32,15 +36,21 @@ import com.davils.kore.core.validation.ValidationScope
  * 431 (Request Header Fields Too Large), a query longer than [maxQueryLength] with 414 (URI Too Long), a query with
  * more than [maxQueryParameters] fields with 400 (Bad Request), a body that is read as a whole and is larger than
  * [maxRequestBytes], or that inflates to more than [maxDecompressedBytes], and an upload that streams more than
- * [maxUploadBytes] with 413 (Content Too Large). Uploads of `multipart/form-data` keep [multipart] and the parsers of
- * header fields keep [fields]. Nothing is truncated silently. Every limit has a hard ceiling. The limits are immutable
- * and safe to share between threads.
+ * [maxUploadBytes] with 413 (Content Too Large). A body that stalls for longer than [maxBodyStall] or arrives slower
+ * than [minBodyRate] is refused with 408 (Request Timeout). Uploads of `multipart/form-data` keep [multipart] and the
+ * parsers of header fields keep [fields]. Nothing is truncated silently. Every limit has a hard ceiling. The limits
+ * are immutable and safe to share between threads.
  *
  * @since 1.0.0
  */
 public class ServerLimits internal constructor(builder: ServerLimitsBuilder) : Validatable {
     /**
      * The most bytes of a body read as a whole, and of a compressed body, at most [HARD_REQUEST_BYTES].
+     *
+     * A body that a codec reads also keeps the
+     * [maxContentBytes][com.davils.kapi.runtime.core.codec.CodecsBuilder.maxContentBytes] of the codecs, 16 MiB by
+     * default, and a form their `formLimits`; a larger one is refused with 413 as well. A server whose limit is above
+     * the one of its codecs logs a warning when it is installed.
      *
      * @since 1.0.0
      */
@@ -109,9 +119,58 @@ public class ServerLimits internal constructor(builder: ServerLimitsBuilder) : V
      * [com.davils.kapi.runtime.server.problem.ServerCodes.OVERLOADED], so a slow operation cannot take every worker of
      * the server.
      *
+     * A request keeps its place until its reply is written, so a client that reads slowly keeps it as well; a stream
+     * changes to a place of [maxConcurrentStreams]. A webhook or a callback takes its place before it is verified.
+     *
      * @since 1.1.0
      */
     public val maxConcurrentRequests: Int = builder.maxConcurrentRequests
+
+    /**
+     * The most replies one operation streams at once, at most [HARD_CONCURRENT_STREAMS]; a request over it is refused
+     * with `503 Service Unavailable` and a `Retry-After`.
+     *
+     * A stream leaves its place in [maxConcurrentRequests] when its handler returned it and keeps this one until it
+     * ended. The limit counts each operation of one process on its own. An operation that declares that it streams
+     * takes the place before its handler runs.
+     *
+     * @since 2.1.0
+     */
+    public val maxConcurrentStreams: Int = builder.maxConcurrentStreams
+
+    /**
+     * The longest a stream, or a reply too large to be sent at once, goes on without a piece that was written, at most
+     * [HARD_STREAM_IDLE].
+     *
+     * Then the server ends it and closes its connection, whether its producer is quiet or the client reads nothing.
+     * Server-sent events never reach it while the client reads their heartbeats; a quiet stream of records or bytes
+     * needs a longer time.
+     *
+     * @since 2.1.0
+     */
+    public val maxStreamIdle: Duration = builder.maxStreamIdle
+
+    /**
+     * The longest the server waits for a body to arrive ahead of [minBodyRate], at most [HARD_BODY_STALL].
+     *
+     * Only the time the server waits for the client counts, never the time the handler takes for what arrived. The
+     * wait starts with this time, and every second at [minBodyRate] gives one second back, never more than this time in
+     * total: a body that pauses for longer and one that stays slower are refused with `408 Request Timeout` and the
+     * code [com.davils.kapi.runtime.server.problem.ServerCodes.TOO_SLOW], while an upload that keeps the rate may take
+     * as long as it needs. A client that left is noticed within a second where the engine reports it, as CIO and Netty
+     * do.
+     *
+     * @since 2.1.0
+     */
+    public val maxBodyStall: Duration = builder.maxBodyStall
+
+    /**
+     * The fewest bytes per second a body has to arrive with once it used up [maxBodyStall], at most
+     * [HARD_BODY_RATE].
+     *
+     * @since 2.1.0
+     */
+    public val minBodyRate: Int = builder.minBodyRate
 
     override fun ValidationScope.validate() {
         bounded(::maxRequestBytes, HARD_REQUEST_BYTES)
@@ -122,11 +181,23 @@ public class ServerLimits internal constructor(builder: ServerLimitsBuilder) : V
         bounded(::maxHeaders, HARD_HEADERS.toLong())
         bounded(::maxHeaderBytes, HARD_HEADER_BYTES.toLong())
         bounded(::maxConcurrentRequests, HARD_CONCURRENT_REQUESTS.toLong())
+        bounded(::minBodyRate, HARD_BODY_RATE.toLong())
+        lasting(::maxBodyStall, HARD_BODY_STALL)
+        bounded(::maxConcurrentStreams, HARD_CONCURRENT_STREAMS.toLong())
+        lasting(::maxStreamIdle, HARD_STREAM_IDLE)
+    }
+
+    private fun ValidationScope.lasting(property: KProperty0<Duration>, ceiling: Duration) {
+        val value = property.get()
+        if (value.isPositive() && value <= ceiling) return
+        fail(property, "must be positive and at most $ceiling, but was $value", ServerViolationCodes.DURATION_INVALID)
     }
 
     override fun toString(): String = "ServerLimits(requestBytes=$maxRequestBytes, uploadBytes=$maxUploadBytes, " +
         "decompressedBytes=$maxDecompressedBytes, queryLength=$maxQueryLength, queryParameters=$maxQueryParameters, " +
-        "headers=$maxHeaders, headerBytes=$maxHeaderBytes)"
+        "headers=$maxHeaders, headerBytes=$maxHeaderBytes, concurrentRequests=$maxConcurrentRequests, " +
+        "concurrentStreams=$maxConcurrentStreams, streamIdle=$maxStreamIdle, " +
+        "bodyStall=$maxBodyStall, bodyRate=$minBodyRate)"
 
     /**
      * The default limits and the hard ceilings.
@@ -184,9 +255,38 @@ public class ServerLimits internal constructor(builder: ServerLimitsBuilder) : V
         public const val HARD_CONCURRENT_REQUESTS: Int = 100_000
 
         /**
+         * The hard ceiling of [maxConcurrentStreams].
+         *
+         * @since 2.1.0
+         */
+        public const val HARD_CONCURRENT_STREAMS: Int = 1_000_000
+
+        /**
+         * The hard ceiling of [maxStreamIdle], one day.
+         *
+         * @since 2.1.0
+         */
+        public val HARD_STREAM_IDLE: Duration = 1.days
+
+        /**
+         * The hard ceiling of [maxBodyStall], one hour.
+         *
+         * @since 2.1.0
+         */
+        public val HARD_BODY_STALL: Duration = 1.hours
+
+        /**
+         * The hard ceiling of [minBodyRate], 1 MiB per second.
+         *
+         * @since 2.1.0
+         */
+        public const val HARD_BODY_RATE: Int = 1_024 * 1_024
+
+        /**
          * The default limits: 4 MiB per body, 64 MiB per upload, 16 MiB inflated, 8192 characters and 256 fields of
-         * query, 100 header fields of 32 KiB together, 512 concurrent requests per operation, and the default limits of
-         * multipart bodies and header fields.
+         * query, 100 header fields of 32 KiB together, 512 concurrent requests and 4,096
+         * concurrent streams per operation, 5 minutes for a stream without a written piece, 20 seconds and 500 bytes
+         * per second for a body to arrive, and the default limits of multipart bodies and header fields.
          *
          * @since 1.0.0
          */

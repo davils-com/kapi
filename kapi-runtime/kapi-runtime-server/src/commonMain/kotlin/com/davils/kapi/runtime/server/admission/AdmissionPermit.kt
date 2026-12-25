@@ -35,7 +35,8 @@ public interface AdmissionPermit {
      *
      * The handler time is what a limiter should learn from: it excludes the time the request waited for its body, the
      * checks of the server and the writing of the reply, and is zero when the server answered without calling the
-     * handler, such as for a request that was invalid or not authorized.
+     * handler, such as for a request that was not authorized, or when the handler answered an invalid one with
+     * [Input.refused][com.davils.kapi.runtime.server.request.Input.refused].
      *
      * @param handlerDuration how long the handler of the operation ran, never negative.
      * @param status the status of the reply, from 100 to 599.

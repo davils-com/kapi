@@ -34,7 +34,9 @@ import com.davils.kapi.runtime.server.operation.CredentialSource
 import com.davils.kapi.runtime.server.operation.SchemeUse
 import com.davils.kapi.runtime.server.reply.reply
 import com.davils.kapi.runtime.server.security.Authorization
+import com.davils.kompress.core.CompressionFailure
 import com.davils.kore.core.annotation.DavilsInternal
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.ktor.client.request.get
@@ -74,9 +76,9 @@ class InternalsTest : FunSpec({
             PathTemplates.isTemplate("/a/}b{") shouldBe false
             PathTemplates.isTemplate("/a/{}") shouldBe false
             PathTemplates.isTemplate("/a/\u0001") shouldBe false
-            PathTemplates.names("/a/{b}/{c}.{d}") shouldBe listOf("b", "c", "d")
             PathTemplates.isTemplate("/A9-_/{Z0}") shouldBe true
-            PathTemplates.isTemplate("/a/{b}{c}") shouldBe true
+            PathTemplates.isTemplate("/a/{b}{c}") shouldBe false
+            PathTemplates.isTemplate("/a//b") shouldBe false
             PathTemplates.isTemplate("/a/}{") shouldBe false
             PathTemplates.isTemplate("/a/{{b}") shouldBe false
             PathTemplates.isTemplate("/a/{b}}") shouldBe false
@@ -84,6 +86,8 @@ class InternalsTest : FunSpec({
             PathTemplates.isTemplate("/a/{b?}") shouldBe false
             PathTemplates.isTemplate("/a?") shouldBe false
             PathTemplates.isTemplate("/a/{é}") shouldBe false
+            listOf("/a*", "/a b", "/a\u00A0b").forEach { text -> PathTemplates.isTemplate(text) shouldBe false }
+            shouldThrow<IllegalArgumentException> { PathTemplates.parse("/a/{") }
             FieldSyntax.isToken("a~|`^") shouldBe true
         }
     }
@@ -137,6 +141,7 @@ class InternalsTest : FunSpec({
             val crc = mismatched.size - GZIP_TRAILER
             mismatched[crc] = mismatched[crc].inc()
 
+            refusalOf(CompressionFailure.UnsafeEntry) shouldBe BodyRefusal.MalformedEncoding
             gzip.inflate(ByteString(member), limit = abc.size.toLong()) shouldBe BodyRead.Read(abc)
             gzip.inflate(ByteString(member), limit = 1L) shouldBe BodyRead.Refused(BodyRefusal.TooLarge)
             gzip.inflate(ContentCoding.Gzip.encoded("a".encodeToByteString()), limit = 0L) shouldBe
@@ -175,8 +180,25 @@ class InternalsTest : FunSpec({
             ) shouldBe listOf("""Bearer realm="api", error="invalid_token", error_description="a quoted text"""")
         }
 
+        test("name every scheme of the operation once, whatever HTTP calls it") {
+            val sources = listOf(
+                CredentialSource.Header("k"),
+                CredentialSource.Query("k"),
+                CredentialSource.Cookie("k"),
+                CredentialSource.Certificate,
+                CredentialSource.Basic,
+            )
+            val uses = sources.mapIndexed { index, source -> SchemeUse("scheme$index", source) }
+
+            challenges.unauthorized(uses, emptyMap()) shouldBe listOf(
+                """Basic realm="api", charset="UTF-8"""",
+                """ApiKey realm="api"""",
+                """ClientCertificate realm="api"""",
+            )
+        }
+
         test("of a forbidden bearer carry the scopes that are tokens, and nothing for another scheme") {
-            challenges.forbidden(bearer, Authorization.Forbidden(setOf("a", "b c"))) shouldBe
+            challenges.forbidden(bearer, Authorization.Forbidden(setOf("a", "b c", "é"))) shouldBe
                 listOf("""Bearer realm="api", error="insufficient_scope", scope="a"""")
             challenges.forbidden(bearer, Authorization.Forbidden()) shouldBe
                 listOf("""Bearer realm="api", error="insufficient_scope"""")

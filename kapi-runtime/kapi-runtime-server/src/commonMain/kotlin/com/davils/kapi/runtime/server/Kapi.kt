@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.server
 
+import com.davils.kapi.runtime.server.internal.BrokenQueries
 import io.ktor.server.application.Application
 import io.ktor.server.application.BaseApplicationPlugin
 import io.ktor.util.AttributeKey
@@ -31,7 +32,8 @@ import io.ktor.util.AttributeKey
  * ones. Compression of replies is left to the `Compression` plugin of Ktor, which takes the `CodingEncoder` of
  * kapi-runtime-core for `gzip`, `deflate` and `br`. Request bodies coded with `gzip`, `deflate` or `br` are decoded by
  * the server with kompress on every target, within `maxDecompressedBytes`; another coding is refused with 415 and
- * `Accept-Encoding: gzip, deflate, br`. WebSocket channels need the `WebSockets` plugin of Ktor. The plugin runs on
+ * `Accept-Encoding: gzip, deflate, br`. WebSocket channels need the `WebSockets` plugin of Ktor with a
+ * `maxFrameSize` and bounded `channels`, as [channel] shows. The plugin runs on
  * the JVM and on Kotlin/Native, there on the CIO engine of Ktor. The configuration is checked when the plugin is
  * installed and the server is immutable afterwards.
  *
@@ -57,6 +59,8 @@ public object Kapi : BaseApplicationPlugin<Application, ServerSettingsBuilder, A
     override fun install(pipeline: Application, configure: ServerSettingsBuilder.() -> Unit): ApiServer {
         val builder = ServerSettingsBuilder()
         builder.configure()
-        return ApiServer(builder.build())
+        val server = ApiServer(builder.build())
+        BrokenQueries.install(pipeline)
+        return server
     }
 }

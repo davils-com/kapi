@@ -20,6 +20,8 @@ import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.codec.codecs
 import com.davils.kapi.runtime.core.codec.multipart.MultipartPart
 import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.parameter.ParameterFormat
+import com.davils.kapi.runtime.core.parameter.ParameterStyle
 import com.davils.kapi.runtime.server.fixture.Note
 import com.davils.kapi.runtime.server.reply.Reply
 import com.davils.kapi.runtime.server.reply.ReplyBody
@@ -73,11 +75,19 @@ private fun note(text: String, type: String? = null): MultipartPart {
     return MultipartPart(listOf(disposition) + typed, text.encodeToByteString())
 }
 
-private fun Input.notePart(parts: List<MultipartPart>?, name: String = NOTE, isRequired: Boolean = true): Note? =
-    part(parts = parts, name = name, deserializer = Note.serializer(), isRequired = isRequired)
+private fun Input.notePart(parts: List<MultipartPart>?, name: String = NOTE, isRequired: Boolean = true): Note? = part(
+    parts = parts,
+    name = name,
+    deserializer = Note.serializer(),
+    isRequired = isRequired,
+    mediaType = MediaType.Json,
+)
 
 private fun Input.numberPart(parts: List<MultipartPart>?): Int? =
     part(parts = parts, name = NOTE, deserializer = Int.serializer(), isRequired = true)
+
+private fun Input.numberParts(parts: List<MultipartPart>, mediaTypes: List<MediaType>): List<Int>? =
+    partItems(parts = parts, name = NOTE, deserializer = Int.serializer(), mediaTypes = mediaTypes)
 
 private fun jsonNote(text: String): MultipartPart = note(text = text, type = JSON)
 
@@ -112,6 +122,17 @@ class RequestFactoryTest : FunSpec({
             built.hasBody shouldBe true
             built.headers.masked()["authorization"] shouldNotBe listOf(SECRET)
             built.input().body(Note.serializer(), isRequired = true) shouldBe Note("a")
+        }
+
+        test("reads a parameter of the path as the type the document declares, or reports it") {
+            val format = ParameterFormat("id", ParameterStyle.Simple, isExploded = false)
+            val number = ParameterType(Int.serializer(), isQuoted = false)
+            val read = listOf("$SEVEN", "seven", null).map { text ->
+                val input = request { pathParameters = listOfNotNull(text?.let { "id" to it }).toMap() }.input()
+                input.value(place = Place.Path, format = format, type = number, isRequired = true) to input.isValid
+            }
+
+            read shouldBe listOf(SEVEN to true, null to false, null to false)
         }
 
         test("takes the scheme, the authority and the server it is read with") {
@@ -150,7 +171,7 @@ class RequestFactoryTest : FunSpec({
     }
 
     context("a typed part") {
-        test("is decoded by its own type or the given one through the codecs of the server") {
+        test("is decoded as the type the operation reads through the codecs of the server") {
             val input = request { server { codecs = lenient } }.input()
             val json = MediaType.Json
 
@@ -164,6 +185,29 @@ class RequestFactoryTest : FunSpec({
             ) shouldBe Note("b")
             input.numberPart(listOf(note("7"))) shouldBe SEVEN
             input.isValid shouldBe true
+        }
+
+        test("of a type the operation does not read reaches no codec") {
+            val input = request().input()
+            val cbor = note(text = "\u0007", type = "application/cbor")
+            val json = note(text = "7", type = JSON)
+            val both = listOf(MediaType.TextPlain, MediaType.Json)
+
+            input.numberPart(listOf(cbor)).shouldBeNull()
+            input.numberPart(listOf(json)).shouldBeNull()
+            input.partItems(listOf(note("1"), cbor), NOTE, Int.serializer()).shouldBeNull()
+            input.numberParts(listOf(note("1"), json), both) shouldBe listOf(1, SEVEN)
+            input.part(
+                parts = listOf(json),
+                name = NOTE,
+                deserializer = Int.serializer(),
+                isRequired = true,
+                mediaTypes = both,
+            ) shouldBe SEVEN
+            input.isValid shouldBe false
+            shouldThrow<IllegalArgumentException> {
+                input.numberParts(listOf(json), emptyList())
+            }
         }
 
         test("reports a missing, malformed or invalid part under its name") {

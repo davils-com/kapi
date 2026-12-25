@@ -19,12 +19,40 @@
 package com.davils.kapi.runtime.server.internal
 
 import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.update
 
 internal class RequestState {
     private val negotiated = AtomicBoolean(false)
 
+    private val refused = AtomicBoolean(false)
+
+    private val handled = AtomicBoolean(false)
+
+    private val releases = AtomicReference<List<suspend () -> Unit>>(emptyList())
+
     val isNegotiated: Boolean get() = negotiated.load()
+
+    val isRefused: Boolean get() = refused.load()
+
+    val isHandled: Boolean get() = handled.load()
+
+    fun handled() {
+        handled.store(true)
+    }
+
+    fun releasing(release: suspend () -> Unit) {
+        releases.update { found -> found + release }
+    }
+
+    suspend fun release() {
+        releases.exchange(emptyList()).forEach { release -> release() }
+    }
+
+    fun refused() {
+        refused.store(true)
+    }
 
     fun negotiated() {
         negotiated.store(true)

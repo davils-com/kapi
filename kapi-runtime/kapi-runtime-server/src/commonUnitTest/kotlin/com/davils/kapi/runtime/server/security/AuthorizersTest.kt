@@ -23,6 +23,8 @@ import com.davils.kapi.runtime.server.fixture.crypto
 import com.davils.kapi.runtime.server.fixture.fixedClock
 import com.davils.kapi.runtime.server.fixture.requestOf
 import com.davils.kapi.runtime.server.request.PeerIdentity
+import com.davils.kore.core.Limits
+import com.davils.kore.core.principal.PrincipalKind
 import com.davils.kore.core.principal.principal
 import com.davils.krypt.jose.JoseKey
 import com.davils.krypt.jose.JsonValue
@@ -33,6 +35,7 @@ import com.davils.krypt.jose.jwt.Jwt
 import com.davils.krypt.jose.jwt.jwtClaims
 import com.davils.krypt.jose.jwt.jwtValidator
 import com.davils.krypt.primitive.key.SecretKey
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.minutes
@@ -53,6 +56,10 @@ private const val READ: String = "pets:read"
 private const val WRITE: String = "pets:write"
 
 private const val MANY: Int = 70_000
+
+private const val MANY_SCOPES: Int = Limits.MAX_ROLES + 1
+
+private fun manyScopes(prefix: String): List<String> = (1..MANY_SCOPES).map { index -> prefix + index }
 
 private val jwt: Jwt = Jwt(crypto)
 
@@ -118,6 +125,17 @@ class AuthorizersTest : FunSpec({
             jwtAuthorizer.authorize(attempt(token(text))) shouldBe Authorization.Granted(principal(SUBJECT, READ))
         }
 
+        test("finds a demanded scope among more scopes than a principal holds as roles") {
+            val first = manyScopes("a").joinToString(" ")
+            val second = manyScopes("b").joinToString(" ")
+            val token = token(tokenOf(scope = first, scp = JsonValue.Text(second)))
+            val last = setOf("b$MANY_SCOPES")
+            val granted = jwtAuthorizer.authorize(attempt(token, last)) as Authorization.Granted
+
+            granted.principal.roles shouldBe (manyScopes("a") - "a$MANY_SCOPES").toSet()
+            jwtAuthorizer.authorize(attempt(token)) shouldBe Authorization.Forbidden(setOf(READ))
+        }
+
         test("forbids a valid token that lacks a scope the operation demands") {
             jwtAuthorizer.authorize(attempt(token(tokenOf(scope = READ)), setOf(WRITE))) shouldBe
                 Authorization.Forbidden(setOf(WRITE))
@@ -154,7 +172,17 @@ class AuthorizersTest : FunSpec({
             val broken = JwtAuthorizer(validator, KeySource.jwks(keys) { "{" }, jwt)
 
             fromSet.authorize(attempt(token(tokenOf()))) shouldBe Authorization.Granted(principal(SUBJECT, READ, WRITE))
-            broken.authorize(attempt(token(tokenOf()))) shouldBe Authorization.InvalidToken
+            shouldThrow<IllegalStateException> { broken.authorize(attempt(token(tokenOf()))) }
+        }
+
+        test("accepts a token of a new key at once although the keys are cached") {
+            val old = JoseKey.Secret(crypto.keys.generateSecret(), keyId = "k0")
+            val source = CountingSource { fetches -> listOf(old).takeIf { fetches == 1 } ?: listOf(old, signing) }
+            val rotating = JwtAuthorizer(validator, KeySource.cached(source), jwt)
+
+            rotating.authorize(attempt(token(tokenOf()))) shouldBe
+                Authorization.Granted(principal(SUBJECT, READ, WRITE))
+            source.fetches shouldBe 2
         }
     }
 
@@ -172,31 +200,46 @@ class AuthorizersTest : FunSpec({
 
     context("the authorizer of basic credentials") {
         val basic = BasicAuthorizer(
-            BasicVerifier.of(user = "ops", password = Secret("pw"), principal = principal("ops")),
+            BasicVerifier.of(user = "ops", password = Secret("pw"), principal = principal("ops", READ)),
         )
 
         test("grants the user with the right password and denies every other") {
             basic.authorize(attempt(PresentedCredential.Basic("ops", Secret("pw")))) shouldBe
-                Authorization.Granted(principal("ops"))
+                Authorization.Granted(principal("ops", READ))
             basic.authorize(attempt(PresentedCredential.Basic("ops", Secret("px")))) shouldBe Authorization.Unknown
             basic.authorize(attempt(PresentedCredential.Basic("opz", Secret("pw")))) shouldBe Authorization.Unknown
             basic.authorize(attempt(token("pw"))) shouldBe Authorization.Unknown
             basic.toString() shouldBe "BasicAuthorizer"
+        }
+
+        test("forbids the operation to a user who lacks a role it demands") {
+            val credential = PresentedCredential.Basic("ops", Secret("pw"))
+
+            basic.authorize(attempt(credential, setOf(READ, WRITE))) shouldBe
+                Authorization.Forbidden(setOf(READ, WRITE))
+            basic.authorize(attempt(credential, emptySet())) shouldBe Authorization.Granted(principal("ops", READ))
         }
     }
 
     context("the authorizer of client certificates") {
         test("grants the chain it knows and denies every other credential") {
             val chain = listOf(certificateOf(WORKER))
-            val certificates = CertificateAuthorizer { found -> principal(WORKER).takeIf { found == chain } }
+            val certificates = CertificateAuthorizer { found -> principal(WORKER, READ).takeIf { found == chain } }
 
             certificates.authorize(attempt(PresentedCredential.Certificates(chain))) shouldBe
-                Authorization.Granted(principal(WORKER))
+                Authorization.Granted(principal(WORKER, READ))
             certificates.authorize(attempt(PresentedCredential.Certificates(emptyList()))) shouldBe
                 Authorization.Unknown
             certificates.authorize(attempt(PresentedCredential.Peer(PeerIdentity(WORKER)))) shouldBe
                 Authorization.Unknown
             certificates.toString() shouldBe "CertificateAuthorizer"
+        }
+
+        test("forbids the operation to a caller who lacks a role it demands") {
+            val certificates = CertificateAuthorizer { principal(WORKER, READ) }
+            val credential = PresentedCredential.Certificates(listOf(certificateOf(WORKER)))
+
+            certificates.authorize(attempt(credential, setOf(WRITE))) shouldBe Authorization.Forbidden(setOf(WRITE))
         }
     }
 
@@ -215,7 +258,20 @@ class AuthorizersTest : FunSpec({
             introspecting("""{"active":true,"username":"bob","scope":"$READ","iss":"$ISSUER"}""")
                 .authorize(attempt(token("t"))) shouldBe Authorization.Granted(principal("bob", READ))
             introspecting("""{"active":true,"client_id":"app","scope":"$READ","iss":"$ISSUER"}""")
-                .authorize(attempt(token("t"))) shouldBe Authorization.Granted(principal("app", READ))
+                .authorize(attempt(token("t"))) shouldBe Authorization.Granted(
+                principal("app") {
+                    kind = PrincipalKind.Service
+                    roles(READ)
+                },
+            )
+        }
+
+        test("finds a demanded scope among more scopes than a principal holds as roles") {
+            val scopes = manyScopes("a").joinToString(" ")
+            val answer = """{"active":true,"sub":"alice","scope":"$scopes","iss":"$ISSUER"}"""
+            val granted = introspecting(answer).authorize(attempt(token("t"), setOf("a$MANY_SCOPES")))
+
+            (granted is Authorization.Granted) shouldBe true
         }
 
         test("forbids an active token that lacks a scope the operation demands") {
@@ -223,7 +279,7 @@ class AuthorizersTest : FunSpec({
                 Authorization.Forbidden(setOf(READ))
         }
 
-        test("denies an inactive, expired, early, foreign or unnamed token and every broken answer") {
+        test("denies an inactive, expired, early, foreign or unnamed token") {
             listOf(
                 """{"active":false,"sub":"alice","scope":"$READ","iss":"$ISSUER"}""",
                 """{"active":"true","sub":"alice","scope":"$READ","iss":"$ISSUER"}""",
@@ -232,12 +288,8 @@ class AuthorizersTest : FunSpec({
                 """{"active":true,"sub":"alice","scope":"$READ","iss":"https://other"}""",
                 """{"active":true,"scope":"$READ","iss":"$ISSUER"}""",
                 """{"active":true,"sub":"alice","scope":"$READ","iss":"$ISSUER","aud":"other"}""",
-                "{",
-                "[]",
-                " ".repeat(MANY),
-                null,
             ).forEach { answer ->
-                introspecting(answer, audience = AUDIENCE.takeIf { answer?.contains("aud") == true })
+                introspecting(answer, audience = AUDIENCE.takeIf { "aud" in answer })
                     .authorize(attempt(token("t"))) shouldBe Authorization.InvalidToken
             }
             introspecting("{}").authorize(attempt(PresentedCredential.Key(Secret("t")))) shouldBe
@@ -245,11 +297,38 @@ class AuthorizersTest : FunSpec({
             introspecting("{}").toString() shouldBe "IntrospectionAuthorizer"
         }
 
+        test("reads a time as any number and denies a token whose time is none") {
+            val active = """{"active":true,"sub":"alice","scope":"$READ","iss":"$ISSUER""""
+            val granted = listOf(""""exp":${nowSeconds + MINUTE}.5""", """"exp":null""", """"nbf":$nowSeconds.0""")
+            val denied = listOf(
+                """"exp":$nowSeconds.0""",
+                """"exp":"${nowSeconds + MINUTE}"""",
+                """"exp":[${nowSeconds + MINUTE}]""",
+                """"exp":true""",
+                """"nbf":"${nowSeconds + MINUTE}"""",
+            )
+
+            granted.forEach { time ->
+                introspecting("$active,$time}").authorize(attempt(token("t"))) shouldBe
+                    Authorization.Granted(principal(SUBJECT, READ))
+            }
+            denied.forEach { time ->
+                introspecting("$active,$time}").authorize(attempt(token("t"))) shouldBe Authorization.InvalidToken
+            }
+        }
+
+        test("does not judge the token when the endpoint gives no answer or a broken one") {
+            val unreadable = """{"active":true,"sub":"alice","nbf":1e999}"""
+            listOf("{", "[]", unreadable, " ".repeat(MANY), null).forEach { answer ->
+                shouldThrow<RuntimeException> { introspecting(answer).authorize(attempt(token("t"))) }
+            }
+        }
+
         test("is asked with the token the request presents") {
             val asked = mutableListOf<String>()
             val recording = IntrospectionAuthorizer(transport = { secret ->
                 asked += secret.reveal()
-                null
+                """{"active":false}"""
             })
 
             recording.authorize(attempt(token("opaque")))

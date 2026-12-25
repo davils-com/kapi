@@ -17,6 +17,8 @@
 package com.davils.kapi.runtime.server.channel
 
 import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
 import kotlinx.serialization.KSerializer
 
 private const val TEXT: String = "text"
@@ -31,12 +33,22 @@ private const val JSON: String = "json"
  * one, such as `application/cbor`, in a binary frame; a message is read from either kind of frame. A codec is
  * immutable.
  *
+ * A message the server receives is checked before the service sees it: one that is [Validatable] by itself, and any
+ * other one by [rule]. A message that breaks a rule closes the channel with
+ * [ChannelSession.INVALID_PAYLOAD], like one that cannot be decoded.
+ *
  * @param T the type of the messages.
  * @property serializer the serializer of a message.
  * @property mediaType the media type of a message; `application/json` by default.
+ * @property rule the rules of the schema a message that is received must keep, such as `maxItems` of a list, which
+ * report through [ValidationScope.fail], or `null` for none.
  * @since 1.0.0
  */
-public class MessageCodec<T>(public val serializer: KSerializer<T>, public val mediaType: MediaType = MediaType.Json) {
+public class MessageCodec<T>(
+    public val serializer: KSerializer<T>,
+    public val mediaType: MediaType,
+    public val rule: (ValidationScope.(T) -> Unit)?,
+) {
     /**
      * Whether a message travels in a text frame.
      *
@@ -44,7 +56,17 @@ public class MessageCodec<T>(public val serializer: KSerializer<T>, public val m
      */
     public val isText: Boolean get() = mediaType.type == TEXT || mediaType.subtype == JSON || mediaType.suffix == JSON
 
-    private val parts: List<Any> get() = listOf(serializer, mediaType)
+    private val parts: List<Any> get() = listOfNotNull(serializer, mediaType, rule)
+
+    /**
+     * Makes a codec whose messages keep no rule but their own.
+     *
+     * @param serializer the serializer of a message.
+     * @param mediaType the media type of a message; `application/json` by default.
+     * @since 1.0.0
+     */
+    public constructor(serializer: KSerializer<T>, mediaType: MediaType = MediaType.Json) :
+        this(serializer = serializer, mediaType = mediaType, rule = null)
 
     override fun equals(other: Any?): Boolean = other is MessageCodec<*> && parts == other.parts
 

@@ -18,15 +18,18 @@ package com.davils.kapi.runtime.server.security
 
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.codec.Decoding
+import com.davils.kapi.runtime.server.internal.IntrospectionUnavailableException
 import com.davils.kapi.runtime.server.internal.Scopes
 import com.davils.kore.core.principal.Principal
+import com.davils.kore.core.principal.PrincipalKind
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlin.time.Clock
 
 private const val MOST_ANSWER_LENGTH: Int = 65_536
@@ -38,11 +41,15 @@ private const val JSON: String = "application/json"
  * issued.
  *
  * The token is handed to [transport]; the answer is read as JSON within 64 KiB and the depth limit of the default
- * codecs. A token is denied with `invalid_token` when the answer is missing or malformed, when `active` is not `true`,
- * when `exp` has passed or `nbf` lies ahead by [clock], when [issuer] is set and `iss` differs, and when [audience] is
- * set and `aud` does not name it. The scopes come from `scope`, separated by spaces; a token that lacks one the
- * operation demands is forbidden with `insufficient_scope`. The caller is a principal of `sub`, or of `username` or
- * `client_id` when there is no subject, with the granted scopes as its roles.
+ * codecs. An answer that is missing or no JSON object these codecs read, such as one with a number outside the range
+ * of a `Double`, says nothing about the token: the authorizer throws, and the server answers with 503. A token is
+ * denied with `invalid_token` when `active` is not `true`, when `exp` has passed or `nbf` lies ahead by [clock] or one
+ * of them is no number, when [issuer] is set and `iss` differs, and when [audience] is set and `aud` does not name it.
+ * The scopes come from `scope`, separated by spaces; a token that lacks one the operation demands is forbidden with
+ * `insufficient_scope`. The caller is a principal of `sub`, or of `username` when there is no subject, with the
+ * granted scopes as its roles. An answer that names only a `client_id` is a client that acts for itself: a principal
+ * of the kind [PrincipalKind.Service], never the user of the same name. The scopes an operation demands are looked for
+ * among all scopes of the answer, while a principal holds at most the first 256 of them as roles.
  *
  * @param transport asks the introspection endpoint.
  * @param clock the clock of `exp` and `nbf`.
@@ -57,28 +64,33 @@ public class IntrospectionAuthorizer(
     private val audience: String? = null,
 ) : Authorizer {
     override suspend fun authorize(attempt: AuthorizationAttempt): Authorization {
-        val token = (attempt.credential as? PresentedCredential.Token)?.token
-        val answer = token?.let { secret -> transport.introspect(secret) }?.takeIf { it.length <= MOST_ANSWER_LENGTH }
-        val members = answer?.let(::membersOf)?.takeIf(::isAccepted)
-        return members?.let { found ->
-            Scopes.decide(
-                granted = scopesOf(found),
-                demanded = attempt.scopes,
-            ) { principalOf(found) }
-        }
-            ?: Authorization.InvalidToken
+        val token = (attempt.credential as? PresentedCredential.Token)?.token ?: return Authorization.InvalidToken
+        val answer = transport.introspect(token)?.takeIf { text -> text.length <= MOST_ANSWER_LENGTH }
+        val members = answer?.let(::membersOf) ?: throw IntrospectionUnavailableException()
+        return decisionOf(members, attempt.scopes)
     }
 
     override fun toString(): String = "IntrospectionAuthorizer"
 
+    private fun decisionOf(members: JsonObject, demanded: Set<String>): Authorization {
+        if (!isAccepted(members)) return Authorization.InvalidToken
+        return Scopes.decide(granted = scopesOf(members), demanded = demanded) { principalOf(members) }
+    }
+
     private fun isAccepted(members: JsonObject): Boolean {
         val now = clock.now().epochSeconds
         val isActive = literal(members, ACTIVE)?.booleanOrNull == true
-        val expires = literal(members, EXPIRES)?.longOrNull
-        val notBefore = literal(members, NOT_BEFORE)?.longOrNull
-        val isTimely = (expires == null || expires > now) && (notBefore == null || notBefore <= now)
+        val isTimely = isTime(members, EXPIRES) { expires -> expires > now } &&
+            isTime(members, NOT_BEFORE) { notBefore -> notBefore <= now }
         val isIssued = issuer == null || text(members, ISSUER) == issuer
         return isActive && isTimely && isIssued && isForAudience(members)
+    }
+
+    private fun isTime(members: JsonObject, name: String, isMet: (Double) -> Boolean): Boolean {
+        val value = members[name]
+        val seconds = literal(members, name)?.doubleOrNull
+        val isAbsent = value == null || value is JsonNull
+        return isAbsent || (seconds != null && seconds.isFinite() && isMet(seconds))
     }
 
     private fun isForAudience(members: JsonObject): Boolean {
@@ -90,8 +102,9 @@ public class IntrospectionAuthorizer(
     private fun scopesOf(members: JsonObject): Set<String> = Scopes.split(text(members, SCOPE))
 
     private fun principalOf(members: JsonObject): Principal? {
-        val id = text(members, SUBJECT) ?: text(members, USERNAME) ?: text(members, CLIENT_ID)
-        return Scopes.principalOf(id, scopesOf(members))
+        val user = text(members, SUBJECT) ?: text(members, USERNAME)
+        val kind = PrincipalKind.User.takeIf { user != null } ?: PrincipalKind.Service
+        return Scopes.principalOf(id = user ?: text(members, CLIENT_ID), scopes = scopesOf(members), kind = kind)
     }
 
     private companion object {

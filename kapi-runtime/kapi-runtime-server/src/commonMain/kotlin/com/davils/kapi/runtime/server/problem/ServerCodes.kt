@@ -75,6 +75,23 @@ public object ServerCodes {
     public const val TOO_LARGE: String = "kapi.server.too-large"
 
     /**
+     * The body ended before all of it arrived, such as when the connection broke or carried fewer bytes than its
+     * `Content-Length` declares; status 400.
+     *
+     * @since 2.1.0
+     */
+    public const val INCOMPLETE: String = "kapi.server.incomplete"
+
+    /**
+     * The body stalled or arrived slower than the server waits for it by
+     * [com.davils.kapi.runtime.server.ServerLimits.maxBodyStall] and
+     * [com.davils.kapi.runtime.server.ServerLimits.minBodyRate]; status 408.
+     *
+     * @since 2.1.0
+     */
+    public const val TOO_SLOW: String = "kapi.server.too-slow"
+
+    /**
      * The query is longer than the server reads; status 414.
      *
      * @since 1.0.0
@@ -94,6 +111,16 @@ public object ServerCodes {
      * @since 1.0.0
      */
     public const val UNAUTHENTICATED: String = "kapi.server.unauthenticated"
+
+    /**
+     * The server could not check the credentials of the request or the signature of a delivery, because an
+     * [Authorizer][com.davils.kapi.runtime.server.security.Authorizer], a
+     * [DeliveryVerifier][com.davils.kapi.runtime.server.webhook.DeliveryVerifier] or what they ask failed; status 503,
+     * with a `Retry-After`. The credentials may be valid, so a client keeps them and tries again.
+     *
+     * @since 2.1.0
+     */
+    public const val UNAVAILABLE: String = "kapi.server.unavailable"
 
     /**
      * The caller is known but may not do this; status 403.

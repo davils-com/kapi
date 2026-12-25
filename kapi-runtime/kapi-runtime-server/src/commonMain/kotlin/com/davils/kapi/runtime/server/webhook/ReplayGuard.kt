@@ -16,15 +16,12 @@
 
 package com.davils.kapi.runtime.server.webhook
 
-import com.davils.kontinuity.cache.Cache
-import com.davils.kontinuity.cache.cache
+import com.davils.kapi.runtime.server.internal.InMemoryReplays
 import com.davils.kontinuity.core.Environment
 import kotlinx.io.bytestring.ByteString
 import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Instant
 
-private const val CACHE_NAME: String = "kapi-server-replays"
 private const val DEFAULT_ENTRIES: Int = 100_000
 
 /**
@@ -32,9 +29,11 @@ private const val DEFAULT_ENTRIES: Int = 100_000
  * again while its signature is still young enough to pass; the service provider interface of replay protection of
  * RFC 9421 §7.2.2.
  *
- * Without a guard, a signature can be replayed for as long as [SignaturePolicy.maxAge] and its `expires` allow. A
- * guard is code of the application, such as a set in a shared cache: it runs contained, and a failure refuses the
- * delivery. It must be safe to call from any coroutine at once and should forget a signature after its [until].
+ * Without a guard, a signature can be replayed for as long as [SignaturePolicy.maxAge] and its `expires` allow. A guard
+ * is code of the application, such as a set in a shared cache: it runs contained, and when it fails, the delivery is
+ * not accepted and the server answers with 503. A signature is used up while its delivery is processed, and [release]
+ * gives it back when that fails. A guard must be safe to call from any coroutine at once and should forget a signature
+ * after its [until].
  *
  * @since 1.0.0
  */
@@ -42,12 +41,27 @@ public fun interface ReplayGuard {
     /**
      * Records [signature] as used and tells whether it was unused before.
      *
-     * @param signature the bytes of the accepted signature, which identify the delivery.
+     * Two calls at the same time with the same [signature] must not both return `true`.
+     *
+     * @param signature the bytes that identify the signed delivery: the SHA-256 digest of its signature base, which
+     * names the key and is the same for every signature over the same delivery.
      * @param until when the policy refuses the signature anyway, after which it need not be remembered.
      * @return `true` if [signature] was never used before, `false` for a replay.
      * @since 1.0.0
      */
     public suspend fun isFirstUse(signature: ByteString, until: Instant): Boolean
+
+    /**
+     * Forgets [signature] again, since the server accepted the delivery but did not process it: its handler never ran
+     * or failed, or the server answered with `429` or a status from 500, so the sender may send the same request again.
+     *
+     * The default does nothing, which makes such a retry a replay; a guard that stores signatures should remove
+     * [signature]. It runs contained.
+     *
+     * @param signature the bytes [isFirstUse] recorded.
+     * @since 2.1.0
+     */
+    public suspend fun release(signature: ByteString): Unit = Unit
 
     /**
      * Makes replay guards.
@@ -75,11 +89,7 @@ public fun interface ReplayGuard {
             environment: Environment = Environment.Default,
         ): ReplayGuard {
             require(maxEntries > 0) { "A replay guard remembers at least one signature" }
-            val seen: Cache<ByteString, Instant> = cache(name = CACHE_NAME, environment = environment) {
-                maximumSize = maxEntries
-                expireAfter { _, until -> (until - clock.now()).coerceAtLeast(Duration.ZERO) }
-            }
-            return ReplayGuard { signature, until -> seen.putIfAbsent(signature, until) == null }
+            return InMemoryReplays(maxEntries, clock, environment)
         }
     }
 }

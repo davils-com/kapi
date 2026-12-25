@@ -16,11 +16,14 @@
 
 package com.davils.kapi.runtime.server.security
 
+import com.davils.kapi.runtime.server.internal.Scopes
+
 /**
  * Authorizes an `http` `basic` scheme of RFC 7617 with the [BasicVerifier] of the caller.
  *
  * Only a user and a password are checked; every other kind of credential is denied. A missing or malformed
- * `Authorization: Basic` is answered with the challenge `Basic realm="…", charset="UTF-8"`.
+ * `Authorization: Basic` is answered with the challenge `Basic realm="…", charset="UTF-8"`. Since 2.1.0, a caller whose
+ * [roles][com.davils.kore.core.principal.Principal.roles] lack one the operation demands is forbidden.
  *
  * @param verifier checks the user and the password in constant time.
  * @since 1.0.0
@@ -29,7 +32,7 @@ public class BasicAuthorizer(private val verifier: BasicVerifier) : Authorizer {
     override suspend fun authorize(attempt: AuthorizationAttempt): Authorization {
         val basic = attempt.credential as? PresentedCredential.Basic
         val principal = basic?.let { credential -> verifier.verify(credential.user, credential.password) }
-        return principal?.let(Authorization::Granted) ?: Authorization.Unknown
+        return principal?.let { caller -> Scopes.demanded(attempt, caller) } ?: Authorization.Unknown
     }
 
     override fun toString(): String = "BasicAuthorizer"

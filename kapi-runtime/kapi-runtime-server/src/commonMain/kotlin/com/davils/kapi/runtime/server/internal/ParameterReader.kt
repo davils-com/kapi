@@ -22,9 +22,10 @@ import com.davils.kapi.runtime.core.parameter.ParameterFormat
 import com.davils.kapi.runtime.core.parameter.ParameterReading
 import com.davils.kapi.runtime.core.parameter.ParameterShape
 import com.davils.kapi.runtime.core.parameter.readCookie
-import com.davils.kapi.runtime.core.parameter.readEntries
 import com.davils.kapi.runtime.core.parameter.readHeader
 import com.davils.kapi.runtime.core.parameter.readPath
+import com.davils.kapi.runtime.core.parameter.readRawEntries
+import com.davils.kapi.runtime.core.parameter.readRawPath
 import com.davils.kapi.runtime.server.request.Place
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.annotation.DavilsInternal
@@ -32,8 +33,12 @@ import com.davils.kore.core.collection.OrderedMap
 
 private const val COOKIE: String = "cookie"
 
+private const val FIELD_SEPARATOR: Char = '&'
+
+private const val ASSIGN: Char = '='
+
 internal class ParameterReader(private val request: Request) {
-    private val entries: Map<String, List<String>> by lazy { grouped(request.query) }
+    private val entries: Map<String, List<String>> by lazy { grouped(request.query.zip(rawValues(request))) }
 
     fun read(
         place: Place,
@@ -42,11 +47,11 @@ internal class ParameterReader(private val request: Request) {
         fields: Set<String> = emptySet(),
     ): ParameterReading = when (place) {
         Place.Path -> {
-            format.readPath(request.pathParameters[format.name], shape)
+            path(format, shape)
         }
 
         Place.Query -> {
-            format.readEntries(entries = entries, shape = shape, fields = fields)
+            format.readRawEntries(entries = entries, shape = shape, fields = fields)
         }
 
         Place.Header -> {
@@ -62,14 +67,26 @@ internal class ParameterReader(private val request: Request) {
         }
     }
 
+    private fun path(format: ParameterFormat, shape: ParameterShape): ParameterReading {
+        val raw = request.pathValues.raw[format.name]
+        return raw?.let { text -> format.readRawPath(text, shape) }
+            ?: format.readPath(request.pathParameters[format.name], shape)
+    }
+
     private fun joined(name: String, separator: String): String? {
         val values = request.headers.all(name)
         return values.joinToString(separator).takeIf { values.isNotEmpty() }
     }
 
-    private fun grouped(query: List<Pair<String, String>>): Map<String, List<String>> {
+    private fun rawValues(request: Request): List<String> {
+        val query = request.rawQuery.orEmpty()
+        val fields = query.split(FIELD_SEPARATOR).filter(String::isNotEmpty)
+        return fields.map { field -> field.substringAfter(ASSIGN, "") }
+    }
+
+    private fun grouped(query: List<Pair<Pair<String, String>, String>>): Map<String, List<String>> {
         val grouped = OrderedMap<String, MutableList<String>>()
-        query.forEach { [name, value] -> grouped.getOrPut(name) { mutableListOf() } += value }
+        query.forEach { [field, raw] -> grouped.getOrPut(field.first) { mutableListOf() } += raw }
         return grouped.entries.toMap()
     }
 }

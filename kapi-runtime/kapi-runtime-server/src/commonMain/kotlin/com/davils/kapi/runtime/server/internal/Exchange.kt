@@ -16,22 +16,19 @@
 
 package com.davils.kapi.runtime.server.internal
 
-import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.server.ApiServer
 import com.davils.kapi.runtime.server.admission.AdmissionDecision
 import com.davils.kapi.runtime.server.operation.Operation
 import com.davils.kapi.runtime.server.problem.ServerCodes
 import com.davils.kapi.runtime.server.reply.Reply
-import com.davils.kapi.runtime.server.reply.ReplyBody
 import com.davils.kapi.runtime.server.request.BodyRefusedException
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kollect.core.trace.SpanKind
 import com.davils.kollect.core.trace.traced
 import com.davils.kore.core.failure.attempted
-import com.davils.kore.core.principal.Principal
 import com.davils.kore.core.principal.withPrincipal
 import io.ktor.server.application.ApplicationCall
-import io.ktor.utils.io.ByteWriteChannel
+import kotlin.time.Duration
 
 private const val SPAN: String = "kapi.server.request"
 
@@ -44,9 +41,20 @@ internal class Exchange(private val server: ApiServer, private val operation: Op
 
     private val telemetry = server.telemetry
 
-    private val reader = RequestReader(context, server.settings.sensitiveHeaders)
+    private val reader = RequestReader(
+        context = context,
+        settings = server.settings,
+        credentialHeaders = CredentialHeaders.of(operation.security),
+    )
 
-    private val writer = ReplyWriter(context.codecs)
+    private val outages = Outages(server, operation.name)
+
+    private val writer = ReplyWriter(context.codecs, server.settings.heartbeat)
+
+    private val deliveries = Deliveries(server, operation, outages)
+
+    private val streams = ReplyStreams(server, operation.name)
+
     private val guard = OperationGuard(
         settings = server.settings,
         operation = operation,
@@ -54,9 +62,11 @@ internal class Exchange(private val server: ApiServer, private val operation: Op
         log = context.log,
     )
 
+    val broken: QueryAnswer = QueryAnswer(refuses = reader::refuses, serve = ::serve)
+
     suspend fun serve(call: ApplicationCall) {
         val started = telemetry.timeSource.markNow()
-        val ticket = Ticket()
+        val ticket = Ticket(Departure.of(call))
         try {
             val reply = telemetry.tracer.traced(SPAN, SpanKind.Server) { span ->
                 span.attribute(key = "kapi.operation", value = operation.name)
@@ -75,14 +85,14 @@ internal class Exchange(private val server: ApiServer, private val operation: Op
             writer.write(call, reply)
             ticket.complete(reply.status)
         } finally {
-            ticket.release()
+            ticket.leave()
         }
     }
 
     private suspend fun answer(call: ApplicationCall, ticket: Ticket): Reply {
         val admission = server.settings.admission
         val refusal = admission?.let { reader.refusalOf(call) }
-        if (admission == null || refusal != null) return refusal ?: read(call, ticket)
+        if (admission == null || refusal != null) return refusal?.let(::refused) ?: read(call, ticket)
         val decided = attempted { admission.admit(operation, reader.fieldsOf(call), reader.peerOf(call)) }
         return decided.fold(onSuccess = { decision -> decided(call, ticket, decision) }, onFailure = ::failed)
     }
@@ -105,20 +115,44 @@ internal class Exchange(private val server: ApiServer, private val operation: Op
         }
 
     private suspend fun read(call: ApplicationCall, ticket: Ticket): Reply =
-        when (val read = reader.read(call = call, operation = operation.name, template = operation.path)) {
-            is RequestRead.Refused -> read.reply
-            is RequestRead.Read -> verified(read.request, ticket)
+        when (val read = reader.read(call = call, operation = operation.name, route = operation.route)) {
+            is RequestRead.Refused -> refused(read)
+            is RequestRead.Read -> guard.early(read.request) ?: verified(read.request, ticket)
         }
+
+    private fun refused(read: RequestRead.Refused): Reply {
+        context.log.invalid(
+            operation = operation.name,
+            status = read.reply.status,
+            code = read.code,
+            violations = read.violations,
+        )
+        return read.reply
+    }
+
+    private fun refused(status: Int, code: String): Reply =
+        refused(RequestRead.Refused(context.problems.problem(status, code), code))
 
     private suspend fun verified(request: Request, ticket: Ticket): Reply {
         if (!operation.isDelivery) return admitted(request, ticket)
-        return Deliveries.verify(server, operation, request) { delivered -> admitted(delivered, ticket) }
+        return guard.entered(ticket) {
+            deliveries.verify(request) { delivered -> admitted(delivered, ticket) }
+        }
     }
 
     private suspend fun admitted(request: Request, ticket: Ticket): Reply =
-        when (val admission = server.gate.admit(operation.security, request)) {
+        when (val admission = server.gate.admit(operation.security, request, outages)) {
             is Admission.Granted -> {
-                varied(request, protected(request.authorized(admission.principal), ticket))
+                varied(request, protected(request.authorized(admission.principal, admission.principals), ticket))
+            }
+
+            is Admission.Unavailable -> {
+                outages.reply()
+            }
+
+            is Admission.Limited -> {
+                context.log.locked(operation.name)
+                context.problems.limited(ProblemReplies.secondsOf(admission.wait))
             }
 
             is Admission.Refused -> {
@@ -128,41 +162,16 @@ internal class Exchange(private val server: ApiServer, private val operation: Op
         }
 
     private suspend fun protected(request: Request, ticket: Ticket): Reply =
-        guard.guarded(request) { handled(request, ticket) }
+        guard.guarded(request, ticket) { handled(request, ticket) }
 
     private suspend fun handled(request: Request, ticket: Ticket): Reply {
         val started = telemetry.timeSource.markNow()
+        request.state.handled()
         val result = attempted { writer.encoded(invoke(request)) }
-        ticket.handled(started.elapsedNow())
+        val worked = started.elapsedNow() - request.body.waited
+        ticket.handled(worked.takeUnless { request.state.isRefused } ?: Duration.ZERO)
         val reply = result.getOrElse { failure -> failed(failure) }
-        return guarded(reply, request.principal)
-    }
-
-    private fun guarded(reply: Reply, principal: Principal?): Reply {
-        val stream = reply.body as? ReplyBody.Stream ?: return reply
-        val body = ReplyBody.Stream(stream.mediaType, stream.length) { channel: ByteWriteChannel, codecs: Codecs ->
-            val written = attempted {
-                produced(stream = stream, channel = channel, codecs = codecs, principal = principal)
-            }
-            written.exceptionOrNull()?.let { failure -> broken(channel, failure) }
-        }
-        return Reply(status = reply.status, headers = reply.headers, body = body)
-    }
-
-    private suspend fun produced(
-        stream: ReplyBody.Stream,
-        channel: ByteWriteChannel,
-        codecs: Codecs,
-        principal: Principal?,
-    ) {
-        if (principal == null) return stream.write(channel, codecs)
-        withPrincipal(principal) { stream.write(channel, codecs) }
-    }
-
-    private fun broken(channel: ByteWriteChannel, failure: Throwable) {
-        telemetry.failed(operation.name, failure)
-        context.log.failed(operation.name, failure)
-        channel.cancel(failure)
+        return streams.guarded(guard.placed(reply, ticket), request.principal, ticket)
     }
 
     private suspend fun invoke(request: Request): Reply {
@@ -171,7 +180,7 @@ internal class Exchange(private val server: ApiServer, private val operation: Op
     }
 
     private fun failed(failure: Throwable): Reply {
-        if (failure is BodyRefusedException) return context.problems.problem(failure.status, failure.code)
+        if (failure is BodyRefusedException) return refused(failure.status, failure.code)
         telemetry.failed(operation.name, failure)
         context.log.failed(operation.name, failure)
         return context.problems.internal()

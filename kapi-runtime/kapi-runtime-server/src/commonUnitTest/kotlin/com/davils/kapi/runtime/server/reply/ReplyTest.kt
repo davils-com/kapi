@@ -38,6 +38,7 @@ import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.io.bytestring.encodeToByteString
+import kotlinx.serialization.builtins.serializer
 
 private const val ETAG: String = "ETag"
 
@@ -103,6 +104,17 @@ class ReplyTest : FunSpec({
                 response.status.value shouldBe TOO_MANY
                 response.headers[RATE_LIMIT_POLICY] shouldBe "\"default\";q=100"
                 response.bodyAsText() shouldBe """{"text":"a"}"""
+            }
+        }
+    }
+
+    context("the body of a reply") {
+        test("is written in the charset its media type names") {
+            val latin = MediaType.parse("text/plain; charset=iso-8859-1")
+            val umlaut = reply(OK) { body(latin, String.serializer(), "\u00fc") }
+
+            serveOne(handler = { umlaut }) {
+                client.post(PROBE).bodyAsBytes() shouldBe byteArrayOf(0xFC.toByte())
             }
         }
     }

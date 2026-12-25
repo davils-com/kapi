@@ -35,6 +35,7 @@ import com.davils.kore.core.concurrency.Criticality
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThanOrEqualTo
+import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
@@ -42,7 +43,11 @@ import io.kotest.matchers.string.shouldNotContain
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.writeByteArray
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -77,6 +82,8 @@ private const val SECRET: String = "Bearer secret-token"
 private const val POST: String = "POST"
 
 private val handlerTime: Duration = 20.milliseconds
+
+private val bodyTime: Duration = 500.milliseconds
 
 private val outside: List<Int> = listOf(FIRST_REFUSAL - 1, LAST_REFUSAL + 1, OK, 0, -1)
 
@@ -179,6 +186,41 @@ class OperationAdmissionTest : FunSpec({
             permit.releases shouldBe 0
         }
 
+        test("leaves out the time the handler waited for the body") {
+            val permit = RecordingPermit()
+            val read: suspend (Request) -> Reply = { request ->
+                request.input().bytes(isRequired = true)
+                reply(OK)
+            }
+            serveOne(handler = read, settings = { admission(admitting(permit)) }) {
+                val body = ByteChannel()
+                coroutineScope {
+                    val sender = launch {
+                        delay(bodyTime)
+                        body.writeByteArray(ByteArray(BODY_LENGTH))
+                        body.flushAndClose()
+                    }
+                    client.post(PROBE) { setBody(body) }.status.value shouldBe OK
+                    sender.join()
+                }
+            }
+
+            permit.completions.single().first shouldBeLessThan bodyTime / 2
+        }
+
+        test("completes the permit with zero handler time when the input is refused") {
+            val permit = RecordingPermit()
+            val refusing: suspend (Request) -> Reply = { request ->
+                delay(handlerTime)
+                request.input().refused()
+            }
+            serveOne(handler = refusing, settings = { admission(admitting(permit)) }) {
+                client.post(PROBE).status.value shouldBe FIRST_REFUSAL
+            }
+
+            permit.completions.single().first shouldBe Duration.ZERO
+        }
+
         test("completes the permit with zero handler time when the server answers without the handler") {
             val permit = RecordingPermit()
             val settings: ServerSettingsBuilder.() -> Unit = {
@@ -270,6 +312,9 @@ class OperationAdmissionTest : FunSpec({
             AdmissionDecision.Admitted(permit).hashCode() shouldBe permit.hashCode()
             AdmissionDecision.Admitted(permit) shouldNotBe AdmissionDecision.Admitted(RecordingPermit())
             AdmissionDecision.Admitted(permit).toString() shouldContain "Admitted"
+            AdmissionDecision.Admitted(permit).equals(permit) shouldBe false
+            overloaded.equals(UNAVAILABLE) shouldBe false
+            overloaded shouldNotBe AdmissionDecision.Rejected(status = FIRST_REFUSAL, headers = signalled)
         }
     }
 })

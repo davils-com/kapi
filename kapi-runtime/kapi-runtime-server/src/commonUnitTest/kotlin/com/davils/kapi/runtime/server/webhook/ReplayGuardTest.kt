@@ -40,6 +40,23 @@ class ReplayGuardTest : FunSpec({
         guard.isFirstUse(second, NOW + 5.minutes) shouldBe true
     }
 
+    test("an in-memory guard accepts a signature again once it was released") {
+        val guard = ReplayGuard.inMemory(clock = clock)
+
+        guard.isFirstUse(first, NOW + 5.minutes) shouldBe true
+        guard.release(first)
+        guard.isFirstUse(first, NOW + 5.minutes) shouldBe true
+    }
+
+    test("a guard that releases nothing keeps what it saw") {
+        val seen = mutableSetOf<ByteString>()
+        val guard = ReplayGuard { signature, _ -> seen.add(signature) }
+
+        guard.isFirstUse(first, NOW) shouldBe true
+        guard.release(first)
+        guard.isFirstUse(first, NOW) shouldBe false
+    }
+
     test("an in-memory guard needs room for at least one signature") {
         shouldThrow<IllegalArgumentException> { ReplayGuard.inMemory(maxEntries = 0) }
     }

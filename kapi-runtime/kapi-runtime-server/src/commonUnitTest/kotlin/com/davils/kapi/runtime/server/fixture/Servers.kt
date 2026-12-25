@@ -49,7 +49,7 @@ internal suspend fun serve(
     runTestApplication {
         application {
             install(Kapi, settings)
-            install(WebSockets) { maxFrameSize = ChannelLimits.Default.maxFrameBytes.toLong() }
+            install(WebSockets) { bound(ChannelLimits.Default) }
             transport()
             routing { routes() }
         }

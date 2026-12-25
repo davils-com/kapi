@@ -20,23 +20,32 @@ package com.davils.kapi.runtime.server.internal
 
 import com.davils.kapi.runtime.server.ServerLimits
 import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.readAvailable
-import io.ktor.utils.io.readBuffer
 import kotlinx.io.bytestring.ByteString
-import kotlinx.io.readByteArray
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.time.Duration
 
 private const val CHUNK: Int = 16_384
 
 internal class BodySource(
     private val open: suspend () -> ByteReadChannel,
-    val declaredLength: Long?,
+    private val declaredLength: Long?,
     val isPresent: Boolean,
     private val coding: BodyCoding,
     private val limits: ServerLimits,
+    departure: Departure = Departure(),
+    coded: ByteString? = null,
 ) {
+    var coded: ByteString? = coded
+        private set
+
     private val taken = AtomicBoolean(false)
+
+    private val pace = BodyPace(limits, departure)
+
+    val waited: Duration get() = pace.waited
+
+    val contentLength: Long? get() = declaredLength.takeIf { coding == BodyCoding.Identity }
 
     suspend fun bytes(limit: Long): BodyRead<ByteString> {
         take()
@@ -50,53 +59,59 @@ internal class BodySource(
         return streamIdentity(limit, consume)
     }
 
-    private suspend fun streamInflated(limit: Long, consume: suspend (ByteString) -> Unit): BodyRead<Long> =
-        when (val inflated = inflated(limit)) {
-            is BodyRead.Refused -> {
-                inflated
-            }
-
-            is BodyRead.Read -> {
-                if (inflated.value.size > 0) consume(inflated.value)
-                BodyRead.Read(inflated.value.size.toLong())
-            }
-        }
+    private suspend fun streamInflated(limit: Long, consume: suspend (ByteString) -> Unit): BodyRead<Long> {
+        val refusal = BodyRefusal.TooLarge.takeIf { (declaredLength ?: 0L) > limits.maxRequestBytes }
+        val found = (coding as? BodyCoding.Coded)?.takeIf { refusal == null }
+            ?: return BodyRead.Refused(refusal ?: BodyRefusal.UnsupportedEncoding)
+        val inflating = InflatingBody(body = WireBody(open(), declaredLength, pace), maxBytes = limits.maxRequestBytes)
+        return inflating.read(
+            coding = found.coding,
+            limit = minOf(a = limit, b = limits.maxDecompressedBytes),
+            consume = consume,
+        )
+    }
 
     private suspend fun streamIdentity(limit: Long, consume: suspend (ByteString) -> Unit): BodyRead<Long> {
         val isDeclaredTooLarge = (declaredLength ?: 0L) > limit
         if (isDeclaredTooLarge) return BodyRead.Refused(BodyRefusal.TooLarge)
-        val channel = open()
+        val body = WireBody(open(), declaredLength, pace)
         val buffer = ByteArray(CHUNK)
         var total = 0L
-        var count = channel.readAvailable(buffer = buffer, offset = 0, length = buffer.size)
+        var count = body.read(buffer)
         while (count >= 0 && total + count <= limit) {
             total += count
             consume(ByteString(data = buffer, startIndex = 0, endIndex = count))
-            count = channel.readAvailable(buffer = buffer, offset = 0, length = buffer.size)
+            count = body.read(buffer)
         }
-        return BodyRead.Read(total).takeIf { count < 0 } ?: BodyRead.Refused(BodyRefusal.TooLarge)
+        val refusal = refusalOf(body = body, isTooLarge = count >= 0)
+        return refusal ?: BodyRead.Read(total)
     }
 
     private suspend fun identity(limit: Long): BodyRead<ByteString> {
         val isDeclaredTooLarge = (declaredLength ?: 0L) > limit
-        val bytes = limit.takeUnless { isDeclaredTooLarge }?.let { bound -> raw(bound) }
-        val content = bytes?.takeIf { read -> read.size <= limit } ?: return BodyRead.Refused(BodyRefusal.TooLarge)
-        return BodyRead.Read(ByteString(content))
+        if (isDeclaredTooLarge) return BodyRead.Refused(BodyRefusal.TooLarge)
+        val body = WireBody(open(), declaredLength, pace)
+        val content = body.read(limit + 1)
+        val refusal = refusalOf(body = body, isTooLarge = content.size > limit)
+        return refusal ?: BodyRead.Read(ByteString(content))
+    }
+
+    private fun refusalOf(body: WireBody, isTooLarge: Boolean): BodyRead.Refused? {
+        val refusal = BodyRefusal.TooLarge.takeIf { isTooLarge } ?: body.refusal
+        return refusal?.let { found -> BodyRead.Refused(found) }
     }
 
     private suspend fun inflated(limit: Long): BodyRead<ByteString> {
-        val coded = coding as? BodyCoding.Coded ?: return BodyRead.Refused(BodyRefusal.UnsupportedEncoding)
+        val found = coding as? BodyCoding.Coded ?: return BodyRead.Refused(BodyRefusal.UnsupportedEncoding)
         return when (val compressed = identity(limits.maxRequestBytes)) {
             is BodyRead.Refused -> compressed
-            is BodyRead.Read -> coded.inflate(compressed.value, minOf(a = limit, b = maxInflated()))
+            is BodyRead.Read -> inflated(found, compressed.value, limit)
         }
     }
 
-    private fun maxInflated(): Long = limits.maxDecompressedBytes
-
-    private suspend fun raw(limit: Long): ByteArray {
-        val channel = open()
-        return channel.readBuffer(limit + 1).use { packet -> packet.readByteArray() }
+    private fun inflated(coding: BodyCoding.Coded, compressed: ByteString, limit: Long): BodyRead<ByteString> {
+        coded = compressed
+        return coding.inflate(compressed, minOf(a = limit, b = limits.maxDecompressedBytes))
     }
 
     private fun take() {
@@ -104,12 +119,13 @@ internal class BodySource(
     }
 
     companion object {
-        fun buffered(content: ByteString, limits: ServerLimits): BodySource = BodySource(
+        fun buffered(content: ByteString, limits: ServerLimits, coded: ByteString? = null): BodySource = BodySource(
             open = { ByteReadChannel(content.toByteArray()) },
             declaredLength = content.size.toLong(),
             isPresent = content.size > 0,
             coding = BodyCoding.Identity,
             limits = limits,
+            coded = coded,
         )
     }
 }

@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.server
 
+import com.davils.kapi.runtime.server.internal.FailedAttempts
 import com.davils.kapi.runtime.server.internal.Gate
 import com.davils.kapi.runtime.server.internal.ProblemReplies
 import com.davils.kapi.runtime.server.internal.ServerContext
@@ -42,9 +43,16 @@ public class ApiServer internal constructor(public val settings: ServerSettings)
         log = ServerLog(settings.logger),
     )
 
-    internal val gate: Gate = Gate(settings.authorizers, settings.realm)
+    internal val attempts: FailedAttempts? = settings.authenticationLimit?.let { config -> FailedAttempts(config) }
+
+    internal val gate: Gate = Gate(settings.authorizers, settings.realm, attempts)
 
     internal val telemetry: ServerTelemetry = ServerTelemetry(settings.telemetry)
+
+    init {
+        val [requestBytes, contentBytes] = settings.limits.maxRequestBytes to settings.codecs.maxContentBytes
+        if (requestBytes > contentBytes) context.log.capped(requestBytes, contentBytes)
+    }
 
     override fun toString(): String = "ApiServer($settings)"
 }

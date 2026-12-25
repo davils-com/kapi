@@ -20,6 +20,7 @@ import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.response.headersOf
 import com.davils.kapi.runtime.server.ServerLimits
 import com.davils.kapi.runtime.server.internal.BodySource
+import com.davils.kapi.runtime.server.internal.PathValues
 import com.davils.kapi.runtime.server.internal.ProblemReplies
 import com.davils.kapi.runtime.server.internal.RequestLine
 import com.davils.kapi.runtime.server.internal.RequestState
@@ -47,7 +48,7 @@ internal fun requestOf(
         path = path,
         rawQuery = rawQuery,
     ),
-    pathParameters = emptyMap(),
+    pathValues = PathValues(),
     query = emptyList(),
     headers = headersOf(headers),
     peer = peer,

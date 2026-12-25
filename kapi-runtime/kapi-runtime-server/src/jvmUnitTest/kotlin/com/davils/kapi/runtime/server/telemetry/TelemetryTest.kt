@@ -31,6 +31,8 @@ import com.davils.kollect.core.trace.SpanKind
 import com.davils.kollect.core.trace.SpanOutcome
 import com.davils.konfetti.core.eventBus
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
@@ -111,6 +113,24 @@ class TelemetryTest : FunSpec({
             families.getValue("kapi.server.channel.sessions").points.size shouldBe 1
         }
 
+        test("names the bulkheads of every operation after it, so their readings stay apart") {
+            val registry = meterRegistry()
+            serve(
+                settings = { telemetry { meters(registry) } },
+                routes = {
+                    operation(Operation(name = "listPets", method = GET, path = "/pets") { reply(OK) })
+                    operation(operations.first())
+                },
+            ) {
+                listOf("/ok", "/pets").forEach { path -> client.get(path) }
+            }
+            val points = registry.snapshot().families.flatMap { family -> family.points }
+            val names = points.flatMap { point -> point.labels.values }.toSet()
+
+            names shouldContainAll listOf("kapi-server-operations.ok", "kapi-server-operations.list-pets")
+            names shouldNotContain "kapi-server-operations"
+        }
+
         test("traces every request in a span of kind server with its operation, method and status") {
             val tracer = RecordingTracer()
             serve(
@@ -135,6 +155,7 @@ class TelemetryTest : FunSpec({
             val scope = CoroutineScope(SupervisorJob())
             val bus = eventBus(scope)
             val received = Channel<ServerEvent>(Channel.UNLIMITED)
+            val events = mutableListOf<ServerEvent>()
             bus.declare(ServerTopics.EVENTS)
             bus[ServerTopics.EVENTS].consume("test") { handle { envelope -> received.send(envelope.payload) } }
             try {
@@ -147,9 +168,14 @@ class TelemetryTest : FunSpec({
                 ) {
                     client.get(FAIL_PATH)
                     client.get(ANONYMOUS_PATH)
-                    createClient { install(ClientWebSockets) }.use { sockets -> sockets.webSocket(ROOM) { close() } }
+                    createClient { install(ClientWebSockets) }.use { sockets ->
+                        sockets.webSocket(ROOM) {
+                            close()
+                            incoming.receiveCatching().isClosed shouldBe true
+                            events += withTimeout(5.seconds) { List(EVENTS) { received.receive() } }
+                        }
+                    }
                 }
-                val events = withTimeout(5.seconds) { List(EVENTS) { received.receive() } }
                 val shown = events.map(ServerEvent::toString)
 
                 shown.zip(expected).forEach { [event, start] -> event shouldStartWith start }
@@ -167,6 +193,11 @@ class TelemetryTest : FunSpec({
             val configured = TelemetrySettingsBuilder().apply { meters(meterRegistry()) }
 
             configured.build().toString() shouldBe "TelemetrySettings(meters=true, events=false, attributes=0)"
+            val scope = CoroutineScope(SupervisorJob())
+            val listening = TelemetrySettingsBuilder().apply { events(eventBus(scope)) }
+
+            listening.build().toString() shouldBe "TelemetrySettings(meters=false, events=true, attributes=0)"
+            scope.cancel()
             ServerTopics.EVENTS.name.toString() shouldContain "kapi.server"
             val opened = ServerEvent.ChannelOpened(channel = "c", protocol = "p")
 

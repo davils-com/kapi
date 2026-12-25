@@ -20,6 +20,9 @@ import com.davils.kapi.runtime.core.FieldLimits
 import com.davils.kapi.runtime.core.codec.multipart.MultipartLimits
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Configures [ServerLimits]; every limit starts at its default.
@@ -142,6 +145,50 @@ public class ServerLimitsBuilder internal constructor() : ValidatingBuilder<Serv
             field = value
         }
 
+    /**
+     * See [ServerLimits.maxConcurrentStreams]; 4,096 by default.
+     *
+     * @since 2.1.0
+     */
+    public var maxConcurrentStreams: Int = DEFAULT_CONCURRENT_STREAMS
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerLimits.maxStreamIdle]; 5 minutes by default.
+     *
+     * @since 2.1.0
+     */
+    public var maxStreamIdle: Duration = DEFAULT_STREAM_IDLE
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerLimits.maxBodyStall]; 20 seconds by default.
+     *
+     * @since 2.1.0
+     */
+    public var maxBodyStall: Duration = DEFAULT_BODY_STALL
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerLimits.minBodyRate]; 500 bytes per second by default.
+     *
+     * @since 2.1.0
+     */
+    public var minBodyRate: Int = DEFAULT_BODY_RATE
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
     override fun assemble(): ServerLimits = ServerLimits(this)
 
     private companion object {
@@ -153,5 +200,10 @@ public class ServerLimitsBuilder internal constructor() : ValidatingBuilder<Serv
         const val DEFAULT_HEADERS: Int = 100
         const val DEFAULT_HEADER_BYTES: Int = 32 * 1_024
         const val DEFAULT_CONCURRENT_REQUESTS: Int = 512
+        const val DEFAULT_CONCURRENT_STREAMS: Int = 4_096
+        const val DEFAULT_BODY_RATE: Int = 500
+
+        val DEFAULT_STREAM_IDLE: Duration = 5.minutes
+        val DEFAULT_BODY_STALL: Duration = 20.seconds
     }
 }

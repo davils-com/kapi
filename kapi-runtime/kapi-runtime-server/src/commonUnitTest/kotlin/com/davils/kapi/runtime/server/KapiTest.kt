@@ -16,7 +16,6 @@
 
 package com.davils.kapi.runtime.server
 
-import com.davils.kapi.runtime.core.codec.codecs
 import com.davils.kapi.runtime.server.fixture.PetsRoutes
 import com.davils.kapi.runtime.server.fixture.problemOf
 import com.davils.kapi.runtime.server.fixture.serve

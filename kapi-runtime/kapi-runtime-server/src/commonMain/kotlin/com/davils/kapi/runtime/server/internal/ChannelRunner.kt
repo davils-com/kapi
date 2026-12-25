@@ -28,10 +28,18 @@ import com.davils.kore.core.principal.withPrincipal
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.util.AttributeKey
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val UPGRADE: String = "upgrade"
 
 private const val WEBSOCKET: String = "websocket"
+
+private const val RETRY_AFTER: String = "3"
+
+private const val TRY_AGAIN_LATER: Short = 1013
 
 internal class ChannelRunner<Receive : Any, Send : Any>(
     private val server: ApiServer,
@@ -41,30 +49,41 @@ internal class ChannelRunner<Receive : Any, Send : Any>(
 
     private val telemetry = server.telemetry
 
-    private val reader = RequestReader(context, server.settings.sensitiveHeaders)
+    private val reader = RequestReader(
+        context = context,
+        settings = server.settings,
+        credentialHeaders = CredentialHeaders.of(endpoint.security),
+    )
+
+    private val origins = OriginCheck(server.settings.allowedOrigins, endpoint.security)
+
+    private val outages = Outages(server, endpoint.name)
 
     private val writer = ReplyWriter(context.codecs)
 
+    val broken: QueryAnswer = QueryAnswer(refuses = reader::refuses, serve = ::admit)
+
+    private val slots = ChannelSlots(endpoint.limits.maxSessions)
+
     suspend fun admit(call: ApplicationCall) {
-        val reply = when (val read = reader.read(call = call, operation = endpoint.name, template = endpoint.path)) {
-            is RequestRead.Refused -> read.reply
+        val reply = when (val read = reader.read(call = call, operation = endpoint.name, route = endpoint.route)) {
+            is RequestRead.Refused -> refused(read)
             is RequestRead.Read -> admitted(call, read.request)
         }
         reply?.let { found -> writer.write(call, found) }
     }
 
     suspend fun refuseProtocol(call: ApplicationCall) {
-        writer.write(call, context.problems.problem(HttpStatus.BAD_REQUEST, ServerCodes.UPGRADE_REQUIRED))
+        val reply = context.problems.problem(HttpStatus.BAD_REQUEST, ServerCodes.UPGRADE_REQUIRED)
+        writer.write(call, refused(RequestRead.Refused(reply, ServerCodes.UPGRADE_REQUIRED)))
     }
 
     suspend fun run(session: DefaultWebSocketServerSession, protocol: String?) {
         val request = session.call.attributes[REQUEST]
         val limits = endpoint.limits
-        session.maxFrameSize = limits.maxFrameBytes.toLong()
+        session.maxFrameSize = maxOf(a = limits.maxFrameBytes, b = limits.maxMessageBytes).toLong()
         session.pingIntervalMillis = limits.pingInterval.inWholeMilliseconds
         session.timeoutMillis = limits.timeout.inWholeMilliseconds
-        val started = telemetry.timeSource.markNow()
-        telemetry.opened(endpoint.name, protocol)
         val typed = TypedSession(
             session = session,
             request = request,
@@ -72,28 +91,88 @@ internal class ChannelRunner<Receive : Any, Send : Any>(
             endpoint = endpoint,
             codecs = context.codecs,
         )
-        val failure = attempted { handle(typed, request) }.exceptionOrNull()
-        failure?.let { found -> reported(found) }
-        typed.close(ChannelSession.INTERNAL_ERROR.takeIf { failure != null } ?: ChannelSession.NORMAL, "")
-        telemetry.closed(channel = endpoint.name, code = typed.closeCode, duration = started.elapsedNow())
+        slots.within(refused = { refused(typed) }) { served(typed, request) }
+        if (typed.isCut) throw CancellationException("The client of the channel took or answered nothing")
+    }
+
+    private suspend fun refused(session: TypedSession<Receive, Send>) {
+        context.log.overloaded(endpoint.name)
+        session.finish(TRY_AGAIN_LATER)
+    }
+
+    private suspend fun served(session: TypedSession<Receive, Send>, request: Request) {
+        val started = telemetry.timeSource.markNow()
+        telemetry.opened(channel = endpoint.name, protocol = session.protocol)
+        try {
+            val failure = supervised(session) { attempted { handle(session, request) }.exceptionOrNull() }
+            failure?.let { found -> reported(found) }
+            session.finish(ChannelSession.INTERNAL_ERROR.takeIf { failure != null } ?: ChannelSession.NORMAL)
+        } finally {
+            telemetry.closed(channel = endpoint.name, code = session.closeCode, duration = started.elapsedNow())
+        }
+    }
+
+    private suspend fun supervised(
+        session: TypedSession<Receive, Send>,
+        handling: suspend () -> Throwable?,
+    ): Throwable? = coroutineScope {
+        var failure: Throwable? = null
+        val work = launch { failure = handling() }
+        val watch = launch {
+            session.awaitEnd()
+            delay(endpoint.limits.handlerGrace)
+            work.cancel()
+        }
+        work.join()
+        watch.cancel()
+        failure
     }
 
     private suspend fun admitted(call: ApplicationCall, request: Request): Reply? {
         val isUpgrade = request.headers.all(UPGRADE).any { value -> value.trim().equals(WEBSOCKET, ignoreCase = true) }
-        if (!isUpgrade) return upgradeRequired()
-        return when (val admission = server.gate.admit(endpoint.security, request)) {
+        if (!isUpgrade) return refused(RequestRead.Refused(upgradeRequired(), ServerCodes.UPGRADE_REQUIRED))
+        return foreignOf(request) ?: authorized(call, request)
+    }
+
+    private suspend fun authorized(call: ApplicationCall, request: Request): Reply? =
+        when (val admission = server.gate.admit(endpoint.security, request, outages)) {
+            is Admission.Unavailable -> {
+                outages.reply()
+            }
+
+            is Admission.Limited -> {
+                context.log.locked(endpoint.name)
+                context.problems.limited(ProblemReplies.secondsOf(admission.wait))
+            }
+
             is Admission.Refused -> {
                 context.log.unauthenticated(endpoint.name, admission.isForbidden)
                 context.problems.refused(admission)
             }
 
             is Admission.Granted -> {
-                checked(call, request.authorized(admission.principal))
+                checked(call, request.authorized(admission.principal, admission.principals))
             }
         }
+
+    private fun foreignOf(request: Request): Reply? {
+        if (origins.admits(request)) return null
+        context.log.unauthenticated(endpoint.name, isForbidden = true)
+        return context.problems.problem(HttpStatus.FORBIDDEN, ServerCodes.FORBIDDEN)
+    }
+
+    private fun refused(read: RequestRead.Refused): Reply {
+        context.log.invalid(
+            operation = endpoint.name,
+            status = read.reply.status,
+            code = read.code,
+            violations = read.violations,
+        )
+        return read.reply
     }
 
     private suspend fun checked(call: ApplicationCall, request: Request): Reply? {
+        if (slots.isFull) return overloaded()
         val checked = attempted { withPrincipalOf(request) { endpoint.admission(request) } }
         val refusal = checked.getOrElse { failure -> failed(failure) }
         if (refusal == null) call.attributes.put(REQUEST, request)
@@ -117,6 +196,15 @@ internal class ChannelRunner<Receive : Any, Send : Any>(
 
     private suspend fun handle(session: TypedSession<Receive, Send>, request: Request) {
         withPrincipalOf(request) { endpoint.handler(session) }
+    }
+
+    private fun overloaded(): Reply {
+        context.log.overloaded(endpoint.name)
+        return context.problems.problem(
+            status = HttpStatus.SERVICE_UNAVAILABLE,
+            code = ServerCodes.OVERLOADED,
+            headers = listOf("Retry-After" to RETRY_AFTER),
+        )
     }
 
     private fun upgradeRequired() = context.problems.problem(

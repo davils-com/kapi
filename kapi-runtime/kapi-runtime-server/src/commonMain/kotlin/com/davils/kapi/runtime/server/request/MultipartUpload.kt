@@ -50,7 +50,8 @@ public class MultipartUpload internal constructor(
      * Reads the upload and hands every event to [handle] as it is read.
      *
      * @param handle takes an event; it may suspend to hold back a fast client.
-     * @throws BodyRefusedException if the body breaks a limit or its format.
+     * @throws BodyRefusedException if the body breaks a limit or its format, ends before all of it arrived or
+     * arrives too slowly.
      * @throws IllegalStateException if the body was read before.
      * @since 1.0.0
      */

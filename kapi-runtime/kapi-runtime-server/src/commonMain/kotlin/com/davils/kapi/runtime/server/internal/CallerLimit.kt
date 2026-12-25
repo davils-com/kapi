@@ -20,41 +20,13 @@ import com.davils.kapi.runtime.server.operation.RateLimitKey
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kontinuity.ratelimiter.KeyedRateLimiter
 import kotlin.time.Duration
-import kotlin.time.DurationUnit
-
-private const val ANONYMOUS: String = "anonymous"
-
-private const val PRINCIPAL: String = "principal:"
-
-private const val ADDRESS: String = "address:"
-
-private fun secondsOf(period: Duration): Long {
-    val seconds = period.toLong(DurationUnit.SECONDS)
-    return seconds.coerceAtLeast(1L)
-}
 
 internal class CallerLimit(
     private val limiter: KeyedRateLimiter<String>,
     val key: RateLimitKey,
     period: Duration,
 ) {
-    val retryAfter: String = secondsOf(period).toString()
+    val retryAfter: String = ProblemReplies.secondsOf(period)
 
-    fun admits(request: Request): Boolean = limiter.tryAcquire(keyOf(request))
-
-    private fun keyOf(request: Request): String = when (key) {
-        RateLimitKey.Caller -> principalOf(request) ?: addressOf(request)
-        RateLimitKey.Principal -> principalOf(request) ?: ANONYMOUS
-        RateLimitKey.Address -> addressOf(request)
-    }
-
-    private fun principalOf(request: Request): String? {
-        val principal = request.principal ?: return null
-        return PRINCIPAL + principal.id
-    }
-
-    private fun addressOf(request: Request): String {
-        val address = request.peer.address ?: return ANONYMOUS
-        return ADDRESS + address
-    }
+    fun admits(request: Request): Boolean = limiter.tryAcquire(CallerKeys.keyOf(key, request))
 }

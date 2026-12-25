@@ -44,6 +44,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -180,6 +182,22 @@ class StreamTest : FunSpec({
                 client.post(PROBE).bodyAsText() shouldContain """data:     "text": "a""""
             }
             shouldThrow<IllegalArgumentException> { reply(OK) { events(Note.serializer(), items, Duration.ZERO) } }
+        }
+
+        test("of items that are whole events writes the fields of each item as the fields of the event") {
+            val item = JsonObject(
+                mapOf(
+                    "event" to JsonPrimitive("added"),
+                    "data" to JsonPrimitive("a\nb"),
+                    "retry" to JsonPrimitive(1),
+                ),
+            )
+            val items = flowOf(item, JsonObject(emptyMap()))
+
+            serveOne(handler = { reply(OK) { itemEvents(JsonObject.serializer(), items) } }) {
+                client.post(PROBE).bodyAsText() shouldBe
+                    records("event: added", "retry: 1", "data: a", "data: b", "", "data: ", "")
+            }
         }
 
         test("refuses a heartbeat that never comes and a comment that would break a line") {

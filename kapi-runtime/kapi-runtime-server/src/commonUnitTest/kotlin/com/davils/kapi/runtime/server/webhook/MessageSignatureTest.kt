@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.server.webhook
 
+import com.davils.kapi.runtime.core.fieldLimits
 import com.davils.kapi.runtime.server.fixture.crypto
 import com.davils.kapi.runtime.server.fixture.requestOf
 import com.davils.kapi.runtime.server.request.Request
@@ -35,6 +36,7 @@ import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private const val AUTHORITY: String = """"@authority""""
@@ -135,18 +137,33 @@ class MessageSignatureTest : FunSpec({
             verifier().verify(delivery(), ByteString()) shouldBe Verdict.Accepted
         }
 
-        test("is refused with another key, a changed field, no key or a key the resolver fails on") {
+        test("is refused with another key, a changed field or no key, and undecided when the resolver fails") {
             val other = VerificationKey.Shared(crypto.keys.generateSecret())
             val failing = MessageSignatureVerifier(keys = { error("store down") }, crypto = crypto, policy = policyAt())
 
             verifier(key = other).verify(delivery(), ByteString()) shouldBe Verdict.Refused(UNVERIFIED)
             verifier(key = null).verify(delivery(), ByteString()) shouldBe Verdict.Refused(UNVERIFIED)
-            failing.verify(delivery(), ByteString()) shouldBe Verdict.Refused(UNVERIFIED)
+            shouldThrow<IllegalStateException> { failing.verify(delivery(), ByteString()) }
             verifier().verify(
                 delivery(input = INPUT.replace(oldValue = "test-shared", newValue = "test-other")),
                 ByteString(),
             ) shouldBe
                 Verdict.Refused(UNVERIFIED)
+        }
+
+        test("is accepted with a valid signature although the key of another one cannot be found out") {
+            val keys = SignatureKeyResolver { id ->
+                check(id == KEY_ID) { "store down" }
+                shared
+            }
+            val several = MessageSignatureVerifier(keys = keys, crypto = crypto, policy = policyAt())
+            val other = INPUT.replace(oldValue = KEY_ID, newValue = "test-other")
+            val request = delivery(
+                input = "other=${other.substringAfter('=')}, $INPUT",
+                signature = "other=${SIGNATURE.substringAfter('=')}, $SIGNATURE",
+            )
+
+            several.verify(request, ByteString()) shouldBe Verdict.Accepted
         }
 
         test("is refused when it is too old, from the future, expired, untagged or lacks a demanded component") {
@@ -166,6 +183,12 @@ class MessageSignatureTest : FunSpec({
         test("is refused when its label is not the one the policy names, and found when it is") {
             verifier(policyAt { label = "other" }).verify(delivery(), ByteString()) shouldBe Verdict.Refused(UNVERIFIED)
             verifier(policyAt { label = "sig-b25" }).verify(delivery(), ByteString()) shouldBe Verdict.Accepted
+        }
+
+        test("is refused when its fields are longer than the policy reads") {
+            val short = verifier(policyAt { limits = fieldLimits { maxFieldLength = SIGNATURE.length } })
+
+            short.verify(delivery(), ByteString()) shouldBe Verdict.Refused(UNVERIFIED)
         }
 
         test("is refused when the fields are missing or malformed") {
@@ -299,18 +322,23 @@ class MessageSignatureTest : FunSpec({
             verifier().verify(delivery(digest = DIGEST), content) shouldBe Verdict.Refused(UNVERIFIED)
             verifier(policyAt { isContentBound = false }).verify(delivery(), content) shouldBe Verdict.Accepted
         }
+
+        test("is refused when its content was removed on the way") {
+            verifier().verify(bound(DIGEST), ByteString()) shouldBe Verdict.Refused(UNVERIFIED)
+            verifier().verify(bound(DIGEST_OF_NOTHING), ByteString()) shouldBe Verdict.Accepted
+        }
     }
 
     context("a signature the policy remembers") {
-        test("is accepted once and refused when it comes again or the guard fails") {
+        test("is accepted once, refused when it comes again and undecided when the guard fails") {
             val seen = mutableSetOf<ByteString>()
             val until = mutableListOf<Instant>()
             val failing = verifier(policyAt { replays = ReplayGuard { _, _ -> error("cache down") } })
 
             remembering(seen, until).verify(delivery(), ByteString()) shouldBe Verdict.Accepted
             remembering(seen, until).verify(delivery(), ByteString()) shouldBe Verdict.Refused(REPLAYED)
-            failing.verify(delivery(), ByteString()) shouldBe Verdict.Refused(REPLAYED)
-            until.first() shouldBe Instant.fromEpochSeconds(CREATED) + SIX_MINUTES.minutes
+            shouldThrow<IllegalStateException> { failing.verify(delivery(), ByteString()) }
+            until.first() shouldBe Instant.fromEpochSeconds(CREATED) + SIX_MINUTES.minutes + 1.seconds
         }
 
         test("is remembered until it expires, or for good when it names no time") {
@@ -325,8 +353,8 @@ class MessageSignatureTest : FunSpec({
             remembering(seen, until).verify(expiringRequest, ByteString()) shouldBe Verdict.Accepted
             remembering(seen, until).verify(timelessRequest, ByteString()) shouldBe Verdict.Accepted
             until shouldBe listOf(
-                Instant.fromEpochSeconds(CREATED + 1) + 1.minutes,
-                Instant.DISTANT_FUTURE + 1.minutes,
+                Instant.fromEpochSeconds(CREATED + 1) + 1.minutes + 1.seconds,
+                Instant.DISTANT_FUTURE + 1.minutes + 1.seconds,
             )
         }
     }
@@ -352,5 +380,7 @@ private const val BODY: String = """{"hello": "world"}"""
 private const val OTHER_BODY: String = """{"hello": "there"}"""
 
 private const val DIGEST: String = "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:"
+
+private const val DIGEST_OF_NOTHING: String = "sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:"
 
 private const val SIX_MINUTES: Int = 6

@@ -31,7 +31,9 @@ public sealed interface Authorization {
     /**
      * The credential is valid and grants every scope the operation demands.
      *
-     * @property principal the caller, which the handler finds as `currentPrincipal()` of Kore.
+     * @property principal the caller, which the handler finds as `currentPrincipal()` of Kore; where an alternative
+     * demands several schemes, that is the caller of the first one, and
+     * [Request.principals][com.davils.kapi.runtime.server.request.Request.principals] holds every one.
      * @since 1.0.0
      */
     public class Granted(public val principal: Principal) : Authorization {
@@ -45,6 +47,9 @@ public sealed interface Authorization {
     /**
      * The credential is missing, malformed, unknown, expired or revoked; the request is refused with 401
      * (Unauthorized) and a challenge.
+     *
+     * The challenge names the scheme and the realm of the server: `Bearer` or `Basic`, and for the schemes of OpenAPI
+     * HTTP has no name for `ApiKey` or `ClientCertificate`. A delivery that is not verified gets `Delivery`.
      *
      * For a bearer token, [error] is an error code of RFC 6750 §3.1, such as `invalid_token` or `invalid_request`,
      * which the challenge carries with [description]. The description is shown to the client: it names what is wrong

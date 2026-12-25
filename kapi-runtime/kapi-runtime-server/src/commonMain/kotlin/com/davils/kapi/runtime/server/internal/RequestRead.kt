@@ -22,5 +22,5 @@ import com.davils.kapi.runtime.server.request.Request
 internal sealed interface RequestRead {
     data class Read(val request: Request) : RequestRead
 
-    data class Refused(val reply: Reply) : RequestRead
+    data class Refused(val reply: Reply, val code: String, val violations: Int = 0) : RequestRead
 }

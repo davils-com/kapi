@@ -39,8 +39,12 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.server.testing.ApplicationTestBuilder
 import kotlinx.io.bytestring.decodeToString
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 
 private const val OCTETS: String = "application/octet-stream"
+
+private const val FORM: String = "application/x-www-form-urlencoded"
 
 private const val BAD_REQUEST: Int = 400
 
@@ -99,8 +103,23 @@ class BodyTest : FunSpec({
 
         test("is decoded as a form when it is one") {
             probing(bodyProbe()) {
-                send("text=b".encodeToByteArray(), type = "application/x-www-form-urlencoded").bodyAsText() shouldBe
+                send("text=b".encodeToByteArray(), type = FORM).bodyAsText() shouldBe
                     Note("b").toString()
+            }
+        }
+
+        test("is a form without fields when it is empty and a form, required or not") {
+            listOf(true, false).forEach { isRequired ->
+                val operation = probe { input ->
+                    input.body(MapSerializer(String.serializer(), String.serializer()), isRequired)
+                }
+                probing(operation) {
+                    send(ByteArray(0), type = FORM).bodyAsText() shouldBe "{}"
+                }
+            }
+            probing(bodyProbe()) {
+                problemOf(send(ByteArray(0), type = FORM)).violations.map(ProblemViolation::code) shouldBe
+                    listOf(ServerCodes.MALFORMED)
             }
         }
 
@@ -136,6 +155,8 @@ class BodyTest : FunSpec({
                 problemOf(send("a".encodeToByteArray(), type = "text/plain")).code shouldBe
                     ServerCodes.UNSUPPORTED_MEDIA_TYPE
                 send(NOTE.encodeToByteArray(), type = null).status.value shouldBe UNSUPPORTED
+                send("text=a".encodeToByteArray(), type = "application/x-www-form-urlencoded").status.value shouldBe
+                    UNSUPPORTED
             }
             probing(bodyProbe()) {
                 send("<note/>".encodeToByteArray(), type = "application/xml").status.value shouldBe UNSUPPORTED

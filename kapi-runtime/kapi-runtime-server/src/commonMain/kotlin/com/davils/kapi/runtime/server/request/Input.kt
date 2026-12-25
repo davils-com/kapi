@@ -16,8 +16,6 @@
 
 package com.davils.kapi.runtime.server.request
 
-import com.davils.kapi.runtime.core.codec.Decoding
-import com.davils.kapi.runtime.core.codec.multipart.Boundary
 import com.davils.kapi.runtime.core.codec.multipart.MultipartFormData
 import com.davils.kapi.runtime.core.codec.multipart.MultipartPart
 import com.davils.kapi.runtime.core.negotiation.AcceptFields
@@ -30,15 +28,13 @@ import com.davils.kapi.runtime.core.parameter.ParameterShape
 import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kapi.runtime.core.parameter.QueryString
 import com.davils.kapi.runtime.core.response.HttpStatus
-import com.davils.kapi.runtime.server.internal.BodyCoding
-import com.davils.kapi.runtime.server.internal.BodyRead
-import com.davils.kapi.runtime.server.internal.BodyRefusal
+import com.davils.kapi.runtime.server.internal.BodyReader
 import com.davils.kapi.runtime.server.internal.InputFindings
 import com.davils.kapi.runtime.server.internal.MultipartRefusals
 import com.davils.kapi.runtime.server.internal.ParameterReader
+import com.davils.kapi.runtime.server.internal.ValueReader
 import com.davils.kapi.runtime.server.problem.ServerCodes
 import com.davils.kapi.runtime.server.reply.Reply
-import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -53,10 +49,6 @@ private const val BODY: String = "body"
 private const val QUERY: String = "query"
 
 private const val ACCEPT: String = "accept"
-
-private const val ACCEPT_ENCODING: String = "Accept-Encoding"
-
-private const val STRUCTURED_STARTS: String = "[{"
 
 private fun pathOf(place: Place, format: ParameterFormat): String = "${place.label}.${format.name}"
 
@@ -77,8 +69,9 @@ private fun pathOf(name: String): String = "$BODY.$name"
  *
  * A body is read within the limits of the server and decoded by the codecs of the server, whose JSON and CBOR codecs
  * bound the depth of nesting; a decoded value that is [Validatable] is validated, and its violations are reported
- * under `body`. A parameter of a type other than a string is read as a JSON literal and never as a structure, so no
- * parameter makes the decoder nest. An input is not safe to share between threads.
+ * under `body`. A parameter of a type other than a string is read as a JSON literal of RFC 8259 and never as a
+ * structure, so `7` is a number, while `007`, `"7"` and a number outside of the range of its type are refused. An
+ * input is not safe to share between threads.
  *
  * @since 1.0.0
  */
@@ -87,7 +80,11 @@ public class Input internal constructor(private val request: Request) {
 
     private val reader = ParameterReader(request)
 
+    private val values = ValueReader(context.codecs)
+
     private val findings: InputFindings = InputFindings()
+
+    private val bodies: BodyReader = BodyReader(request, findings)
 
     /**
      * Whether every reader so far found what it was asked for.
@@ -119,7 +116,7 @@ public class Input internal constructor(private val request: Request) {
         val path = pathOf(place, format)
         val reading = reader.read(place = place, format = format, shape = ParameterShape.Text)
         val text = present(reading, path, isRequired) as? ParameterValue.Text ?: return null
-        val value = decoded(type, text.value)
+        val value = values.parameter(type, text.value)
         return value?.let { found -> findings.ruled(found, path, rule) } ?: findings.violated(path)
     }
 
@@ -146,8 +143,8 @@ public class Input internal constructor(private val request: Request) {
         val path = pathOf(place, format)
         val reading = reader.read(place = place, format = format, shape = ParameterShape.Items)
         val items = present(reading, path, isRequired) as? ParameterValue.Items ?: return null
-        val values = items.values.mapNotNull { text -> decoded(type, text) }
-        val complete = values.takeIf { values.size == items.values.size }
+        val read = items.values.mapNotNull { text -> values.parameter(type, text) }
+        val complete = read.takeIf { read.size == items.values.size }
         return complete?.let { found -> findings.ruled(found, path, rule) } ?: findings.violated(path)
     }
 
@@ -180,7 +177,7 @@ public class Input internal constructor(private val request: Request) {
         val reading = reader.read(place = place, format = format, shape = ParameterShape.Fields, fields = fields)
         val found = present(reading, path, isRequired) as? ParameterValue.Fields ?: return null
         val element = JsonObject(found.values.mapValues { [_, text] -> JsonPrimitive(text) })
-        val value = isolated { context.codecs.json.decodeFromJsonElement(deserializer, element) }.getOrNull()
+        val value = values.fields(deserializer, element)
         val checked = value?.let { found -> findings.ruled(findings.checked(found, path), path, rule) }
         return checked ?: findings.violated(path)
     }
@@ -225,15 +222,36 @@ public class Input internal constructor(private val request: Request) {
         deserializer: DeserializationStrategy<T>,
         isRequired: Boolean,
         mediaTypes: List<MediaRange> = listOf(MediaRange.Any),
+    ): T? = body(deserializer = deserializer, isRequired = isRequired, mediaTypes = mediaTypes, rule = null)
+
+    /**
+     * Reads the body like the other `body` and checks it with [rule] as well, which generated code passes for a body
+     * whose type validates nothing by itself, such as a list, a map, a text, a number or an enum.
+     *
+     * An empty body whose `Content-Type` is `application/x-www-form-urlencoded` is a form without fields, not a
+     * missing body: a form writes both the same way.
+     *
+     * A value that is [Validatable] is validated whatever the [rule]; a list or a map is not, so its rule has to
+     * validate its items, for example with `eachItem` of the runtime core.
+     *
+     * @param T the type of the value.
+     * @param deserializer the deserializer of the value.
+     * @param isRequired whether the body is required.
+     * @param mediaTypes the media types the operation reads.
+     * @param rule the rules of the schema a decoded value must keep, such as `maxItems` or the rules of each item,
+     * which report through [ValidationScope.fail] under `body`, or `null` for none.
+     * @return the value, or `null` if the body is missing, refused or malformed.
+     * @throws IllegalStateException if the body was read before.
+     * @since 2.1.0
+     */
+    public suspend fun <T : Any> body(
+        deserializer: DeserializationStrategy<T>,
+        isRequired: Boolean,
+        mediaTypes: List<MediaRange>,
+        rule: (ValidationScope.(T) -> Unit)?,
     ): T? {
-        val type = typed(isRequired, mediaTypes)?.takeIf(::isDecodable)
-        val content = type?.let { content(isRequired, context.limits.maxRequestBytes) }
-        val decoding = content?.let { bytes -> context.codecs.decode(deserializer, bytes, type) }
-        return when (decoding) {
-            null -> null
-            is Decoding.Failed -> malformedBody()
-            is Decoding.Decoded -> findings.checked(decoding.value, BODY)
-        }
+        val decoding = bodies.decoded(deserializer, isRequired, mediaTypes)
+        return decoding?.let { found -> findings.decoded(BODY, found, rule) }
     }
 
     /**
@@ -245,9 +263,29 @@ public class Input internal constructor(private val request: Request) {
      * @throws IllegalStateException if the body was read before.
      * @since 1.0.0
      */
-    public suspend fun bytes(isRequired: Boolean, mediaTypes: List<MediaRange> = listOf(MediaRange.Any)): ByteString? {
-        typed(isRequired, mediaTypes) ?: return null
-        return content(isRequired, context.limits.maxRequestBytes)
+    public suspend fun bytes(isRequired: Boolean, mediaTypes: List<MediaRange> = listOf(MediaRange.Any)): ByteString? =
+        bytes(isRequired = isRequired, mediaTypes = mediaTypes, rule = null)
+
+    /**
+     * Reads the body as bytes like the other `bytes` and checks them with [rule] as well, such as the `maxLength` of
+     * a text or of a binary body.
+     *
+     * @param isRequired whether the body is required.
+     * @param mediaTypes the media types the operation reads.
+     * @param rule the rules of the schema the bytes must keep, which report through [ValidationScope.fail] under
+     * `body`, or `null` for none.
+     * @return the bytes, or `null` if the body is missing or refused.
+     * @throws IllegalStateException if the body was read before.
+     * @since 2.1.0
+     */
+    public suspend fun bytes(
+        isRequired: Boolean,
+        mediaTypes: List<MediaRange>,
+        rule: (ValidationScope.(ByteString) -> Unit)?,
+    ): ByteString? {
+        bodies.typed(isRequired, mediaTypes) ?: return null
+        val content = bodies.content(isRequired, context.limits.maxRequestBytes)
+        return content?.let { bytes -> findings.ruled(bytes, BODY, rule) }
     }
 
     /**
@@ -258,32 +296,50 @@ public class Input internal constructor(private val request: Request) {
      * @throws IllegalStateException if the body was read before.
      * @since 1.0.0
      */
-    public suspend fun parts(isRequired: Boolean): List<MultipartPart>? {
-        val boundary = boundaryOf(isRequired) ?: return null
+    public suspend fun parts(isRequired: Boolean): List<MultipartPart>? = parts(isRequired, rule = null)
+
+    /**
+     * Reads a body of `multipart/form-data` like the other `parts` and checks its parts together with [rule], which
+     * generated code passes for a form whose schema refuses the parts it does not name.
+     *
+     * @param isRequired whether the body is required.
+     * @param rule the rules the parts must keep, which report through [ValidationScope.fail] under `body`, or `null`
+     * for none.
+     * @return the parts in order, or `null` if the body is missing, refused or malformed.
+     * @throws IllegalStateException if the body was read before.
+     * @since 2.1.0
+     */
+    public suspend fun parts(
+        isRequired: Boolean,
+        rule: (ValidationScope.(List<MultipartPart>) -> Unit)?,
+    ): List<MultipartPart>? {
+        val boundary = bodies.boundaryOf(isRequired) ?: return null
         val limits = context.limits.multipart
-        val content = content(isRequired, minOf(a = context.limits.maxRequestBytes, b = limits.maxBodyBytes))
+        val content = bodies.content(isRequired, minOf(a = context.limits.maxRequestBytes, b = limits.maxBodyBytes))
         return when (val decoded = content?.let { body -> MultipartFormData.decode(body, boundary, limits) }) {
             null -> null
-            is Outcome.Success -> decoded.value
-            is Outcome.Failure -> multipartRefused(MultipartRefusals.statusOf(decoded.failure))
+            is Outcome.Success -> findings.ruled(decoded.value, BODY, rule)
+            is Outcome.Failure -> bodies.refused(MultipartRefusals.statusOf(decoded.failure))
         }
     }
 
     /**
-     * Reads the first part named [name] of [parts] as a value, decoded by the codec of the server that covers the
-     * `Content-Type` of the part, or [mediaType] when the part names none, and validates it when it is [Validatable].
+     * Reads the first part named [name] of [parts] as a value, decoded by the codec of the server that covers
+     * [mediaType], and validates it when it is [Validatable].
      *
      * A part without a type is `text/plain` by RFC 7578 §4.4; the encoding object of OpenAPI 3.2 §4.15 declares
-     * `application/json` for an object instead, which the caller passes as [mediaType]. A missing required part or
-     * one the codec cannot read is a violation under `body.<name>`; a part of a type no codec of the server reads is
-     * malformed as well, since the body as a whole was accepted.
+     * `application/json` for an object instead, which the caller passes as [mediaType]. The `Content-Type` of the part
+     * never chooses the codec: a part of any other type than [mediaType] is refused before a codec reads it. A missing
+     * required part, one of another type and one the codec cannot read are violations under `body.<name>`, since the
+     * body as a whole was accepted.
      *
      * @param T the type of the value.
      * @param parts the parts [Input.parts] read, or `null` if the body is missing or was refused.
      * @param name the name of the part in its `Content-Disposition`.
      * @param deserializer the deserializer of the value.
      * @param isRequired whether the part is required.
-     * @param mediaType the media type of a part that names none; `text/plain` by default.
+     * @param mediaType the media type the operation reads the part as, also when the part names none; `text/plain` by
+     * default.
      * @param rule the rules of the schema a decoded value must keep, such as `minimum` or `maxLength`, which report
      * through [ValidationScope.fail] under the path of the parameter; none by default.
      * @return the value, or `null` if the part is missing or malformed.
@@ -296,12 +352,44 @@ public class Input internal constructor(private val request: Request) {
         isRequired: Boolean,
         mediaType: MediaType = MediaType.TextPlain,
         rule: (ValidationScope.(T) -> Unit)? = null,
+    ): T? = part(
+        parts = parts,
+        name = name,
+        deserializer = deserializer,
+        isRequired = isRequired,
+        mediaTypes = listOf(mediaType),
+        rule = rule,
+    )
+
+    /**
+     * Reads the first part named [name] of [parts] as a value of one of [mediaTypes], as the other [part] reads one of
+     * a single type.
+     *
+     * @param T the type of the value.
+     * @param parts the parts [Input.parts] read, or `null` if the body is missing or was refused.
+     * @param name the name of the part in its `Content-Disposition`.
+     * @param deserializer the deserializer of the value.
+     * @param isRequired whether the part is required.
+     * @param mediaTypes the media types the operation reads the part as; the first is the type of a part that names
+     * none.
+     * @param rule the rules of the schema a decoded value must keep, such as `minimum` or `maxLength`, which report
+     * through [ValidationScope.fail] under the path of the parameter; none by default.
+     * @return the value, or `null` if the part is missing, of another type or malformed.
+     * @throws IllegalArgumentException if [mediaTypes] is empty.
+     * @since 2.1.0
+     */
+    public fun <T : Any> part(
+        parts: List<MultipartPart>?,
+        name: String,
+        deserializer: DeserializationStrategy<T>,
+        isRequired: Boolean,
+        mediaTypes: List<MediaType>,
+        rule: (ValidationScope.(T) -> Unit)? = null,
     ): T? {
         val found = parts?.firstOrNull { part -> part.name == name }
         val path = pathOf(name)
         if (found == null) return findings.absent(path, isRequired && parts != null)
-        val type = found.contentType ?: mediaType
-        return findings.decoded(path, context.codecs.decode(deserializer, found.content, type), rule)
+        return findings.decoded(path, values.part(found, deserializer, mediaTypes), rule)
     }
 
     /**
@@ -311,7 +399,8 @@ public class Input internal constructor(private val request: Request) {
      * @param parts the parts [Input.parts] read, or `null` if the body is missing or was refused.
      * @param name the name of the parts in their `Content-Disposition`.
      * @param deserializer the deserializer of an item.
-     * @param mediaType the media type of a part that names none; `text/plain` by default.
+     * @param mediaType the media type the operation reads the parts as, also when a part names none; `text/plain` by
+     * default.
      * @param rule the rules of the schema the items must keep, such as `minItems` or the rules of each item, which
      * report through [ValidationScope.fail] under the path of the parameter; none by default.
      * @return the items, empty if there is no such part, or `null` if [parts] is `null` or a part is malformed.
@@ -323,11 +412,42 @@ public class Input internal constructor(private val request: Request) {
         deserializer: DeserializationStrategy<T>,
         mediaType: MediaType = MediaType.TextPlain,
         rule: (ValidationScope.(List<T>) -> Unit)? = null,
+    ): List<T>? = partItems(
+        parts = parts,
+        name = name,
+        deserializer = deserializer,
+        mediaTypes = listOf(mediaType),
+        rule = rule,
+    )
+
+    /**
+     * Reads every part named [name] of [parts] as a value of one of [mediaTypes], as the other [partItems] reads those
+     * of a single type.
+     *
+     * @param T the type of an item.
+     * @param parts the parts [Input.parts] read, or `null` if the body is missing or was refused.
+     * @param name the name of the parts in their `Content-Disposition`.
+     * @param deserializer the deserializer of an item.
+     * @param mediaTypes the media types the operation reads the parts as; the first is the type of a part that names
+     * none.
+     * @param rule the rules of the schema the items must keep, such as `minItems` or the rules of each item, which
+     * report through [ValidationScope.fail] under the path of the parameter; none by default.
+     * @return the items, empty if there is no such part, or `null` if [parts] is `null` or a part is of another type or
+     * malformed.
+     * @throws IllegalArgumentException if [mediaTypes] is empty.
+     * @since 2.1.0
+     */
+    public fun <T : Any> partItems(
+        parts: List<MultipartPart>?,
+        name: String,
+        deserializer: DeserializationStrategy<T>,
+        mediaTypes: List<MediaType>,
+        rule: (ValidationScope.(List<T>) -> Unit)? = null,
     ): List<T>? {
         val named = parts?.filter { part -> part.name == name } ?: return null
         val path = pathOf(name)
         val values = named.mapNotNull { part ->
-            findings.decoded(path, context.codecs.decode(deserializer, part.content, part.contentType ?: mediaType))
+            findings.decoded(path, values.part(part, deserializer, mediaTypes))
         }
         return values.takeIf { values.size == named.size }?.let { complete -> findings.ruled(complete, path, rule) }
     }
@@ -365,6 +485,21 @@ public class Input internal constructor(private val request: Request) {
     }
 
     /**
+     * Checks [value], such as a list of a form or the files of a multipart body, which was read as it stands and
+     * needs no codec, with [rule].
+     *
+     * @param T the type of the value.
+     * @param name the name of the field or the part, which names the violations.
+     * @param value the value, or `null` if it is missing, which breaks no rule.
+     * @param rule the rules of the schema the value must keep, such as `maxItems`, which report through
+     * [ValidationScope.fail] under `body.<name>`.
+     * @return [value].
+     * @since 2.1.0
+     */
+    public fun <T : Any> checked(name: String, value: T?, rule: ValidationScope.(T) -> Unit): T? =
+        value?.let { found -> findings.ruled(found, pathOf(name), rule) }
+
+    /**
      * Opens the body as a raw upload of one of [mediaTypes], which the handler reads in pieces.
      *
      * @param isRequired whether the body is required.
@@ -373,10 +508,10 @@ public class Input internal constructor(private val request: Request) {
      * @since 1.0.0
      */
     public fun upload(isRequired: Boolean, mediaTypes: List<MediaRange> = listOf(MediaRange.Any)): Upload? {
-        val type = typed(isRequired, mediaTypes) ?: return null
+        val type = bodies.typed(isRequired, mediaTypes) ?: return null
         return Upload(
             contentType = type,
-            length = request.body.declaredLength,
+            length = request.body.contentLength,
             source = request.body,
             limit = context.limits.maxUploadBytes,
         )
@@ -390,7 +525,7 @@ public class Input internal constructor(private val request: Request) {
      * @since 1.0.0
      */
     public fun multipart(isRequired: Boolean): MultipartUpload? {
-        val boundary = boundaryOf(isRequired) ?: return null
+        val boundary = bodies.boundaryOf(isRequired) ?: return null
         return MultipartUpload(
             boundary = boundary,
             limits = context.limits.multipart,
@@ -431,6 +566,7 @@ public class Input internal constructor(private val request: Request) {
      * @since 1.0.0
      */
     public fun refused(): Reply {
+        request.state.refused()
         val violations = findings.violations
         val [status, code, headers] = findings.refusal
             ?: InputFindings.Refusal(HttpStatus.BAD_REQUEST, ServerCodes.INVALID, emptyList())
@@ -450,60 +586,10 @@ public class Input internal constructor(private val request: Request) {
 
     override fun toString(): String = "Input(${request.operation}, violations=${findings.violations.size})"
 
-    private fun typed(isRequired: Boolean, mediaTypes: List<MediaRange>): MediaType? {
-        if (!request.hasBody) return findings.absent(BODY, isRequired)
-        val type = request.contentType?.takeIf { found -> mediaTypes.any { range -> range.matches(found) } }
-        return type ?: findings.refuse(HttpStatus.UNSUPPORTED_MEDIA_TYPE, UNSUPPORTED)
-    }
-
-    private fun isDecodable(type: MediaType): Boolean {
-        val isCovered = context.codecs.codecFor(type) != null
-        if (!isCovered) findings.refuse<Unit>(HttpStatus.UNSUPPORTED_MEDIA_TYPE, UNSUPPORTED)
-        return isCovered
-    }
-
-    private fun boundaryOf(isRequired: Boolean): Boundary? {
-        val type = typed(isRequired, listOf(MediaRange.of(MediaType.MultipartFormData))) ?: return null
-        return MultipartFormData.boundaryOf(type) ?: malformedBody()
-    }
-
-    private fun <T> malformedBody(): T? = findings.violated(BODY)
-
-    private suspend fun content(isRequired: Boolean, limit: Long): ByteString? =
-        when (val read = request.body.bytes(minOf(a = limit, b = context.codecs.maxContentBytes.toLong()))) {
-            is BodyRead.Refused -> refused(read.refusal)
-            is BodyRead.Read -> read.value.takeIf { bytes -> bytes.size > 0 } ?: findings.absent(BODY, isRequired)
-        }
-
     private fun present(reading: ParameterReading, path: String, isRequired: Boolean): ParameterValue? =
         when (reading) {
             ParameterReading.Absent -> findings.absent(path, isRequired)
             ParameterReading.Malformed -> findings.violated(path)
             is ParameterReading.Present -> reading.value
         }
-
-    private fun <T : Any> decoded(type: ParameterType<T>, text: String): T? {
-        val first = text.firstOrNull()
-        val isStructured = !type.isQuoted && first != null && first in STRUCTURED_STARTS
-        val quoted = JsonPrimitive(text).toString()
-        val source = quoted.takeIf { type.isQuoted } ?: text
-        val json = context.codecs.json
-        val value = isolated { json.decodeFromString(type.deserializer, source) }.getOrNull()
-        return value?.takeUnless { isStructured }
-    }
-
-    private fun <T> refused(found: BodyRefusal): T? {
-        val isEncoding = found == BodyRefusal.UnsupportedEncoding
-        val headers = listOf(ACCEPT_ENCODING to BodyCoding.accepted).takeIf { isEncoding }
-        return findings.refuse(found.status, found.code, headers.orEmpty())
-    }
-
-    private fun <T> multipartRefused(status: Int): T? {
-        if (status == HttpStatus.CONTENT_TOO_LARGE) return findings.refuse(status, ServerCodes.TOO_LARGE)
-        return findings.violated(BODY)
-    }
-
-    private companion object {
-        const val UNSUPPORTED: String = ServerCodes.UNSUPPORTED_MEDIA_TYPE
-    }
 }

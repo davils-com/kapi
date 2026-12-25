@@ -17,17 +17,17 @@
 package com.davils.kapi.runtime.server.internal
 
 import com.davils.kapi.runtime.server.security.Authorization
+import com.davils.kapi.runtime.server.security.AuthorizationAttempt
+import com.davils.kore.core.Limits
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.principal.Principal
+import com.davils.kore.core.principal.PrincipalKind
 import com.davils.kore.core.principal.principal
-
-private const val MOST_SCOPES: Int = 256
 
 internal object Scopes {
     fun split(text: String?): Set<String> {
         val parts = text?.split(' ').orEmpty()
-        val scopes = parts.filter(String::isNotEmpty)
-        return scopes.take(MOST_SCOPES).toSet()
+        return parts.filter(String::isNotEmpty).toSet()
     }
 
     fun decide(granted: Set<String>, demanded: Set<String>, principal: () -> Principal?): Authorization {
@@ -36,10 +36,14 @@ internal object Scopes {
         return caller?.let(Authorization::Granted) ?: Authorization.InvalidToken
     }
 
-    fun principalOf(id: String?, scopes: Set<String>): Principal? {
+    fun demanded(attempt: AuthorizationAttempt, caller: Principal): Authorization =
+        decide(granted = caller.roles, demanded = attempt.scopes) { caller }
+
+    fun principalOf(id: String?, scopes: Set<String>, kind: PrincipalKind = PrincipalKind.User): Principal? {
         val subject = id ?: return null
         return principal(subject) {
-            scopes.forEach { scope -> roles(scope) }
+            this.kind = kind
+            scopes.take(Limits.MAX_ROLES).forEach { scope -> roles(scope) }
         }
     }
 }

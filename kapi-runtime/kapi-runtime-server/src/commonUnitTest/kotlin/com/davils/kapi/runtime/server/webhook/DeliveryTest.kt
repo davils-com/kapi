@@ -52,6 +52,8 @@ private const val UNAUTHORIZED: Int = 401
 
 private const val TOO_LARGE: Int = 413
 
+private const val UNAVAILABLE: Int = 503
+
 private const val BODY: String = """{"hello": "world"}"""
 
 private const val SHA_256: String = "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:"
@@ -112,7 +114,7 @@ class DeliveryTest : FunSpec({
             seen shouldBe listOf(BODY)
         }
 
-        test("is refused as unverified when the verifier refuses it or fails, and never reaches its handler") {
+        test("is refused as unverified or unanswered when the verifier fails, and never reaches its handler") {
             val seen = mutableListOf<String>()
             val failing = DeliveryVerifier { _, _ -> error("broken") }
             serve(settings = { verifier = digests }, routes = { operation(hook(seen = seen)) }) {
@@ -120,9 +122,13 @@ class DeliveryTest : FunSpec({
 
                 response.status.value shouldBe UNAUTHORIZED
                 problemOf(response).code shouldBe ServerCodes.UNVERIFIED
+                response.headers["WWW-Authenticate"] shouldBe """Delivery realm="api""""
             }
             serve(settings = { verifier = failing }, routes = { operation(hook(seen = seen)) }) {
-                deliver().status.value shouldBe UNAUTHORIZED
+                val response = deliver()
+
+                response.status.value shouldBe UNAVAILABLE
+                problemOf(response).code shouldBe ServerCodes.UNAVAILABLE
             }
 
             seen.shouldBeEmpty()

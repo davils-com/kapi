@@ -25,8 +25,8 @@ import com.davils.kore.core.principal.Principal
  *
  * [lookup] finds the caller a key belongs to; it should compare keys in constant time, such as by a lookup of a digest
  * of the key, and must never reveal through its timing which part of a key was right. A key that [lookup] does not
- * know and every other kind of credential are denied. API keys carry no scopes: the operation decides with the
- * principal.
+ * know and every other kind of credential are denied. API keys carry no scopes, so a role a document demands of one is
+ * not enforced here, which the generator warns about: the operation decides with the principal.
  *
  * @param lookup returns the caller [Secret] belongs to, or `null` if the key is unknown.
  * @since 1.0.0

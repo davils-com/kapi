@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.server.reply
 
 import com.davils.kapi.runtime.core.cache.CacheControl
@@ -22,6 +24,7 @@ import com.davils.kapi.runtime.core.cache.Vary
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.conditional.EntityTag
 import com.davils.kapi.runtime.core.conditional.HttpDate
+import com.davils.kapi.runtime.core.framing.EventObjects
 import com.davils.kapi.runtime.core.framing.JsonLines
 import com.davils.kapi.runtime.core.framing.ServerSentEvent
 import com.davils.kapi.runtime.core.header.ContentDisposition
@@ -35,7 +38,7 @@ import com.davils.kapi.runtime.core.ratelimit.RateLimits
 import com.davils.kapi.runtime.server.internal.HeaderChecks
 import com.davils.kapi.runtime.server.internal.StreamWriters
 import com.davils.kore.core.annotation.DavilsDsl
-import io.ktor.utils.io.ByteWriteChannel
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.io.bytestring.ByteString
@@ -90,7 +93,7 @@ public class ReplyBuilder internal constructor(private val status: Int) {
     public fun <T> body(mediaType: MediaType, serializer: SerializationStrategy<T>, value: T) {
         body = ReplyBody.Value(mediaType) { codecs: Codecs ->
             val codec = checkNotNull(codecs.codecFor(mediaType)) { "No codec of the server writes the reply" }
-            codec.encode(serializer, value)
+            codec.encode(serializer, value, mediaType)
         }
     }
 
@@ -130,14 +133,17 @@ public class ReplyBuilder internal constructor(private val status: Int) {
     /**
      * Streams [chunks] as the body, each flushed as it comes.
      *
+     * With a [length], the server never sends more than it: a chunk that goes beyond it, and [chunks] that end before
+     * it, fail the reply, and the connection closes instead of carrying the next reply.
+     *
      * @param mediaType the media type.
      * @param chunks the content in pieces.
      * @param length the length of the content, or `null` to send it chunked.
      * @since 1.0.0
      */
     public fun stream(mediaType: MediaType, chunks: Flow<ByteString>, length: Long? = null) {
-        body = ReplyBody.Stream(mediaType, length) { channel: ByteWriteChannel, _: Codecs ->
-            StreamWriters.chunks(channel, chunks)
+        body = ReplyBody.Stream(mediaType, length) { sink ->
+            StreamWriters.chunks(sink, chunks, length)
         }
     }
 
@@ -159,9 +165,9 @@ public class ReplyBuilder internal constructor(private val status: Int) {
         val isSequence = mediaType.essence == MediaType.JsonSequence.essence
         val sequence: (String) -> ByteString = JsonLines::frameSequence
         val frame: (String) -> ByteString = sequence.takeIf { isSequence } ?: JsonLines::frame
-        body = ReplyBody.Stream(mediaType, null) { channel: ByteWriteChannel, codecs: Codecs ->
-            val framed = records.map { record -> frame(codecs.json.encodeToString(serializer, record)) }
-            StreamWriters.chunks(channel, framed)
+        body = ReplyBody.Stream(mediaType, null) { sink ->
+            val framed = records.map { record -> frame(sink.codecs.json.encodeToString(serializer, record)) }
+            StreamWriters.chunks(sink, framed)
         }
     }
 
@@ -172,17 +178,15 @@ public class ReplyBuilder internal constructor(private val status: Int) {
      * reply carries `Cache-Control: no-cache`. A client that reconnects names the last event it saw in
      * [Request.lastEventId][com.davils.kapi.runtime.server.request.Request.lastEventId].
      *
-     * @param heartbeat the time between two heartbeat comments, or `null` for none.
+     * @param heartbeat the time between two heartbeat comments, `null` for
+     * [ServerSettings.heartbeat][com.davils.kapi.runtime.server.ServerSettings.heartbeat], or [Duration.INFINITE] for
+     * none.
      * @param produce sends the events; the stream ends when it returns.
      * @throws IllegalArgumentException if [heartbeat] is not positive.
      * @since 1.0.0
      */
     public fun events(heartbeat: Duration? = null, produce: suspend EventEmitter.() -> Unit) {
-        require(heartbeat == null || heartbeat.isPositive()) { "A heartbeat comes after a positive time" }
-        cacheControl(CacheControl.of(CacheDirective.noCache()))
-        body = ReplyBody.Stream(eventStream, null) { channel: ByteWriteChannel, _: Codecs ->
-            StreamWriters.events(channel, heartbeat, produce)
-        }
+        eventStream(heartbeat) { produce }
     }
 
     /**
@@ -196,16 +200,44 @@ public class ReplyBuilder internal constructor(private val status: Int) {
      * @param T the type of the items.
      * @param serializer the serializer of an item.
      * @param items the items, each sent as one event and flushed as it comes.
-     * @param heartbeat the time between two heartbeat comments, or `null` for none.
+     * @param heartbeat the time between two heartbeat comments, `null` for
+     * [ServerSettings.heartbeat][com.davils.kapi.runtime.server.ServerSettings.heartbeat], or [Duration.INFINITE] for
+     * none.
      * @throws IllegalArgumentException if [heartbeat] is not positive.
      * @since 1.0.0
      */
     public fun <T> events(serializer: SerializationStrategy<T>, items: Flow<T>, heartbeat: Duration? = null) {
-        require(heartbeat == null || heartbeat.isPositive()) { "A heartbeat comes after a positive time" }
-        cacheControl(CacheControl.of(CacheDirective.noCache()))
-        body = ReplyBody.Stream(eventStream, null) { channel: ByteWriteChannel, codecs: Codecs ->
-            StreamWriters.events(channel, heartbeat) {
+        eventStream(heartbeat) { codecs ->
+            {
                 items.collect { item -> send(ServerSentEvent(data = codecs.json.encodeToString(serializer, item))) }
+            }
+        }
+    }
+
+    /**
+     * Streams [items] as server-sent events, each item the whole event as the `itemSchema` of OpenAPI 3.2 describes it:
+     * an object whose `data`, `event`, `id` and `retry` become the fields of the event.
+     *
+     * An item without `data` is an event with empty data, and one without `event` has the type `message`. An item with
+     * a line break in `event` or `id` ends the stream with an error, because it could inject a field. Otherwise it
+     * behaves as [events] with items does.
+     *
+     * @param T the type of the items.
+     * @param serializer the serializer of an item, which writes an object.
+     * @param items the items, each sent as one event and flushed as it comes.
+     * @param heartbeat the time between two heartbeat comments, `null` for
+     * [ServerSettings.heartbeat][com.davils.kapi.runtime.server.ServerSettings.heartbeat], or [Duration.INFINITE] for
+     * none.
+     * @throws IllegalArgumentException if [heartbeat] is not positive.
+     * @since 2.1.0
+     */
+    public fun <T> itemEvents(serializer: SerializationStrategy<T>, items: Flow<T>, heartbeat: Duration? = null) {
+        eventStream(heartbeat) { codecs ->
+            {
+                items.collect { item ->
+                    val fields = codecs.json.encodeToJsonElement(serializer, item)
+                    send(EventObjects.eventOf(fields))
+                }
             }
         }
     }
@@ -298,6 +330,14 @@ public class ReplyBuilder internal constructor(private val status: Int) {
      */
     public fun contentDisposition(disposition: ContentDisposition) {
         header(name = CONTENT_DISPOSITION, value = disposition.toString())
+    }
+
+    private fun eventStream(heartbeat: Duration?, producer: (Codecs) -> suspend EventEmitter.() -> Unit) {
+        require(heartbeat == null || heartbeat.isPositive()) { "A heartbeat comes after a positive time" }
+        cacheControl(CacheControl.of(CacheDirective.noCache()))
+        body = ReplyBody.Stream(eventStream, null) { sink ->
+            StreamWriters.events(sink, heartbeat, producer(sink.codecs))
+        }
     }
 
     internal fun build(): Reply = Reply(status = status, headers = headers.toList(), body = body)

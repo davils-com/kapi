@@ -43,6 +43,10 @@ dependencies {
     }
 }
 
+configurations.matching { configuration -> configuration.name == "jvmUnitTestImplementation" }.configureEach {
+    dependencies.add(project.dependencies.create(libs.ktor.server.netty.get()))
+}
+
 val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "nativeTestImplementation")
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {

@@ -55,7 +55,8 @@ public sealed interface ServerEvent : Event {
 
     /**
      * The handler of an operation or a channel threw; the caller got a problem with status 500 or the close code
-     * 1011.
+     * 1011. Since 2.1.0 also an authorizer or a delivery verifier that threw, after which the caller got a problem with
+     * status 503 unless another alternative of the security granted the request.
      *
      * @property operation the name of the operation or the channel.
      * @property failureType the simple name of the type of the failure, never its message.
@@ -85,7 +86,8 @@ public sealed interface ServerEvent : Event {
      * A WebSocket channel was closed.
      *
      * @property channel the name of the channel.
-     * @property code the close code the server sent or would have sent, such as 1000 or 1011.
+     * @property code the close code the server sent or would have sent, such as 1000 or 1011; 1006 when it cut the
+     * connection because the client took or answered nothing.
      * @property duration how long the channel was open.
      * @since 1.0.0
      */

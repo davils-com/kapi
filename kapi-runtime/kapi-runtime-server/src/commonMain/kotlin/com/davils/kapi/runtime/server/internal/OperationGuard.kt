@@ -22,26 +22,21 @@ import com.davils.kapi.runtime.server.operation.Operation
 import com.davils.kapi.runtime.server.operation.RateLimitKey
 import com.davils.kapi.runtime.server.problem.ServerCodes
 import com.davils.kapi.runtime.server.reply.Reply
+import com.davils.kapi.runtime.server.reply.ReplyBody
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kontinuity.bulkhead.Bulkhead
 import com.davils.kontinuity.bulkhead.bulkhead
 import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.environment
-import com.davils.kontinuity.ratelimiter.KeyedRateLimiter
-import com.davils.kontinuity.ratelimiter.RateLimiterConfig
-import com.davils.kontinuity.ratelimiter.keyedRateLimiter
 import com.davils.kontinuity.ratelimiter.rateLimiterConfig
 import com.davils.kontinuity.ratelimiter.tokenBucket
-import com.davils.kore.core.failure.isolated
-import com.davils.kore.core.random.Entropy
 import kotlin.time.Duration
 
 private const val BULKHEAD: String = "kapi-server-operations"
+private const val STREAM_BULKHEAD: String = "kapi-server-streams"
 private const val LIMITER: String = "kapi-server-callers"
 private const val OPERATION_LIMITER: String = "kapi-server-operation-callers"
 private const val RETRY_AFTER: String = "Retry-After"
-private const val SHORTEST_WAIT: Int = 1
-private const val WAITS: Int = 3
 
 internal class OperationGuard(
     settings: ServerSettings,
@@ -53,15 +48,17 @@ internal class OperationGuard(
 
     private val environment: Environment = environmentOf(settings)
 
-    private val entropy: Entropy = settings.entropy
+    private val waits: RetryWaits = RetryWaits(settings.entropy)
 
-    private val bulkhead: Bulkhead = bulkhead(name = BULKHEAD, environment = environment) {
-        maxConcurrentCalls = settings.limits.maxConcurrentRequests
-        maxWaitDuration = Duration.ZERO
-    }
+    private val isStreaming: Boolean = operation.isStreaming
+
+    private val requests: Bulkhead = bulkheadOf(named(BULKHEAD), settings.limits.maxConcurrentRequests)
+
+    private val streams: Bulkhead = bulkheadOf(named(STREAM_BULKHEAD), settings.limits.maxConcurrentStreams)
 
     private val server: CallerLimit? = settings.rateLimit?.let { config ->
-        CallerLimit(limiterOf(LIMITER, config), RateLimitKey.Caller, config.limitRefreshPeriod)
+        val limiters = CallerLimiters.of(named(LIMITER), config, environment)
+        CallerLimit(limiters, RateLimitKey.Caller, config.limitRefreshPeriod)
     }
 
     private val own: CallerLimit? = operation.rateLimit?.let { limit ->
@@ -71,61 +68,54 @@ internal class OperationGuard(
             timeout = Duration.ZERO
             algorithm = tokenBucket(burst = limit.requests)
         }
-        CallerLimit(limiterOf(OPERATION_LIMITER, config), limit.key, limit.per)
+        CallerLimit(CallerLimiters.of(named(OPERATION_LIMITER), config, environment), limit.key, limit.per)
     }
 
-    suspend fun guarded(request: Request, block: suspend () -> Reply): Reply {
-        val refusing = listOfNotNull(server, own).firstOrNull { limit -> !limit.admits(request) }
-        if (refusing != null) {
-            log.rateLimited(name, refusing.key)
-            return limited(refusing.retryAfter)
-        }
-        return bulkheaded(block)
+    suspend fun guarded(request: Request, ticket: Ticket, block: suspend () -> Reply): Reply {
+        val refusal = refusalOf(listOfNotNull(server, own).filterNot(::isEarly), request)
+        return refusal ?: entered(ticket, block)
     }
 
-    private suspend fun bulkheaded(block: suspend () -> Reply): Reply {
-        val permit = bulkhead.tryAcquirePermission()
-        if (permit == null) {
-            log.overloaded(name)
-            return overloaded()
-        }
-        try {
-            return block()
-        } finally {
-            permit.release()
-        }
+    fun early(request: Request): Reply? = refusalOf(listOfNotNull(own).filter(::isEarly), request)
+
+    suspend fun entered(ticket: Ticket, block: suspend () -> Reply): Reply {
+        val isPlaced = ticket.request.take(requests) && (!isStreaming || ticket.stream.take(streams))
+        if (isPlaced) return block()
+        return overloaded()
     }
 
-    private fun limited(retryAfter: String): Reply = problems.problem(
-        status = HttpStatus.TOO_MANY_REQUESTS,
-        code = ServerCodes.RATE_LIMITED,
-        headers = listOf(RETRY_AFTER to retryAfter),
-    )
+    fun placed(reply: Reply, ticket: Ticket): Reply {
+        if (reply.body !is ReplyBody.Stream) return reply
+        val isPlaced = ticket.stream.take(streams)
+        if (isPlaced) ticket.request.leave()
+        return reply.takeIf { isPlaced } ?: overloaded()
+    }
 
-    private fun overloaded(): Reply = problems.problem(
-        status = HttpStatus.SERVICE_UNAVAILABLE,
-        code = ServerCodes.OVERLOADED,
-        headers = listOf(RETRY_AFTER to waitOf(entropy).toString()),
-    )
+    private fun isEarly(limit: CallerLimit): Boolean = limit.key == RateLimitKey.Address
 
-    private fun limiterOf(name: String, config: RateLimiterConfig): KeyedRateLimiter<String> = keyedRateLimiter(
-        name = name,
-        idleTimeout = maxOf(a = config.limitRefreshPeriod, b = KeyedRateLimiter.DEFAULT_IDLE_TIMEOUT),
-        environment = environment,
-    ) {
-        limitForPeriod = config.limitForPeriod
-        limitRefreshPeriod = config.limitRefreshPeriod
-        timeout = Duration.ZERO
-        algorithm = config.algorithm
+    private fun refusalOf(limits: List<CallerLimit>, request: Request): Reply? {
+        val refusing = limits.firstOrNull { limit -> !limit.admits(request) } ?: return null
+        log.rateLimited(name, refusing.key)
+        return problems.limited(refusing.retryAfter)
+    }
+
+    private fun overloaded(): Reply {
+        log.overloaded(name)
+        return problems.problem(
+            status = HttpStatus.SERVICE_UNAVAILABLE,
+            code = ServerCodes.OVERLOADED,
+            headers = listOf(RETRY_AFTER to waits.next()),
+        )
+    }
+
+    private fun named(component: String): String = InstanceNames.of(component, name)
+
+    private fun bulkheadOf(name: String, places: Int): Bulkhead = bulkhead(name = name, environment = environment) {
+        maxConcurrentCalls = places
+        maxWaitDuration = Duration.ZERO
     }
 
     private companion object {
-        fun waitOf(entropy: Entropy): Int {
-            val drawn = isolated { entropy.nextInt(WAITS) }
-            val offset = drawn.getOrDefault(0).coerceIn(minimumValue = 0, maximumValue = WAITS - 1)
-            return SHORTEST_WAIT + offset
-        }
-
         fun environmentOf(settings: ServerSettings): Environment = environment {
             val telemetry = settings.telemetry
             tracer = telemetry.tracer

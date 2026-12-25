@@ -17,12 +17,13 @@
 package com.davils.kapi.runtime.server.request
 
 /**
- * Thrown by a streamed [Upload] or [MultipartUpload] when the body breaks a limit or its format while the handler
- * reads it; the server answers it with the problem of [status] and [code] instead of a failure.
+ * Thrown by a streamed [Upload] or [MultipartUpload] when the body breaks a limit or its format, ends before all of it
+ * arrived or arrives too slowly, while the handler reads it; the server answers it with the problem of [status] and
+ * [code] instead of a failure.
  *
  * A handler lets it pass. Its message names the status only, nothing of the body.
  *
- * @property status the status of the answer, such as 413 or 400.
+ * @property status the status of the answer, such as 413, 408 or 400.
  * @property code the code of the problem, one of [com.davils.kapi.runtime.server.problem.ServerCodes].
  * @since 1.0.0
  */

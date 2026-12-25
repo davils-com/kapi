@@ -30,6 +30,10 @@ private const val CONTENT_DIGEST: String = "content-digest"
 /**
  * Verifies `Content-Digest` of RFC 9530 §2 against the exact bytes of a delivery, with the digests of krypt.
  *
+ * The digest of a delivery with a `Content-Encoding` is that of the coded bytes the sender transferred, as RFC 9530
+ * defines it. A digest of the content after its coding was removed is accepted as well, for senders that compress what
+ * they digested before.
+ *
  * The field is read within [limits]; the digest of the strongest active algorithm, SHA-512 before SHA-256, is
  * computed and compared in constant time. A delivery is refused when the field is missing or malformed, when it names
  * only deprecated or unknown algorithms, such as MD5 or SHA-1, which RFC 9530 §5 marks as insecure, and when the digest
@@ -49,10 +53,11 @@ public class ContentDigestVerifier(
         val digests = text
             ?.let { text -> DigestFields.parseDigests(text, limits) }
         val [algorithm, expected] = digests?.let(DigestFields::strongest) ?: return Verdict.Refused(MISSING)
-        val actual = crypto.digests.digest(content, kryptOf(algorithm))
-        return Verdict.Accepted.takeIf { ConstantTime.equals(first = expected, second = actual) } ?: Verdict.Refused(
-            MISMATCH,
-        )
+        val bodies = listOfNotNull(request.body.coded, content)
+        val isMatching = bodies.any { body ->
+            ConstantTime.equals(first = expected, second = crypto.digests.digest(body, kryptOf(algorithm)))
+        }
+        return Verdict.Accepted.takeIf { isMatching } ?: Verdict.Refused(MISMATCH)
     }
 
     override fun toString(): String = "ContentDigestVerifier"

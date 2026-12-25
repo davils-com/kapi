@@ -87,6 +87,39 @@ public class ChannelLimitsBuilder internal constructor() : ValidatingBuilder<Cha
             field = value
         }
 
+    /**
+     * See [ChannelLimits.maxSessions].
+     *
+     * @since 2.1.0
+     */
+    public var maxSessions: Int = DEFAULT_SESSIONS
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ChannelLimits.handlerGrace].
+     *
+     * @since 2.1.0
+     */
+    public var handlerGrace: Duration = DEFAULT_TIMEOUT_SECONDS.seconds
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ChannelLimits.isExtensionAllowed].
+     *
+     * @since 2.1.0
+     */
+    public var isExtensionAllowed: Boolean = false
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
     override fun assemble(): ChannelLimits = ChannelLimits(this)
 
     private companion object {
@@ -95,6 +128,7 @@ public class ChannelLimitsBuilder internal constructor() : ValidatingBuilder<Cha
         const val DEFAULT_PING_SECONDS: Int = 30
         const val DEFAULT_TIMEOUT_SECONDS: Int = 15
         const val DEFAULT_HELD_MESSAGES: Int = 64
+        const val DEFAULT_SESSIONS: Int = 4_096
     }
 }
 

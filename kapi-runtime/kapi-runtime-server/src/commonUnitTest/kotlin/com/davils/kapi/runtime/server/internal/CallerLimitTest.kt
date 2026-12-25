@@ -20,13 +20,17 @@ import com.davils.kapi.runtime.core.destination.IpAddress
 import com.davils.kapi.runtime.server.fixture.requestOf
 import com.davils.kapi.runtime.server.operation.RateLimitKey
 import com.davils.kapi.runtime.server.request.Peer
+import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.ratelimiter.keyedRateLimiter
+import com.davils.kontinuity.ratelimiter.rateLimiterConfig
+import com.davils.kore.core.principal.PrincipalKind
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TestTimeSource
 
 private const val ALICE: String = "alice"
 
@@ -71,6 +75,54 @@ class CallerLimitTest : FunSpec({
         limit.admits(requestOf(peer = second)) shouldBe true
         limit.admits(requestOf()) shouldBe true
         limit.admits(requestOf()) shouldBe false
+    }
+
+    test("callers of the same id are told apart by their tenant and their kind") {
+        val limit = limitOf(RateLimitKey.Principal)
+        val callers = listOf(
+            principal(ALICE) { tenant = "acme" },
+            principal(ALICE) { tenant = "globex" },
+            principal(ALICE),
+            principal(ALICE) { kind = PrincipalKind.Service },
+        )
+
+        callers.map { caller -> limit.admits(requestOf().authorized(caller)) } shouldBe List(size = 4) { true }
+        limit.admits(requestOf().authorized(callers.first())) shouldBe false
+    }
+
+    test("IPv6 addresses count by their network, and an IPv4 address in one of them as itself") {
+        val limit = limitOf(RateLimitKey.Address)
+        val addresses = listOf(
+            "2001:db8:1:1::1" to true,
+            "2001:db8:1:1:ffff::2" to false,
+            "2001:db8:1:2::1" to true,
+            "::ffff:192.0.2.1" to true,
+            "192.0.2.1" to false,
+            "::ffff:192.0.2.2" to true,
+        )
+
+        addresses.forEach { [address, isAdmitted] ->
+            limit.admits(requestOf(peer = Peer(address = IpAddress.parse(address)))) shouldBe isAdmitted
+        }
+    }
+
+    test("a caller makes room for another one after a period without requests") {
+        val time = TestTimeSource()
+        val config = rateLimiterConfig {
+            limitForPeriod = 1
+            limitRefreshPeriod = 1.minutes
+        }
+        val limiter = CallerLimiters.of(
+            name = "test",
+            config = config,
+            environment = environment { timeSource = time },
+            mostCallers = 1,
+        )
+
+        limiter.tryAcquire("first") shouldBe true
+        limiter.tryAcquire("second") shouldBe false
+        time += 1.minutes
+        limiter.tryAcquire("second") shouldBe true
     }
 
     test("asks to retry after the period in whole seconds, at least one") {

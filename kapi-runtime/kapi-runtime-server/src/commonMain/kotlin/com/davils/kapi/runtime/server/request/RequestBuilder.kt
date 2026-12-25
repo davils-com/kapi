@@ -28,6 +28,7 @@ import com.davils.kapi.runtime.server.ServerSettings
 import com.davils.kapi.runtime.server.ServerSettingsBuilder
 import com.davils.kapi.runtime.server.internal.BodySource
 import com.davils.kapi.runtime.server.internal.HeaderChecks
+import com.davils.kapi.runtime.server.internal.PathValues
 import com.davils.kapi.runtime.server.internal.ProblemReplies
 import com.davils.kapi.runtime.server.internal.RequestLine
 import com.davils.kapi.runtime.server.internal.RequestState
@@ -89,6 +90,13 @@ public class RequestBuilder internal constructor() {
      * @since 1.0.0
      */
     public var principal: Principal? = null
+
+    /**
+     * The principals the request was authorized as by the names of their schemes, see [Request.principals].
+     *
+     * @since 2.1.0
+     */
+    public var principals: Map<String, Principal> = emptyMap()
 
     /**
      * The scheme of the connection; `https` by default.
@@ -155,7 +163,7 @@ public class RequestBuilder internal constructor() {
                 path = path,
                 rawQuery = rawQuery,
             ),
-            pathParameters = pathParameters,
+            pathValues = PathValues(decoded = pathParameters.toMap()),
             query = queryOf(rawQuery, settings.limits),
             headers = headersOf(entriesOf(fields), settings.sensitiveHeaders),
             peer = peer,
@@ -163,6 +171,7 @@ public class RequestBuilder internal constructor() {
             body = BodySource.buffered(body, settings.limits),
             context = contextOf(settings),
             state = RequestState(),
+            principals = principals,
         )
     }
 

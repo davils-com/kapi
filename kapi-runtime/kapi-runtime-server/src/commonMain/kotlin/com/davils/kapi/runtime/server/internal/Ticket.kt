@@ -24,7 +24,11 @@ import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Duration
 
-internal class Ticket {
+internal class Ticket(val departure: Departure = Departure()) {
+    val request: Place = Place()
+
+    val stream: Place = Place()
+
     private val permit: AtomicReference<AdmissionPermit?> = AtomicReference(null)
 
     private val handler: AtomicReference<Duration> = AtomicReference(Duration.ZERO)
@@ -45,5 +49,11 @@ internal class Ticket {
     fun release() {
         val held = permit.exchange(null) ?: return
         isolated { held.release() }
+    }
+
+    fun leave() {
+        release()
+        request.leave()
+        stream.leave()
     }
 }

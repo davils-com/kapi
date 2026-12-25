@@ -21,9 +21,17 @@ package com.davils.kapi.runtime.server.security
  * provider interface of authorization, one per scheme of a server.
  *
  * The server reads the credential from where the scheme places it and asks the authorizer of the scheme; an operation
- * is granted by the first of its alternatives of OpenAPI 3.2 §4.26 whose every scheme grants. A scheme without an
- * authorizer denies. An authorizer is code of the application: it runs contained, and a failure denies the request.
- * It must be safe to call from any coroutine at once, and should compare secrets in constant time.
+ * is granted by the first of its alternatives of OpenAPI 3.2 §4.26 whose every scheme grants, an alternative without
+ * schemes last wherever the document lists it. A scheme without an authorizer denies.
+ *
+ * An authorizer is code of the application and runs contained. One that cannot decide, such as when its store is out
+ * of reach, throws: the server reports the failure, tries the other alternatives that have schemes, and answers with
+ * 503 and [ServerCodes.UNAVAILABLE][com.davils.kapi.runtime.server.problem.ServerCodes.UNAVAILABLE] if none grants. A
+ * credential that is wrong is [Authorization.Denied], never an exception.
+ *
+ * It must be safe to call from any coroutine at once, and should compare secrets in constant time. Only the authorizer
+ * knows what a credential is worth, so it also enforces [AuthorizationAttempt.scopes]: the server checks them nowhere
+ * else.
  *
  * @since 1.0.0
  */

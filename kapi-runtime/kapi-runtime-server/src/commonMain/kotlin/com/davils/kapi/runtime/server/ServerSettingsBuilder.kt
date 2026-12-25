@@ -17,6 +17,7 @@
 package com.davils.kapi.runtime.server
 
 import com.davils.kapi.runtime.core.codec.Codecs
+import com.davils.kapi.runtime.core.codec.CodecsBuilder
 import com.davils.kapi.runtime.server.admission.OperationAdmission
 import com.davils.kapi.runtime.server.problem.ProblemSettings
 import com.davils.kapi.runtime.server.problem.ProblemSettingsBuilder
@@ -24,6 +25,7 @@ import com.davils.kapi.runtime.server.security.Authorizer
 import com.davils.kapi.runtime.server.telemetry.TelemetrySettings
 import com.davils.kapi.runtime.server.telemetry.TelemetrySettingsBuilder
 import com.davils.kapi.runtime.server.webhook.DeliveryVerifier
+import com.davils.konnect.internetprotocol.network.IpNetwork
 import com.davils.kontinuity.ratelimiter.RateLimiterConfig
 import com.davils.kontinuity.ratelimiter.rateLimiterConfig
 import com.davils.kontinuity.ratelimiter.tokenBucket
@@ -34,6 +36,9 @@ import com.davils.kore.core.random.SecureEntropy
 import com.davils.kore.kheck.Logger
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import com.davils.kapi.runtime.core.codec.codecs as codecsOf
 
 /**
  * Configures the [ServerSettings] of `install(Kapi) { … }`.
@@ -91,6 +96,17 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
         }
 
     /**
+     * See [ServerSettings.allowedOrigins].
+     *
+     * @since 2.1.0
+     */
+    public var allowedOrigins: Set<String>? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * See [ServerSettings.clock].
      *
      * @since 1.0.0
@@ -123,6 +139,28 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
             field = value
         }
 
+    /**
+     * See [ServerSettings.heartbeat]; 15 seconds by default, and [Duration.INFINITE] for none.
+     *
+     * @since 2.1.0
+     */
+    public var heartbeat: Duration = DEFAULT_HEARTBEAT
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerSettings.trustedProxies]; empty by default, which believes no forwarding header.
+     *
+     * @since 2.1.0
+     */
+    public var trustedProxies: Set<IpNetwork> = emptySet()
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
     internal var admission: OperationAdmission? = null
         private set
 
@@ -132,6 +170,13 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
     internal var rateLimit: RateLimiterConfig? = null
         private set
 
+    private var ownAuthenticationLimit: RateLimiterConfig? = null
+
+    private var isAuthenticationLimitOwn: Boolean = false
+
+    internal val authenticationLimit: RateLimiterConfig?
+        get() = ownAuthenticationLimit ?: rateLimit.takeUnless { isAuthenticationLimitOwn }
+
     internal var problems: ProblemSettings = ProblemSettings.Default
         private set
 
@@ -139,6 +184,23 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
         private set
 
     internal val authorizers: MutableMap<String, Authorizer> = linkedMapOf()
+
+    /**
+     * Builds the codecs with [configure] and sets them, so `codecs { … }` and `codecs = codecs { … }`
+     * do the same.
+     *
+     * [configure] starts from the defaults; a later call or assignment replaces what an earlier one set.
+     *
+     * @param configure changes the codecs from their defaults.
+     * @return the codecs that were set.
+     * @throws com.davils.kore.core.validation.report.ValidationException if a limit is out of range.
+     * @since 2.1.0
+     */
+    @IgnorableReturnValue
+    public fun codecs(configure: CodecsBuilder.() -> Unit): Codecs {
+        codecs = codecsOf(configure)
+        return codecs
+    }
 
     /**
      * Changes the limits of requests from their defaults; see [ServerSettings.limits].
@@ -158,10 +220,19 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
      * Limits how many requests one caller sends to one operation, such as `rateLimit(requests = 100, per = 1.minutes)`;
      * see [ServerSettings.rateLimit].
      *
-     * A caller is its principal once authorized, or else the address of its peer. A request over the limit is answered
-     * at once with `429 Too Many Requests`, the code [com.davils.kapi.runtime.server.problem.ServerCodes.RATE_LIMITED]
-     * and a `Retry-After` of the period; at most 10,000 callers per operation are counted at once, and the requests of
-     * a new caller are refused while every counted caller is still active, so a flood of callers cannot lift the limit.
+     * A caller is its principal once authorized, by its id, its kind and its tenant and together with every other
+     * principal of the request, or else the address of its peer, of which an IPv6 address counts by its /64 network. A
+     * request over the limit is answered at once with `429 Too Many Requests`, the code
+     * [com.davils.kapi.runtime.server.problem.ServerCodes.RATE_LIMITED] and a `Retry-After` of the period; at most
+     * 10,000 callers per operation are counted at once, and the requests of a new caller are refused while every
+     * counted caller sent one within the period, so a flood of callers cannot lift the limit. A request is counted once
+     * it is authorized; [authenticationLimit] limits the ones whose credentials fail.
+     *
+     * Behind a reverse proxy or a load balancer the address of the peer is the one of the proxy, so all callers without
+     * a principal share one budget and one of them can use it up for all others. Name the proxies in [trustedProxies]
+     * to count each client by the address the proxy names. A load balancer on the level of TCP passes no address in a
+     * header; let it speak the PROXY protocol and hand the address over as [PeerAttributes.clientAddress], or limit
+     * callers without a principal at the load balancer.
      *
      * @param requests the requests one caller may send per period, 1 to 1,000,000.
      * @param per the period, positive and at most one day.
@@ -170,12 +241,37 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
      */
     public fun rateLimit(requests: Int, per: Duration) {
         checkOpen()
-        rateLimit = rateLimiterConfig {
-            limitForPeriod = requests
-            limitRefreshPeriod = per
-            timeout = Duration.ZERO
-            algorithm = tokenBucket(burst = requests)
-        }
+        rateLimit = limitOf(requests, per)
+    }
+
+    /**
+     * Limits how many credentials and webhook signatures of one address may fail, over all operations and channels of
+     * the server, so that passwords and keys cannot be guessed at any speed; the numbers of [rateLimit] by default, and
+     * no limit without one.
+     *
+     * Only an attempt that failed counts. An address over the limit is answered with `429 Too Many Requests`, the code
+     * [com.davils.kapi.runtime.server.problem.ServerCodes.RATE_LIMITED] and the `Retry-After` of its next attempt
+     * before any credential is checked, a valid one included; a request without credentials is not affected. The
+     * address is the one of the client: behind a proxy or gateway that is not among the [trustedProxies]
+     * it is the one of the proxy, so all callers behind it share it. Name the proxy there, raise the limit, or turn it
+     * off and limit failed attempts at the proxy.
+     *
+     * @param failures the attempts of one address that may fail per period, 1 to 1,000,000, or `null` for no limit.
+     * @param per the period, positive and at most one day; 1 minute by default.
+     * @throws com.davils.kore.core.validation.report.ValidationException if [failures] or [per] is out of range.
+     * @since 2.1.0
+     */
+    public fun authenticationLimit(failures: Int?, per: Duration = 1.minutes) {
+        checkOpen()
+        ownAuthenticationLimit = failures?.let { count -> limitOf(count, per) }
+        isAuthenticationLimitOwn = true
+    }
+
+    private fun limitOf(count: Int, per: Duration): RateLimiterConfig = rateLimiterConfig {
+        limitForPeriod = count
+        limitRefreshPeriod = per
+        timeout = Duration.ZERO
+        algorithm = tokenBucket(burst = count)
     }
 
     /**
@@ -233,5 +329,7 @@ public class ServerSettingsBuilder internal constructor() : ValidatingBuilder<Se
 
     private companion object {
         const val DEFAULT_REALM: String = "api"
+
+        val DEFAULT_HEARTBEAT: Duration = 15.seconds
     }
 }

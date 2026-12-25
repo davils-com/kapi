@@ -19,8 +19,6 @@ package com.davils.kapi.runtime.server.internal
 import com.davils.kapi.runtime.core.framing.ServerSentEvent
 import com.davils.kapi.runtime.core.framing.ServerSentEvents
 import com.davils.kapi.runtime.server.reply.EventEmitter
-import io.ktor.utils.io.ByteWriteChannel
-import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -32,30 +30,33 @@ import kotlinx.io.bytestring.encodeToByteString
 import kotlin.time.Duration
 
 internal object StreamWriters {
-    suspend fun chunks(channel: ByteWriteChannel, chunks: Flow<ByteString>) {
+    suspend fun chunks(sink: ReplySink, chunks: Flow<ByteString>, length: Long? = null) {
+        val most = length ?: Long.MAX_VALUE
+        var written = 0L
         chunks.collect { chunk ->
-            channel.writeFully(chunk.toByteArray())
-            channel.flush()
+            written += chunk.size
+            check(written <= most) { "The stream is longer than the $most bytes it declares" }
+            sink.write(chunk)
         }
+        val declared = length ?: written
+        check(written == declared) { "The stream ended after $written of $declared declared bytes" }
     }
 
-    suspend fun events(channel: ByteWriteChannel, heartbeat: Duration?, produce: suspend EventEmitter.() -> Unit) {
-        val emitter = ChannelEmitter(channel)
+    suspend fun events(sink: ReplySink, heartbeat: Duration?, produce: suspend EventEmitter.() -> Unit) {
+        val emitter = SinkEmitter(sink)
         coroutineScope {
-            val beat = heartbeat?.let { interval ->
-                launch {
-                    while (true) {
-                        delay(interval)
-                        emitter.comment()
-                    }
+            val beat = launch {
+                while (true) {
+                    delay(heartbeat ?: sink.heartbeat)
+                    emitter.comment()
                 }
             }
             emitter.produce()
-            beat?.cancel()
+            beat.cancel()
         }
     }
 
-    private class ChannelEmitter(private val channel: ByteWriteChannel) : EventEmitter {
+    private class SinkEmitter(private val sink: ReplySink) : EventEmitter {
         private val lock = Mutex()
 
         override suspend fun send(event: ServerSentEvent) {
@@ -68,10 +69,7 @@ internal object StreamWriters {
         }
 
         private suspend fun write(bytes: ByteString) {
-            lock.withLock {
-                channel.writeFully(bytes.toByteArray())
-                channel.flush()
-            }
+            lock.withLock { sink.write(bytes) }
         }
     }
 }

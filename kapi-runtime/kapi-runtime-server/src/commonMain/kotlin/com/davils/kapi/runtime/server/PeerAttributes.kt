@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.server
 
+import com.davils.kapi.runtime.core.destination.IpAddress
 import com.davils.kapi.runtime.server.request.PeerIdentity
 import com.davils.krypt.x509.Certificate
 import io.ktor.util.AttributeKey
@@ -45,4 +46,16 @@ public object PeerAttributes {
      * @since 1.0.0
      */
     public val identity: AttributeKey<PeerIdentity> = AttributeKey("kapi.peer.identity")
+
+    /**
+     * The address of the client behind the other side of the connection the transport verified, such as one of the
+     * PROXY protocol of a load balancer or of a header field only this proxy can set.
+     *
+     * It becomes [Peer.clientAddress][com.davils.kapi.runtime.server.request.Peer.clientAddress] and takes precedence
+     * over what [ServerSettingsBuilder.trustedProxies] finds. Never set it to what a client can write, such as the
+     * first address of `X-Forwarded-For`: every rate limit by address would count by it.
+     *
+     * @since 2.1.0
+     */
+    public val clientAddress: AttributeKey<IpAddress> = AttributeKey("kapi.peer.client-address")
 }

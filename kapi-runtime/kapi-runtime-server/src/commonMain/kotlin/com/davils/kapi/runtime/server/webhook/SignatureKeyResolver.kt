@@ -20,8 +20,9 @@ package com.davils.kapi.runtime.server.webhook
  * Finds the key a sender signs with by the parameter `keyid` of RFC 9421 §2.3; the caller's store of the keys of its
  * senders.
  *
- * The key id comes from the request and may come from an attacker: a resolver only looks it up. It runs contained,
- * and a failure refuses the delivery. It must be safe to call from any coroutine at once.
+ * The key id comes from the request and may come from an attacker: a resolver only looks it up. It runs contained; when
+ * it fails and no other signature verifies, the server answers the delivery with 503. It must be safe to call from any
+ * coroutine at once.
  *
  * @since 1.0.0
  */

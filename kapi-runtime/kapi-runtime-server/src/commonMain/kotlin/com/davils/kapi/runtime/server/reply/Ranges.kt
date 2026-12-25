@@ -46,11 +46,14 @@ private const val BYTES: String = "bytes"
  *
  * A request without `Range`, with a `Range` that is malformed, of another unit or beyond the field limits of the
  * server, with an `If-Range` that does not match [state] or is malformed, and every method but `GET` get the whole
- * content with 200 (OK). Ranges inside the content are answered with 206 (Partial Content): one range with
- * `Content-Range`, several as `multipart/byteranges` with a random boundary, overlapping ranges coalesced so no
- * client can make the server send the same bytes again and again. A `Range` of which no range lies inside the content
- * is answered with a problem with status 416 (Range Not Satisfiable) and `Content-Range: bytes &#42;/length`. Every
- * answer but the problem carries `Accept-Ranges: bytes` and the validators of [state].
+ * content with 200 (OK). So does an `If-Range` with a date, unless [RepresentationState.isLastModifiedStrong] says that
+ * the date identifies the content, and a request for the end of an empty content.
+ *
+ * Ranges inside the content are answered with 206 (Partial Content): one range with `Content-Range`, several as
+ * `multipart/byteranges` with a random boundary, overlapping ranges coalesced so no client can make the server send
+ * the same bytes again and again. A `Range` of which no range lies inside the content is answered with a problem with
+ * status 416 (Range Not Satisfiable) and `Content-Range: bytes &#42;/length`. Every answer but the problem carries
+ * `Accept-Ranges: bytes` and the validators of [state].
  *
  * @receiver the request.
  * @param content the whole representation.

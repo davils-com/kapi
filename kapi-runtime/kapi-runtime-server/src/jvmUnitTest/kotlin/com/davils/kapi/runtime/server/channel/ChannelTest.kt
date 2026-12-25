@@ -29,6 +29,7 @@ import com.davils.kapi.runtime.server.problem.ServerCodes
 import com.davils.kapi.runtime.server.security.ApiKeyAuthorizer
 import com.davils.kore.core.principal.currentPrincipal
 import com.davils.kore.core.principal.principal
+import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -45,9 +46,10 @@ import io.ktor.websocket.Frame
 import io.ktor.websocket.close
 import io.ktor.websocket.readText
 import kotlinx.serialization.builtins.serializer
+import kotlin.time.Duration.Companion.seconds
 import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
-private const val LIMIT_VIOLATIONS: Int = 4
+private const val LIMIT_VIOLATIONS: Int = 6
 
 private const val ROOM: String = "/rooms/1"
 
@@ -71,6 +73,7 @@ private fun echo(
     protocols: List<String> = emptyList(),
     limits: ChannelLimits = ChannelLimits.Default,
     security: List<List<SchemeUse>> = emptyList(),
+    receive: MessageCodec<Note> = notes,
     handler: suspend ChannelSession<Note, Note>.() -> Unit = {
         val note = receive()
         note?.let { found -> send(Note("${found.text}:${protocol.orEmpty()}:${currentPrincipal()?.id.orEmpty()}")) }
@@ -81,7 +84,7 @@ private fun echo(
         ChannelEndpoint(
             name = "room",
             path = ROOM_PATH,
-            receive = notes,
+            receive = receive,
             send = notes,
             protocols = protocols,
             security = security,
@@ -157,6 +160,31 @@ class ChannelTest : FunSpec({
                     closeCodeOf(this) shouldBe ChannelSession.INVALID_PAYLOAD
                 }
             }
+        }
+
+        test("is closed with 1007 for a message that breaks its own rules or those of its codec") {
+            val seen = mutableListOf<Note>()
+            val short: ValidationScope.(Note) -> Unit = { note -> if (note.text.length > 1) fail("is too long") }
+            val ruled = MessageCodec(serializer = Note.serializer(), mediaType = MediaType.Json, rule = short)
+            serve(
+                routes = {
+                    mount(
+                        echo(receive = ruled) {
+                            incoming.collect { note -> seen += note }
+                        },
+                    )
+                },
+            ) {
+                listOf("""{"text":" "}""", """{"text":"ab"}""").forEach { text ->
+                    talk {
+                        send(Frame.Text("""{"text":"a"}"""))
+                        send(Frame.Text(text))
+                        closeCodeOf(this) shouldBe ChannelSession.INVALID_PAYLOAD
+                    }
+                }
+            }
+
+            seen shouldBe listOf(Note("a"), Note("a"))
         }
 
         test("is closed with 1009 for a message larger than its limits, in one frame or in many") {
@@ -282,6 +310,8 @@ class ChannelTest : FunSpec({
                     maxMessageBytes = ChannelLimits.HARD_MESSAGE_BYTES + 1
                     pingInterval = kotlin.time.Duration.ZERO
                     timeout = kotlin.time.Duration.ZERO
+                    maxSessions = 0
+                    handlerGrace = -1.seconds
                 }
             }.report.violations.size shouldBe LIMIT_VIOLATIONS
         }

@@ -27,8 +27,11 @@ internal class Challenges(private val realm: String) {
         val denial = bearer?.let { use -> denials[use.scheme] }
         val bearerChallenge = bearer?.let { bearerOf(denial) }
         val basicChallenge = """Basic realm="$realm", charset="UTF-8"""".takeIf { isBasic }
-        return listOfNotNull(bearerChallenge, basicChallenge)
+        val others = uses.mapNotNull { use -> schemeOf(use.source) }.distinct()
+        return listOfNotNull(bearerChallenge, basicChallenge) + others.map(::challengeOf)
     }
+
+    fun unverified(): String = challengeOf(DELIVERY)
 
     fun forbidden(use: SchemeUse, forbidden: Authorization.Forbidden): List<String> {
         val isBearer = use.source == CredentialSource.Bearer
@@ -37,6 +40,21 @@ internal class Challenges(private val realm: String) {
         val challenge = """Bearer realm="$realm", error="insufficient_scope"$scope"""
         return listOfNotNull(challenge.takeIf { isBearer })
     }
+
+    private fun schemeOf(source: CredentialSource): String? = when (source) {
+        CredentialSource.Bearer,
+        CredentialSource.Basic,
+        -> null
+
+        CredentialSource.Certificate -> CERTIFICATE
+
+        is CredentialSource.Header,
+        is CredentialSource.Query,
+        is CredentialSource.Cookie,
+        -> API_KEY
+    }
+
+    private fun challengeOf(scheme: String): String = """$scheme realm="$realm""""
 
     private fun bearerOf(denial: Authorization.Denied?): String {
         val error = denial?.error?.takeIf(::isScopeToken)
@@ -51,4 +69,10 @@ internal class Challenges(private val realm: String) {
     private fun isScopeChar(char: Char): Boolean = char == '!' || char in '#'..'[' || char in ']'..'~'
 
     private fun isDescriptionChar(char: Char): Boolean = char in ' '..'!' || char in '#'..'[' || char in ']'..'~'
+
+    private companion object {
+        const val API_KEY: String = "ApiKey"
+        const val CERTIFICATE: String = "ClientCertificate"
+        const val DELIVERY: String = "Delivery"
+    }
 }

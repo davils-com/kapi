@@ -17,9 +17,12 @@
 package com.davils.kapi.runtime.server.security
 
 import com.davils.kapi.runtime.server.internal.Scopes
+import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.core.principal.Principal
+import com.davils.krypt.jose.JoseFailure
 import com.davils.krypt.jose.JsonValue
+import com.davils.krypt.jose.jws.Jws
 import com.davils.krypt.jose.jwt.Jwt
 import com.davils.krypt.jose.jwt.JwtValidator
 import com.davils.krypt.jose.jwt.ValidatedJwt
@@ -29,13 +32,15 @@ import com.davils.krypt.jose.jwt.ValidatedJwt
  * with the best current practice of RFC 8725.
  *
  * The token is validated by [validator] with the keys of [keys]: its signature with the algorithms the validator
- * permits and never with a key the token carries, its type, its times against the clock of the crypto of [jwt] with
- * the clock skew of the validator, its issuer and its audience. A token that fails is denied with `invalid_token`. The
- * scopes it grants are read from the claim `scope`, a list separated by spaces as RFC 8693 §4.2 writes it, or from
- * the claim `scp`, a string or an array of strings; a token that lacks a scope the operation demands is forbidden with
- * `insufficient_scope`. The caller is [principalOf] the token, by default a principal of the claim `sub` with the
- * granted scopes as its roles; a token without a subject is denied. Only a bearer token is checked; every other kind
- * of credential is denied.
+ * permits and never with a key the token carries, its type, its times against the clock of the crypto of [jwt] with the
+ * clock skew of the validator, its issuer and its audience. A token whose `kid` is not among the keys is validated once
+ * more with [KeySource.keysFor]. A token that fails is denied with `invalid_token`. The scopes it grants are read from
+ * the claim `scope`, a list separated by spaces as RFC 8693 §4.2 writes it, or from the claim `scp`, a string or an
+ * array of strings; a token that lacks a scope the operation demands is forbidden with `insufficient_scope`. The caller
+ * is [principalOf] the token, by default a principal of the claim `sub` with the granted scopes as its roles; a token
+ * without a subject is denied. The scopes an operation demands are looked for among all scopes of the token, while a
+ * principal holds at most the first 256 of them as roles. Only a bearer token is checked; every other kind of
+ * credential is denied.
  *
  * @param validator the checks of the token, such as `jwtValidator { issuer = …; audience(…); algorithms(…) }`.
  * @param keys the keys that may verify the signature.
@@ -51,14 +56,30 @@ public class JwtAuthorizer(
 ) : Authorizer {
     override suspend fun authorize(attempt: AuthorizationAttempt): Authorization {
         val token = (attempt.credential as? PresentedCredential.Token)?.token ?: return Authorization.InvalidToken
-        val validated = jwt.validate(token.reveal(), validator, keys.keys()).getOrNull()
-        return validated?.let { found ->
+        return validated(token.reveal())?.let { found ->
             Scopes.decide(
                 granted = scopesOf(found),
                 demanded = attempt.scopes,
             ) { principalOf(found) }
         }
             ?: Authorization.InvalidToken
+    }
+
+    private suspend fun validated(token: String): ValidatedJwt? {
+        val known = keys.keys()
+        val outcome = jwt.validate(token, validator, known)
+        val isUnknown = (outcome as? Outcome.Failure)?.failure == JoseFailure.KeyNotFound
+        val unknown = keyIdOf(token).takeIf { isUnknown }
+        val fresh = unknown?.let { keyId -> keys.keysFor(keyId) } ?: known
+        if (fresh == known) return outcome.getOrNull()
+        return jwt.validate(token, validator, fresh).getOrNull()
+    }
+
+    private fun keyIdOf(token: String): String? {
+        val decoded = Jws(jwt.crypto, jwt.limits).decode(token)
+        val message = decoded.getOrNull()
+        val signature = message?.run { signatures.firstOrNull() }
+        return signature?.run { header.keyId }
     }
 
     override fun toString(): String = "JwtAuthorizer"

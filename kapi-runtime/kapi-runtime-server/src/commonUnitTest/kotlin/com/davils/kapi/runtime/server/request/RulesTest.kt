@@ -17,6 +17,7 @@
 package com.davils.kapi.runtime.server.request
 
 import com.davils.kapi.runtime.core.codec.multipart.MultipartPart
+import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.parameter.ParameterFormat
 import com.davils.kapi.runtime.core.parameter.ParameterStyle
@@ -24,6 +25,8 @@ import com.davils.kapi.runtime.core.problem.Problem
 import com.davils.kapi.runtime.core.problem.ProblemSerializer
 import com.davils.kapi.runtime.core.problem.ProblemViolation
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.validation.eachItem
+import com.davils.kapi.runtime.core.validation.unknownProperties
 import com.davils.kapi.runtime.server.fixture.Filter
 import com.davils.kapi.runtime.server.fixture.Note
 import com.davils.kapi.runtime.server.problem.ServerCodes
@@ -33,8 +36,10 @@ import com.davils.kore.core.validation.ValidationScope
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.decodeToString
 import kotlinx.io.bytestring.encodeToByteString
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
@@ -62,6 +67,8 @@ private val most: ValidationScope.(Int) -> Unit = { value ->
     if (value > MOST) fail(TOO_MANY, ConstraintViolationCodes.MAXIMUM)
 }
 
+private val json: List<MediaRange> = listOf(MediaRange.of(MediaType.Json))
+
 private val two: ValidationScope.(List<Int>) -> Unit = { items ->
     if (items.size < 2) fail(FEW_ITEMS, ConstraintViolationCodes.MIN_ITEMS)
 }
@@ -72,6 +79,13 @@ private val long: ValidationScope.(String) -> Unit = { text ->
 
 private fun request(rawQuery: String): Input =
     Request.of(operation = "probe", method = "POST", path = "/probe") { this.rawQuery = rawQuery }.input()
+
+private fun posted(text: String, mediaType: MediaType = MediaType.Json): Input {
+    val request = Request.of(operation = "probe", method = "POST", path = "/probe") {
+        body(mediaType, text.encodeToByteString())
+    }
+    return request.input()
+}
 
 private fun part(name: String, text: String): MultipartPart {
     val disposition = "Content-Disposition" to "form-data; name=\"$name\""
@@ -128,6 +142,20 @@ class RulesTest : FunSpec({
             violationsOf(input.refused()) shouldBe listOf(fewer)
         }
 
+        test("check the parts of a form together and report under the body") {
+            val disposition = """Content-Disposition: form-data; name="admin""""
+            val text = listOf("--b", disposition, "", "x", "--b--", "").joinToString("\r\n")
+            val input = posted(text, MediaType.parse("multipart/form-data; boundary=b"))
+
+            val parts = input.parts(isRequired = true) { found ->
+                unknownProperties(found.mapNotNull(MultipartPart::name))
+            }
+
+            parts?.map(MultipartPart::name) shouldBe listOf("admin")
+            violationsOf(input.refused()).map { found -> found.path to found.code } shouldBe
+                listOf("body.admin" to ConstraintViolationCodes.ADDITIONAL_PROPERTIES.value)
+        }
+
         test("check an object, a query string, a field and parts after their own validation") {
             val deep = ParameterFormat("filter", ParameterStyle.DeepObject, isExploded = true)
             val input = request("filter%5Bcolor%5D=red&filter%5Bsize%5D=12")
@@ -173,6 +201,52 @@ class RulesTest : FunSpec({
             )
 
             violationsOf(input.refused()).map(ProblemViolation::path) shouldBe listOf("body.note.text", "body.note")
+        }
+    }
+
+    context("the rules of a body") {
+        test("check a value that validates nothing by itself and report under the body") {
+            val first: ValidationScope.(List<Int>) -> Unit = { items -> eachItem(items, most) }
+            val input = posted("[1,12]")
+
+            input.body(
+                deserializer = ListSerializer(Int.serializer()),
+                isRequired = true,
+                mediaTypes = json,
+                rule = first,
+            ) shouldBe listOf(1, TWELVE)
+
+            violationsOf(input.refused()).map(ProblemViolation::path) shouldBe listOf("body[1]")
+        }
+
+        test("leave a missing body and one that keeps them alone and add to what a value reports itself") {
+            val absent = posted("")
+            val kept = posted("9")
+            val note = posted("""{"text":" "}""")
+            val broken: ValidationScope.(Note) -> Unit = { _ -> fail(SHORT, ConstraintViolationCodes.CONDITION) }
+
+            absent.body(deserializer = Int.serializer(), isRequired = false, mediaTypes = json, rule = most) shouldBe
+                null
+            kept.body(deserializer = Int.serializer(), isRequired = true, mediaTypes = json, rule = most) shouldBe
+                MOST
+            note.body(deserializer = Note.serializer(), isRequired = true, mediaTypes = json, rule = broken)
+
+            absent.isValid shouldBe true
+            kept.isValid shouldBe true
+            violationsOf(note.refused()).map(ProblemViolation::path) shouldBe listOf("body.text", "body")
+        }
+
+        test("check bytes and a value that was read already") {
+            val input = posted("12")
+            val small: ValidationScope.(ByteString) -> Unit = { bytes ->
+                if (bytes.size > 1) fail(TOO_MANY, ConstraintViolationCodes.MAX_LENGTH)
+            }
+
+            input.bytes(isRequired = true, mediaTypes = json, rule = small) shouldBe "12".encodeToByteString()
+            input.checked(TAG, listOf(1), two) shouldBe listOf(1)
+            input.checked(NOTE, null, two) shouldBe null
+
+            violationsOf(input.refused()).map(ProblemViolation::path) shouldBe listOf("body", "body.tag")
         }
     }
 

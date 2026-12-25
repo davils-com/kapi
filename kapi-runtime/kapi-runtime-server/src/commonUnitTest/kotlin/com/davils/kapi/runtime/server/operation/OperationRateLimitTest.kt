@@ -42,6 +42,7 @@ class OperationRateLimitTest : FunSpec({
         limit shouldNotBe OperationRateLimit(requests = 10, per = 1.minutes, key = RateLimitKey.Address)
         limit shouldNotBe OperationRateLimit(requests = 11, per = 1.minutes)
         limit shouldNotBe OperationRateLimit(requests = 10, per = 2.minutes)
+        limit.equals("limit") shouldBe false
         limit.hashCode() shouldBe OperationRateLimit(requests = 10, per = 1.minutes).hashCode()
         limit.toString() shouldBe "OperationRateLimit(10 per 1m, Caller)"
     }

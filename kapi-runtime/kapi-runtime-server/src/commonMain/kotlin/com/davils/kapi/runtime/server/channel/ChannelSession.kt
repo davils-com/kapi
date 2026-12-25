@@ -24,9 +24,12 @@ import kotlin.time.Duration
  * A typed WebSocket session of RFC 6455 of a channel of AsyncAPI 3: the messages a server receives and sends.
  *
  * Messages are read only when the handler asks for them, so a slow handler holds back the client through the flow
- * control of TCP; [send] suspends while the client reads slowly. A message that its codec cannot read closes the
- * channel with 1007 (Invalid Frame Payload Data), one that is too large with 1009 (Message Too Big). The session lives
- * in the coroutine of the connection, which Ktor owns. It is safe to send from several coroutines; receive from one.
+ * control of TCP; [send] suspends while the client reads slowly. The bounded queues of the `WebSockets` plugin lie
+ * between them. A message that its codec cannot read or that breaks the rules of its schema closes the channel with
+ * 1007 (Invalid Frame Payload Data), one that is too large with 1009 (Message Too Big). The session lives in the
+ * coroutine of the connection, which Ktor owns,
+ * and its handler is cancelled [ChannelLimits.handlerGrace] after the channel ended. It is safe to send from several
+ * coroutines, also from the handler of another session; receive from one.
  *
  * @param Receive the type of the messages the server receives.
  * @param Send the type of the messages the server sends.
@@ -63,10 +66,16 @@ public interface ChannelSession<Receive : Any, Send : Any> {
     public suspend fun receive(): Receive?
 
     /**
-     * Sends [message].
+     * Sends [message], suspending while the client does not take it.
+     *
+     * A client that takes nothing for [ChannelLimits.pingInterval] and [ChannelLimits.timeout] together loses its
+     * channel. The end of the channel never cancels the caller: only the cancellation of the calling coroutine itself
+     * is a [kotlin.coroutines.cancellation.CancellationException], so a handler that sends to the sessions of others
+     * survives when one of them leaves.
      *
      * @param message the message.
-     * @throws kotlinx.coroutines.channels.ClosedSendChannelException if the channel is closed.
+     * @throws kotlinx.coroutines.channels.ClosedSendChannelException if the channel is closed, whoever closed it and
+     * also when its client stopped answering.
      * @since 1.0.0
      */
     public suspend fun send(message: Send)
@@ -78,7 +87,8 @@ public interface ChannelSession<Receive : Any, Send : Any> {
      * The session reads the messages of the client while it waits, so a request must not run at the same time as
      * [receive] or a collection of [incoming]. A message that is no reply is held, in order, for the next [receive];
      * once more than [ChannelLimits.maxHeldMessages] are held, the session closes the channel with 1008 (Policy
-     * Violation) rather than buffer without bound. Messages that arrive after the timeout are read as any other.
+     * Violation) rather than buffer without bound. Messages that arrive after the timeout are read as any other, a late
+     * reply too, and none is lost.
      *
      * @param message the request.
      * @param timeout how long to wait for the reply.
@@ -88,7 +98,8 @@ public interface ChannelSession<Receive : Any, Send : Any> {
     public suspend fun request(message: Send, timeout: Duration): ChannelReply<Receive>
 
     /**
-     * Closes the channel with [code] and [reason].
+     * Closes the channel with [code] and [reason] after every message [send] took; a client that takes nothing for
+     * [ChannelLimits.pingInterval] and [ChannelLimits.timeout] together is cut off.
      *
      * @param code the close code of RFC 6455 §7.4; 1000 (Normal Closure) by default.
      * @param reason the reason, at most 123 bytes of UTF-8 without control characters.
@@ -118,7 +129,7 @@ public interface ChannelSession<Receive : Any, Send : Any> {
         public const val GOING_AWAY: Short = 1001
 
         /**
-         * 1007, Invalid Frame Payload Data: a message its codec cannot read.
+         * 1007, Invalid Frame Payload Data: a message its codec cannot read or that breaks the rules of its schema.
          *
          * @since 1.0.0
          */

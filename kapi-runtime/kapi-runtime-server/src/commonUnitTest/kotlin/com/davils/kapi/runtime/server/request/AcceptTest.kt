@@ -21,6 +21,7 @@ import com.davils.kapi.runtime.server.fixture.Note
 import com.davils.kapi.runtime.server.fixture.PROBE
 import com.davils.kapi.runtime.server.fixture.probing
 import com.davils.kapi.runtime.server.fixture.problemOf
+import com.davils.kapi.runtime.server.fixture.requestOf
 import com.davils.kapi.runtime.server.operation.Operation
 import com.davils.kapi.runtime.server.problem.ServerCodes
 import com.davils.kapi.runtime.server.reply.reply
@@ -73,6 +74,12 @@ class AcceptTest : FunSpec({
                 accepting(null).headers[CONTENT_TYPE] shouldBe JSON_TYPE
                 accepting("application/json;q=7").headers[CONTENT_TYPE] shouldBe JSON_TYPE
             }
+        }
+
+        test("is the first offer for a request that carries no Accept at all") {
+            val input = requestOf().input()
+
+            input.accept(offered) shouldBe MediaType.Json
         }
 
         test("is refused with 406 when no offer is acceptable") {

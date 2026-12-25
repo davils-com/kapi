@@ -23,7 +23,8 @@ import com.davils.kapi.runtime.core.security.Secret
  * transport, such as a Ktor client with the credentials of the resource server.
  *
  * kapi opens no connection itself. The transport posts the token as `token` of a form to the endpoint, authenticated
- * as the resource server, and returns the body of the answer. It runs contained; a failure denies the token.
+ * as the resource server, and returns the body of the answer. It runs contained; when it fails or returns
+ * `null`, the token is not judged and the server answers with 503.
  *
  * @since 1.0.0
  */

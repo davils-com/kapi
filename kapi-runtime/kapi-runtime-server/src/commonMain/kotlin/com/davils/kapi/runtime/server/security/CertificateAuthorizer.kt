@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.server.security
 
+import com.davils.kapi.runtime.server.internal.Scopes
 import com.davils.kore.core.principal.Principal
 import com.davils.krypt.x509.Certificate
 
@@ -26,7 +27,8 @@ import com.davils.krypt.x509.Certificate
  * validates it against its trust anchors and hands it over in
  * [PeerAttributes.certificates][com.davils.kapi.runtime.server.PeerAttributes.certificates]. [identify] maps the
  * verified chain, the leaf first, to a caller, such as by the service identity of RFC 9525 of the leaf; a chain it does
- * not know and every other kind of credential are denied.
+ * not know and every other kind of credential are denied. Since 2.1.0, a caller whose [roles][Principal.roles] lack one
+ * the operation demands is forbidden.
  *
  * @param identify returns the caller of a verified chain, or `null` if it is unknown.
  * @since 1.0.0
@@ -36,7 +38,7 @@ public class CertificateAuthorizer(private val identify: suspend (List<Certifica
         val presented = attempt.credential as? PresentedCredential.Certificates
         val chain = presented?.run { chain.takeIf(List<Certificate>::isNotEmpty) }
         val principal = chain?.let { certificates -> identify(certificates) }
-        return principal?.let(Authorization::Granted) ?: Authorization.Unknown
+        return principal?.let { caller -> Scopes.demanded(attempt, caller) } ?: Authorization.Unknown
     }
 
     override fun toString(): String = "CertificateAuthorizer"

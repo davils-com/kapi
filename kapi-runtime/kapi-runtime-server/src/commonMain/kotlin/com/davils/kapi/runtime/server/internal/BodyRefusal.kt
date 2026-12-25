@@ -19,8 +19,12 @@ package com.davils.kapi.runtime.server.internal
 import com.davils.kapi.runtime.core.response.HttpStatus
 import com.davils.kapi.runtime.server.problem.ServerCodes
 
+private const val REQUEST_TIMEOUT: Int = 408
+
 internal enum class BodyRefusal(val status: Int, val code: String) {
     TooLarge(HttpStatus.CONTENT_TOO_LARGE, ServerCodes.TOO_LARGE),
     UnsupportedEncoding(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ServerCodes.UNSUPPORTED_ENCODING),
     MalformedEncoding(HttpStatus.BAD_REQUEST, ServerCodes.MALFORMED),
+    Incomplete(HttpStatus.BAD_REQUEST, ServerCodes.INCOMPLETE),
+    TooSlow(REQUEST_TIMEOUT, ServerCodes.TOO_SLOW),
 }

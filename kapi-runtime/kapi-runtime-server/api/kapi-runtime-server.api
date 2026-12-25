@@ -19,6 +19,7 @@ public final class com/davils/kapi/runtime/server/MountingKt {
 public final class com/davils/kapi/runtime/server/PeerAttributes {
 	public static final field INSTANCE Lcom/davils/kapi/runtime/server/PeerAttributes;
 	public final fun getCertificates ()Lio/ktor/util/AttributeKey;
+	public final fun getClientAddress ()Lio/ktor/util/AttributeKey;
 	public final fun getIdentity ()Lio/ktor/util/AttributeKey;
 }
 
@@ -29,7 +30,9 @@ public final class com/davils/kapi/runtime/server/ServerContract {
 
 public final class com/davils/kapi/runtime/server/ServerLimits : com/davils/kore/core/validation/Validatable {
 	public static final field Companion Lcom/davils/kapi/runtime/server/ServerLimits$Companion;
+	public static final field HARD_BODY_RATE I
 	public static final field HARD_CONCURRENT_REQUESTS I
+	public static final field HARD_CONCURRENT_STREAMS I
 	public static final field HARD_HEADERS I
 	public static final field HARD_HEADER_BYTES I
 	public static final field HARD_QUERY_LENGTH I
@@ -37,14 +40,18 @@ public final class com/davils/kapi/runtime/server/ServerLimits : com/davils/kore
 	public static final field HARD_REQUEST_BYTES J
 	public static final field HARD_UPLOAD_BYTES J
 	public final fun getFields ()Lcom/davils/kapi/runtime/core/FieldLimits;
+	public final fun getMaxBodyStall-UwyO8pc ()J
 	public final fun getMaxConcurrentRequests ()I
+	public final fun getMaxConcurrentStreams ()I
 	public final fun getMaxDecompressedBytes ()J
 	public final fun getMaxHeaderBytes ()I
 	public final fun getMaxHeaders ()I
 	public final fun getMaxQueryLength ()I
 	public final fun getMaxQueryParameters ()I
 	public final fun getMaxRequestBytes ()J
+	public final fun getMaxStreamIdle-UwyO8pc ()J
 	public final fun getMaxUploadBytes ()J
+	public final fun getMinBodyRate ()I
 	public final fun getMultipart ()Lcom/davils/kapi/runtime/core/codec/multipart/MultipartLimits;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
@@ -52,38 +59,51 @@ public final class com/davils/kapi/runtime/server/ServerLimits : com/davils/kore
 
 public final class com/davils/kapi/runtime/server/ServerLimits$Companion {
 	public final fun getDefault ()Lcom/davils/kapi/runtime/server/ServerLimits;
+	public final fun getHARD_BODY_STALL-UwyO8pc ()J
+	public final fun getHARD_STREAM_IDLE-UwyO8pc ()J
 }
 
 public final class com/davils/kapi/runtime/server/ServerLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun getFields ()Lcom/davils/kapi/runtime/core/FieldLimits;
+	public final fun getMaxBodyStall-UwyO8pc ()J
 	public final fun getMaxConcurrentRequests ()I
+	public final fun getMaxConcurrentStreams ()I
 	public final fun getMaxDecompressedBytes ()J
 	public final fun getMaxHeaderBytes ()I
 	public final fun getMaxHeaders ()I
 	public final fun getMaxQueryLength ()I
 	public final fun getMaxQueryParameters ()I
 	public final fun getMaxRequestBytes ()J
+	public final fun getMaxStreamIdle-UwyO8pc ()J
 	public final fun getMaxUploadBytes ()J
+	public final fun getMinBodyRate ()I
 	public final fun getMultipart ()Lcom/davils/kapi/runtime/core/codec/multipart/MultipartLimits;
 	public final fun setFields (Lcom/davils/kapi/runtime/core/FieldLimits;)V
+	public final fun setMaxBodyStall-LRDsOJo (J)V
 	public final fun setMaxConcurrentRequests (I)V
+	public final fun setMaxConcurrentStreams (I)V
 	public final fun setMaxDecompressedBytes (J)V
 	public final fun setMaxHeaderBytes (I)V
 	public final fun setMaxHeaders (I)V
 	public final fun setMaxQueryLength (I)V
 	public final fun setMaxQueryParameters (I)V
 	public final fun setMaxRequestBytes (J)V
+	public final fun setMaxStreamIdle-LRDsOJo (J)V
 	public final fun setMaxUploadBytes (J)V
+	public final fun setMinBodyRate (I)V
 	public final fun setMultipart (Lcom/davils/kapi/runtime/core/codec/multipart/MultipartLimits;)V
 }
 
 public final class com/davils/kapi/runtime/server/ServerSettings : com/davils/kore/core/validation/Validatable {
 	public final fun getAdmission ()Lcom/davils/kapi/runtime/server/admission/OperationAdmission;
+	public final fun getAllowedOrigins ()Ljava/util/Set;
+	public final fun getAuthenticationLimit ()Lcom/davils/kontinuity/ratelimiter/RateLimiterConfig;
 	public final fun getAuthorizers ()Ljava/util/Map;
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
 	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getHeartbeat-UwyO8pc ()J
 	public final fun getLimits ()Lcom/davils/kapi/runtime/server/ServerLimits;
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getProblems ()Lcom/davils/kapi/runtime/server/problem/ProblemSettings;
@@ -91,6 +111,7 @@ public final class com/davils/kapi/runtime/server/ServerSettings : com/davils/ko
 	public final fun getRealm ()Ljava/lang/String;
 	public final fun getSensitiveHeaders ()Ljava/util/Set;
 	public final fun getTelemetry ()Lcom/davils/kapi/runtime/server/telemetry/TelemetrySettings;
+	public final fun getTrustedProxies ()Ljava/util/Set;
 	public final fun getVerifier ()Lcom/davils/kapi/runtime/server/webhook/DeliveryVerifier;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
@@ -99,23 +120,32 @@ public final class com/davils/kapi/runtime/server/ServerSettings : com/davils/ko
 public final class com/davils/kapi/runtime/server/ServerSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public final fun admission (Lcom/davils/kapi/runtime/server/admission/OperationAdmission;)V
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun authenticationLimit-HG0u8IE (Ljava/lang/Integer;J)V
+	public static synthetic fun authenticationLimit-HG0u8IE$default (Lcom/davils/kapi/runtime/server/ServerSettingsBuilder;Ljava/lang/Integer;JILjava/lang/Object;)V
 	public final fun authorizer (Ljava/lang/String;Lcom/davils/kapi/runtime/server/security/Authorizer;)V
+	public final fun codecs (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getAllowedOrigins ()Ljava/util/Set;
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
 	public final fun getEntropy ()Lcom/davils/kore/core/random/Entropy;
+	public final fun getHeartbeat-UwyO8pc ()J
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getRealm ()Ljava/lang/String;
 	public final fun getSensitiveHeaders ()Ljava/util/Set;
+	public final fun getTrustedProxies ()Ljava/util/Set;
 	public final fun getVerifier ()Lcom/davils/kapi/runtime/server/webhook/DeliveryVerifier;
 	public final fun limits (Lkotlin/jvm/functions/Function1;)V
 	public final fun problems (Lkotlin/jvm/functions/Function1;)V
 	public final fun rateLimit-HG0u8IE (IJ)V
+	public final fun setAllowedOrigins (Ljava/util/Set;)V
 	public final fun setClock (Lkotlin/time/Clock;)V
 	public final fun setCodecs (Lcom/davils/kapi/runtime/core/codec/Codecs;)V
 	public final fun setEntropy (Lcom/davils/kore/core/random/Entropy;)V
+	public final fun setHeartbeat-LRDsOJo (J)V
 	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setRealm (Ljava/lang/String;)V
 	public final fun setSensitiveHeaders (Ljava/util/Set;)V
+	public final fun setTrustedProxies (Ljava/util/Set;)V
 	public final fun setVerifier (Lcom/davils/kapi/runtime/server/webhook/DeliveryVerifier;)V
 	public final fun telemetry (Lkotlin/jvm/functions/Function1;)V
 }
@@ -124,6 +154,7 @@ public final class com/davils/kapi/runtime/server/ServerViolationCodes {
 	public static final field INSTANCE Lcom/davils/kapi/runtime/server/ServerViolationCodes;
 	public final fun getDURATION_BOUNDS_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDURATION_INVALID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getORIGIN_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREALM_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSCHEME_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTELEMETRY_ATTRIBUTE_INVALID-J_S2PC0 ()Ljava/lang/String;
@@ -186,11 +217,15 @@ public final class com/davils/kapi/runtime/server/channel/ChannelLimits : com/da
 	public static final field HARD_FRAME_BYTES I
 	public static final field HARD_HELD_MESSAGES I
 	public static final field HARD_MESSAGE_BYTES I
+	public static final field HARD_SESSIONS I
+	public final fun getHandlerGrace-UwyO8pc ()J
 	public final fun getMaxFrameBytes ()I
 	public final fun getMaxHeldMessages ()I
 	public final fun getMaxMessageBytes ()I
+	public final fun getMaxSessions ()I
 	public final fun getPingInterval-UwyO8pc ()J
 	public final fun getTimeout-UwyO8pc ()J
+	public final fun isExtensionAllowed ()Z
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 }
@@ -201,14 +236,20 @@ public final class com/davils/kapi/runtime/server/channel/ChannelLimits$Companio
 
 public final class com/davils/kapi/runtime/server/channel/ChannelLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getHandlerGrace-UwyO8pc ()J
 	public final fun getMaxFrameBytes ()I
 	public final fun getMaxHeldMessages ()I
 	public final fun getMaxMessageBytes ()I
+	public final fun getMaxSessions ()I
 	public final fun getPingInterval-UwyO8pc ()J
 	public final fun getTimeout-UwyO8pc ()J
+	public final fun isExtensionAllowed ()Z
+	public final fun setExtensionAllowed (Z)V
+	public final fun setHandlerGrace-LRDsOJo (J)V
 	public final fun setMaxFrameBytes (I)V
 	public final fun setMaxHeldMessages (I)V
 	public final fun setMaxMessageBytes (I)V
+	public final fun setMaxSessions (I)V
 	public final fun setPingInterval-LRDsOJo (J)V
 	public final fun setTimeout-LRDsOJo (J)V
 }
@@ -281,8 +322,10 @@ public final class com/davils/kapi/runtime/server/channel/Correlation {
 public final class com/davils/kapi/runtime/server/channel/MessageCodec {
 	public fun <init> (Lkotlinx/serialization/KSerializer;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)V
 	public synthetic fun <init> (Lkotlinx/serialization/KSerializer;Lcom/davils/kapi/runtime/core/negotiation/MediaType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lkotlinx/serialization/KSerializer;Lcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlin/jvm/functions/Function2;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getMediaType ()Lcom/davils/kapi/runtime/core/negotiation/MediaType;
+	public final fun getRule ()Lkotlin/jvm/functions/Function2;
 	public final fun getSerializer ()Lkotlinx/serialization/KSerializer;
 	public fun hashCode ()I
 	public final fun isText ()Z
@@ -412,6 +455,7 @@ public final class com/davils/kapi/runtime/server/problem/ProblemSettingsBuilder
 public final class com/davils/kapi/runtime/server/problem/ServerCodes {
 	public static final field FORBIDDEN Ljava/lang/String;
 	public static final field HEADERS_TOO_LARGE Ljava/lang/String;
+	public static final field INCOMPLETE Ljava/lang/String;
 	public static final field INSTANCE Lcom/davils/kapi/runtime/server/problem/ServerCodes;
 	public static final field INTERNAL Ljava/lang/String;
 	public static final field INVALID Ljava/lang/String;
@@ -424,7 +468,9 @@ public final class com/davils/kapi/runtime/server/problem/ServerCodes {
 	public static final field RATE_LIMITED Ljava/lang/String;
 	public static final field REQUIRED Ljava/lang/String;
 	public static final field TOO_LARGE Ljava/lang/String;
+	public static final field TOO_SLOW Ljava/lang/String;
 	public static final field UNAUTHENTICATED Ljava/lang/String;
+	public static final field UNAVAILABLE Ljava/lang/String;
 	public static final field UNSUPPORTED_ENCODING Ljava/lang/String;
 	public static final field UNSUPPORTED_MEDIA_TYPE Ljava/lang/String;
 	public static final field UNVERIFIED Ljava/lang/String;
@@ -506,6 +552,8 @@ public final class com/davils/kapi/runtime/server/reply/ReplyBuilder {
 	public final fun events-moChb0s (Lkotlinx/serialization/SerializationStrategy;Lkotlinx/coroutines/flow/Flow;Lkotlin/time/Duration;)V
 	public static synthetic fun events-moChb0s$default (Lcom/davils/kapi/runtime/server/reply/ReplyBuilder;Lkotlinx/serialization/SerializationStrategy;Lkotlinx/coroutines/flow/Flow;Lkotlin/time/Duration;ILjava/lang/Object;)V
 	public final fun header (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun itemEvents-moChb0s (Lkotlinx/serialization/SerializationStrategy;Lkotlinx/coroutines/flow/Flow;Lkotlin/time/Duration;)V
+	public static synthetic fun itemEvents-moChb0s$default (Lcom/davils/kapi/runtime/server/reply/ReplyBuilder;Lkotlinx/serialization/SerializationStrategy;Lkotlinx/coroutines/flow/Flow;Lkotlin/time/Duration;ILjava/lang/Object;)V
 	public final fun json (Lkotlinx/serialization/SerializationStrategy;Ljava/lang/Object;)V
 	public final fun lastModified-2pEeqZ0 (J)V
 	public final fun lines (Lkotlinx/serialization/SerializationStrategy;Lkotlinx/coroutines/flow/Flow;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)V
@@ -528,9 +576,12 @@ public final class com/davils/kapi/runtime/server/request/BodyRefusedException :
 public final class com/davils/kapi/runtime/server/request/Input {
 	public final fun accept (Ljava/util/List;)Lcom/davils/kapi/runtime/core/negotiation/MediaType;
 	public final fun body (Lkotlinx/serialization/DeserializationStrategy;ZLjava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun body (Lkotlinx/serialization/DeserializationStrategy;ZLjava/util/List;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun body$default (Lcom/davils/kapi/runtime/server/request/Input;Lkotlinx/serialization/DeserializationStrategy;ZLjava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun bytes (ZLjava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun bytes (ZLjava/util/List;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun bytes$default (Lcom/davils/kapi/runtime/server/request/Input;ZLjava/util/List;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun checked (Ljava/lang/String;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public final fun field (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;ZLcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public static synthetic fun field$default (Lcom/davils/kapi/runtime/server/request/Input;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;ZLcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun fields (Lcom/davils/kapi/runtime/server/request/Place;Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lkotlinx/serialization/DeserializationStrategy;ZLjava/util/Set;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
@@ -540,10 +591,15 @@ public final class com/davils/kapi/runtime/server/request/Input {
 	public static synthetic fun items$default (Lcom/davils/kapi/runtime/server/request/Input;Lcom/davils/kapi/runtime/server/request/Place;Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/server/request/ParameterType;ZLkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ljava/util/List;
 	public final fun multipart (Z)Lcom/davils/kapi/runtime/server/request/MultipartUpload;
 	public final fun part (Ljava/util/List;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;ZLcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public final fun part (Ljava/util/List;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;ZLjava/util/List;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public static synthetic fun part$default (Lcom/davils/kapi/runtime/server/request/Input;Ljava/util/List;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;ZLcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun part$default (Lcom/davils/kapi/runtime/server/request/Input;Ljava/util/List;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;ZLjava/util/List;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun partItems (Ljava/util/List;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;Lcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
+	public final fun partItems (Ljava/util/List;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;Ljava/util/List;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
 	public static synthetic fun partItems$default (Lcom/davils/kapi/runtime/server/request/Input;Ljava/util/List;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;Lcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun partItems$default (Lcom/davils/kapi/runtime/server/request/Input;Ljava/util/List;Ljava/lang/String;Lkotlinx/serialization/DeserializationStrategy;Ljava/util/List;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ljava/util/List;
 	public final fun parts (ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun parts (ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun queryString (Lcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlinx/serialization/DeserializationStrategy;ZLkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public static synthetic fun queryString$default (Lcom/davils/kapi/runtime/server/request/Input;Lcom/davils/kapi/runtime/core/negotiation/MediaType;Lkotlinx/serialization/DeserializationStrategy;ZLkotlin/jvm/functions/Function2;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun refused ()Lcom/davils/kapi/runtime/server/reply/Reply;
@@ -573,9 +629,11 @@ public final class com/davils/kapi/runtime/server/request/Peer {
 	public fun <init> ()V
 	public fun <init> (Lcom/davils/kapi/runtime/core/destination/IpAddress;Ljava/util/List;Lcom/davils/kapi/runtime/server/request/PeerIdentity;)V
 	public synthetic fun <init> (Lcom/davils/kapi/runtime/core/destination/IpAddress;Ljava/util/List;Lcom/davils/kapi/runtime/server/request/PeerIdentity;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/davils/kapi/runtime/core/destination/IpAddress;Ljava/util/List;Lcom/davils/kapi/runtime/server/request/PeerIdentity;Lcom/davils/kapi/runtime/core/destination/IpAddress;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAddress ()Lcom/davils/kapi/runtime/core/destination/IpAddress;
 	public final fun getCertificates ()Ljava/util/List;
+	public final fun getClientAddress ()Lcom/davils/kapi/runtime/core/destination/IpAddress;
 	public final fun getIdentity ()Lcom/davils/kapi/runtime/server/request/PeerIdentity;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -615,6 +673,7 @@ public final class com/davils/kapi/runtime/server/request/Request {
 	public final fun getPathParameters ()Ljava/util/Map;
 	public final fun getPeer ()Lcom/davils/kapi/runtime/server/request/Peer;
 	public final fun getPrincipal ()Lcom/davils/kore/core/principal/Principal;
+	public final fun getPrincipals ()Ljava/util/Map;
 	public final fun getQuery ()Ljava/util/List;
 	public final fun getRawQuery ()Ljava/lang/String;
 	public final fun getScheme ()Ljava/lang/String;
@@ -634,6 +693,7 @@ public final class com/davils/kapi/runtime/server/request/RequestBuilder {
 	public final fun getPathParameters ()Ljava/util/Map;
 	public final fun getPeer ()Lcom/davils/kapi/runtime/server/request/Peer;
 	public final fun getPrincipal ()Lcom/davils/kore/core/principal/Principal;
+	public final fun getPrincipals ()Ljava/util/Map;
 	public final fun getRawQuery ()Ljava/lang/String;
 	public final fun getScheme ()Ljava/lang/String;
 	public final fun header (Ljava/lang/String;Ljava/lang/String;)V
@@ -643,6 +703,7 @@ public final class com/davils/kapi/runtime/server/request/RequestBuilder {
 	public final fun setPathParameters (Ljava/util/Map;)V
 	public final fun setPeer (Lcom/davils/kapi/runtime/server/request/Peer;)V
 	public final fun setPrincipal (Lcom/davils/kore/core/principal/Principal;)V
+	public final fun setPrincipals (Ljava/util/Map;)V
 	public final fun setRawQuery (Ljava/lang/String;)V
 	public final fun setScheme (Ljava/lang/String;)V
 }
@@ -758,6 +819,7 @@ public final class com/davils/kapi/runtime/server/security/JwtAuthorizer : com/d
 public abstract interface class com/davils/kapi/runtime/server/security/KeySource {
 	public static final field Companion Lcom/davils/kapi/runtime/server/security/KeySource$Companion;
 	public abstract fun keys (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun keysFor (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kapi/runtime/server/security/KeySource$Companion {
@@ -913,6 +975,7 @@ public final class com/davils/kapi/runtime/server/webhook/MessageSignatureVerifi
 public abstract interface class com/davils/kapi/runtime/server/webhook/ReplayGuard {
 	public static final field Companion Lcom/davils/kapi/runtime/server/webhook/ReplayGuard$Companion;
 	public abstract fun isFirstUse (Lkotlinx/io/bytestring/ByteString;Lkotlin/time/Instant;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun release (Lkotlinx/io/bytestring/ByteString;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kapi/runtime/server/webhook/ReplayGuard$Companion {

@@ -25,12 +25,17 @@ import kotlinx.io.bytestring.ByteString
  * A raw upload, such as the `application/octet-stream` body of a file, that a handler reads in pieces as they arrive
  * instead of as a whole.
  *
- * The upload keeps [ServerLimits.maxUploadBytes][com.davils.kapi.runtime.server.ServerLimits.maxUploadBytes] and, for
- * a compressed body, the limits of inflation; a body that breaks them makes [read] throw [BodyRefusedException], which
- * the server answers with 413 (Content Too Large). An upload is read once.
+ * The upload keeps [ServerLimits.maxUploadBytes][com.davils.kapi.runtime.server.ServerLimits.maxUploadBytes] and, for a
+ * compressed body, which is inflated piece by piece, the limits of inflation; a body that breaks them makes [read]
+ * throw [BodyRefusedException], which the server answers with 413 (Content Too Large). A body that ends before all of
+ * it arrived, because the connection broke or carried fewer bytes than its `Content-Length` declares, makes [read]
+ * throw as well, after the pieces that arrived: a handler keeps what it stored only once [read] returned. The Netty
+ * engine of Ktor does not report a chunked body that ends without its last chunk, so a handler that must notice it
+ * compares a digest or a length of its own. An upload is read once.
  *
  * @property contentType the media type of the upload.
- * @property length the length the client declared, or `null` if the body is chunked.
+ * @property length the length the client declared for the content [read] returns, or `null` if the body is chunked or
+ * compressed, whose declared length counts the compressed bytes.
  * @since 1.0.0
  */
 public class Upload internal constructor(
@@ -44,7 +49,8 @@ public class Upload internal constructor(
      *
      * @param consume takes a piece; it may suspend to hold back a fast client.
      * @return the number of bytes read.
-     * @throws BodyRefusedException if the upload breaks a limit or its content coding.
+     * @throws BodyRefusedException if the upload breaks a limit or its content coding, ends before all of it
+     * arrived or arrives too slowly.
      * @throws IllegalStateException if the body was read before.
      * @since 1.0.0
      */

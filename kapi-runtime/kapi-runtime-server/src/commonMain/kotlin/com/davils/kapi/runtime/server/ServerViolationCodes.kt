@@ -48,6 +48,13 @@ public object ServerViolationCodes {
     public val SCHEME_INVALID: ViolationCode = ViolationCode("kapi.server.scheme-invalid")
 
     /**
+     * An allowed origin is no origin in lower case, such as `https://app.example.com`, nor `null` or `*`.
+     *
+     * @since 2.1.0
+     */
+    public val ORIGIN_INVALID: ViolationCode = ViolationCode("kapi.server.origin-invalid")
+
+    /**
      * A duration of the settings is not positive.
      *
      * @since 1.0.0

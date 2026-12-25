@@ -17,9 +17,14 @@
 package com.davils.kapi.runtime.server.internal
 
 import com.davils.kore.core.principal.Principal
+import kotlin.time.Duration
 
 internal sealed interface Admission {
-    data class Granted(val principal: Principal?) : Admission
+    data class Granted(val principal: Principal?, val principals: Map<String, Principal> = emptyMap()) : Admission
+
+    data object Unavailable : Admission
+
+    data class Limited(val wait: Duration) : Admission
 
     data class Refused(val isForbidden: Boolean, val challenges: List<String>) : Admission
 }

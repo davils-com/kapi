@@ -54,6 +54,8 @@ private const val UNAUTHORIZED: Int = 401
 
 private const val FORBIDDEN: Int = 403
 
+private const val UNAVAILABLE: Int = 503
+
 private const val TOKEN: String = "token"
 
 private const val KEY_HEADER: String = "X-Api-Key"
@@ -65,6 +67,8 @@ private const val GOOD: String = "good"
 private const val WEAK: String = "weak"
 
 private const val CHALLENGE: String = "WWW-Authenticate"
+
+private const val CERTIFICATE_CHALLENGE: String = """ClientCertificate realm="api""""
 
 private const val PROCESS: Long = 4_242L
 
@@ -220,7 +224,7 @@ class AuthorizerTest : FunSpec({
                 call(AUTHORIZATION to "Basic Z29vZA==").status.value shouldBe UNAUTHORIZED
             }
             served(listOf(listOf(header))) {
-                call(KEY_HEADER to " ").headers[CHALLENGE] shouldBe null
+                call(KEY_HEADER to " ").headers[CHALLENGE] shouldBe """ApiKey realm="api""""
             }
         }
 
@@ -238,12 +242,12 @@ class AuthorizerTest : FunSpec({
             }
         }
 
-        test("is refused by a server without an authorizer for the scheme, or whose authorizer fails") {
+        test("is refused by a server without an authorizer for the scheme, and unanswered by one that fails") {
             served(listOf(listOf(bearer)), authorizer = null) {
                 call(AUTHORIZATION to GOOD_BEARER).status.value shouldBe UNAUTHORIZED
             }
             served(listOf(listOf(bearer)), authorizer = { error("broken") }) {
-                call(AUTHORIZATION to GOOD_BEARER).status.value shouldBe UNAUTHORIZED
+                call(AUTHORIZATION to GOOD_BEARER).status.value shouldBe UNAVAILABLE
             }
         }
     }
@@ -280,7 +284,7 @@ class AuthorizerTest : FunSpec({
                 val response = call()
 
                 response.status.value shouldBe UNAUTHORIZED
-                response.headers[CHALLENGE] shouldBe null
+                response.headers[CHALLENGE] shouldBe CERTIFICATE_CHALLENGE
             }
         }
 
@@ -293,7 +297,7 @@ class AuthorizerTest : FunSpec({
             }
             served(listOf(listOf(tls), listOf(bearer))) {
                 call(AUTHORIZATION to GOOD_BEARER).status.value shouldBe OK
-                call().headers[CHALLENGE] shouldBe "Bearer realm=\"api\""
+                call().headers.getAll(CHALLENGE) shouldBe listOf("Bearer realm=\"api\"", CERTIFICATE_CHALLENGE)
             }
         }
     }
