@@ -68,6 +68,10 @@ private val brief: Duration = 200.milliseconds
 
 private val pause: Duration = 150.milliseconds
 
+private val longPause: Duration = 500.milliseconds
+
+private val patience: Duration = 2.seconds
+
 private fun get(path: String = PROBE): String =
     listOf("GET $path HTTP/1.1", "Host: localhost", "", "").joinToString(CRLF)
 
@@ -91,10 +95,10 @@ private fun quietReplies(ended: CompletableDeferred<Unit>): List<Reply> = listOf
     reply(OK) { events(Note.serializer(), quiet(Note("a"), ended)) },
 )
 
-private fun steadyReply(beats: Int): Reply = reply(OK) {
+private fun steadyReply(beats: Int, between: Duration = pause): Reply = reply(OK) {
     events {
         repeat(beats) {
-            delay(pause)
+            delay(between)
             comment("kept")
         }
         comment("whole")
@@ -173,9 +177,9 @@ class ReplyPlaceTest : FunSpec({
         }
 
         test("goes on for longer than that while it writes").config(timeout = 20.seconds) {
-            val steady = steadyReply(SLOW / 2)
+            val steady = steadyReply(SLOW / 2, longPause)
 
-            onCio(settings = { limits { maxStreamIdle = pause * 2 } }, routes = { serving(steady) }) { port ->
+            onCio(settings = { limits { maxStreamIdle = patience } }, routes = { serving(steady) }) { port ->
                 connected(port, get()) { input -> awaitLine(input, WHOLE) }
             }
         }

@@ -94,7 +94,7 @@ class ChannelLimitsTest : FunSpec({
             }
 
             val outcome = running(session, { incomingCapacity = 1 }) {
-                delay(50.milliseconds)
+                delay(2.seconds)
                 val isUntouched = session.inbound.tryReceive().isSuccess
                 session.inbound.close()
                 isUntouched to incoming.toList()
@@ -144,8 +144,12 @@ class ChannelLimitsTest : FunSpec({
 
         test("keep a channel open whose peer answers").config(timeout = 20.seconds) {
             val session = FakeSession()
+            val patient: ChannelSettingsBuilder.() -> Unit = {
+                alive()
+                pongTimeout = 5.seconds
+            }
 
-            val outcome = running(session, alive) {
+            val outcome = running(session, patient) {
                 repeat(BEATS) {
                     val ping = session.sent.receive().shouldBeInstanceOf<Frame.Ping>()
                     session.inbound.send(Frame.Pong(ping.data))

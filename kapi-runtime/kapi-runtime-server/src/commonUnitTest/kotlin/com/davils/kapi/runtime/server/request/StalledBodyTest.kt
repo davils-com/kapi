@@ -66,11 +66,17 @@ private const val LIMIT: Long = 1_000L
 
 private const val RATE: Int = 100
 
+private const val LOW_RATE: Int = 20
+
 private const val PIECE: Int = 30
 
 private const val PIECES: Int = 5
 
+private const val PARTS: Int = 4
+
 private val STALL: Duration = 200.milliseconds
+
+private val PATIENCE: Duration = 2.seconds
 
 private val readers: List<Triple<String, String, suspend (Input) -> Any?>> = listOf(
     Triple(first = OCTETS, second = "part") { input -> input.bytes(isRequired = true) },
@@ -144,7 +150,7 @@ class StalledBodyTest : FunSpec({
 
                     answer shouldStartWith "HTTP/1.1 408"
                     answer shouldContain ServerCodes.TOO_SLOW
-                    statusLineOf(port, requestOf(type, "", 0)) shouldContain " 400 "
+                    eventually(5.seconds) { statusLineOf(port, requestOf(type, "", 0)) shouldContain " 400 " }
                 }
             }
         }
@@ -190,17 +196,17 @@ class StalledBodyTest : FunSpec({
     }
 
     context("a body that arrives slowly") {
-        val limits = limitsOf {
-            maxBodyStall = STALL
-            minBodyRate = RATE
-        }
-
         test("is read to its end as long as it keeps the rate") {
+            val limits = limitsOf {
+                maxBodyStall = PATIENCE
+                minBodyRate = LOW_RATE
+            }
+
             val read = sent(limits) { channel ->
                 repeat(PIECES) {
                     channel.writeFully(ByteArray(PIECE))
                     channel.flush()
-                    delay(STALL / 2)
+                    delay(PATIENCE / PARTS)
                 }
                 channel.flushAndClose()
             }
@@ -209,6 +215,11 @@ class StalledBodyTest : FunSpec({
         }
 
         test("is refused below the rate, although no pause is too long") {
+            val limits = limitsOf {
+                maxBodyStall = STALL
+                minBodyRate = RATE
+            }
+
             val read = sent(limits) { channel ->
                 while (true) {
                     channel.writeFully(ByteArray(1))

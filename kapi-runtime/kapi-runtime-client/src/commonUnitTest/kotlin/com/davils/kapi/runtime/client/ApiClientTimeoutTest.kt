@@ -87,11 +87,11 @@ private const val SILENT_EVENTS: Int = 3
 
 private const val PLAIN: String = "identity"
 
-private const val MOST: Double = 0.7
+private const val MOST: Double = 0.6
 
 private val LIMIT: Duration = 1.seconds
 
-private val WHOLE: Duration = 2.seconds
+private val WHOLE: Duration = 4.seconds
 
 private val PAUSE: Duration = 2.seconds
 

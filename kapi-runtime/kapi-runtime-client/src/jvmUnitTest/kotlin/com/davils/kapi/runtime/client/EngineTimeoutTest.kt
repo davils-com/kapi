@@ -110,6 +110,8 @@ private fun late(socket: Socket) {
     skipHead(socket)
     Thread.sleep(CIO_LIMIT_MILLIS * 2)
     send(socket, head("Content-Length: 2", "Connection: close") + "ok")
+    socket.shutdownOutput()
+    socket.getInputStream().readAllBytes()
 }
 
 private suspend fun <T> served(

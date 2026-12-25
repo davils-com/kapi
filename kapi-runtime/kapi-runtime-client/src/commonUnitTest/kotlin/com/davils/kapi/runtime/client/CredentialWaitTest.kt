@@ -36,13 +36,15 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.flow.toList
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
 private const val SCHEME: String = "oauth"
 
 private val short: Duration = 100.milliseconds
 
-private val long: Duration = 2.seconds
+private val long: Duration = 1.minutes
 
 private val orders: Call = apiCall(operation = "orders", method = "GET") {
     path("/orders")
@@ -72,7 +74,17 @@ class CredentialWaitTest : FunSpec({
         }
 
         test("leave the call with its 401 when they are only refreshed").config(timeout = 20.seconds) {
-            val exchanges = Exchanges(configure = limited(first = Secret("t1"), limit = long)) { unauthorized() }
+            val clock = TestTimeSource()
+            val waiting = limited(first = Secret("t1"), limit = long)
+            val exchanges = Exchanges(
+                configure = {
+                    waiting()
+                    timeSource = clock
+                },
+            ) {
+                clock += long
+                unauthorized()
+            }
 
             exchanges.execute(orders).shouldBeInstanceOf<Exchange.Answered>().status shouldBe
                 HttpStatusCode.Unauthorized.value
