@@ -336,6 +336,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   accepted, and a class that began with one matched characters nobody named.
 - **`maxDepth` above 400 has an effect for JSON.** JSON was refused from 401 levels on, whatever the setting, while CBOR
   followed it. Both follow it up to `Codecs.HARD_DEPTH` now.
+- **A deeply nested typed value no longer ends a native process on Windows and Apple.** With a `maxDepth` far above the
+  default of 64, content for a type that contains itself could exhaust the small stack of a thread there. On these
+  targets a typed value nests at most 64 levels now, and deeper content is refused. Free-form values outside a union
+  still follow `maxDepth`, and the JVM, WebAssembly and Linux keep the full depth.
 - **An integer may be written with a fraction of zeros.** JSON such as `5.0` is read into an integer field, as JSON
   Schema 2020-12 defines, and `const: 1.0` accepts the value of the document.
 - **Text and XML are written in the charset their `Content-Type` names.** The content was always UTF-8, so a receiver

@@ -74,6 +74,9 @@ public class CodecsBuilder internal constructor() : ValidatingBuilder<Codecs>() 
      * The deepest nesting of arrays and objects that JSON and CBOR content may have, at most [Codecs.HARD_DEPTH]; 64
      * by default.
      *
+     * On Kotlin/Native for Windows and Apple, whose threads have a small stack, a typed value nests at most 64 levels
+     * whatever this allows, and deeper content is refused. A free-form value outside a union follows this setting.
+     *
      * @since 1.0.0
      */
     public var maxDepth: Int = DEFAULT_DEPTH

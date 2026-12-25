@@ -26,6 +26,8 @@ private val plain: Regex = Regex("[A-Za-z_][A-Za-z0-9_]*")
 internal class TreePath {
     private val steps: ArrayDeque<Any> = ArrayDeque()
 
+    val depth: Int get() = steps.size
+
     fun <T> within(step: Any, block: () -> T): T {
         steps.addLast(step)
         val result = block()

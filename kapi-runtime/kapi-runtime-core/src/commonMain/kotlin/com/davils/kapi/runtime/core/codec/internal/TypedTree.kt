@@ -42,6 +42,7 @@ internal class TypedTree(
     private val maxFreeFormDepth: Int,
     private val dialect: JsonDialect,
     private val isText: Boolean,
+    private val maxDepth: Int = typedDepth,
 ) {
     private val path = TreePath()
 
@@ -59,9 +60,15 @@ internal class TypedTree(
         return when (element) {
             is JsonNull -> element
             is JsonPrimitive -> primitive(kind, element)
-            is JsonArray -> items(structure, element)
-            is JsonObject -> members(structure, element)
+            is JsonArray -> nested(element) { items(structure, element) }
+            is JsonObject -> nested(element) { members(structure, element) }
         }
+    }
+
+    private inline fun nested(element: JsonElement, fit: () -> JsonElement): JsonElement {
+        if (path.depth < maxDepth) return fit()
+        fail("A typed value of the content nests deeper than $maxDepth levels")
+        return element
     }
 
     private fun freeForm(element: JsonElement): JsonElement {

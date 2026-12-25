@@ -20,6 +20,7 @@ import com.davils.kapi.runtime.core.codec.fixture.Folder
 import com.davils.kapi.runtime.core.codec.fixture.Measures
 import com.davils.kapi.runtime.core.codec.internal.fixture.collidingNames
 import com.davils.kapi.runtime.core.codec.internal.fixture.onWorker
+import com.davils.kapi.runtime.core.codec.internal.typedDepth
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -128,9 +129,9 @@ class JsonLimitsTest : FunSpec({
         decoded.shouldBeInstanceOf<Decoding.Decoded<*>>()
     }
 
-    test("a typed value nests as deep as the settings allow, up to the hard depth, and not one level more") {
+    test("a typed value nests as deep as the settings allow, up to what the stack holds, and not one level more") {
         val codecs = codecs { maxDepth = Codecs.HARD_DEPTH }
-        val folders = Codecs.HARD_DEPTH / 2
+        val folders = typedDepth / 2
         val atLimit = """{"folders":[""".repeat(folders) + "]}".repeat(folders)
         val inner = """{"folders":[{}]}"""
         val beyond = atLimit.replace(oldValue = "[]", newValue = "[$inner]")
