@@ -29,7 +29,6 @@ import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kapi.runtime.core.framing.ServerSentEvent
 import com.davils.kapi.runtime.core.problem.Problem
 import com.davils.kapi.runtime.core.security.RefreshingTokenSource
-import com.davils.kapi.runtime.core.security.credentials
 import com.davils.kapi.runtime.testing.contract.ContractCodes
 import com.davils.kapi.runtime.testing.contract.assertConforms
 import com.davils.kapi.runtime.testing.contract.contractCheck

@@ -308,7 +308,7 @@ class ContractDocumentsTest : FunSpec({
         test("are converted by the types the references lead to") {
             val findings = findingsOf(
                 SHAPES,
-                exchange(method = "GET", path = "/numbers/3?strict=2&words=123&list=a,b&point=x,1,y"),
+                exchange(method = "GET", path = "/numbers/3?strict=2&words=123&list=a,b&point=x,1"),
                 exchange(method = "GET", path = "/numbers/0?strict=x&words=true"),
             )
 

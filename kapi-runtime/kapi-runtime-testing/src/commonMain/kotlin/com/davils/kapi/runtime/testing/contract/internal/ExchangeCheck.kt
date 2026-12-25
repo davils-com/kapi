@@ -24,7 +24,7 @@ import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.schema.CompilerBuilder
 
 internal class ExchangeCheck(document: Document, basePath: String, configure: CompilerBuilder.() -> Unit) {
-    private val context: CheckContext = CheckContext(document, SchemaCache(document, configure))
+    private val context: CheckContext = CheckContext(document, configure)
 
     private val operations: Operations = Operations(document, basePath)
 

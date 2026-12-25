@@ -14,16 +14,20 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.testing.mock
 
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.codec.Decoding
+import com.davils.kapi.runtime.core.codec.JsonTrees
 import com.davils.kapi.runtime.core.framing.JsonLines
 import com.davils.kapi.runtime.core.framing.ServerSentEvent
 import com.davils.kapi.runtime.core.framing.ServerSentEvents
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.problem.Problem
 import com.davils.kore.core.annotation.DavilsDsl
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.ByteStringBuilder
 import kotlinx.io.bytestring.append
@@ -116,7 +120,7 @@ public class Responder internal constructor(
         mediaType: MediaType = MediaType.Json,
     ) {
         val codec = requireNotNull(codecs.codecFor(mediaType)) { "No codec writes $mediaType" }
-        respond(status = status, content = codec.encode(serializer, value), mediaType = mediaType)
+        respond(status = status, content = codec.encode(serializer, value, mediaType), mediaType = mediaType)
     }
 
     /**
@@ -155,7 +159,7 @@ public class Responder internal constructor(
      * @since 1.0.0
      */
     public fun respondProblem(problem: Problem, status: Int = problem.status ?: SERVER_ERROR) {
-        val text = codecs.json.encodeToString(Problem.serializer(), problem)
+        val text = JsonTrees.tolerant(codecs.json).encodeToString(Problem.serializer(), problem)
         respond(status = status, content = text.encodeToByteString(), mediaType = MediaType.ProblemJson)
     }
 

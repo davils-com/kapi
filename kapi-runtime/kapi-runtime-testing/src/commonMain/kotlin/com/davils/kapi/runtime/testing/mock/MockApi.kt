@@ -19,6 +19,7 @@
 package com.davils.kapi.runtime.testing.mock
 
 import com.davils.kapi.runtime.core.codec.Codecs
+import com.davils.kapi.runtime.core.codec.JsonTrees
 import com.davils.kapi.runtime.core.header.FieldSyntax
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.core.problem.Problem
@@ -39,6 +40,7 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.OutgoingContent
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -46,6 +48,8 @@ import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+
+private val described: List<String> = listOf(HttpHeaders.ContentType, HttpHeaders.ContentLength)
 
 private const val NOT_FOUND: Int = 404
 
@@ -179,10 +183,16 @@ public class MockApi internal constructor(builder: MockApiBuilder) : Validatable
     private suspend fun recordedOf(data: HttpRequestData): RecordedRequest {
         val content = data.body
         val type = content.contentType?.toString() ?: data.headers[HttpHeaders.ContentType]
+        val length = lengthOf(content) ?: data.headers[HttpHeaders.ContentLength]
         val headers = Headers.build {
             data.headers.forEach { name, values -> appendAll(name, values) }
-            remove(HttpHeaders.ContentType)
+            content.headers.forEach { name, values ->
+                remove(name)
+                appendAll(name, values)
+            }
+            described.forEach(::remove)
             type?.let { found -> append(name = HttpHeaders.ContentType, value = found) }
+            length?.let { found -> append(name = HttpHeaders.ContentLength, value = found) }
         }
         return RecordedRequest(
             method = data.method.value,
@@ -192,11 +202,16 @@ public class MockApi internal constructor(builder: MockApiBuilder) : Validatable
         )
     }
 
+    private fun lengthOf(content: OutgoingContent): String? {
+        val declared = content.takeIf { body -> body !is OutgoingContent.NoContent }?.contentLength
+        return declared?.toString() ?: content.headers[HttpHeaders.ContentLength]
+    }
+
     private suspend fun exchangeOf(request: RecordedRequest): RecordedExchange {
         val path = relativeOf(request.path)
         val matches = path?.let { found -> matchesOf(found) }.orEmpty()
         val candidates = matches.filter { [route, _] -> route.method == request.method }
-        val chosen = candidates.maxByOrNull { [_, match] -> match.literals }
+        val chosen = candidates.maxWithOrNull(compareBy(PathMatch.closest) { [_, match] -> match })
         val response = chosen?.let { [route, match] -> answered(route = route, match = match, request = request) }
         val unmatched = problemOf(status = NOT_ALLOWED, title = "No route of the mock API answers the method")
             .takeIf { matches.isNotEmpty() }
@@ -230,7 +245,7 @@ public class MockApi internal constructor(builder: MockApiBuilder) : Validatable
 
     private fun problemOf(status: Int, title: String): RecordedResponse {
         val problem = Problem(title = title, status = status)
-        val text = codecs.json.encodeToString(Problem.serializer(), problem)
+        val text = JsonTrees.tolerant(codecs.json).encodeToString(Problem.serializer(), problem)
         val answer = Answer(
             status = status,
             contentType = MediaType.ProblemJson.toString(),

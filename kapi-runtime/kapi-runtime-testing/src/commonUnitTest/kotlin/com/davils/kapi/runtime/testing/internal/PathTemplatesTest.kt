@@ -27,7 +27,8 @@ class PathTemplatesTest : FunSpec({
             val match = PathTemplates.match(template = "/files/{name}.{kind}/v{n}", path = "/files/a%20b.tar.gz/v2")
 
             match?.parameters shouldBe listOf("name" to "a b", "kind" to "tar.gz", "n" to "2")
-            match?.literals shouldBe "files.v".length
+            match?.raw shouldBe listOf("name" to "a%20b", "kind" to "tar.gz", "n" to "2")
+            match?.closeness shouldBe listOf(Int.MAX_VALUE, 1, 1)
         }
 
         test("refuses other lengths, other literals and empty values") {

@@ -16,28 +16,65 @@
 
 package com.davils.kapi.runtime.testing.contract.internal
 
-import com.davils.kapi.spec.openapi.Document
+import com.davils.kapi.spec.core.model.Target
+import com.davils.kapi.spec.core.value.Value
 import com.davils.kapi.spec.openapi.model.schema.Schema
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
 
-private const val MOST_HOPS: Int = 16
+private val numeric: Set<SchemaType> = setOf(SchemaType.Integer, SchemaType.Number)
 
-internal class Shapes(private val document: Document) {
-    fun types(schema: Schema?): Set<SchemaType> = resolved(schema, 0)?.types.orEmpty()
+internal class Shapes(private val parts: SchemaParts) {
+    fun types(schema: Schema?): Set<SchemaType> = Search(::declared).of(schema)
 
-    fun items(schema: Schema?): Schema? = resolved(schema, 0)?.items
+    fun itemTypes(schema: Schema?): Set<SchemaType> = Search { definition -> types(definition.items) }.of(schema)
 
-    fun property(schema: Schema?, name: String): Schema? {
-        val definition = resolved(schema, 0)
-        val properties = definition?.properties.orEmpty()
-        return properties[name] ?: definition?.additionalProperties
+    fun propertyTypes(schema: Schema?, name: String): Set<SchemaType> = Search { definition ->
+        types(definition.properties[name] ?: definition.additionalProperties)
+    }.of(schema)
+
+    fun propertyItemTypes(schema: Schema?, name: String): Set<SchemaType> = Search { definition ->
+        itemTypes(definition.properties[name] ?: definition.additionalProperties)
+    }.of(schema)
+
+    private fun declared(definition: SchemaDefinition): Set<SchemaType> {
+        val values = definition.enumeration ?: listOfNotNull(definition.constant)
+        val named = definition.types.ifEmpty { values.flatMapTo(HashSet(), ::typesOf) }
+        val widened = named + numeric.takeIf { SchemaType.Number in named }.orEmpty()
+        val implied = setOf(SchemaType.Object).takeIf { definition.properties.isNotEmpty() }
+        return widened.ifEmpty { implied.orEmpty() }
     }
 
-    private fun resolved(schema: Schema?, hops: Int): SchemaDefinition? {
-        val definition = schema as? SchemaDefinition
-        val target = definition?.reference?.let { reference -> document.targets[reference.target] as? Schema }
-        val next = target?.takeIf { hops < MOST_HOPS && definition.types.isEmpty() } ?: return definition
-        return resolved(next, hops + 1)
+    private fun typesOf(value: Value): Set<SchemaType> = when (value) {
+        is Value.Null -> setOf(SchemaType.Null)
+        is Value.Flag -> setOf(SchemaType.Boolean)
+        is Value.Number -> numeric
+        is Value.Text -> setOf(SchemaType.String)
+        is Value.Sequence -> setOf(SchemaType.Array)
+        is Value.Mapping -> setOf(SchemaType.Object)
+    }
+
+    private inner class Search(private val own: (SchemaDefinition) -> Set<SchemaType>) {
+        private val seen: MutableSet<Target> = HashSet()
+
+        private val searching = DeepRecursiveFunction<Schema, Set<SchemaType>> { schema -> found(schema) }
+
+        fun of(schema: Schema?): Set<SchemaType> = schema?.let(searching::invoke).orEmpty()
+
+        private suspend fun DeepRecursiveScope<Schema, Set<SchemaType>>.found(schema: Schema): Set<SchemaType> {
+            val definition = schema as? SchemaDefinition ?: return emptySet()
+            val isNew = definition.reference?.let { reference -> seen.add(reference.target) } == true
+            val target = parts.target(definition).takeIf { isNew }
+            val required = listOfNotNull(target) + definition.allOf
+            val constraints = listOf(own(definition)) + required.map { part -> callRecursive(part) }
+            val choices = listOf(definition.anyOf, definition.oneOf).map { branches ->
+                branches.flatMap { branch -> callRecursive(branch) }.toSet()
+            }
+            val known = (constraints + choices).filter(Set<SchemaType>::isNotEmpty)
+            return known.reduceOrNull(::narrowed).orEmpty()
+        }
+
+        private fun narrowed(left: Set<SchemaType>, right: Set<SchemaType>): Set<SchemaType> =
+            left.intersect(right).ifEmpty { left + right }
     }
 }

@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.testing.contract.internal
 
+import com.davils.kapi.runtime.core.parameter.readHeader
 import com.davils.kapi.runtime.testing.contract.ContractCodes
 import com.davils.kapi.runtime.testing.contract.ExchangeSide
 import com.davils.kapi.runtime.testing.mock.RecordedResponse
@@ -73,29 +74,18 @@ internal class ResponseCheck(
             findings = findings,
             side = side,
             invalid = ContractCodes.HEADER_INVALID,
+            missing = ContractCodes.HEADER_MISSING,
         )
         val headers = declared.headers.filterKeys { name -> name.lowercase() != CONTENT_TYPE }
         headers.forEach { [name, referable] ->
             val header = resolve(referable, "header $name")
-            header?.let { found -> header(shape = ParameterShape.of(name, found), values = values) }
+            header?.let { found -> header(ParameterShape.of(name, found), values) }
         }
     }
 
     private suspend fun header(shape: ParameterShape, values: ValueCheck) {
-        val found = response.headers.getAll(shape.name)
-        val raw = found?.let { all -> listOf(all.joinToString(",")) }
-        raw?.let { present -> values.check(shape = shape, raw = present, query = emptyList(), declared = emptySet()) }
-        raw ?: shape.takeIf(ParameterShape::isRequired)?.let(::missing)
-    }
-
-    private fun missing(shape: ParameterShape) {
-        findings.add(
-            code = ContractCodes.HEADER_MISSING,
-            side = side,
-            subject = "header ${shape.name}",
-            message = "The required header is missing",
-            location = shape.location,
-        )
+        val text = response.headers.getAll(shape.name)?.joinToString(",")
+        values.check(shape, shape.format.readHeader(text, context.values.shapeOf(shape)))
     }
 
     private suspend fun body(declared: Response) {

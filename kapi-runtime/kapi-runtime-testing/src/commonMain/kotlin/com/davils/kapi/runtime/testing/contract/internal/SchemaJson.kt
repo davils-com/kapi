@@ -31,18 +31,24 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonUnquotedLiteral
 
-internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf: (Reference) -> String) {
-    fun of(schema: Schema): JsonElement = when (schema) {
+internal class SchemaJson(
+    private val isLegacy: Boolean,
+    private val access: AccessRules,
+    private val referenceOf: (Reference) -> String,
+) {
+    fun of(schema: Schema): JsonElement = of(schema, emptySet())
+
+    private fun of(schema: Schema, outer: Set<String>): JsonElement = when (schema) {
         is FixedSchema -> JsonPrimitive(schema.isAccepting)
-        is SchemaDefinition -> definition(schema)
+        is SchemaDefinition -> definition(schema, outer + access.optional(schema))
     }
 
-    private fun definition(schema: SchemaDefinition): JsonObject {
-        val out = Members(::of)
+    private fun definition(schema: SchemaDefinition, optional: Set<String>): JsonObject {
+        val out = Members(optional, ::of)
         out.text($$"$ref" to schema.reference?.let(referenceOf))
         identity(out, schema)
         typing(out, schema)
-        constraints(out, schema)
+        constraints(out, schema, optional)
         structure(out, schema)
         composition(out, schema)
         out.flag("readOnly" to schema.isReadOnly)
@@ -74,7 +80,7 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
         out.value("const" to schema.constant)
     }
 
-    private fun constraints(out: Members, schema: SchemaDefinition) {
+    private fun constraints(out: Members, schema: SchemaDefinition, optional: Set<String>) {
         bound(out = out, bound = schema.minimum, keys = "minimum" to "exclusiveMinimum")
         bound(out = out, bound = schema.maximum, keys = "maximum" to "exclusiveMaximum")
         out.number("multipleOf" to schema.multipleOf)
@@ -88,8 +94,8 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
         out.flag("uniqueItems" to schema.hasUniqueItems)
         out.count("minProperties" to schema.minProperties)
         out.count("maxProperties" to schema.maxProperties)
-        out.texts("required" to schema.required.takeIf(List<String>::isNotEmpty))
-        out.lists("dependentRequired" to schema.dependentRequired)
+        out.texts("required" to schema.required.filterNot(optional::contains).takeIf(List<String>::isNotEmpty))
+        out.lists("dependentRequired" to schema.dependentRequired.mapValues { [_, names] -> names - optional })
     }
 
     private fun structure(out: Members, schema: SchemaDefinition) {
@@ -101,18 +107,18 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
         out.map("patternProperties" to schema.patternProperties)
         out.schema("additionalProperties" to schema.additionalProperties)
         out.schema("propertyNames" to schema.propertyNames)
-        out.map("dependentSchemas" to schema.dependentSchemas)
+        out.applied("dependentSchemas" to schema.dependentSchemas)
         out.schema("unevaluatedProperties" to schema.unevaluatedProperties)
     }
 
     private fun composition(out: Members, schema: SchemaDefinition) {
-        out.list("allOf" to schema.allOf)
-        out.list("anyOf" to schema.anyOf)
-        out.list("oneOf" to schema.oneOf)
-        out.schema("not" to schema.not)
-        out.schema("if" to schema.condition)
-        out.schema("then" to schema.consequence)
-        out.schema("else" to schema.alternative)
+        out.branches("allOf" to schema.allOf)
+        out.branches("anyOf" to schema.anyOf)
+        out.branches("oneOf" to schema.oneOf)
+        out.branch("not" to schema.not)
+        out.branch("if" to schema.condition)
+        out.branch("then" to schema.consequence)
+        out.branch("else" to schema.alternative)
         out.schema("contentSchema" to schema.contentSchema)
     }
 
@@ -125,7 +131,10 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
         out.flag(keys.second to (isLegacy && isExclusive))
     }
 
-    private class Members(private val write: (Schema) -> JsonElement) {
+    private class Members(
+        private val optional: Set<String>,
+        private val write: (Schema, Set<String>) -> JsonElement,
+    ) {
         private val entries: MutableList<Pair<String, JsonElement?>> = mutableListOf()
 
         fun text(entry: Pair<String, String?>) {
@@ -157,16 +166,27 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
         }
 
         fun schema(entry: Pair<String, Schema?>) {
-            entries += entry.first to entry.second?.let(write)
+            entries += entry.first to entry.second?.let { schema -> write(schema, emptySet()) }
+        }
+
+        fun branch(entry: Pair<String, Schema?>) {
+            entries += entry.first to entry.second?.let { schema -> write(schema, optional) }
         }
 
         fun list(entry: Pair<String, List<Schema>>) {
-            entries += entry.first to JsonArray(entry.second.map(write)).takeIf { entry.second.isNotEmpty() }
+            listed(entry, emptySet())
+        }
+
+        fun branches(entry: Pair<String, List<Schema>>) {
+            listed(entry, optional)
         }
 
         fun map(entry: Pair<String, Map<String, Schema>>) {
-            val members = entry.second.mapValues { [_, schema] -> write(schema) }
-            entries += entry.first to JsonObject(members).takeIf { members.isNotEmpty() }
+            mapped(entry, emptySet())
+        }
+
+        fun applied(entry: Pair<String, Map<String, Schema>>) {
+            mapped(entry, optional)
         }
 
         fun lists(entry: Pair<String, Map<String, List<String>>>) {
@@ -177,6 +197,16 @@ internal class SchemaJson(private val isLegacy: Boolean, private val referenceOf
         fun build(): JsonObject {
             val present = entries.mapNotNull { [key, value] -> value?.let { found -> key to found } }
             return JsonObject(present.toMap())
+        }
+
+        private fun listed(entry: Pair<String, List<Schema>>, outer: Set<String>) {
+            val items = entry.second.map { schema -> write(schema, outer) }
+            entries += entry.first to JsonArray(items).takeIf { items.isNotEmpty() }
+        }
+
+        private fun mapped(entry: Pair<String, Map<String, Schema>>, outer: Set<String>) {
+            val members = entry.second.mapValues { [_, schema] -> write(schema, outer) }
+            entries += entry.first to JsonObject(members).takeIf { members.isNotEmpty() }
         }
 
         private fun textsOf(names: List<String>): JsonArray = JsonArray(names.map(::JsonPrimitive))

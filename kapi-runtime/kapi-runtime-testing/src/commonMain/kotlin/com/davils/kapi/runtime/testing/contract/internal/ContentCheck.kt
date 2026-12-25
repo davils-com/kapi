@@ -24,10 +24,7 @@ import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.schema.Schema
-import com.davils.kore.core.failure.isolated
 import kotlinx.io.bytestring.ByteString
-import kotlinx.io.bytestring.decodeToString
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import com.davils.kapi.runtime.core.negotiation.MediaType as ContentType
 
@@ -49,10 +46,8 @@ internal class ContentCheck(
         if (type == null || key == null) return refused(isMissing = type == null, location = location)
         val media = resolve(content.getValue(key)) ?: return
         val essence = type.essence
-        val schema = media.schema.takeIf { MediaTypes.isJson(essence) }
-        val itemSchema = media.itemSchema.takeIf { MediaTypes.isRecords(essence) }
-        schema?.let { found -> document(found, body, media) }
-        itemSchema?.let { found -> records(found, body, media) }
+        if (MediaTypes.isJson(essence)) document(body, media)
+        if (MediaTypes.isRecords(essence)) records(body, media)
     }
 
     private inline fun <reified T : Element> resolve(referable: Referable<T>): T? =
@@ -64,22 +59,21 @@ internal class ContentCheck(
         findings.add(code = code, side = side, subject = BODY, message = message, location = location)
     }
 
-    private suspend fun document(schema: Schema, body: ByteString, media: MediaType) {
-        val json = parsed(body.decodeToString())
-        json ?: malformed(media = media, instance = null)
-        json?.let { found -> validate(schema = schema, json = found, media = media, prefix = JsonPointer.ROOT) }
+    private suspend fun document(body: ByteString, media: MediaType) {
+        val json = JsonText.textOf(body)?.let(JsonText::parse) ?: return malformed(media = media, instance = null)
+        media.schema?.let { schema -> validate(schema = schema, json = json, media = media, prefix = JsonPointer.ROOT) }
     }
 
-    private suspend fun records(schema: Schema, body: ByteString, media: MediaType) {
-        val text = body.decodeToString()
+    private suspend fun records(body: ByteString, media: MediaType) {
+        val text = JsonText.textOf(body) ?: return malformed(media = media, instance = null)
         val parts = text.split('\n')
         val lines = parts.map(String::trim).filter(String::isNotEmpty)
-        lines.forEachIndexed { index, line ->
-            val prefix = JsonPointer.of(index.toString())
-            val json = parsed(line)
-            json ?: malformed(media = media, instance = prefix)
-            json?.let { found -> validate(schema = schema, json = found, media = media, prefix = prefix) }
-        }
+        lines.forEachIndexed { index, line -> record(line, JsonPointer.of(index.toString()), media) }
+    }
+
+    private suspend fun record(line: String, prefix: JsonPointer, media: MediaType) {
+        val json = JsonText.parse(line) ?: return malformed(media = media, instance = prefix)
+        media.itemSchema?.let { schema -> validate(schema = schema, json = json, media = media, prefix = prefix) }
     }
 
     private fun malformed(media: MediaType, instance: JsonPointer?) {
@@ -94,7 +88,8 @@ internal class ContentCheck(
     }
 
     private suspend fun validate(schema: Schema, json: JsonElement, media: MediaType, prefix: JsonPointer) {
-        val problems = context.schemas.validate(schema = schema, value = json, invalid = ContractCodes.BODY_INVALID)
+        val schemas = context.schemas(side)
+        val problems = schemas.validate(schema = schema, value = json, invalid = ContractCodes.BODY_INVALID)
         problems.forEach { [code, message, pointer] ->
             val instance = pointer?.let { found -> JsonPointer.of(prefix.tokens + found.tokens) }
             findings.add(
@@ -107,6 +102,4 @@ internal class ContentCheck(
             )
         }
     }
-
-    private fun parsed(text: String): JsonElement? = isolated { Json.parseToJsonElement(text) }.getOrNull()
 }

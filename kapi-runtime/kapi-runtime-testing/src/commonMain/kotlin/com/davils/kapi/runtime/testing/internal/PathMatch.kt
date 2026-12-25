@@ -16,4 +16,16 @@
 
 package com.davils.kapi.runtime.testing.internal
 
-internal data class PathMatch(val template: String, val parameters: List<Pair<String, String>>, val literals: Int)
+internal data class PathMatch(
+    val template: String,
+    val parameters: List<Pair<String, String>>,
+    val raw: List<Pair<String, String>>,
+    val closeness: List<Int>,
+) {
+    companion object {
+        val closest: Comparator<PathMatch> = Comparator { first, second ->
+            val ordered = first.closeness.zip(second.closeness) { left, right -> left.compareTo(right) }
+            ordered.firstOrNull { order -> order != 0 } ?: 0
+        }
+    }
+}

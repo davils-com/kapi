@@ -46,6 +46,8 @@ private const val WHO: String = "whoAmI"
 
 private const val FORGET: String = "forget"
 
+private const val WATCH: String = "watch"
+
 private const val SHOW: String = "showPet"
 
 private const val ID: String = "petId"
@@ -58,7 +60,7 @@ private val pets: Routes = object : Routes {
             reply(OK) { text(id) }
         },
         Operation(name = FORGET, method = "DELETE", path = "/pets") { reply(NO_CONTENT) },
-        Operation(name = "watch", method = GET, path = "/events") {
+        Operation(name = WATCH, method = GET, path = "/events") {
             reply(OK) { events(Pet.serializer(), emptyFlow()) }
         },
         Operation(name = "fail", method = GET, path = "/fail") { error("broken") },
@@ -100,7 +102,7 @@ class RouteCallsTest : FunSpec({
 
         test("reads replies without a body or with a streamed one") {
             val empty = pets.call(FORGET)
-            val streamed = pets.call("watch")
+            val streamed = pets.call(WATCH)
 
             empty.content() shouldBe ByteString()
             empty.mediaType.shouldBeNull()
@@ -113,6 +115,7 @@ class RouteCallsTest : FunSpec({
         test("refuses an unknown operation and a reply that holds no such value, and passes on a failure") {
             shouldThrow<IllegalArgumentException> { pets.call("unknown") }
             shouldThrow<IllegalArgumentException> { pets.call(FORGET).decoded(Pet.serializer()) }
+            shouldThrow<IllegalArgumentException> { pets.call(WATCH).decoded(Pet.serializer()) }
             shouldThrow<IllegalArgumentException> {
                 reply(OK) { text("x") }.decoded(Int.serializer())
             }

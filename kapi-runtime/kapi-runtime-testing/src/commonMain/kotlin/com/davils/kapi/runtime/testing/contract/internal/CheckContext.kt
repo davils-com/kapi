@@ -23,11 +23,18 @@ import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.model.Reference
 import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.openapi.resolve
+import com.davils.kapi.spec.schema.CompilerBuilder
 
-internal class CheckContext(val document: Document, val schemas: SchemaCache) {
-    val shapes: Shapes = Shapes(document)
+internal class CheckContext(val document: Document, configure: CompilerBuilder.() -> Unit) {
+    val parts: SchemaParts = SchemaParts(document)
 
-    val values: ParameterValues = ParameterValues(shapes)
+    val values: ParameterValues = ParameterValues(Shapes(parts))
+
+    private val schemas: Map<ExchangeSide, SchemaCache> = ExchangeSide.entries.associateWith { side ->
+        SchemaCache(document, AccessRules(parts, side), configure)
+    }
+
+    fun schemas(side: ExchangeSide): SchemaCache = schemas.getValue(side)
 
     inline fun <reified T : Element> resolved(
         referable: Referable<T>,

@@ -23,6 +23,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldContain
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -101,6 +102,18 @@ class AuthorizationEdgeTest : FunSpec({
             statuses shouldBe List(FOUR) { UNAUTHORIZED } + OK
             server.requests.first().clientId shouldBe null
             server.requests.last { request -> !request.isAuthenticated }.clientId shouldBe "%zz"
+        }
+
+        test("are answered with the configured type of the tokens") {
+            val server = fakeAuthorizationServer { tokenType = "DPoP" }
+
+            val [status, body] = server.post(
+                url = server.tokenUrl,
+                form = "grant_type=client_credentials&$CLIENT",
+            )
+
+            status shouldBe OK
+            body shouldContain """"token_type":"DPoP""""
         }
 
         test("revoke nothing without a token") {

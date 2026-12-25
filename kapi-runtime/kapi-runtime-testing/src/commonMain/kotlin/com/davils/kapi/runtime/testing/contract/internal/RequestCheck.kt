@@ -24,7 +24,6 @@ import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.model.content.RequestBody
 import com.davils.kapi.spec.openapi.model.parameter.Parameter
 import com.davils.kapi.spec.openapi.model.parameter.ParameterPlacement
-import io.ktor.http.HttpHeaders
 
 private const val BODY: String = "body"
 
@@ -43,17 +42,13 @@ internal class RequestCheck(
         findings = findings,
         side = side,
         invalid = ContractCodes.PARAMETER_INVALID,
+        missing = ContractCodes.PARAMETER_MISSING,
     )
-
-    private val query: List<Pair<String, String>> = request.url.parameters.entries().flatMap { [name, found] ->
-        found.map { value -> name to value }
-    }
 
     suspend fun check() {
         val shapes = parameters().map(ParameterShape::of)
-        val queries = shapes.filter { shape -> shape.placement == ParameterPlacement.Query }
-        val declared = queries.map(ParameterShape::name).toSet()
-        shapes.filterNot(::isIgnored).forEach { shape -> parameter(shape, declared) }
+        val reader = ParameterReader(context = context, request = request, path = match.parameters, shapes = shapes)
+        shapes.filterNot(::isIgnored).forEach { shape -> values.check(shape, reader.read(shape)) }
         val body = match.operation.requestBody
         body(declared = body?.let { found -> resolve(found, BODY) }, isDeclared = body != null)
     }
@@ -70,45 +65,6 @@ internal class RequestCheck(
 
     private fun isIgnored(shape: ParameterShape): Boolean =
         shape.placement == ParameterPlacement.Header && shape.name.lowercase() in ignoredHeaders
-
-    private suspend fun parameter(shape: ParameterShape, declared: Set<String>) {
-        val raw = rawOf(shape, declared)
-        if (raw.isNotEmpty()) return values.check(shape = shape, raw = raw, query = query, declared = declared)
-        if (shape.isRequired) {
-            findings.add(
-                code = ContractCodes.PARAMETER_MISSING,
-                side = side,
-                subject = shape.subject,
-                message = "The required parameter is missing",
-                location = shape.location,
-            )
-        }
-    }
-
-    private fun rawOf(shape: ParameterShape, declared: Set<String>): List<String> = when (shape.placement) {
-        ParameterPlacement.Path -> valuesOf(match.parameters, shape.name)
-        ParameterPlacement.Query -> context.values.queryValues(shape = shape, query = query, declared = declared)
-        ParameterPlacement.Header -> headerOf(shape.name)
-        ParameterPlacement.Cookie -> valuesOf(cookies(), shape.name)
-        ParameterPlacement.QueryString -> listOfNotNull(request.url.encodedQuery.takeIf(String::isNotEmpty))
-    }
-
-    private fun valuesOf(pairs: List<Pair<String, String>>, name: String): List<String> {
-        val named = pairs.filter { [found, _] -> found == name }
-        return named.map { [_, value] -> value }
-    }
-
-    private fun headerOf(name: String): List<String> {
-        val found = request.headers.getAll(name) ?: return emptyList()
-        return listOf(found.joinToString(","))
-    }
-
-    private fun cookies(): List<Pair<String, String>> {
-        val headers = request.headers.getAll(HttpHeaders.Cookie).orEmpty()
-        val parts = headers.joinToString(";").split(';')
-        val pairs = parts.map(String::trim).filter { part -> '=' in part }
-        return pairs.map { part -> part.substringBefore('=') to part.substringAfter('=') }
-    }
 
     private suspend fun body(declared: RequestBody?, isDeclared: Boolean) {
         val isEmpty = request.body.size == 0

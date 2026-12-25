@@ -28,7 +28,13 @@ private const val HOST: String = "https://api.example.com"
 
 private const val OK: Int = 200
 
+private const val COOKIE: String = "Cookie"
+
 private const val INVALID: String = "parameter-invalid"
+
+private const val SIMPLE: String = "path parameter simple"
+
+private const val COMMA: String = "query parameter comma"
 
 private const val STYLES: String =
     """
@@ -176,7 +182,7 @@ class ParameterStylesTest : FunSpec({
         test("conform when each fits its schema") {
             val query = "space=1.5%202&pipe=1%7C2&filter%5Bmax%5D=3&comma=k,4&json=%7B%22a%22:1%7D&text=abc&nothing="
             val findings = findingsOf(
-                "/items/.1.2.3/;matrix=a,5/x=true?$query" to mapOf("Cookie" to "session=7", "X-Flags" to "true,false"),
+                "/items/.1.2.3/;matrix=a,5/x=true?$query" to mapOf(COOKIE to "session=7", "X-Flags" to "true,false"),
                 "/tags/.4/;matrixed=1;matrixed=2/;point=3/.1,2" to emptyMap(),
                 "/spread?page=1&a=2&b=3" to emptyMap(),
                 "/raw?abc=def" to emptyMap(),
@@ -186,10 +192,18 @@ class ParameterStylesTest : FunSpec({
             findings shouldBe emptyList()
         }
 
+        test("are split before they are decoded, so an encoded delimiter stays in its value") {
+            val findings = findingsOf(
+                "/items/.1/;matrix=a,1/x=true%2Cy=1?comma=k,4%2Cz,5" to mapOf(COOKIE to "session=%37"),
+            )
+
+            findings shouldBe listOf(SIMPLE to INVALID, COMMA to INVALID)
+        }
+
         test("are reported where they break their schema") {
             val query = "space=x&pipe=1%7Cy&filter%5Bmax%5D=z&comma=k,v&json=%7B&text=long&nothing=n"
             val findings = findingsOf(
-                "/items/.1.x/;matrix=a,b/x=maybe?$query" to mapOf("Cookie" to "other=1", "X-Flags" to "yes"),
+                "/items/.1.x/;matrix=a,b/x=maybe?$query" to mapOf(COOKIE to "other=1", "X-Flags" to "yes"),
                 "/tags/.d/;matrixed=e/;point=p/.1,q" to emptyMap(),
                 "/items/.1/;matrix=a,1,b/x=true?comma=k,4,z" to emptyMap(),
                 "/spread?page=1&a=b" to emptyMap(),
@@ -199,11 +213,11 @@ class ParameterStylesTest : FunSpec({
             findings shouldBe listOf(
                 "path parameter label" to INVALID,
                 "path parameter matrix" to INVALID,
-                "path parameter simple" to INVALID,
+                SIMPLE to INVALID,
                 "query parameter space" to INVALID,
                 "query parameter pipe" to INVALID,
                 "query parameter filter" to INVALID,
-                "query parameter comma" to INVALID,
+                COMMA to INVALID,
                 "query parameter json" to INVALID,
                 "query parameter text" to INVALID,
                 "cookie parameter session" to "parameter-missing",
@@ -213,6 +227,8 @@ class ParameterStylesTest : FunSpec({
                 "path parameter labels" to INVALID,
                 "path parameter scalar" to INVALID,
                 "path parameter matrixed" to INVALID,
+                "path parameter matrix" to INVALID,
+                COMMA to INVALID,
                 "cookie parameter session" to "parameter-missing",
                 "query parameter rest" to INVALID,
                 "querystring parameter q" to INVALID,

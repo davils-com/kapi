@@ -94,7 +94,7 @@ private const val MODERN: String =
         |jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
         |paths:
         |  /shared:
-        |    $ref: "#/components/pathItems/Shared"
+        |    $ref: "#/components/pathItems/Alias"
         |  /copies:
         |    additionalOperations:
         |      COPY:
@@ -125,6 +125,8 @@ private const val MODERN: String =
         |      $schema: "https://example.com/unknown"
         |      type: string
         |  pathItems:
+        |    Alias:
+        |      $ref: "#/components/pathItems/Shared"
         |    Shared:
         |      get:
         |        responses:

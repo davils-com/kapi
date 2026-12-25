@@ -27,8 +27,7 @@ private const val SCHEME_END: String = "://"
 
 internal class Operations(document: Document, basePath: String) {
     private val items: List<Pair<String, PathItem>> = document.paths?.items.orEmpty().map { [template, item] ->
-        val referenced = item.reference?.let { reference -> document.resolve(reference) as? PathItem }
-        template.value to (referenced ?: item)
+        template.value to document.resolve(item)
     }
 
     private val prefixes: List<String> = run {
@@ -44,7 +43,8 @@ internal class Operations(document: Document, basePath: String) {
                 found?.let { match -> match to item }
             }
         }
-        val [matched, item] = matches.maxByOrNull { [found, _] -> found.literals } ?: return OperationMatch.Unknown
+        val [matched, item] = matches.maxWithOrNull(compareBy(PathMatch.closest) { [found, _] -> found })
+            ?: return OperationMatch.Unknown
         return found(method = method, match = matched, item = item)
     }
 
@@ -56,7 +56,7 @@ internal class Operations(document: Document, basePath: String) {
                 template = match.template,
                 item = item,
                 operation = declared,
-                parameters = match.parameters,
+                parameters = match.raw,
             )
         } ?: OperationMatch.PathOnly(template = match.template, item = item)
     }

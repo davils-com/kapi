@@ -32,6 +32,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
@@ -41,6 +42,7 @@ import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.Url
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
 import io.ktor.http.headersOf
 import kotlinx.io.bytestring.ByteString
@@ -93,6 +95,8 @@ private suspend fun statusOf(http: HttpClient, url: String): String {
     return status.value.toString()
 }
 
+private const val MINE: String = "/pets/mine"
+
 private suspend fun <T> MockApi.using(block: suspend (HttpClient) -> T): T = httpClient().use { http -> block(http) }
 
 class MockApiTest : FunSpec({
@@ -103,17 +107,42 @@ class MockApiTest : FunSpec({
                     method = "GET",
                     path = PET,
                 ) { respond(OK, Pet(id = pathParameters.getValue("id").toInt(), name = "Any")) }
-                get("/pets/mine") { respondText(OK, "mine") }
+                get(MINE) { respondText(OK, "mine") }
             }
 
             val texts = api.using { http ->
-                listOf(http.get("$HOST/pets/7").bodyAsText(), http.get("$HOST/pets/mine").bodyAsText())
+                listOf(http.get("$HOST/pets/7").bodyAsText(), http.get("$HOST$MINE").bodyAsText())
             }
 
             texts shouldBe listOf("""{"id":7,"name":"Any"}""", "mine")
             val routed = api.exchangesOf(method = "GET", path = PET).single()
             routed.request.path shouldBe "/pets/7"
-            api.exchanges.map(RecordedExchange::route) shouldBe listOf(PET, "/pets/mine")
+            api.exchanges.map(RecordedExchange::route) shouldBe listOf(PET, MINE)
+        }
+
+        test("answer with the route that was declared first when two templates are equally close") {
+            val api = mockApi {
+                patch(PET) { respondText(status = OK, text = "id ${pathParameters["id"]}") }
+                patch("/pets/{name}") { respondText(status = OK, text = "name ${pathParameters["name"]}") }
+            }
+
+            api.using { http -> http.patch("$HOST/pets/7").bodyAsText() } shouldBe "id 7"
+        }
+
+        test("find a fixed path in every spelling and none with an empty segment, as the server does") {
+            val api = mockApi {
+                get(PET) { respondText(OK, pathParameters.getValue("id")) }
+                get(MINE) { respondText(OK, "mine") }
+            }
+
+            val answers = api.using { http ->
+                val paths = listOf("/pets/%6Dine", "/pets/a%2Fb", "/pets//mine")
+                val responses = paths.map { path -> http.get(HOST + path) }
+                responses.map { response -> response.status.value to response.bodyAsText() }
+            }
+
+            answers.dropLast(1) shouldBe listOf(OK to "mine", OK to "a/b")
+            answers.last().first shouldBe NOT_FOUND
         }
 
         test("decode the path parameters and below the base path only") {
@@ -210,6 +239,15 @@ class MockApiTest : FunSpec({
             last.response.headers[ONE_HEADER] shouldBe "1"
         }
 
+        test("are written with the codecs of the block") {
+            val api = mockApi {
+                codecs { maxContentBytes = 1 }
+                post(PETS) { respondText(OK, "${body(Pet.serializer()) is Decoding.Failed}") }
+            }
+
+            api.using { http -> http.post(HOST + PETS) { setBody(REX) }.bodyAsText() } shouldBe "true"
+        }
+
         test("refuse a media type without a codec") {
             val api = mockApi {
                 get("/x") {
@@ -255,6 +293,26 @@ class MockApiTest : FunSpec({
             val answered = api.exchanges.single().response
             answered.text shouldBe """"yes""""
             answered.contentType shouldBe JSON
+        }
+
+        test("carry the length of the body and the headers its content brings along") {
+            val api = mockApi { on(method = "POST", path = PETS) { respond(status = 204) } }
+            val gzipped = object : OutgoingContent.ByteArrayContent() {
+                override val headers: Headers = headersOf(name = HttpHeaders.ContentEncoding, value = "gzip")
+
+                override val contentLength: Long = 3
+
+                override fun bytes(): ByteArray = ByteArray(3)
+            }
+
+            api.using { http ->
+                http.post(HOST + PETS) { setBody("{}") }
+                http.post(HOST + PETS) { setBody(gzipped) }
+                http.post(HOST + PETS)
+            }
+
+            api.requests.map { request -> request.header(HttpHeaders.ContentLength) } shouldBe listOf("2", "3", null)
+            api.requests[1].header(HttpHeaders.ContentEncoding) shouldBe "gzip"
         }
 
         test("are forgotten by clear") {

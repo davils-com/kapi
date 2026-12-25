@@ -46,7 +46,7 @@ public object ContractCodes {
     public val PARAMETER_MISSING: ViolationCode = ViolationCode("kapi.testing.contract.parameter-missing")
 
     /**
-     * A parameter of the request does not validate against its schema.
+     * A parameter of the request does not have the form its style asks for or does not validate against its schema.
      *
      * @since 1.0.0
      */
@@ -67,7 +67,7 @@ public object ContractCodes {
     public val BODY_UNDECLARED: ViolationCode = ViolationCode("kapi.testing.contract.body-undeclared")
 
     /**
-     * A body of a JSON media type is no JSON.
+     * A body of a JSON media type is no JSON in UTF-8, whether the document gives it a schema or not.
      *
      * @since 1.0.0
      */
@@ -109,7 +109,7 @@ public object ContractCodes {
     public val HEADER_MISSING: ViolationCode = ViolationCode("kapi.testing.contract.header-missing")
 
     /**
-     * A header of the response does not validate against its schema.
+     * A header of the response does not have the form its style asks for or does not validate against its schema.
      *
      * @since 1.0.0
      */

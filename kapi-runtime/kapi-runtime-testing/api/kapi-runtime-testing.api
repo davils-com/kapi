@@ -176,6 +176,7 @@ public final class com/davils/kapi/runtime/testing/mock/MockApi : com/davils/kor
 
 public final class com/davils/kapi/runtime/testing/mock/MockApiBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun codecs (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/runtime/core/codec/Codecs;
 	public final fun delete (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
 	public final fun get (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
 	public final fun getBasePath ()Ljava/lang/String;

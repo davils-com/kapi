@@ -17,8 +17,10 @@
 package com.davils.kapi.runtime.testing.mock
 
 import com.davils.kapi.runtime.core.codec.Codecs
+import com.davils.kapi.runtime.core.codec.CodecsBuilder
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import com.davils.kapi.runtime.core.codec.codecs as codecsOf
 
 /**
  * Configures a [MockApi] in the block of [mockApi].
@@ -58,6 +60,23 @@ public class MockApiBuilder internal constructor() : ValidatingBuilder<MockApi>(
             checkOpen()
             field = value
         }
+
+    /**
+     * Builds the codecs with [configure] and sets them, so `codecs { … }` and `codecs = codecs { … }`
+     * do the same.
+     *
+     * [configure] starts from the defaults; a later call or assignment replaces what an earlier one set.
+     *
+     * @param configure changes the codecs from their defaults.
+     * @return the codecs that were set.
+     * @throws com.davils.kore.core.validation.report.ValidationException if a limit is out of range.
+     * @since 2.1.0
+     */
+    @IgnorableReturnValue
+    public fun codecs(configure: CodecsBuilder.() -> Unit): Codecs {
+        codecs = codecsOf(configure)
+        return codecs
+    }
 
     /**
      * Answers requests of [method] to [path] with [answer].

@@ -16,66 +16,73 @@
 
 package com.davils.kapi.runtime.testing.contract.internal
 
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.parameter.ParameterReading
+import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kapi.runtime.testing.contract.ExchangeSide
-import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
-import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.schema.Schema
-import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.violation.ViolationCode
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import com.davils.kapi.spec.openapi.model.content.MediaType as Content
 
 internal class ValueCheck(
     private val context: CheckContext,
     private val findings: Findings,
     private val side: ExchangeSide,
     private val invalid: ViolationCode,
+    private val missing: ViolationCode,
 ) {
-    suspend fun check(
-        shape: ParameterShape,
-        raw: List<String>,
-        query: List<Pair<String, String>>,
-        declared: Set<String>,
-    ) {
+    suspend fun check(shape: ParameterShape, reading: ParameterReading) {
+        when (reading) {
+            ParameterReading.Absent -> absent(shape)
+            ParameterReading.Malformed -> report(shape, "The value does not have the form its style asks for")
+            is ParameterReading.Present -> present(shape, reading.value)
+        }
+    }
+
+    private fun absent(shape: ParameterShape) {
+        if (!shape.isRequired) return
+        findings.add(
+            code = missing,
+            side = side,
+            subject = shape.subject,
+            message = shape.missing,
+            location = shape.location,
+        )
+    }
+
+    private suspend fun present(shape: ParameterShape, value: ParameterValue) {
         val content = shape.content.entries.firstOrNull()
-            ?: return schemaCheck(shape = shape, raw = raw, query = query, declared = declared)
-        contentCheck(shape = shape, key = content.key, referable = content.value, text = raw.first())
-    }
-
-    private suspend fun contentCheck(
-        shape: ParameterShape,
-        key: String,
-        referable: Referable<MediaType>,
-        text: String,
-    ) {
-        val schema = resolve(referable, shape.subject)?.schema ?: return
-        val value = valueOf(text = text, isJson = MediaTypes.isJson(MediaTypes.essenceOf(key))) ?: return report(shape)
-        validate(shape = shape, schema = schema, value = value)
-    }
-
-    private inline fun <reified T : Element> resolve(referable: Referable<T>, subject: String): T? =
-        context.resolved(referable = referable, findings = findings, side = side, subject = subject)
-
-    private fun valueOf(text: String, isJson: Boolean): JsonElement? {
-        if (!isJson) return JsonPrimitive(text)
-        return isolated { Json.parseToJsonElement(text) }.getOrNull()
-    }
-
-    private suspend fun schemaCheck(
-        shape: ParameterShape,
-        raw: List<String>,
-        query: List<Pair<String, String>>,
-        declared: Set<String>,
-    ) {
+        val text = (value as? ParameterValue.Text)?.value
+        if (content != null && text != null) return contentCheck(shape, content.key to content.value, text)
         val schema = shape.schema ?: return
-        val value = context.values.json(shape = shape, raw = raw, query = query, declared = declared)
-        validate(shape = shape, schema = schema, value = value)
+        validate(shape, schema, context.values.json(schema, value))
+    }
+
+    private suspend fun contentCheck(shape: ParameterShape, content: Pair<String, Referable<Content>>, text: String) {
+        val [key, referable] = content
+        val resolved = context.resolved(
+            referable = referable,
+            findings = findings,
+            side = side,
+            subject = shape.subject,
+        )
+        val media = resolved ?: return
+        val schema = media.schema
+        val essence = MediaTypes.essenceOf(key)
+        val isJson = MediaTypes.isJson(essence)
+        val json = JsonText.parse(text).takeIf { isJson }
+        val isForm = essence == MediaType.FormUrlEncoded.essence
+        val form = context.values.form(schema, text).takeIf { isForm }
+        val isMalformed = (isJson && json == null) || (isForm && form == null)
+        if (isMalformed) return report(shape, "The value is no JSON".takeIf { isJson } ?: "The value is no form")
+        schema?.let { found -> validate(shape, found, json ?: form ?: JsonPrimitive(text)) }
     }
 
     private suspend fun validate(shape: ParameterShape, schema: Schema, value: JsonElement) {
-        val problems = context.schemas.validate(schema = schema, value = value, invalid = invalid)
+        val problems = context.schemas(side).validate(schema = schema, value = value, invalid = invalid)
         problems.forEach { [code, message, instance] ->
             findings.add(
                 code = code,
@@ -88,12 +95,12 @@ internal class ValueCheck(
         }
     }
 
-    private fun report(shape: ParameterShape) {
+    private fun report(shape: ParameterShape, message: String) {
         findings.add(
             code = invalid,
             side = side,
             subject = shape.subject,
-            message = "The value is no JSON",
+            message = message,
             location = shape.location,
         )
     }

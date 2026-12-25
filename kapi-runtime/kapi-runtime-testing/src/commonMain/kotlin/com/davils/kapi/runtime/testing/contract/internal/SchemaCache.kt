@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.testing.contract.internal
 
 import com.davils.kaml.document.pointer.JsonPointer
@@ -30,6 +32,7 @@ import com.davils.kapi.spec.schema.Dialect
 import com.davils.kapi.spec.schema.JsonSchema
 import com.davils.kapi.spec.schema.OutputFormat
 import com.davils.kapi.spec.schema.Validation
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.violation.ViolationCode
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -37,7 +40,7 @@ import kotlinx.serialization.json.JsonElement
 
 private const val REGISTRY: String = "memory:/kapi-testing/schema/"
 
-internal class SchemaCache(document: Document, configure: CompilerBuilder.() -> Unit) {
+internal class SchemaCache(document: Document, access: AccessRules, configure: CompilerBuilder.() -> Unit) {
     private val isLegacy: Boolean = document.version.family == VersionFamily.V30
 
     private val targets: List<Pair<Target, Schema>> = document.targets.mapNotNull { [target, element] ->
@@ -48,14 +51,16 @@ internal class SchemaCache(document: Document, configure: CompilerBuilder.() -> 
         .mapIndexed { index, [target, _] -> target to "$REGISTRY$index" }
         .toMap()
 
-    private val json: SchemaJson = SchemaJson(isLegacy) { reference -> uris[reference.target] ?: reference.text }
+    private val json: SchemaJson = SchemaJson(isLegacy, access) { reference ->
+        uris[reference.target] ?: reference.text
+    }
 
     private val compiler: Compiler = JsonSchema.compiler {
         val named = document.jsonSchemaDialect
         val declared = named?.let { uri -> Dialect.entries.firstOrNull { dialect -> dialect.uri == uri } }
         defaultDialect = Dialect.OpenApi30.takeIf { isLegacy } ?: declared ?: Dialect.OpenApi31
         configure()
-        targets.forEach { [target, schema] -> schema(DocumentUri(uris.getValue(target)), json.of(schema)) }
+        targets.forEach { [target, schema] -> part(DocumentUri(uris.getValue(target)), json.of(schema)) }
     }
 
     private val lock: Mutex = Mutex()

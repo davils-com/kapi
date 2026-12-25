@@ -16,145 +16,64 @@
 
 package com.davils.kapi.runtime.testing.contract.internal
 
+import com.davils.kapi.runtime.core.codec.form.FormUrlEncoding
+import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kapi.spec.core.value.NumberValue
 import com.davils.kapi.spec.openapi.model.parameter.ParameterStyle
+import com.davils.kapi.spec.openapi.model.schema.Schema
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
+import com.davils.kore.core.outcome.Outcome
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonUnquotedLiteral
-
-private val delimiters: Map<ParameterStyle, String> =
-    mapOf(ParameterStyle.SpaceDelimited to " ", ParameterStyle.PipeDelimited to "|")
+import com.davils.kapi.runtime.core.parameter.ParameterShape as ValueShape
 
 internal class ParameterValues(private val shapes: Shapes) {
-    fun queryValues(shape: ParameterShape, query: List<Pair<String, String>>, declared: Set<String>): List<String> {
-        val isObject = isObject(shape)
-        val isDeep = isObject && shape.style == ParameterStyle.DeepObject
-        val isSpread = isObject && shape.style == ParameterStyle.Form && shape.isExploded
-        val direct = query.filter { [key, _] -> key == shape.name }
-        val prefix = "${shape.name}["
-        val isNested = query.any { [key, _] -> (isDeep && key.startsWith(prefix)) || (isSpread && key !in declared) }
-        val values = direct.map { [_, value] -> value }
-        val marker = listOfNotNull("".takeIf { isNested })
-        return values.ifEmpty { marker }
+    fun shapeOf(parameter: ParameterShape): ValueShape {
+        val types = shapes.types(parameter.schema)
+        val isDeep = parameter.style == ParameterStyle.DeepObject
+        val items = ValueShape.Items.takeIf { SchemaType.Array in types && !isDeep }
+        val fields = ValueShape.Fields.takeIf { SchemaType.Object in types || isDeep }
+        return items ?: fields ?: ValueShape.Text
     }
 
-    fun json(
-        shape: ParameterShape,
-        raw: List<String>,
-        query: List<Pair<String, String>>,
-        declared: Set<String>,
-    ): JsonElement {
-        val types = shapes.types(shape.schema)
-        if (SchemaType.Array in types) return array(shape, raw)
-        return objectOrScalar(shape = shape, raw = raw, query = query, declared = declared)
-    }
-
-    private fun objectOrScalar(
-        shape: ParameterShape,
-        raw: List<String>,
-        query: List<Pair<String, String>>,
-        declared: Set<String>,
-    ): JsonElement {
-        if (isObject(shape)) return objectOf(shape = shape, raw = raw, query = query, declared = declared)
-        return scalar(text = stripped(shape, raw.first()), types = shapes.types(shape.schema))
-    }
-
-    private fun isObject(shape: ParameterShape): Boolean {
-        val types = shapes.types(shape.schema)
-        return SchemaType.Object in types && SchemaType.Array !in types
-    }
-
-    private fun array(shape: ParameterShape, raw: List<String>): JsonArray {
-        val types = shapes.types(shapes.items(shape.schema))
-        val isRepeated = shape.isExploded && shape.style == ParameterStyle.Form
-        val items = raw.takeIf { isRepeated } ?: split(shape, raw.first())
-        return JsonArray(items.map { text -> scalar(text = text, types = types) })
-    }
-
-    private fun objectOf(
-        shape: ParameterShape,
-        raw: List<String>,
-        query: List<Pair<String, String>>,
-        declared: Set<String>,
-    ): JsonObject {
-        val pairs = pairsOf(shape = shape, raw = raw, query = query, declared = declared)
-        val members = pairs.associate { [key, value] ->
-            key to scalar(text = value, types = shapes.types(shapes.property(shape.schema, key)))
+    fun json(schema: Schema, value: ParameterValue): JsonElement = when (value) {
+        is ParameterValue.Text -> {
+            scalar(value.value, shapes.types(schema))
         }
-        return JsonObject(members)
-    }
 
-    private fun pairsOf(
-        shape: ParameterShape,
-        raw: List<String>,
-        query: List<Pair<String, String>>,
-        declared: Set<String>,
-    ): List<Pair<String, String>> {
-        if (shape.style == ParameterStyle.DeepObject) return deepPairs(shape.name, query)
-        return spreadPairs(shape = shape, raw = raw, query = query, declared = declared)
-    }
+        is ParameterValue.Items -> {
+            JsonArray(value.values.map { text -> scalar(text, shapes.itemTypes(schema)) })
+        }
 
-    private fun spreadPairs(
-        shape: ParameterShape,
-        raw: List<String>,
-        query: List<Pair<String, String>>,
-        declared: Set<String>,
-    ): List<Pair<String, String>> {
-        val isForm = shape.style == ParameterStyle.Form
-        if (isForm) return formPairs(shape = shape, raw = raw, query = query, declared = declared)
-        return listedPairs(shape, split(shape, raw.first()))
-    }
-
-    private fun deepPairs(name: String, query: List<Pair<String, String>>): List<Pair<String, String>> {
-        val nested = query.filter { [key, _] -> key.startsWith("$name[") && key.endsWith(']') }
-        return nested.map { [key, value] ->
-            key.substring(
-                startIndex = name.length + 1,
-                endIndex = key.length - 1,
-            ) to value
+        is ParameterValue.Fields -> {
+            JsonObject(value.values.mapValues { [name, text] -> scalar(text, shapes.propertyTypes(schema, name)) })
         }
     }
 
-    private fun formPairs(
-        shape: ParameterShape,
-        raw: List<String>,
-        query: List<Pair<String, String>>,
-        declared: Set<String>,
-    ): List<Pair<String, String>> {
-        if (shape.isExploded) return query.filter { [key, _] -> key !in declared }
-        return alternating(raw.first().split(','))
+    fun form(schema: Schema?, text: String): JsonElement? {
+        val isObject = SchemaType.Object in shapes.types(schema)
+        if (!isObject) return JsonPrimitive(text)
+        return when (val fields = FormUrlEncoding.decode(text)) {
+            is Outcome.Failure -> null
+            is Outcome.Success -> JsonObject(members(schema, fields.value))
+        }
     }
 
-    private fun listedPairs(shape: ParameterShape, items: List<String>): List<Pair<String, String>> {
-        if (shape.isExploded) return items.map { item -> item.substringBefore('=') to item.substringAfter('=', "") }
-        return alternating(items)
+    private fun members(schema: Schema?, fields: List<Pair<String, String>>): Map<String, JsonElement> {
+        val grouped = fields.groupBy({ [name, _] -> name }) { [_, value] -> value }
+        return grouped.mapValues { [name, values] -> member(name, values, schema) }
     }
 
-    private fun alternating(items: List<String>): List<Pair<String, String>> =
-        items.chunked(2).map { chunk -> chunk.first() to chunk.getOrElse(1) { "" } }
-
-    private fun split(shape: ParameterShape, text: String): List<String> {
-        if (shape.style == ParameterStyle.Matrix) return matrixItems(shape, text)
-        val label = ".".takeIf { shape.isExploded && shape.style == ParameterStyle.Label }
-        val delimiter = delimiters[shape.style] ?: label ?: ","
-        return stripped(shape, text).split(delimiter)
-    }
-
-    private fun matrixItems(shape: ParameterShape, text: String): List<String> {
-        val prefix = "${shape.name}="
-        if (!shape.isExploded) return text.removePrefix(";$prefix").split(',')
-        val parts = text.split(';').filter(String::isNotEmpty)
-        return parts.map { part -> part.removePrefix(prefix) }
-    }
-
-    private fun stripped(shape: ParameterShape, text: String): String {
-        val label = text.removePrefix(".").takeIf { shape.style == ParameterStyle.Label }
-        val matrix = text.removePrefix(";${shape.name}=").takeIf { shape.style == ParameterStyle.Matrix }
-        return label ?: matrix ?: text
+    private fun member(name: String, values: List<String>, schema: Schema?): JsonElement {
+        val types = shapes.propertyTypes(schema, name)
+        val isList = SchemaType.Array in types || values.size > 1
+        if (!isList) return scalar(values.first(), types)
+        val itemTypes = shapes.propertyItemTypes(schema, name)
+        return JsonArray(values.map { text -> scalar(text, itemTypes) })
     }
 
     private fun scalar(text: String, types: Set<SchemaType>): JsonElement {

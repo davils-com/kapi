@@ -37,14 +37,19 @@ import com.davils.kore.core.validation.ValidationScope
  * OpenAPI 3.1. Every schema of the document that a reference names is registered once, and every schema an exchange
  * needs is compiled once, the first time it is needed, and kept for the life of the check, so a check is meant to be
  * reused for many exchanges. Validation stops at the limits of [ContractCheckBuilder.limits], which is reported, never
- * guessed.
+ * guessed. The schemas of the document are parts of it and do not count against
+ * [com.davils.kapi.spec.schema.SchemaLimits.maximumDocuments], however many there are.
  *
- * Parameters are read in their style and explosion and converted by the types of their schemas: a number where the
- * schema allows a number, a boolean where it allows a boolean, an array or an object where it asks for one; a value
- * that cannot be converted stays a string, so that the schema reports it. JSON bodies, of `application/json` and every
- * `+json` type, are validated; records of NDJSON and JSON Lines are validated one by one against an `itemSchema`;
- * other bodies are checked only for their content type. The headers `Accept`, `Content-Type` and `Authorization` are
- * not parameters, as OpenAPI says.
+ * Parameters are read by the functions a generated server reads them with, so a parameter that does not have the form
+ * its style asks for, such as a single value that is repeated, is a finding. Their texts are converted by the types of
+ * their schemas, also where `allOf`, `anyOf`, `oneOf`, `enum` or `const` tell the type: a number where the schema
+ * allows a number, a boolean where it allows a boolean; a text that cannot be converted stays a string, so that the
+ * schema reports it. The headers `Accept`, `Content-Type` and `Authorization` are not parameters, as OpenAPI says.
+ *
+ * JSON bodies, of `application/json` and every `+json` type, must be JSON in UTF-8 and are validated against their
+ * schema if they have one; records of NDJSON and JSON Lines are checked one by one against an `itemSchema`; other
+ * bodies are checked only for their content type. A required property that is `readOnly` may be missing from a request
+ * and one that is `writeOnly` from a response; one that is sent against its direction is no finding.
  *
  * A check is safe to use from several coroutines at once.
  *
