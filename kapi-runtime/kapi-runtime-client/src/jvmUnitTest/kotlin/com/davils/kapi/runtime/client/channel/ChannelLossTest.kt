@@ -18,6 +18,9 @@ package com.davils.kapi.runtime.client.channel
 
 import com.davils.kapi.runtime.client.call.apiCall
 import com.davils.kapi.runtime.client.channel.fixture.Line
+import com.davils.kapi.runtime.client.channel.fixture.clientOf
+import com.davils.kapi.runtime.client.channel.fixture.closeCodeAfterMessage
+import com.davils.kapi.runtime.client.channel.fixture.socketClient
 import com.davils.kapi.runtime.client.channel.fixture.withServer
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -33,6 +36,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
+import java.nio.ByteBuffer
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -44,6 +48,10 @@ private const val LENGTH: Int = 65_536
 
 private const val APPLICATION: Int = 4_000
 
+private const val FINAL_TEXT: Int = 0x81
+
+private const val LONG_LENGTH: Byte = 127
+
 private val lines = apiCall(operation = "lines", method = "GET") { path(PATH) }
 
 private fun specOf(configure: ChannelSettingsBuilder.() -> Unit = {}): ChannelSpec<Line, Line> = ChannelSpec(
@@ -51,6 +59,14 @@ private fun specOf(configure: ChannelSettingsBuilder.() -> Unit = {}): ChannelSp
     receiveDeserializer = Line.serializer(),
     settings = channelSettings(configure),
 )
+
+private fun headOf(length: Long): ByteArray {
+    val head = ByteBuffer.allocate(Short.SIZE_BYTES + Long.SIZE_BYTES)
+    head.put(FINAL_TEXT.toByte())
+    head.put(LONG_LENGTH)
+    head.putLong(length)
+    return head.array()
+}
 
 private fun Route.slowReader(heard: CompletableDeferred<Pair<Int, Int?>>) {
     webSocketRaw(PATH) {
@@ -151,23 +167,23 @@ class ChannelLossTest : FunSpec({
     }
 
     context("a frame larger than the client reads") {
-        test("closes the channel with 1009, named as a close of the client").config(timeout = 20.seconds) {
-            val heard = CompletableDeferred<Short?>()
-
-            val outcome = withServer(
-                routes = {
-                    webSocketRaw(PATH) {
-                        outgoing.send(Frame.Text("x".repeat(ChannelSettings.Default.maxFrameBytes.toInt() + 1)))
-                        val close = incoming.receiveCatching().getOrNull() as? Frame.Close
-                        heard.complete(close?.readReason()?.code)
+        test("closes the channel with 1009 before the frame arrives, named as a close of the client")
+            .config(timeout = 20.seconds) {
+                val head = headOf(ChannelSettings.Default.maxFrameBytes + 1)
+                val [outcome, heard] = closeCodeAfterMessage(head) { port ->
+                    socketClient().use { http ->
+                        val client = clientOf(http = http, port = port, timeout = null)
+                        client.channel(lines, specOf()) {
+                            send(Line("ready"))
+                            incoming.toList()
+                        }
                     }
-                },
-            ) { client -> client.channel(lines, specOf()) { incoming.toList() } }
+                }
 
-            outcome.shouldBeInstanceOf<ChannelOutcome.Completed<List<Line>>>().close shouldBe
-                ChannelClose(code = CloseKind.TooBig.code, isLocal = true)
-            heard.await() shouldBe CloseKind.TooBig.code.toShort()
-        }
+                outcome.shouldBeInstanceOf<ChannelOutcome.Completed<List<Line>>>().close shouldBe
+                    ChannelClose(code = CloseKind.TooBig.code, isLocal = true)
+                heard shouldBe CloseKind.TooBig.code
+            }
     }
 
     context("a message in several frames") {

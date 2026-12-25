@@ -20,12 +20,15 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import java.io.DataInputStream
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
+import java.nio.ByteBuffer
 import java.security.MessageDigest
+import kotlin.experimental.xor
 import kotlin.io.encoding.Base64
 
 private const val CRLF: String = "\r\n"
@@ -37,6 +40,10 @@ private const val KEY: String = "sec-websocket-key"
 private const val WAIT_MILLIS: Int = 5_000
 
 private const val END: Int = -1
+
+private const val CLOSE: Int = 0x88
+
+private const val LENGTH_BITS: Int = 0x7F
 
 private val normalClose: ByteArray = byteArrayOf(0x88.toByte(), 0x02, 0x03, 0xE8.toByte())
 
@@ -65,6 +72,40 @@ internal suspend fun <T> withHandshakes(
         val value = block(server.localPort)
         value to seen.await()
     }
+}
+
+internal suspend fun <T> closeCodeAfterMessage(
+    sent: ByteArray,
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    block: suspend (Int) -> T,
+): Pair<T, Int> = coroutineScope {
+    ServerSocket(0, 1, InetAddress.getByName(HOST)).use { server ->
+        server.soTimeout = WAIT_MILLIS
+        val code = async(dispatcher) { server.accept().use { socket -> closeCodeOf(socket, sent) } }
+        val value = block(server.localPort)
+        value to code.await()
+    }
+}
+
+private fun closeCodeOf(socket: Socket, sent: ByteArray): Int {
+    socket.soTimeout = WAIT_MILLIS
+    return DataInputStream(socket.getInputStream()).use { input ->
+        val output = socket.getOutputStream()
+        output.write(switched()(headersOf(input)).encodeToByteArray())
+        check(frameOf(input).second.isNotEmpty())
+        output.write(sent)
+        val close = generateSequence { frameOf(input) }.first { [kind, _] -> kind == CLOSE }
+        ByteBuffer.wrap(close.second).short.toInt()
+    }
+}
+
+private fun frameOf(input: DataInputStream): Pair<Int, ByteArray> = input.readUnsignedByte() to contentOf(input)
+
+private fun contentOf(input: DataInputStream): ByteArray {
+    val length = input.readUnsignedByte() and LENGTH_BITS
+    val mask = input.readNBytes(Int.SIZE_BYTES)
+    val masked = input.readNBytes(length)
+    return ByteArray(length) { index -> masked[index] xor mask[index % Int.SIZE_BYTES] }
 }
 
 private fun met(socket: Socket, answer: (Map<String, String>) -> String?): Handshake {
