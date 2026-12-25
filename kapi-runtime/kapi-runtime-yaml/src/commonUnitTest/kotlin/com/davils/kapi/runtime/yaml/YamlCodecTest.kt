@@ -38,6 +38,8 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
+private const val DEFAULT_NODES: Long = 250_000L
+
 private const val YAML: String = "application/yaml"
 
 private const val ORDER: String = """id: 7
@@ -58,7 +60,11 @@ id: [7
 
 private const val DEPTH: Int = 64
 
+private const val FREE_DEPTH: Int = 56
+
 private const val SMALL: Int = 100
+
+private const val NODES: Long = 4L
 
 private val order: Order = Order(id = 7, items = listOf("book", "pen"))
 
@@ -138,7 +144,14 @@ class YamlCodecTest : FunSpec({
             decoded("id: seven").shouldBeInstanceOf<Decoding.Failed>()
             decoded("items: [book]").shouldBeInstanceOf<Decoding.Failed>()
             codec.decode(FailingSerializer, "x".encodeToByteString()) shouldBe
-                Decoding.Failed("The content cannot be read as YAML of what was expected")
+                Decoding.Failed("The content cannot be read as what was expected")
+        }
+
+        test("names the place of what does not fit and never quotes the content") {
+            val failure = decoded("id: SYNTHETIC-SECRET").shouldBeInstanceOf<Decoding.Failed>()
+
+            failure.reason shouldNotContain "SYNTHETIC-SECRET"
+            failure.reason shouldContain "at path $.id"
         }
 
         test("refuses malformed, empty and several documents") {
@@ -174,25 +187,39 @@ class YamlCodecTest : FunSpec({
             codec.decode(lists, laughs(levels = 9).encodeToByteString()).shouldBeInstanceOf<Decoding.Failed>()
         }
 
-        test("reads collections nested within the depth limit, the document counted, and refuses one level more") {
+        test("reads collections nested within the depth of a free-form value and refuses one level more") {
             val trees = JsonElement.serializer()
 
-            val within = codec.decode(trees, nested(DEPTH - 1).encodeToByteString())
+            val within = codec.decode(trees, nested(FREE_DEPTH).encodeToByteString())
 
             within.shouldBeInstanceOf<Decoding.Decoded<JsonElement>>()
+            codec.decode(trees, nested(FREE_DEPTH + 1).encodeToByteString()) shouldBe
+                Decoding.Failed("A free-form value of the content nests deeper than $FREE_DEPTH levels")
             codec.decode(trees, nested(DEPTH).encodeToByteString()) shouldBe
                 Decoding.Failed("The document nests deeper than $DEPTH levels")
         }
 
         test("reads collections nested to the hard depth within the stack of a worker thread") {
             val deepest = yamlCodec { limits { maximumDepth = YamlCodec.HARD_DEPTH } }
-            val within = nested(YamlCodec.HARD_DEPTH - 1).encodeToByteString()
+            val within = nested(YamlCodec.HARD_DEPTH / DEPTH * FREE_DEPTH).encodeToByteString()
             val deeper = nested(YamlCodec.HARD_DEPTH).encodeToByteString()
 
             onWorker {
                 deepest.decode(JsonElement.serializer(), within).shouldBeInstanceOf<Decoding.Decoded<JsonElement>>()
                 deepest.decode(JsonElement.serializer(), deeper).shouldBeInstanceOf<Decoding.Failed>()
             }
+        }
+
+        test("refuses more nodes than its limit before a value is built") {
+            val small = yamlCodec { limits { maximumNodes = NODES } }
+
+            small
+                .decode(JsonElement.serializer(), "[1, 2, 3]".encodeToByteString())
+                .shouldBeInstanceOf<Decoding.Decoded<JsonElement>>()
+            small
+                .decode(JsonElement.serializer(), "[1, 2, 3, 4]".encodeToByteString())
+                .shouldBeInstanceOf<Decoding.Failed>()
+            codec.limits.maximumNodes shouldBe DEFAULT_NODES
         }
 
         test("refuses a document longer than its limit") {

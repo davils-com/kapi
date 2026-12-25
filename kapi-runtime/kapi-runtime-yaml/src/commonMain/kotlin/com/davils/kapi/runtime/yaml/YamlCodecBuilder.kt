@@ -28,9 +28,12 @@ private const val DEFAULT_DEPTH: Int = 64
 
 private const val DEFAULT_INPUT_LENGTH: Int = 16 * 1_024 * 1_024
 
+private const val DEFAULT_NODES: Long = 250_000L
+
 private val defaultLimits: YamlLimits = yamlLimits {
     maximumDepth = DEFAULT_DEPTH
     maximumInputLength = DEFAULT_INPUT_LENGTH
+    maximumNodes = DEFAULT_NODES
 }
 
 /**
@@ -46,7 +49,8 @@ public class YamlCodecBuilder internal constructor() : ValidatingBuilder<YamlCod
 
     /**
      * The limits of kaml that every document is read and written within: the untrusted limits of kaml, which bound
-     * anchors and the expansion of aliases, with at most 64 levels of nesting and 16 MiB of input by default. The
+     * anchors and the expansion of aliases, with at most 64 levels of nesting, 16 MiB of input and 250,000 nodes by
+     * default. A node takes far more memory than its text, so `maximumNodes` bounds what small content can fill. The
      * depth may be at most [YamlCodec.HARD_DEPTH] and the input at most [YamlCodec.HARD_INPUT_LENGTH].
      *
      * @since 1.2.0

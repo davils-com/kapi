@@ -25,16 +25,15 @@ import com.davils.kaml.core.diagnostic.YamlDiagnostic
 import com.davils.kaml.core.limit.YamlLimits
 import com.davils.kaml.core.source.YamlSource
 import com.davils.kaml.core.yaml
-import com.davils.kaml.serialization.json.YamlJsonConversion
-import com.davils.kaml.serialization.json.toJsonElement
-import com.davils.kaml.serialization.json.toYamlNode
 import com.davils.kapi.runtime.core.bounded
 import com.davils.kapi.runtime.core.codec.Codec
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.codec.Decoding
+import com.davils.kapi.runtime.core.codec.JsonTrees
 import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kapi.runtime.yaml.internal.YamlReader
+import com.davils.kapi.runtime.yaml.internal.YamlWriter
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.violation.Severity
@@ -54,10 +53,11 @@ private const val NOT_SINGLE: String = "The content holds no document or more th
  *
  * A value reads and writes as it does in JSON: content is read into the data of one document, which must be what JSON
  * can hold exactly, and mapped to the value with [json]; a value is mapped to JSON data with [json] and written as
- * YAML. Content is read with the hardened reader of kaml within [limits]: a repeated key and an unknown tag are
- * refused, an alias counts against the expansion of aliases, so a billion laughs document fails at its budget, and
- * content that holds more than one document, is no YAML, breaks a limit or does not fit the type is answered with
- * [Decoding.Failed], never with an exception. kaml never constructs an object from a tag.
+ * YAML. A number keeps every digit in both directions. Content is read with the hardened reader of kaml within
+ * [limits]: a repeated key and an unknown tag are refused, an alias counts against the expansion of aliases, so a
+ * billion laughs document fails at its budget, and content that holds more than one document, is no YAML, breaks a
+ * limit or does not fit the type is answered with [Decoding.Failed], never with an exception. kaml never constructs an
+ * object from a tag.
  *
  * Register it with [yaml][com.davils.kapi.runtime.yaml.yaml] in the codecs of a client or a server. The codec is
  * immutable and safe to share between threads.
@@ -84,6 +84,7 @@ public class YamlCodec internal constructor(builder: YamlCodecBuilder) : Codec, 
     private val maximumInputLength: Int get() = limits.maximumInputLength
 
     private val reader: Yaml = yaml {
+        isSchemaSelectedByVersion = false
         unknownTags = YamlUnknownTags.Refuse
         limits = this@YamlCodec.limits
     }
@@ -106,7 +107,7 @@ public class YamlCodec internal constructor(builder: YamlCodecBuilder) : Codec, 
      * @since 1.2.0
      */
     override fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString {
-        val node = json.encodeToJsonElement(serializer, value).toYamlNode(limits)
+        val node = YamlWriter(reader, limits).node(json.encodeToJsonElement(serializer, value))
         return reader.emit(node).encodeToByteString()
     }
 
@@ -135,20 +136,14 @@ public class YamlCodec internal constructor(builder: YamlCodecBuilder) : Codec, 
 
     private fun <T> single(deserializer: DeserializationStrategy<T>, parsed: YamlParseResult.Parsed): Decoding<T> {
         val document = parsed.stream.single ?: return Decoding.Failed(NOT_SINGLE)
-        return mapped(deserializer, document.root.toJsonElement(limits))
+        return when (val element = YamlReader(limits).element(document.root)) {
+            is Decoding.Failed -> element
+            is Decoding.Decoded -> mapped(deserializer, element.value)
+        }
     }
 
-    private fun <T> mapped(deserializer: DeserializationStrategy<T>, conversion: YamlJsonConversion): Decoding<T> =
-        when (conversion) {
-            is YamlJsonConversion.Refused -> Decoding.Failed(conversion.reason)
-            is YamlJsonConversion.Converted -> decoded(deserializer, conversion.element)
-        }
-
-    private fun <T> decoded(deserializer: DeserializationStrategy<T>, element: JsonElement): Decoding<T> =
-        isolated { json.decodeFromJsonElement(deserializer, element) }.fold(
-            onSuccess = { value -> Decoding.Decoded(value) },
-            onFailure = { failure -> Decoding.Failed(failure.message ?: UNREADABLE) },
-        )
+    private fun <T> mapped(deserializer: DeserializationStrategy<T>, element: JsonElement): Decoding<T> =
+        JsonTrees.decode(json = json, deserializer = deserializer, element = element, maxDepth = maximumDepth)
 
     private fun reasonOf(diagnostics: List<YamlDiagnostic>): String {
         val errors = diagnostics.filter { diagnostic -> diagnostic.severity == Severity.Error }
