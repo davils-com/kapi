@@ -224,7 +224,7 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   | `kapi.platform` | The JDK, the Kotlin compiler, the `jvm` and native targets, `jvmAndNativeMain` and the Java module name |
   | `kapi.web-platform` | The `wasmJs` target, composed by `kapi.kotlin-library` only |
   | `kapi.web-tools` | Node.js and Yarn for the Wasm target |
-  | `kapi.testing` | Kotest and the test suites |
+  | `kapi.testing` | Kotest and the test suites; every suite gets 30 minutes, because a runner of Windows is several times slower than a workstation and the TestKit builds of the Gradle plugin compile whole projects |
   | `kapi.detekt` | Detekt and its reports |
   | `kapi.coverage` | Kover and its verification |
   | `kapi.api-validation` | The API dump and the semver check |
@@ -236,7 +236,7 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   | `kapi.license-header` | The license header check |
   | `kapi.serialization` | The kotlinx.serialization compiler plugin, composed by `kapi.serialization-library`, `kapi.server-library` and `kapi.jvm-serialization-library` |
   | `kapi.server-library` | A multiplatform module of the server on the JVM and Kotlin/Native without WebAssembly, with serialization |
-  | `kapi.gradle-plugin` | `java-gradle-plugin` on top of `kapi.jvm-library`, for `kapi-codegen-gradle`; its content inspection covers only `runtimeClasspath`, what the plugin ships, because the Kotlin Gradle plugin it compiles and tests against is never shipped (advisories, trust and confusion still cover every class path); its tests get 30 minutes instead of 10, because their TestKit builds compile whole projects, for Kotlin/Native too |
+  | `kapi.gradle-plugin` | `java-gradle-plugin` on top of `kapi.jvm-library`, for `kapi-codegen-gradle`; its content inspection covers only `runtimeClasspath`, what the plugin ships, because the Kotlin Gradle plugin it compiles and tests against is never shipped (advisories, trust and confusion still cover every class path) |
   | `kapi.bom` | The Java platform of the BOM and its publication |
 
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains (Ktor and kotlinx included) and of
