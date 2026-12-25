@@ -47,7 +47,7 @@ class BuildOutputsTest : FunSpec({
 
         val tree = project.fileTree(base.toFile())
         val kept = tree.matching { patterns -> patterns.exclude(BuildOutputs(project.layout.buildDirectory)) }
-        val names = kept.files.map { file -> file.toRelativeString(base.toFile()) }
+        val names = kept.files.map { file -> file.relativeTo(base.toFile()).invariantSeparatorsPath }
 
         names shouldContainAll listOf("api.yaml", "shop/build.gradle.kts", "tags/build/types.yaml")
         names shouldNotContainAnyOf listOf(

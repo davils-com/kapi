@@ -27,7 +27,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.testfixtures.ProjectBuilder
 import java.nio.file.Path
 
-private val base: Path = Path.of("/work")
+private val base: Path = Path.of("work").toAbsolutePath()
 
 private fun request(): LaunchRequest = LaunchRequest(
     specification = base.resolve("api.yaml"),

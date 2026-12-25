@@ -20,6 +20,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.gradle.testkit.runner.TaskOutcome
+import java.io.File
 
 private const val GENERATE: String = "kapiGeneratePetstore"
 
@@ -42,6 +43,8 @@ paths:
       responses:
         '204': {description: Found}
 """
+
+private val isLineBreakAllowed: Boolean = File.separatorChar == '/'
 
 private fun typesWith(parameter: String): String =
     "Filter: {name: $parameter, in: query, required: true, schema: {type: string}}\n"
@@ -99,7 +102,7 @@ class EntryDocumentTest : FunSpec({
         result.output shouldContain "does not stay compatible with its baseline"
     }
 
-    test("the name of a referenced file adds no line to the log") {
+    test("the name of a referenced file adds no line to the log").config(enabledIf = { isLineBreakAllowed }) {
         val consumer = Consumer.create()
         val entry = ENTRY.replace(oldValue = "types.yaml", newValue = "types%0Aforged.yaml")
         consumer.write(path = "build.gradle", content = script(""))

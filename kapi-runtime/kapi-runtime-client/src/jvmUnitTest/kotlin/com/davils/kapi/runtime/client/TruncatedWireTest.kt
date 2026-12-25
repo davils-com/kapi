@@ -39,11 +39,15 @@ import io.ktor.utils.io.ByteChannel
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.io.IOException
+import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -92,14 +96,17 @@ private fun answered(socket: Socket, answer: String) {
     socket.getOutputStream().write(answer.encodeToByteArray())
 }
 
-private fun received(socket: Socket): String {
+private fun received(socket: Socket, arrive: () -> Unit): String {
     val content = StringBuilder()
     val reader = socket.getInputStream().bufferedReader()
     val rest = generateSequence {
         val code = runCatching { reader.read() }.getOrDefault(END)
         code.takeIf { found -> found != END }
     }
-    rest.forEach { code -> content.append(code.toChar()) }
+    rest.forEach { code ->
+        if (content.isEmpty()) arrive()
+        content.append(code.toChar())
+    }
     return content.toString()
 }
 
@@ -131,22 +138,24 @@ private fun clientOf(http: HttpClient, port: Int): ApiClient = apiClient(http) {
     }
 }
 
-private suspend fun brokenUpload(length: Long?): Call {
+private suspend fun unfinished(): ByteChannel {
     val source = ByteChannel()
     source.writeFully(SENT.encodeToByteArray())
     source.flush()
-    source.cancel(IOException("reset"))
-    return apiCall(operation = "putPet", method = "PUT") {
-        path("/pets")
-        upload(MediaType.OctetStream, source, length)
-    }
+    return source
 }
 
-private fun declared(vararg chunks: String): Call = apiCall(operation = "putPet", method = "PUT") {
-    val content = chunks.map(String::encodeToByteString)
+private fun uploadOf(source: ByteChannel): Call = apiCall(operation = "putPet", method = "PUT") {
     path("/pets")
-    upload(MediaType.OctetStream, content.asFlow(), DECLARED)
+    upload(MediaType.OctetStream, source, null)
 }
+
+private fun declared(chunks: Flow<ByteString>): Call = apiCall(operation = "putPet", method = "PUT") {
+    path("/pets")
+    upload(MediaType.OctetStream, chunks, DECLARED)
+}
+
+private val reading: (Socket) -> String = { socket -> received(socket) { } }
 
 class TruncatedWireTest : FunSpec({
     test("an answer the connection cuts on every attempt fails the call").config(timeout = 20.seconds) {
@@ -181,7 +190,9 @@ class TruncatedWireTest : FunSpec({
     }
 
     test("an upload whose source breaks never ends like a whole one").config(timeout = 20.seconds) {
-        val [exchange, sent] = onWire(listOf(::received)) { client -> client.execute(brokenUpload(length = null)) }
+        val source = unfinished()
+        val breaking = { socket: Socket -> received(socket) { source.cancel(IOException("reset")) } }
+        val [exchange, sent] = onWire(listOf(breaking)) { client -> client.execute(uploadOf(source)) }
 
         exchange.shouldBeInstanceOf<Exchange.Failed>()
         sent.single() shouldContain "PUT /pets"
@@ -189,15 +200,22 @@ class TruncatedWireTest : FunSpec({
     }
 
     test("an upload never sends more bytes than it declares").config(timeout = 20.seconds) {
-        val upload = declared("PART", "GET /other HTTP/1.1$CRLF$CRLF")
-        val [exchange, sent] = onWire(listOf(::received)) { client -> client.execute(upload) }
+        val chunks = listOf("PART", "GET /other HTTP/1.1$CRLF$CRLF").map(String::encodeToByteString)
+        val upload = declared(chunks.asFlow())
+        val [exchange, sent] = onWire(listOf(reading)) { client -> client.execute(upload) }
 
         exchange.shouldBeInstanceOf<Exchange.Failed>()
         sent.single() shouldNotContain "GET /other"
     }
 
     test("an upload with fewer bytes than it declares fails and closes the connection").config(timeout = 20.seconds) {
-        val [exchange, sent] = onWire(listOf(::received)) { client -> client.execute(declared("PAR")) }
+        val arrived = Job()
+        val short = flow {
+            emit("PAR".encodeToByteString())
+            arrived.join()
+        }
+        val arriving = { socket: Socket -> received(socket) { arrived.complete() } }
+        val [exchange, sent] = onWire(listOf(arriving)) { client -> client.execute(declared(short)) }
 
         exchange.shouldBeInstanceOf<Exchange.Failed>()
         sent.single() shouldContain "PUT /pets"

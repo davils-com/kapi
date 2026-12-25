@@ -39,15 +39,16 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.IOException
 import kotlinx.io.bytestring.encodeToByteString
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 private const val ATTEMPTS: Int = 3
 
@@ -95,15 +96,19 @@ private fun concurrently(): Policy = resilience("pets") {
     )
 }
 
-private fun impatiently(): Policy = resilience("pets") {
+private fun impatiently(arrived: Job): Policy = resilience("pets") {
     stage(
         object : Stage {
             override val name: InstanceName = InstanceName.of("impatient")
 
             override val kind: ResilienceKind = ResilienceKind.TimeLimiter
 
-            override suspend fun <T> execute(block: suspend () -> T): T =
-                withTimeoutOrNull(10.milliseconds) { block() } ?: block()
+            override suspend fun <T> execute(block: suspend () -> T): T = coroutineScope {
+                val first = async { block() }
+                arrived.join()
+                first.cancelAndJoin()
+                block()
+            }
         },
     )
 }
@@ -225,9 +230,10 @@ class ApiClientUnservedTest : FunSpec({
         }
 
         test("is not sent again after a stage cancelled an attempt that may have reached the server") {
-            val exchanges = unserved(policy = impatiently()) {
-                delay(1.seconds)
-                created()
+            val arrived = Job()
+            val exchanges = unserved(policy = impatiently(arrived)) {
+                arrived.complete()
+                awaitCancellation()
             }
 
             exchanges.execute(post) shouldBe Exchange.Failed(CallFailure.TimedOut)

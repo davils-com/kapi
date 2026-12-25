@@ -40,6 +40,7 @@ kreate {
             failOnNoDiscoveredTests = true
             legacyTestSourceSet = LegacyTestPolicy.FAIL
             maxParallelForks = parallelForks
+            timeoutMinutes = 30L
 
             report {
                 enabled = true
