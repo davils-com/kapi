@@ -28,9 +28,12 @@ private const val DEFAULT_DEPTH: Int = 64
 
 private const val DEFAULT_INPUT_LENGTH: Int = 16 * 1_024 * 1_024
 
+private const val DEFAULT_ELEMENTS: Long = 250_000L
+
 private val defaultLimits: XmlLimits = xmlLimits {
     maximumDepth = DEFAULT_DEPTH
     maximumInputLength = DEFAULT_INPUT_LENGTH
+    maximumElements = DEFAULT_ELEMENTS
 }
 
 /**
@@ -47,8 +50,9 @@ public class XmlCodecBuilder internal constructor() : ValidatingBuilder<XmlCodec
 
     /**
      * The limits of kxml that every document is read within: the untrusted limits of kxml with at most 64 levels of
-     * elements and 16 MiB of input by default. The depth may be at most [XmlCodec.HARD_DEPTH] and the input at most
-     * [XmlCodec.HARD_INPUT_LENGTH].
+     * elements, 16 MiB of input and 250,000 elements by default. An element takes far more memory than its text, so
+     * `maximumElements` bounds what small content can fill. The depth may be at most [XmlCodec.HARD_DEPTH] and the
+     * input at most [XmlCodec.HARD_INPUT_LENGTH].
      *
      * @since 1.2.0
      */

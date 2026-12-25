@@ -5,6 +5,7 @@ public final class com/davils/kapi/runtime/xml/XmlCodec : com/davils/kapi/runtim
 	public fun decode (Lkotlinx/serialization/DeserializationStrategy;Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kapi/runtime/core/codec/Decoding;
 	public fun decode (Lkotlinx/serialization/DeserializationStrategy;Lkotlinx/io/bytestring/ByteString;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)Lcom/davils/kapi/runtime/core/codec/Decoding;
 	public fun encode (Lkotlinx/serialization/SerializationStrategy;Ljava/lang/Object;)Lkotlinx/io/bytestring/ByteString;
+	public fun encode (Lkotlinx/serialization/SerializationStrategy;Ljava/lang/Object;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)Lkotlinx/io/bytestring/ByteString;
 	public final fun getLimits ()Lcom/davils/kxml/core/limit/XmlLimits;
 	public fun getMediaTypes ()Ljava/util/List;
 	public final fun getSerializersModule ()Lkotlinx/serialization/modules/SerializersModule;

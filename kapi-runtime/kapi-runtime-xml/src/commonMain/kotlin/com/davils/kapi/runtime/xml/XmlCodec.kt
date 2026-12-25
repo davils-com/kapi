@@ -19,11 +19,15 @@
 package com.davils.kapi.runtime.xml
 
 import com.davils.kapi.runtime.core.bounded
+import com.davils.kapi.runtime.core.codec.Charsets
 import com.davils.kapi.runtime.core.codec.Codec
 import com.davils.kapi.runtime.core.codec.Codecs
 import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.xml.internal.CheckedDeserializer
+import com.davils.kapi.runtime.xml.internal.CheckedSerializer
+import com.davils.kapi.runtime.xml.internal.FiniteEncoder
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
@@ -43,8 +47,15 @@ import com.davils.kxml.serialization.xmlFormat
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.modules.SerializersModule
+
+private const val XML: String = "application/xml"
+
+private const val NOT_FINITE: String = "The value holds a number that is not finite"
+
+private const val DECLARED: String = """encoding="UTF-8""""
 
 private const val UNREADABLE: String = "The content cannot be read as XML of what was expected"
 
@@ -58,7 +69,13 @@ private const val UNREADABLE: String = "The content cannot be read as XML of wha
  * declaration is refused, so no entity is expanded and no external resource is loaded, and a document that breaks a
  * limit, is not well-formed or does not fit the type is answered with [Decoding.Failed], never with an exception.
  * Bytes are decoded as XML 1.0 detects their encoding, with the `charset` of the media type taking precedence as
- * RFC 7303 orders it. Content is written compactly in UTF-8 with an XML declaration.
+ * RFC 7303 orders it. Content is written compactly with an XML declaration, in the
+ * `charset` of the media type or else in UTF-8.
+ *
+ * A number is a finite decimal of XML Schema, such as `-1.5e3`: `NaN`, `INF` and other notations of Kotlin such as
+ * `0x1p4` are refused in both directions, and an unsigned type reads and writes its whole range. The numbers inside of
+ * a polymorphic type are mapped by kxml, which also reads other notations of Kotlin and writes unsigned numbers as
+ * signed ones; a number that is not finite is refused there as well.
  *
  * Register it with [xml][com.davils.kapi.runtime.xml.xml] in the codecs of a client or a server. The codec is
  * immutable and safe to share between threads.
@@ -117,12 +134,32 @@ public class XmlCodec internal constructor(builder: XmlCodecBuilder) : Codec, Va
      * @param serializer the serializer of the value.
      * @param value the value.
      * @return the UTF-8 bytes of the document.
-     * @throws IllegalArgumentException if XML cannot carry the value, such as a name that is no XML name, or the text
-     * is longer than the output limit of [limits].
+     * @throws IllegalArgumentException if XML cannot carry the value, such as `NaN` or a name that is no XML name, or
+     * the text is longer than the output limit of [limits].
      * @since 1.2.0
      */
     override fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString =
-        format.encodeToString(serializer, value).encodeToByteString()
+        encode(serializer, value, MediaType.parse(XML))
+
+    /**
+     * Writes [value] as an XML document in the `charset` of [mediaType], in UTF-8 if it names none.
+     *
+     * @param T the type of the value.
+     * @param serializer the serializer of the value.
+     * @param value the value.
+     * @param mediaType the media type the document is sent as, whose charset is `utf-8`, `us-ascii` or `iso-8859-1`.
+     * @return the bytes of the document, whose declaration names the charset.
+     * @throws IllegalArgumentException if XML or the charset cannot carry the value, the charset is another one, or
+     * the text is longer than the output limit of [limits].
+     * @since 2.1.0
+     */
+    override fun <T> encode(serializer: SerializationStrategy<T>, value: T, mediaType: MediaType): ByteString {
+        require(FiniteEncoder.isFinite(serializer, value, serializersModule)) { NOT_FINITE }
+        val text = format.encodeToString(CheckedSerializer.of(serializer), value)
+        val charset = mediaType.charset ?: return text.encodeToByteString()
+        val declared = "encoding=\"${charset.uppercase()}\""
+        return Charsets.encode(text.replaceFirst(oldValue = DECLARED, newValue = declared), charset)
+    }
 
     /**
      * Reads [content] as an XML document whose encoding the document itself declares.
@@ -163,16 +200,18 @@ public class XmlCodec internal constructor(builder: XmlCodecBuilder) : Codec, Va
     private fun <T> read(deserializer: DeserializationStrategy<T>, source: XmlSource): Decoding<T> {
         val parsed = reader.parse(source)
         if (parsed !is XmlParseResult.Parsed) return Decoding.Failed(reasonOf(parsed.diagnostics))
-        val decoding = isolated { format.decodeOrFailure(deserializer, parsed.document.root) }
+        val decoding = isolated { format.decodeOrFailure(CheckedDeserializer.of(deserializer), parsed.document.root) }
         return decoding.fold(
-            onSuccess = { found -> decoded(found) },
+            onSuccess = { found -> decoded(deserializer, found) },
             onFailure = { _ -> Decoding.Failed(UNREADABLE) },
         )
     }
 
-    private fun <T> decoded(decoding: XmlDecoding<T>): Decoding<T> {
-        if (decoding is XmlDecoding.Decoded) return Decoding.Decoded(decoding.value)
-        return Decoding.Failed(reasonOf(decoding.diagnostics))
+    private fun <T> decoded(deserializer: DeserializationStrategy<T>, decoding: XmlDecoding<T>): Decoding<T> {
+        if (decoding !is XmlDecoding.Decoded) return Decoding.Failed(reasonOf(decoding.diagnostics))
+        val serializer = deserializer as? KSerializer<T>
+        val isFinite = serializer?.let { FiniteEncoder.isFinite(it, decoding.value, serializersModule) } ?: true
+        return Decoding.Decoded(decoding.value).takeIf { isFinite } ?: Decoding.Failed(NOT_FINITE)
     }
 
     private fun reasonOf(diagnostics: List<XmlDiagnostic>): String {

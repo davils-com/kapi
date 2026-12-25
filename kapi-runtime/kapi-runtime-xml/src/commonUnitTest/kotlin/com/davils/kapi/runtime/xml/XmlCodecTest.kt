@@ -37,6 +37,8 @@ import kotlinx.io.bytestring.decodeToString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.modules.EmptySerializersModule
 
+private const val DEFAULT_NODES: Long = 250_000L
+
 private const val XML: String = "application/xml"
 
 private const val ORDER: String = "<Order><id>7</id><items>book</items><items>pen</items></Order>"
@@ -44,6 +46,12 @@ private const val ORDER: String = "<Order><id>7</id><items>book</items><items>pe
 private const val DEPTH: Int = 64
 
 private const val SMALL: Int = 100
+
+private const val LATIN: String = "application/xml; charset=iso-8859-1"
+
+private const val UMLAUT: String = "J\u00FCrgen"
+
+private const val PROLOG: Int = 50
 
 private val order: Order = Order(id = 7, items = listOf("book", "pen"))
 
@@ -90,6 +98,26 @@ class XmlCodecTest : FunSpec({
             codec.decode(Order.serializer(), bytes) shouldBe Decoding.Decoded(order.copy(note = "gift"))
         }
 
+        test("writes in the charset the media type names, and declares it") {
+            val latin = MediaType.parse(LATIN)
+            val umlaut = order.copy(note = UMLAUT)
+            val bytes = codec.encode(Order.serializer(), umlaut, latin)
+
+            bytes.toByteArray().decodeToString(endIndex = PROLOG) shouldContain """encoding="ISO-8859-1""""
+            codec.decode(Order.serializer(), bytes, latin) shouldBe Decoding.Decoded(umlaut)
+            codec.decode(Order.serializer(), bytes) shouldBe Decoding.Decoded(umlaut)
+        }
+
+        test("refuses a charset that cannot carry the value or that it does not write") {
+            listOf("us-ascii", "utf-16").forEach { charset ->
+                val type = MediaType.parse("application/xml; charset=$charset")
+
+                shouldThrow<IllegalArgumentException> {
+                    codec.encode(Order.serializer(), order.copy(note = UMLAUT), type)
+                }
+            }
+        }
+
         test("throws for a value XML cannot carry") {
             shouldThrow<IllegalArgumentException> { codec.encode(Spaced.serializer(), Spaced("value")) }
             shouldThrow<IllegalStateException> { codec.encode(FailingSerializer, "value") }
@@ -130,7 +158,7 @@ class XmlCodecTest : FunSpec({
         test("decodes the charset the media type names, before the declaration") {
             val text = """<?xml version="1.0" encoding="UTF-8"?><Order><id>7</id><note>café</note></Order>"""
             val latin = text.map { char -> char.code.toByte() }.toByteArray()
-            val type = MediaType.parse("application/xml; charset=iso-8859-1")
+            val type = MediaType.parse(LATIN)
 
             codec.decode(Order.serializer(), ByteString(latin), type) shouldBe
                 Decoding.Decoded(Order(id = 7, note = "café"))
@@ -141,7 +169,7 @@ class XmlCodecTest : FunSpec({
 
         test("names the first error, not a warning before it") {
             val text = """<?xml version="1.0" encoding="UTF-8"?><Order><id>7</id>"""
-            val type = MediaType.parse("application/xml; charset=iso-8859-1")
+            val type = MediaType.parse(LATIN)
             val reason = failed(codec.decode(Order.serializer(), text.encodeToByteString(), type))
 
             reason.isNotBlank() shouldBe true
@@ -171,6 +199,16 @@ class XmlCodecTest : FunSpec({
 
             atLimit shouldBe Decoding.Decoded(chainAtLimit())
             beyond.shouldBeInstanceOf<Decoding.Failed>()
+        }
+
+        test("refuses more elements than its limit before a value is built") {
+            val small = xmlCodec { limits { maximumElements = 3L } }
+            val within = "<Order><id>1</id><note>a</note></Order>".encodeToByteString()
+            val beyond = "<Order><id>1</id><note>a</note><more/></Order>".encodeToByteString()
+
+            small.decode(Order.serializer(), within).shouldBeInstanceOf<Decoding.Decoded<Order>>()
+            small.decode(Order.serializer(), beyond).shouldBeInstanceOf<Decoding.Failed>()
+            xmlCodec().limits.maximumElements shouldBe DEFAULT_NODES
         }
 
         test("refuses a document longer than its limit") {
