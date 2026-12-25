@@ -14,17 +14,28 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.asyncapi.read.reference
 
+import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.asyncapi.read.Cursor
 import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
+import com.davils.kore.core.annotation.DavilsInternal
 
 internal object Referables {
-    fun <T : Element> read(cursor: Cursor, kind: ReferenceKind, inline: (Cursor) -> T?): Referable<T>? {
+    inline fun <reified T : Element> read(
+        cursor: Cursor,
+        kind: ReferenceKind,
+        format: SchemaFormat,
+        inline: (Cursor) -> T?,
+    ): Referable<T>? {
         if (!References.isReference(cursor)) {
-            return inline(cursor)?.let { element -> Referable.Inline(element) }
+            val known = cursor.scope.elements.find(cursor.document.uri, cursor.place)
+            val element = known?.takeIf(kind.type::isInstance) as? T ?: inline(cursor)
+            return element?.let { found -> Referable.Inline(found) }
         }
-        return References.strict(cursor, kind)?.let { reference -> Referable.Referenced(reference) }
+        return References.strict(cursor, kind, format)?.let { reference -> Referable.Referenced(reference) }
     }
 }

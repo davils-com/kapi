@@ -45,6 +45,7 @@ class VersionTest : FunSpec({
         test("refuses every text that is no version of AsyncAPI 3.0") {
             val refused = listOf(
                 "2.6.0", "3.0x", "3.1.0", "3", "3.0.", "3.0.x", "3.0.0-", "3.0.0-a_b", "30.0",
+                "3.0./", "3.0.0-{", "3.0.0-[", "3.0.0-:", "3.0.0-+",
                 "3.0" +
                     "0".repeat(
                         64,

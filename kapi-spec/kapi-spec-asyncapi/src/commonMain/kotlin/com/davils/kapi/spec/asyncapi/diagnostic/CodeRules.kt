@@ -24,9 +24,13 @@ internal object CodeRules {
     val warnings: Set<ViolationCode> = setOf(
         DiagnosticCodes.REFERENCE_SIBLING,
         DiagnosticCodes.SCHEMA_FORMAT_UNKNOWN,
+        DiagnosticCodes.SCHEMA_PATTERN_UNSUPPORTED,
+        DiagnosticCodes.KEY_NAMING,
+        DiagnosticCodes.SCHEMA_FORMAT_MIXED,
     )
 
     val adjustable: Set<ViolationCode> = setOf(
+        DiagnosticCodes.KEY_NAMING,
         DiagnosticCodes.VERSION_PATCH_MISSING,
         DiagnosticCodes.FIELD_UNKNOWN,
         DiagnosticCodes.FIELD_VERSION,
@@ -37,6 +41,8 @@ internal object CodeRules {
         DiagnosticCodes.MESSAGE_CONTENT_TYPE,
         DiagnosticCodes.MESSAGE_EXAMPLE_EMPTY,
         DiagnosticCodes.SCHEMA_FORMAT_UNKNOWN,
+        DiagnosticCodes.SCHEMA_PATTERN_UNSUPPORTED,
+        DiagnosticCodes.SCHEMA_FORMAT_MIXED,
         DiagnosticCodes.TAG_DUPLICATE,
         DiagnosticCodes.STRUCTURE_SCHEMA,
     )

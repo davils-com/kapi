@@ -18,38 +18,59 @@
 
 package com.davils.kapi.spec.asyncapi.compatibility
 
-import com.davils.kapi.spec.asyncapi.Document
-import com.davils.kapi.spec.asyncapi.effective
-import com.davils.kapi.spec.asyncapi.model.channel.Channel
-import com.davils.kapi.spec.asyncapi.model.message.Message
 import com.davils.kapi.spec.asyncapi.model.operation.Operation
 import com.davils.kapi.spec.asyncapi.model.operation.OperationAction
+import com.davils.kapi.spec.asyncapi.model.operation.OperationReply
+import com.davils.kapi.spec.asyncapi.model.operation.ReplyAddress
 import com.davils.kapi.spec.asyncapi.resolve
-import com.davils.kapi.spec.core.collection.associateKeyed
 import com.davils.kapi.spec.core.compatibility.Direction
 import com.davils.kapi.spec.core.model.Element
-import com.davils.kapi.spec.core.model.Reference
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal class OperationComparison(private val context: Context) {
     private val entries: DocumentComparison.Entries = DocumentComparison.Entries(context)
 
+    private val security: SecurityComparison = SecurityComparison(context)
+
+    private val messages: MessageComparison = MessageComparison(context)
+
     fun compare() {
-        val operations = Both(before = context.baseline.operations, after = context.candidate.operations)
-        entries.compare(entries = operations, kind = DocumentComparison.Kind.Operations, common = ::operation)
+        val operations = Both(
+            before = context.baseline.document.operations,
+            after = context.candidate.document.operations,
+        )
+        entries.compare(entries = operations, kind = Kind.Operations, common = ::operation)
+    }
+
+    fun compareUnused() {
+        val before = Traffic.usedChannels(context.baseline)
+        val after = Traffic.usedChannels(context.candidate)
+        val new = context.candidate.document.channels
+        context.baseline.document.channels.forEach { [key, referable] ->
+            val found = new[key]
+            if (found == null || (key in before && key in after)) return@forEach
+            val old = context.baseline.document.resolve(referable)
+            val candidate = context.candidate.document.resolve(found)
+            if (old != null && candidate != null) {
+                val channels = Both(before = old, after = candidate)
+                messages.compareUnused(label = "The channel ${shown(key)}", channels = channels)
+            }
+        }
     }
 
     private fun operation(key: String, operations: Both<Operation>) {
-        val before = context.baseline.effective(operations.before)
-        val after = context.candidate.effective(operations.after)
+        val before = context.effective(context.baseline, operations.before)
+        val after = context.effective(context.candidate, operations.after)
         val owners = Both<Element>(before = operations.before, after = operations.after)
         val label = "The operation ${shown(key)}"
+        val channels = Both(
+            before = ChannelUse.of(context.baseline, before.channel),
+            after = ChannelUse.of(context.candidate, after.channel),
+        )
         if (before.action != after.action) {
             report(rule = "operation-action-changed", message = "$label changes its action", owners = owners)
         }
-        val channelBefore = addressOf(document = context.baseline, channel = before.channel)
-        val channelAfter = addressOf(document = context.candidate, channel = after.channel)
-        if (channelBefore != channelAfter) {
+        if (channels.before?.identity != channels.after?.identity) {
             report(rule = "operation-channel-changed", message = "$label moves to another channel", owners = owners)
         }
         val [boundBefore, boundAfter] = context.resolved(before = before.bindings, after = after.bindings)
@@ -61,79 +82,77 @@ internal class OperationComparison(private val context: Context) {
             )
         }
         val requirements = Both(before = before.security, after = after.security)
-        context.security(label = label, requirements = requirements, owners = owners)
-        messages(label = label, operations = Both(before = before, after = after))
-    }
-
-    private fun messages(label: String, operations: Both<Operation>) {
-        val direction = when (operations.after.action) {
+        security.compare(label = label, requirements = requirements, owners = owners)
+        val direction = when (after.action) {
             OperationAction.Send -> Direction.Response
             OperationAction.Receive -> Direction.Request
         }
-        val old = operations.before.messages.associateKeyed { reference -> keyOf(reference) to reference }
-        val new = operations.after.messages.associateKeyed { reference -> keyOf(reference) to reference }
-        old.forEach { [key, reference] ->
-            val before = context.baseline.resolve(reference) as? Message
-            val found = new[key]
-            val after = found?.let { candidate -> context.candidate.resolve(candidate) as? Message }
-            if (found == null) {
-                context.report(
-                    rule = "message-removed",
-                    impacts = direction.narrowed,
-                    message = "$label no longer carries the message ${shown(key)}",
-                    before = before,
-                    after = operations.after,
-                )
-            }
-            if (before != null && after != null) {
-                message(
-                    label = "The message ${shown(key)}",
-                    messages = Both(before = before, after = after),
-                    direction = direction,
-                )
-            }
+        val traffic = Both(
+            before = Traffic(channel = channels.before, references = before.messages),
+            after = Traffic(channel = channels.after, references = after.messages),
+        )
+        messages.compare(label = label, traffic = traffic, owners = owners, direction = direction)
+        val answers = when (direction) {
+            Direction.Request -> Direction.Response
+            Direction.Response -> Direction.Request
         }
-        new.forEach { [key, reference] ->
-            if (key in old) return@forEach
+        reply(key = key, operations = Both(before = before, after = after), channels = channels, direction = answers)
+    }
+
+    private fun reply(key: String, operations: Both<Operation>, channels: Both<ChannelUse?>, direction: Direction) {
+        val before = operations.before.reply?.let { reply -> context.baseline.resolve<OperationReply>(reply) }
+        val after = operations.after.reply?.let { reply -> context.candidate.resolve<OperationReply>(reply) }
+        val isRemoved = operations.before.reply != null && operations.after.reply == null
+        val isAdded = operations.before.reply == null && operations.after.reply != null
+        if (isRemoved) {
             context.report(
-                rule = "message-added",
+                rule = "reply-removed",
                 impacts = direction.widened,
-                message = "$label now also carries the message ${shown(key)}",
+                message = "The operation ${shown(key)} no longer has a reply",
+                before = before,
+                after = operations.after,
+            )
+        }
+        if (isAdded) {
+            context.report(
+                rule = "reply-added",
+                impacts = direction.narrowed,
+                message = "The operation ${shown(key)} now has a reply",
                 before = operations.before,
-                after = context.candidate.resolve(reference),
+                after = after,
             )
         }
-    }
-
-    private fun message(label: String, messages: Both<Message>, direction: Direction) {
-        val before = context.baseline.effective(messages.before)
-        val after = context.candidate.effective(messages.after)
-        val owners = Both<Element>(before = messages.before, after = messages.after)
-        val typeBefore = before.contentType ?: context.baseline.defaultContentType
-        val typeAfter = after.contentType ?: context.candidate.defaultContentType
-        if (typeBefore != typeAfter) {
-            report(rule = "message-content-type-changed", message = "$label changes its content type", owners = owners)
+        if (before != null && after != null) {
+            val replies = Both(before = before, after = after)
+            val label = "The reply of the operation ${shown(key)}"
+            replies(label = label, replies = replies, channels = channels, direction = direction)
         }
-        val [boundBefore, boundAfter] = context.resolved(before = before.bindings, after = after.bindings)
-        if (boundBefore != boundAfter) {
-            report(
-                rule = "message-bindings-changed",
-                message = "The bindings of $label change",
-                owners = owners,
-            )
+    }
+
+    private fun replies(
+        label: String,
+        replies: Both<OperationReply>,
+        channels: Both<ChannelUse?>,
+        direction: Direction,
+    ) {
+        val [before, after] = replies
+        val owners = Both<Element>(before = before, after = after)
+        val old = before.channel?.let { channel -> ChannelUse.of(context.baseline, channel) } ?: channels.before
+        val new = after.channel?.let { channel -> ChannelUse.of(context.candidate, channel) } ?: channels.after
+        val oldAddress = before.address?.let { address -> context.baseline.resolve<ReplyAddress>(address) }
+        val newAddress = after.address?.let { address -> context.candidate.resolve<ReplyAddress>(address) }
+        val isMoved = before.channel != null || after.channel != null
+        if (isMoved && old?.identity != new?.identity) {
+            report(rule = "reply-channel-changed", message = "$label moves to another channel", owners = owners)
         }
-        context.schemas(before = before.payload, after = after.payload, direction = direction)
-        context.schemas(before = before.headers, after = after.headers, direction = direction)
-    }
-
-    private fun addressOf(document: Document, channel: Reference?): String? {
-        val resolved = channel?.let { reference -> document.resolve(reference) as? Channel }
-        return resolved?.address
-    }
-
-    private fun keyOf(reference: Reference): String {
-        val tokens = reference.target.pointer.tokens
-        return tokens.takeLast(1).joinToString()
+        if (oldAddress?.expression != newAddress?.expression) {
+            report(rule = "reply-address-changed", message = "$label goes to another address", owners = owners)
+        }
+        val traffic = Both(
+            before = Traffic(channel = old, references = before.messages),
+            after = Traffic(channel = new, references = after.messages),
+        )
+        messages.compare(label = label, traffic = traffic, owners = owners, direction = direction)
     }
 
     private fun report(rule: String, message: String, owners: Both<Element>) {

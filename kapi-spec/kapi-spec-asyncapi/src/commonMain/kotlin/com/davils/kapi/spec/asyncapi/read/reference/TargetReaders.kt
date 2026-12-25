@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.asyncapi.read.reference
 
+import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.asyncapi.read.BindingReader
 import com.davils.kapi.spec.asyncapi.read.ChannelReader
 import com.davils.kapi.spec.asyncapi.read.Cursor
@@ -30,7 +31,6 @@ import com.davils.kapi.spec.core.model.Referable
 
 internal object TargetReaders {
     private val readers: Map<ReferenceKind, (Cursor) -> Element?> = mapOf(
-        ReferenceKind.Schema to SchemaReader::schema,
         ReferenceKind.Server to ServerReader::server,
         ReferenceKind.ServerVariable to ServerReader::variable,
         ReferenceKind.Channel to ChannelReader::channel,
@@ -51,6 +51,13 @@ internal object TargetReaders {
         ReferenceKind.MessageBindings to BindingReader::message,
     )
 
-    fun read(kind: ReferenceKind, cursor: Cursor): Referable<Element>? =
-        Referables.read(cursor, kind, readers.getValue(kind))
+    fun read(kind: ReferenceKind, cursor: Cursor, format: SchemaFormat): Referable<Element>? {
+        val schemas = { schema: Cursor -> SchemaReader.schema(schema, format) }.takeIf { kind == ReferenceKind.Schema }
+        return Referables.read(
+            cursor = cursor,
+            kind = kind,
+            format = format,
+            inline = schemas ?: readers.getValue(kind),
+        )
+    }
 }

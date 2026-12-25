@@ -105,6 +105,14 @@ class EdgeReadingTest : FunSpec({
         }
     }
 
+    context("a pattern") {
+        test("that is no string is left to the official schema") {
+            val lines = listOf(COMPONENTS, "  schemas: {A: {type: string, pattern: 5}}")
+
+            readingOf(lines).codes() shouldBe listOf(DiagnosticCodes.STRUCTURE_SCHEMA)
+        }
+    }
+
     context("an object") {
         test("written as something else is refused") {
             readingOf(

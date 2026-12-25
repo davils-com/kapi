@@ -30,8 +30,6 @@ import com.davils.kapi.spec.core.value.Extensions
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kore.core.annotation.DavilsInternal
 
-private const val MERGE_KEY: String = "<<"
-
 internal class ShapeCheck private constructor(
     private val family: VersionFamily,
     private val shape: ObjectShape,
@@ -73,10 +71,7 @@ internal class ShapeCheck private constructor(
     }
 
     private fun undeclared(entry: Entry) {
-        if (entry.key == MERGE_KEY) {
-            val message = "A merge key is only read when the reader was told to accept merge keys"
-            return entry.report(DiagnosticCodes.SOURCE_MERGE_KEY, message)
-        }
+        if (entry.isMergeKey) return entry.refuseMerge()
         val hint = shape.retired[entry.key]
         if (hint != null) {
             val message = "${shown(entry.key)} is a field of ${shape.subject} in AsyncAPI 2, not in AsyncAPI " +

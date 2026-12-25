@@ -5,6 +5,7 @@ public final class com/davils/kapi/spec/asyncapi/AsyncApi {
 	public final fun reader (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/spec/asyncapi/Reader;
 	public static synthetic fun reader$default (Lcom/davils/kapi/spec/asyncapi/AsyncApi;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/spec/asyncapi/Reader;
 	public final fun write (Lcom/davils/kapi/spec/asyncapi/Document;)Ljava/lang/String;
+	public final fun write (Lcom/davils/kapi/spec/asyncapi/Document;I)Ljava/lang/String;
 }
 
 public final class com/davils/kapi/spec/asyncapi/CompatibilityCodes {
@@ -17,8 +18,12 @@ public final class com/davils/kapi/spec/asyncapi/CompatibilityCodes {
 	public final fun getCHANNEL_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCHANNEL_ADDRESS_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCHANNEL_BINDINGS_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getCHANNEL_PARAMETER_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCHANNEL_REMOVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getCHANNEL_SERVER_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getCHANNEL_SERVER_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCONST-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDEPENDENT_REQUIRED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDEPRECATED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDISCRIMINATOR-J_S2PC0 ()Ljava/lang/String;
 	public final fun getENUM-J_S2PC0 ()Ljava/lang/String;
@@ -34,6 +39,7 @@ public final class com/davils/kapi/spec/asyncapi/CompatibilityCodes {
 	public final fun getMESSAGE_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMESSAGE_BINDINGS_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMESSAGE_CONTENT_TYPE_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMESSAGE_CORRELATION_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMESSAGE_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMINIMUM-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMIN_ITEMS-J_S2PC0 ()Ljava/lang/String;
@@ -54,13 +60,23 @@ public final class com/davils/kapi/spec/asyncapi/CompatibilityCodes {
 	public final fun getPROPERTY_OPTIONAL-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPROPERTY_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPROPERTY_REQUIRED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getREPLY_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getREPLY_ADDRESS_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getREPLY_CHANNEL_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getREPLY_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREQUIRED_PROPERTY_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSECURITY_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSECURITY_REMOVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSECURITY_REQUIREMENT_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSECURITY_REQUIREMENT_REMOVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSECURITY_SCHEME_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSECURITY_SCOPE_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSECURITY_SCOPE_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_ADDRESS_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_BINDINGS_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_REMOVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSERVER_VARIABLE_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_NARROWED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_WIDENED-J_S2PC0 ()Ljava/lang/String;
@@ -69,6 +85,7 @@ public final class com/davils/kapi/spec/asyncapi/CompatibilityCodes {
 
 public final class com/davils/kapi/spec/asyncapi/DiagnosticCodes {
 	public static final field INSTANCE Lcom/davils/kapi/spec/asyncapi/DiagnosticCodes;
+	public final fun getAdjustable ()Ljava/util/Set;
 	public final fun getAll ()Ljava/util/List;
 	public final fun getBINDING_WEBSOCKET_METHOD-J_S2PC0 ()Ljava/lang/String;
 	public final fun getBINDING_WEBSOCKET_SCHEMA-J_S2PC0 ()Ljava/lang/String;
@@ -83,7 +100,10 @@ public final class com/davils/kapi/spec/asyncapi/DiagnosticCodes {
 	public final fun getFIELD_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
 	public final fun getFIELD_VERSION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getKEY_INVALID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getKEY_NAMING-J_S2PC0 ()Ljava/lang/String;
 	public final fun getLIMIT_DIAGNOSTICS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getLIMIT_NODES-J_S2PC0 ()Ljava/lang/String;
+	public final fun getLIMIT_PATTERN_LENGTH-J_S2PC0 ()Ljava/lang/String;
 	public final fun getLOAD_DOCUMENTS-J_S2PC0 ()Ljava/lang/String;
 	public final fun getLOAD_FAILED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getLOAD_MISSING-J_S2PC0 ()Ljava/lang/String;
@@ -110,7 +130,10 @@ public final class com/davils/kapi/spec/asyncapi/DiagnosticCodes {
 	public final fun getREPLY_ADDRESS_CONFLICT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREPLY_MESSAGE_NOT_IN_CHANNEL-J_S2PC0 ()Ljava/lang/String;
 	public final fun getRUNTIME_EXPRESSION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSCHEMA_FORMAT_MIXED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSCHEMA_FORMAT_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSCHEMA_PATTERN_INVALID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSCHEMA_PATTERN_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSECURITY_LOCATION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSECURITY_REFERENCE_PLACEMENT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSECURITY_SCOPES-J_S2PC0 ()Ljava/lang/String;
@@ -119,6 +142,7 @@ public final class com/davils/kapi/spec/asyncapi/DiagnosticCodes {
 	public final fun getSERVER_VARIABLE_DEFAULT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_VARIABLE_UNDECLARED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSOURCE_ENCODING-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSOURCE_KEY_DUPLICATE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSOURCE_KEY_NOT_SCALAR-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSOURCE_MERGE_KEY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSOURCE_MULTIPLE_DOCUMENTS-J_S2PC0 ()Ljava/lang/String;

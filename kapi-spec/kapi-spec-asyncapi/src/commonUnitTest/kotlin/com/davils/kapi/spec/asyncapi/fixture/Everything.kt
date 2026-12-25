@@ -115,6 +115,8 @@ internal const val EVERYTHING: String =
         |        topic: rooms
         |  shared:
         |    $ref: '#/components/channels/shared'
+        |  replies:
+        |    $ref: '#/components/channels/replies'
         |operations:
         |  say:
         |    action: send
@@ -142,7 +144,7 @@ internal const val EVERYTHING: String =
         |      address:
         |        $ref: '#/components/replyAddresses/back'
         |      channel:
-        |        $ref: '#/components/channels/replies'
+        |        $ref: '#/channels/replies'
         |      messages:
         |        - $ref: '#/components/channels/replies/messages/ack'
         |  listen:

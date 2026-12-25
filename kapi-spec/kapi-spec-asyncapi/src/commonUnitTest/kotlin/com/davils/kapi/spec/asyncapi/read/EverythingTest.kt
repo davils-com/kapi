@@ -243,7 +243,7 @@ class EverythingTest : FunSpec({
         operation.messages.single().text shouldBe "#/channels/room/messages/said"
         address.description shouldBe "Back to the sender"
         address.expression shouldBe REPLY_TO
-        reply.channel.shouldNotBeNull().text shouldBe "#/components/channels/replies"
+        reply.channel.shouldNotBeNull().text shouldBe "#/channels/replies"
         reply.messages.single().text shouldBe "#/components/channels/replies/messages/ack"
         listen.action shouldBe OperationAction.Receive
         val none = document.resolve(listen.reply.shouldNotBeNull()).shouldNotBeNull()

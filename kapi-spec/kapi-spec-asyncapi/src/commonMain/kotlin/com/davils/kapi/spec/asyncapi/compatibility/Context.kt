@@ -19,9 +19,10 @@
 package com.davils.kapi.spec.asyncapi.compatibility
 
 import com.davils.kapi.spec.asyncapi.Document
+import com.davils.kapi.spec.asyncapi.TraitMerge
+import com.davils.kapi.spec.asyncapi.model.message.Message
+import com.davils.kapi.spec.asyncapi.model.operation.Operation
 import com.davils.kapi.spec.asyncapi.model.schema.Schema
-import com.davils.kapi.spec.asyncapi.model.security.SecurityScheme
-import com.davils.kapi.spec.asyncapi.resolve
 import com.davils.kapi.spec.core.compatibility.ChangeLog
 import com.davils.kapi.spec.core.compatibility.Direction
 import com.davils.kapi.spec.core.compatibility.Impact
@@ -30,6 +31,8 @@ import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
+
+private const val STEPS_PER_TRAIT_FIELD: Long = 4L
 
 internal val clientBreaking: Pair<Impact, Impact> = Impact.Breaking to Impact.NonBreaking
 
@@ -41,10 +44,15 @@ internal val neitherBreaking: Pair<Impact, Impact> = Impact.NonBreaking to Impac
 
 internal fun shown(text: String): String = SafeText.quoted(text)
 
-internal class Context(val baseline: Document, val candidate: Document, val log: ChangeLog) {
+internal class Context(baseline: Document, candidate: Document, val log: ChangeLog) {
+    val baseline: Side = Side(document = baseline, log = log)
+
+    val candidate: Side = Side(document = candidate, log = log)
+
     private val schemas: SchemaComparison = SchemaComparison(log)
 
     fun report(rule: String, impacts: Pair<Impact, Impact>, message: String, before: Element?, after: Element?) {
+        log.spend(1L)
         log.report(
             rule = rule,
             impacts = impacts,
@@ -55,47 +63,30 @@ internal class Context(val baseline: Document, val candidate: Document, val log:
     }
 
     fun schemas(before: Referable<Schema>?, after: Referable<Schema>?, direction: Direction) {
-        val old = resolvedIn(document = baseline, referable = before) as? Schema
-        val new = resolvedIn(document = candidate, referable = after) as? Schema
-        if (old == null || new == null) return
-        schemas.compare(
-            baseline = ValueView.of(schema = old, document = baseline),
-            candidate = ValueView.of(schema = new, document = candidate),
-            direction = direction,
-        )
+        val old = before?.let { referable -> baseline.resolve<Schema>(referable) }
+        val new = after?.let { referable -> candidate.resolve<Schema>(referable) }
+        val isUnresolved = (before != null && old == null) || (after != null && new == null)
+        val isNothing = old == null && new == null
+        if (isUnresolved || isNothing) return
+        log.spend(1L)
+        schemas.compare(baseline = baseline.viewOf(old), candidate = candidate.viewOf(new), direction = direction)
     }
 
     fun resolved(before: Referable<Element>?, after: Referable<Element>?): Both<Element?> = Both(
-        before = resolvedIn(document = baseline, referable = before),
-        after = resolvedIn(document = candidate, referable = after),
+        before = before?.let { referable -> baseline.resolve<Element>(referable) },
+        after = after?.let { referable -> candidate.resolve<Element>(referable) },
     )
 
-    private fun resolvedIn(document: Document, referable: Referable<Element>?): Element? = when (referable) {
-        is Referable.Inline -> referable.value
-        is Referable.Referenced -> document.resolve(referable.reference)
-        null -> null
+    fun effective(side: Side, operation: Operation): Operation {
+        operation.traits.forEach { trait -> side.resolve(trait) }
+        return mergeOf(side).operation(operation)
     }
 
-    fun security(label: String, requirements: Both<List<Referable<SecurityScheme>>>, owners: Both<Element>) {
-        val isOpenBefore = requirements.before.isEmpty()
-        val isOpenAfter = requirements.after.isEmpty()
-        if (isOpenBefore && !isOpenAfter) {
-            report(
-                rule = "security-added",
-                impacts = clientBreaking,
-                message = "$label requires security",
-                before = owners.before,
-                after = owners.after,
-            )
-        }
-        if (!isOpenBefore && isOpenAfter) {
-            report(
-                rule = "security-removed",
-                impacts = providerBreaking,
-                message = "$label no longer requires security",
-                before = owners.before,
-                after = owners.after,
-            )
-        }
+    fun effective(side: Side, message: Message): Message {
+        message.traits.forEach { trait -> side.resolve(trait) }
+        return mergeOf(side).message(message)
     }
+
+    private fun mergeOf(side: Side): TraitMerge =
+        TraitMerge(side.document) { count -> log.spend(STEPS_PER_TRAIT_FIELD * count) }
 }

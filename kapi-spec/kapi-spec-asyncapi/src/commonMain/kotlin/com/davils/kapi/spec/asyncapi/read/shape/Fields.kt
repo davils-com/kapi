@@ -44,7 +44,7 @@ internal class Fields(
 
     fun items(name: String): List<Cursor> = present[name]?.items().orEmpty()
 
-    fun entries(name: String): List<Entry> = present[name]?.entries().orEmpty()
+    fun entries(name: String): List<Entry> = present[name]?.named().orEmpty()
 
     fun texts(name: String): List<String> = items(name).mapNotNull { item -> textOf(name, item) }
 

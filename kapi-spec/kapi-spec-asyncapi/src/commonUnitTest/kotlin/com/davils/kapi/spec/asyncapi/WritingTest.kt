@@ -16,18 +16,46 @@
 
 package com.davils.kapi.spec.asyncapi
 
+import com.davils.kapi.spec.asyncapi.fixture.apiUri
 import com.davils.kapi.spec.asyncapi.fixture.document
+import com.davils.kapi.spec.asyncapi.fixture.nested
 import com.davils.kapi.spec.asyncapi.fixture.partial
+import com.davils.kapi.spec.asyncapi.fixture.readingAtHardDepth
 import com.davils.kapi.spec.asyncapi.fixture.readingOf
 import com.davils.kapi.spec.asyncapi.fixture.readingOfText
 import com.davils.kapi.spec.asyncapi.fixture.rewritten
+import com.davils.kapi.spec.core.policy.ReadLimits
+import com.davils.kapi.spec.core.source.Source
+import com.davils.kore.core.validation.report.ValidationException
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 
+private const val DEEP: Int = 300
+
 class WritingTest : FunSpec({
     context("a written document") {
+        test("may nest deeper than a YAML text does by default") {
+            val deep = nested(open = "[", leaf = "1", close = "]", levels = DEEP)
+            val document = readingAtHardDepth(listOf("x-deep: $deep")).document()
+
+            val source = Source.Text(AsyncApi.write(document), apiUri)
+            val reader = AsyncApi.reader { limits { maximumDepth = ReadLimits.HARD_DEPTH } }
+
+            reader.read(source).document() shouldBe document
+        }
+
+        test("is no longer than the limit, or nothing of it is returned") {
+            val document = readingAtHardDepth(listOf("x-a: 1")).document()
+            val text = AsyncApi.write(document)
+
+            AsyncApi.write(document, maximumOutputLength = text.length) shouldBe text
+            shouldThrow<IllegalStateException> { AsyncApi.write(document, maximumOutputLength = text.length - 1) }
+            shouldThrow<ValidationException> { AsyncApi.write(document, maximumOutputLength = 0) }
+        }
+
         test("starts with its version and keeps the order of its fields") {
             val document = readingOf("channels:\n  chat:\n    address: chat").document()
             val text = AsyncApi.write(document)

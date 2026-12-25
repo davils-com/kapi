@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.asyncapi
 
+import com.davils.kapi.spec.asyncapi.diagnostic.CodeRules
 import com.davils.kore.core.validation.violation.ViolationCode
 
 /**
@@ -48,6 +49,14 @@ public object DiagnosticCodes {
      * @since 1.0.0
      */
     public val SOURCE_KEY_NOT_SCALAR: ViolationCode = code("source.key-not-scalar")
+
+    /**
+     * A mapping has two keys that differ in YAML but have the same text, such as `200` and `'200'`, of which JSON can
+     * express only one.
+     *
+     * @since 2.1.0
+     */
+    public val SOURCE_KEY_DUPLICATE: ViolationCode = code("source.key-duplicate")
 
     /**
      * A value is one that JSON cannot express, such as a timestamp of YAML 1.1.
@@ -247,12 +256,50 @@ public object DiagnosticCodes {
     public val LIMIT_DIAGNOSTICS: ViolationCode = code("limit.diagnostics")
 
     /**
-     * A key of a map, such as the name of a component, a channel or an operation, breaks the pattern AsyncAPI gives
-     * it; a severity policy may downgrade it.
+     * A document would cause more work after it was parsed than a document of its size may: its parts multiply each
+     * other, such as shared schemas and the references into them.
+     *
+     * @since 2.1.0
+     */
+    public val LIMIT_NODES: ViolationCode = code("limit.nodes")
+
+    /**
+     * A regular expression of a schema is longer than the limit of the reading.
+     *
+     * @since 2.1.0
+     */
+    public val LIMIT_PATTERN_LENGTH: ViolationCode = code("limit.pattern-length")
+
+    /**
+     * The `pattern` or a key of the `patternProperties` of a schema is no regular expression of ECMA-262.
+     *
+     * @since 2.1.0
+     */
+    public val SCHEMA_PATTERN_INVALID: ViolationCode = code("schema.pattern-invalid")
+
+    /**
+     * A regular expression of a schema needs what kapi cannot match in linear time, such as a lookahead or a
+     * backreference, so no value is checked against it.
+     *
+     * @since 2.1.0
+     */
+    public val SCHEMA_PATTERN_UNSUPPORTED: ViolationCode = code("schema.pattern-unsupported")
+
+    /**
+     * A key of a map, such as the name of a component, a server or a parameter, breaks the pattern AsyncAPI gives it;
+     * a severity policy may downgrade it.
      *
      * @since 1.0.0
      */
     public val KEY_INVALID: ViolationCode = code("key.invalid")
+
+    /**
+     * The key of a channel, an operation or a message holds other characters than the keys of components may; AsyncAPI
+     * allows it, but tools that build names from keys may not. A warning.
+     *
+     * @since 2.1.0
+     */
+    public val KEY_NAMING: ViolationCode = code("key.naming")
 
     /**
      * The host or the path of a server is no valid template of variables.
@@ -376,6 +423,14 @@ public object DiagnosticCodes {
     public val SCHEMA_FORMAT_UNKNOWN: ViolationCode = code("schema.format-unknown")
 
     /**
+     * One schema without a `schemaFormat` of its own is referenced as a schema of OpenAPI 3.0 and as one of AsyncAPI or
+     * JSON Schema, and is read in the first of these formats; a warning a severity policy may downgrade.
+     *
+     * @since 2.1.0
+     */
+    public val SCHEMA_FORMAT_MIXED: ViolationCode = code("schema.format-mixed")
+
+    /**
      * A security scheme has no type or one AsyncAPI does not define.
      *
      * @since 1.0.0
@@ -427,7 +482,8 @@ public object DiagnosticCodes {
     public val STRUCTURE_SCHEMA: ViolationCode = code("structure.schema")
 
     /**
-     * One operation is listed under more than one key of the root `operations`, so it has more than one id.
+     * One operation is listed under more than one key of the root `operations`. AsyncAPI allows it, and since 2.1.0 no
+     * reading reports it.
      *
      * @since 1.0.0
      */
@@ -435,7 +491,8 @@ public object DiagnosticCodes {
 
     /**
      * A security requirement of a server or an operation refers to something else than a security scheme of
-     * `components/securitySchemes`.
+     * `components/securitySchemes`. AsyncAPI allows it, and since 2.1.0 no reading reports it; the generator, which
+     * needs the name of a component, refuses such a scheme.
      *
      * @since 1.0.0
      */
@@ -458,6 +515,7 @@ public object DiagnosticCodes {
         SOURCE_ENCODING,
         SOURCE_MULTIPLE_DOCUMENTS,
         SOURCE_KEY_NOT_SCALAR,
+        SOURCE_KEY_DUPLICATE,
         SOURCE_NON_JSON_VALUE,
         SOURCE_MERGE_KEY,
         DOCUMENT_NOT_MAPPING,
@@ -486,7 +544,12 @@ public object DiagnosticCodes {
         LOAD_SCHEME,
         LOAD_FAILED,
         LIMIT_DIAGNOSTICS,
+        LIMIT_NODES,
+        LIMIT_PATTERN_LENGTH,
+        SCHEMA_PATTERN_INVALID,
+        SCHEMA_PATTERN_UNSUPPORTED,
         KEY_INVALID,
+        KEY_NAMING,
         SERVER_TEMPLATE,
         SERVER_VARIABLE_UNDECLARED,
         SERVER_VARIABLE_DEFAULT,
@@ -504,6 +567,7 @@ public object DiagnosticCodes {
         MESSAGE_CONTENT_TYPE,
         RUNTIME_EXPRESSION,
         SCHEMA_FORMAT_UNKNOWN,
+        SCHEMA_FORMAT_MIXED,
         SECURITY_TYPE,
         SECURITY_LOCATION,
         SECURITY_SCOPES,
@@ -515,6 +579,13 @@ public object DiagnosticCodes {
         SECURITY_REFERENCE_PLACEMENT,
         TRAIT_TOO_LARGE,
     )
+
+    /**
+     * The codes a severity policy may downgrade. Every other code keeps its severity, because it guards the reader.
+     *
+     * @since 2.1.0
+     */
+    public val adjustable: Set<ViolationCode> get() = CodeRules.adjustable
 
     private fun code(name: String): ViolationCode = ViolationCode("asyncapi.$name")
 }

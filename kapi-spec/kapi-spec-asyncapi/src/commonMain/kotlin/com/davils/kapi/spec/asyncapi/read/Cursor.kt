@@ -21,9 +21,10 @@ package com.davils.kapi.spec.asyncapi.read
 import com.davils.kaml.core.model.YamlTag
 import com.davils.kaml.core.node.YamlEntry
 import com.davils.kaml.core.node.YamlNode
-import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.diagnostic.Place
+import com.davils.kapi.spec.core.diagnostic.PlaceKey
 import com.davils.kapi.spec.core.load.LoadedDocument
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.violation.ViolationCode
@@ -31,21 +32,22 @@ import com.davils.kore.core.validation.violation.ViolationCode
 internal class Cursor(
     val scope: ReadScope,
     val document: LoadedDocument,
-    val pointer: JsonPointer,
+    val place: Place,
     val node: YamlNode,
 ) {
-    val location: Location get() = document.locate(pointer, node)
+    val location: Location get() = document.locate(place, node.range)
+
+    val key: PlaceKey get() = PlaceKey(document.uri, place)
 
     val isMapping: Boolean get() = node is YamlNode.Mapping
 
     val text: String? get() = (node as? YamlNode.Scalar)?.takeIf { scalar -> scalar.tag == YamlTag.STRING }?.value
 
-    fun child(token: String, node: YamlNode): Cursor = Cursor(
-        scope = scope,
-        document = document,
-        pointer = pointer.child(token),
-        node = node,
-    )
+    fun child(token: String, node: YamlNode): Cursor {
+        val length = (node as? YamlNode.Scalar)?.run { value.length } ?: 0
+        scope.budget.spendText(length)
+        return Cursor(scope = scope, document = document, place = place.child(token), node = node)
+    }
 
     fun items(): List<Cursor> {
         val sequence = node as? YamlNode.Sequence ?: return emptyList()
@@ -57,6 +59,12 @@ internal class Cursor(
         return mapping.entries.mapNotNull(::entryOf)
     }
 
+    fun named(): List<Entry> {
+        val [merged, named] = entries().partition(Entry::isMergeKey)
+        merged.forEach(Entry::refuseMerge)
+        return named
+    }
+
     fun report(code: ViolationCode, message: String) {
         scope.report(code = code, message = message, location = location, snippet = document.snippet(location))
     }
@@ -64,10 +72,10 @@ internal class Cursor(
     private fun entryOf(entry: YamlEntry): Entry? {
         val key = (entry.key as? YamlNode.Scalar)?.value
         if (key == null) {
-            val place = document.locate(pointer, entry.key)
+            val location = document.locate(place, entry.key.range)
             val code = DiagnosticCodes.SOURCE_KEY_NOT_SCALAR
             val message = "A key must be a scalar"
-            scope.report(code = code, message = message, location = place, snippet = document.snippet(place))
+            scope.report(code = code, message = message, location = location, snippet = document.snippet(location))
         }
         return key?.let { name -> Entry(name, entry.key, child(name, entry.value)) }
     }

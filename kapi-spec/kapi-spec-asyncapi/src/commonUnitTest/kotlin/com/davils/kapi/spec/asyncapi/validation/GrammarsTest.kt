@@ -19,6 +19,8 @@ package com.davils.kapi.spec.asyncapi.validation
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val TAB: Char = '\t'
+
 class GrammarsTest : FunSpec({
     context("a runtime expression") {
         test("reads a header or the payload, with an optional JSON pointer") {
@@ -44,6 +46,14 @@ class GrammarsTest : FunSpec({
     }
 
     context("a media type") {
+        test("holds a tab as a space, but no control character and no other sign") {
+            val valid = listOf("a/b;\tc=d", """a/b; c="x${TAB}y"""", """a/b; c="x\\"""")
+            val invalid = listOf("a/b; c=\"x\u0001y\"", "a/b; c=\"x\u007Fy\"", "a{/b", "a[/b", "a:/b", "a/b;c=\u0001")
+
+            valid.forEach { text -> Grammars.isMediaType(text) shouldBe true }
+            invalid.forEach { text -> Grammars.isMediaType(text) shouldBe false }
+        }
+
         test("is a type and a subtype of tokens with parameters") {
             val valid = listOf(
                 "application/json",
@@ -51,12 +61,22 @@ class GrammarsTest : FunSpec({
                 "a/b; q=\"x y\"",
                 "application/vnd.a+json",
             )
+            val quoted = listOf(
+                """application/json; profile="a;b"""",
+                """a/b; c="x\"; y"; d=e""",
+                """multipart/related; start-info="text/xml; charset=utf-8" ; boundary=x""",
+            )
+            val broken = listOf(
+                """a/b; c="x"y"""",
+                """a/b; c="x\"""",
+                """a/b; c="x; d=e""",
+            )
             val invalid =
                 listOf("", "json", "a/", "/b", "a/b/c", "a b/c", "a/b;c", "a/b;=c") +
                     listOf("a/b;c=\"", "a/b;c=\"x", "a/b;c=x\"")
 
-            valid.forEach { text -> Grammars.isMediaType(text) shouldBe true }
-            invalid.forEach { text -> Grammars.isMediaType(text) shouldBe false }
+            (valid + quoted).forEach { text -> Grammars.isMediaType(text) shouldBe true }
+            (invalid + broken).forEach { text -> Grammars.isMediaType(text) shouldBe false }
         }
     }
 

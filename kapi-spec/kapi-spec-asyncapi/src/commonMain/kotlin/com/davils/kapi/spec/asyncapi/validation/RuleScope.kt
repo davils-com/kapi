@@ -20,34 +20,36 @@ package com.davils.kapi.spec.asyncapi.validation
 
 import com.davils.kapi.spec.asyncapi.Document
 import com.davils.kapi.spec.asyncapi.diagnostic.Findings
+import com.davils.kapi.spec.asyncapi.model.channel.Channel
+import com.davils.kapi.spec.core.collection.KeyedMap
 import com.davils.kapi.spec.core.collection.associateByKeyed
-import com.davils.kapi.spec.core.collection.distinctByKeyed
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.load.LoadedDocument
 import com.davils.kapi.spec.core.model.Element
+import com.davils.kapi.spec.core.model.ElementIndex
 import com.davils.kapi.spec.core.model.Referable
+import com.davils.kapi.spec.core.model.Reference
+import com.davils.kapi.spec.core.model.Target
 import com.davils.kapi.spec.core.policy.ReadLimits
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.violation.ViolationCode
-
-private const val UNLOCATED: Char = '\u0000'
 
 internal class RuleScope(
     val document: Document,
     private val findings: Findings,
     documents: List<LoadedDocument>,
     val limits: ReadLimits = ReadLimits.Default,
+    val budget: WorkBudget = WorkBudget(limits),
 ) {
     private val loaded: Map<DocumentUri, LoadedDocument> = documents.associateByKeyed(LoadedDocument::uri)
 
+    private val declared: KeyedMap<Target, ChannelMessages> = KeyedMap()
+
     val root: DocumentUri = documents.first().uri
 
-    val elements: List<Element> by lazy {
-        val walked = document.walk().toList()
-        val distinct = walked.withIndex().distinctByKeyed { [index, element] -> placeOf(index, element) }
-        distinct.map(IndexedValue<Element>::value)
-    }
+    val elements: List<Element> by lazy { ElementIndex(budget).distinct(document) }
 
     inline fun <reified T : Element> all(): List<T> = elements.filterIsInstance<T>()
 
@@ -56,6 +58,11 @@ internal class RuleScope(
         is Referable.Referenced -> document.targets[referable.reference.target] as? T
         null -> null
     }
+
+    fun messagesOf(reference: Reference, channel: Channel): ChannelMessages =
+        declared[reference.target] ?: ChannelMessages(this, reference.target, channel).also { messages ->
+            declared[reference.target] = messages
+        }
 
     fun report(code: ViolationCode, message: String, element: Element) {
         report(code, message, element.location)
@@ -70,12 +77,8 @@ internal class RuleScope(
     }
 
     fun report(code: ViolationCode, message: String, location: Location?) {
+        budget.spendText(message.length)
         val snippet = location?.let { place -> loaded[place.document]?.snippet(place) }
         findings.report(code = code, message = message, location = location, snippet = snippet)
-    }
-
-    private fun placeOf(index: Int, element: Element): String {
-        val location = element.location ?: return "$UNLOCATED$index"
-        return "${location.document.value}#${location.pointer.text}"
     }
 }

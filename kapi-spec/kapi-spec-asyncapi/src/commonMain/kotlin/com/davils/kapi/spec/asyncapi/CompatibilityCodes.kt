@@ -58,6 +58,13 @@ public object CompatibilityCodes {
     public val SERVER_BINDINGS_CHANGED: ViolationCode = code("server-bindings-changed")
 
     /**
+     * A variable of a server allows other values; breaking for clients once one of its values is gone.
+     *
+     * @since 2.1.0
+     */
+    public val SERVER_VARIABLE_CHANGED: ViolationCode = code("server-variable-changed")
+
+    /**
      * A channel of the document is removed; breaking for clients.
      *
      * @since 1.0.0
@@ -84,6 +91,27 @@ public object CompatibilityCodes {
      * @since 1.0.0
      */
     public val CHANNEL_BINDINGS_CHANGED: ViolationCode = code("channel-bindings-changed")
+
+    /**
+     * A parameter of the address of a channel allows other values, or has another default or place.
+     *
+     * @since 2.1.0
+     */
+    public val CHANNEL_PARAMETER_CHANGED: ViolationCode = code("channel-parameter-changed")
+
+    /**
+     * A channel is no longer available on one of the servers; breaking for clients.
+     *
+     * @since 2.1.0
+     */
+    public val CHANNEL_SERVER_REMOVED: ViolationCode = code("channel-server-removed")
+
+    /**
+     * A channel is now also available on another server.
+     *
+     * @since 2.1.0
+     */
+    public val CHANNEL_SERVER_ADDED: ViolationCode = code("channel-server-added")
 
     /**
      * An operation of the document is removed; breaking for clients.
@@ -121,6 +149,34 @@ public object CompatibilityCodes {
     public val OPERATION_BINDINGS_CHANGED: ViolationCode = code("operation-bindings-changed")
 
     /**
+     * The reply of an operation is removed; breaking for the side that waits for it.
+     *
+     * @since 2.1.0
+     */
+    public val REPLY_REMOVED: ViolationCode = code("reply-removed")
+
+    /**
+     * An operation now has a reply; breaking for the side that does not send it yet.
+     *
+     * @since 2.1.0
+     */
+    public val REPLY_ADDED: ViolationCode = code("reply-added")
+
+    /**
+     * The reply of an operation moves to another channel; breaking for both sides.
+     *
+     * @since 2.1.0
+     */
+    public val REPLY_CHANNEL_CHANGED: ViolationCode = code("reply-channel-changed")
+
+    /**
+     * The reply of an operation goes to another address; breaking for both sides.
+     *
+     * @since 2.1.0
+     */
+    public val REPLY_ADDRESS_CHANGED: ViolationCode = code("reply-address-changed")
+
+    /**
      * A message is removed from an operation; breaking for the side that sends it.
      *
      * @since 1.0.0
@@ -149,6 +205,13 @@ public object CompatibilityCodes {
     public val MESSAGE_BINDINGS_CHANGED: ViolationCode = code("message-bindings-changed")
 
     /**
+     * A message carries its correlation id in another place; breaking for both sides.
+     *
+     * @since 2.1.0
+     */
+    public val MESSAGE_CORRELATION_CHANGED: ViolationCode = code("message-correlation-changed")
+
+    /**
      * An operation or a server that could be used without security now requires it; breaking for clients.
      *
      * @since 1.0.0
@@ -161,6 +224,41 @@ public object CompatibilityCodes {
      * @since 1.0.0
      */
     public val SECURITY_REMOVED: ViolationCode = code("security-removed")
+
+    /**
+     * An operation or a server no longer accepts one of its security schemes; breaking for clients.
+     *
+     * @since 2.1.0
+     */
+    public val SECURITY_REQUIREMENT_REMOVED: ViolationCode = code("security-requirement-removed")
+
+    /**
+     * An operation or a server also accepts another security scheme; breaking for providers.
+     *
+     * @since 2.1.0
+     */
+    public val SECURITY_REQUIREMENT_ADDED: ViolationCode = code("security-requirement-added")
+
+    /**
+     * The security of an operation or a server needs a scope it did not need before; breaking for clients.
+     *
+     * @since 2.1.0
+     */
+    public val SECURITY_SCOPE_ADDED: ViolationCode = code("security-scope-added")
+
+    /**
+     * The security of an operation or a server no longer needs a scope; breaking for providers.
+     *
+     * @since 2.1.0
+     */
+    public val SECURITY_SCOPE_REMOVED: ViolationCode = code("security-scope-removed")
+
+    /**
+     * A security scheme changes its type, location, name or endpoints; breaking for both sides.
+     *
+     * @since 2.1.0
+     */
+    public val SECURITY_SCHEME_CHANGED: ViolationCode = code("security-scheme-changed")
 
     /**
      * A schema allows fewer types than before, such as `string` where `string` or `integer` was allowed.
@@ -324,7 +422,7 @@ public object CompatibilityCodes {
     public val CONST: ViolationCode = code("const")
 
     /**
-     * The property of the `discriminator` of a schema changes.
+     * The property of the `discriminator` of a schema changes, or the values that name its subtypes.
      *
      * @since 1.0.0
      */
@@ -373,6 +471,13 @@ public object CompatibilityCodes {
     public val PROPERTY_OPTIONAL: ViolationCode = code("property-optional")
 
     /**
+     * A property of an object now needs or no longer needs other properties beside it.
+     *
+     * @since 2.1.0
+     */
+    public val DEPENDENT_REQUIRED: ViolationCode = code("dependent-required")
+
+    /**
      * An object no longer allows or now allows properties it does not name.
      *
      * @since 1.0.0
@@ -394,14 +499,14 @@ public object CompatibilityCodes {
     public val ALL_OF: ViolationCode = code("all-of")
 
     /**
-     * The number of the schemas of an `anyOf` changes.
+     * The number of the schemas of an `anyOf` changes, or a schema becomes one or stops being one.
      *
      * @since 1.0.0
      */
     public val ANY_OF: ViolationCode = code("any-of")
 
     /**
-     * The number of the schemas of a `oneOf` changes.
+     * The number of the schemas of a `oneOf` changes, or a schema becomes one or stops being one.
      *
      * @since 1.0.0
      */
@@ -425,21 +530,35 @@ public object CompatibilityCodes {
         SERVER_ADDED,
         SERVER_ADDRESS_CHANGED,
         SERVER_BINDINGS_CHANGED,
+        SERVER_VARIABLE_CHANGED,
         CHANNEL_REMOVED,
         CHANNEL_ADDED,
         CHANNEL_ADDRESS_CHANGED,
         CHANNEL_BINDINGS_CHANGED,
+        CHANNEL_PARAMETER_CHANGED,
+        CHANNEL_SERVER_REMOVED,
+        CHANNEL_SERVER_ADDED,
         OPERATION_REMOVED,
         OPERATION_ADDED,
         OPERATION_ACTION_CHANGED,
         OPERATION_CHANNEL_CHANGED,
         OPERATION_BINDINGS_CHANGED,
+        REPLY_REMOVED,
+        REPLY_ADDED,
+        REPLY_CHANNEL_CHANGED,
+        REPLY_ADDRESS_CHANGED,
         MESSAGE_REMOVED,
         MESSAGE_ADDED,
         MESSAGE_CONTENT_TYPE_CHANGED,
         MESSAGE_BINDINGS_CHANGED,
+        MESSAGE_CORRELATION_CHANGED,
         SECURITY_ADDED,
         SECURITY_REMOVED,
+        SECURITY_REQUIREMENT_REMOVED,
+        SECURITY_REQUIREMENT_ADDED,
+        SECURITY_SCOPE_ADDED,
+        SECURITY_SCOPE_REMOVED,
+        SECURITY_SCHEME_CHANGED,
         TYPE_NARROWED,
         TYPE_WIDENED,
         TYPE_CHANGED,
@@ -470,6 +589,7 @@ public object CompatibilityCodes {
         REQUIRED_PROPERTY_ADDED,
         PROPERTY_REQUIRED,
         PROPERTY_OPTIONAL,
+        DEPENDENT_REQUIRED,
         ADDITIONAL_PROPERTIES,
         ITEMS,
         ALL_OF,

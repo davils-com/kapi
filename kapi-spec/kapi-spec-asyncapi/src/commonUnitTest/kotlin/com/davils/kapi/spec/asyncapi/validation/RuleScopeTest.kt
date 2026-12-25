@@ -21,12 +21,16 @@ package com.davils.kapi.spec.asyncapi.validation
 import com.davils.kaml.core.Yaml
 import com.davils.kaml.core.YamlParseResult
 import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.DocumentBuilder
 import com.davils.kapi.spec.asyncapi.diagnostic.Findings
 import com.davils.kapi.spec.asyncapi.fixture.apiUri
 import com.davils.kapi.spec.asyncapi.model.channel.Channel
 import com.davils.kapi.spec.asyncapi.model.channel.ChannelBuilder
 import com.davils.kapi.spec.asyncapi.model.operation.OperationBuilder
+import com.davils.kapi.spec.core.diagnostic.Diagnostic
+import com.davils.kapi.spec.core.diagnostic.DocumentUri
+import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.load.LoadedDocument
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.model.Reference
@@ -36,6 +40,7 @@ import com.davils.kapi.spec.core.source.SourceDocument
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -62,6 +67,20 @@ class RuleScopeTest : FunSpec({
             val scope = RuleScope(document = builder.build(), findings = findings, documents = listOf(loaded()))
 
             scope.all<Channel>().size shouldBe 2
+        }
+
+        test("are reported without a snippet when no document holds them") {
+            val findings = Findings(SeverityPolicy.Default, MAXIMUM_DIAGNOSTICS)
+            val document = DocumentBuilder().build()
+            val scope = RuleScope(document = document, findings = findings, documents = listOf(loaded()))
+            val elsewhere = Location(DocumentUri("memory:/api/other.yaml"), JsonPointer.ROOT)
+
+            scope.report(DiagnosticCodes.TAG_DUPLICATE, "Built", ChannelBuilder().build())
+            scope.report(DiagnosticCodes.TAG_DUPLICATE, "Elsewhere", elsewhere)
+
+            val found = findings.sorted(mapOf(apiUri to 0))
+            found.map(Diagnostic::location) shouldContainExactlyInAnyOrder listOf(null, elsewhere)
+            found.map(Diagnostic::snippet) shouldBe listOf(null, null)
         }
 
         test("let the keys of operations pass an operation without a place or a target") {

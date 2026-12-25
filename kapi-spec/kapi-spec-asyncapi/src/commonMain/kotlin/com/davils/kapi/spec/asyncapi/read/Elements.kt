@@ -18,6 +18,7 @@
 
 package com.davils.kapi.spec.asyncapi.read
 
+import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.asyncapi.read.reference.Referables
 import com.davils.kapi.spec.asyncapi.read.reference.ReferenceKind
 import com.davils.kapi.spec.asyncapi.read.shape.Fields
@@ -43,12 +44,18 @@ internal fun <T : Element, B : ElementBuilder<T>> Cursor.read(
     shape: ObjectShape,
     builder: B,
     fill: B.(Fields) -> Unit,
-): T = fill(shape, builder, fill).build()
+): T {
+    val element = fill(shape, builder, fill).build()
+    scope.elements.add(element)
+    return element
+}
 
-internal fun <T : Element> Cursor.referable(kind: ReferenceKind, inline: (Cursor) -> T?): Referable<T>? =
-    Referables.read(this, kind, inline)
+internal inline fun <reified T : Element> Cursor.referable(
+    kind: ReferenceKind,
+    inline: (Cursor) -> T?,
+): Referable<T>? = Referables.read(cursor = this, kind = kind, format = SchemaFormat.AsyncApi, inline = inline)
 
-internal fun <T : Element> List<Entry>.referables(
+internal inline fun <reified T : Element> List<Entry>.referables(
     kind: ReferenceKind,
     inline: (Cursor) -> T?,
 ): Map<String, Referable<T>> {
@@ -56,5 +63,7 @@ internal fun <T : Element> List<Entry>.referables(
     return read.toKeyedMap()
 }
 
-internal fun <T : Element> List<Cursor>.referables(kind: ReferenceKind, inline: (Cursor) -> T?): List<Referable<T>> =
-    mapNotNull { item -> item.referable(kind, inline) }
+internal inline fun <reified T : Element> List<Cursor>.referables(
+    kind: ReferenceKind,
+    inline: (Cursor) -> T?,
+): List<Referable<T>> = mapNotNull { item -> item.referable(kind, inline) }

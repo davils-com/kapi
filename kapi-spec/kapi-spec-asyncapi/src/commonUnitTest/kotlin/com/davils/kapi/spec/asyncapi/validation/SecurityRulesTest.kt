@@ -16,16 +16,10 @@
 
 package com.davils.kapi.spec.asyncapi.validation
 
-import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.StructureCheck
-import com.davils.kapi.spec.asyncapi.fixture.codes
 import com.davils.kapi.spec.asyncapi.fixture.readingOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.nulls.shouldNotBeNull
-import io.kotest.matchers.shouldBe
-
-private const val PLACEMENTS: Int = 5
 
 private const val SCHEMES: String = $$"""
     |components:
@@ -35,8 +29,8 @@ private const val SCHEMES: String = $$"""
     |  operationTraits:
     |    secured:
     |      security:
-    |        - $ref: '#/components/schemes/user'
-    |  schemes:
+    |        - $ref: '#/components/x-schemes/user'
+    |  x-schemes:
     |    user:
     |      type: userPassword
 """.trimMargin()
@@ -63,7 +57,7 @@ class SecurityRulesTest : FunSpec({
             reading.diagnostics.shouldBeEmpty()
         }
 
-        test("of a server, an operation or a trait refers to nothing else than a security scheme of the components") {
+        test("of a server, an operation or a trait may refer to a security scheme anywhere") {
             val reading = readingOf(
                 $$"""
                     |servers:
@@ -71,7 +65,7 @@ class SecurityRulesTest : FunSpec({
                     |    host: broker.example.com
                     |    protocol: mqtt
                     |    security:
-                    |      - $ref: '#/components/schemes/user'
+                    |      - $ref: '#/components/x-schemes/user'
                     |      - $ref: '#/x-vendor/securitySchemes/user'
                     |      - $ref: '#/x-user'
                     |x-vendor:
@@ -89,15 +83,11 @@ class SecurityRulesTest : FunSpec({
                     |    channel:
                     |      $ref: '#/channels/chat'
                     |    security:
-                    |      - $ref: '#/components/schemes/user'
+                    |      - $ref: '#/components/x-schemes/user'
                 """.trimMargin() + "\n" + SCHEMES,
             ) { structure = StructureCheck.Reader }
 
-            val codes = reading.codes().filter { code -> code == DiagnosticCodes.SECURITY_REFERENCE_PLACEMENT }
-            codes.size shouldBe PLACEMENTS
-            val diagnostic = reading.diagnostics.first()
-            val first = diagnostic.location.shouldNotBeNull()
-            first.pointer.text shouldBe "/servers/broker/security/0"
+            reading.diagnostics.shouldBeEmpty()
         }
     }
 })

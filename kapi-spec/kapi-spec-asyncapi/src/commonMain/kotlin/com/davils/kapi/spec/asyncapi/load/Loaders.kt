@@ -18,19 +18,38 @@
 
 package com.davils.kapi.spec.asyncapi.load
 
+import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.ReaderConfiguration
 import com.davils.kapi.spec.asyncapi.diagnostic.Findings
 import com.davils.kapi.spec.core.load.DocumentLoader
 import com.davils.kapi.spec.core.load.LoadSettings
+import com.davils.kapi.spec.core.load.RepeatedKeys
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kapi.spec.core.source.Source
 import com.davils.kore.core.annotation.DavilsInternal
 
-internal fun loaderOf(configuration: ReaderConfiguration, findings: Findings, source: Source): DocumentLoader {
+internal fun loaderOf(
+    configuration: ReaderConfiguration,
+    findings: Findings,
+    source: Source,
+    budget: WorkBudget,
+): DocumentLoader {
     val settings = LoadSettings(
         resolver = configuration.resolver,
         limits = configuration.limits,
         references = configuration.references,
         hasMergeKeys = configuration.hasMergeKeys,
     )
-    return DocumentLoader(settings = settings, findings = findings, source = source, codes = LoadDiagnostics)
+    val keys = RepeatedKeys(findings, DiagnosticCodes.SOURCE_KEY_DUPLICATE)
+    return DocumentLoader(
+        settings = settings,
+        findings = findings,
+        source = source,
+        codes = LoadDiagnostics,
+        prepare = { document ->
+            budget.grant(document.text.length)
+            keys.review(document)
+            document
+        },
+    )
 }

@@ -19,6 +19,9 @@ package com.davils.kapi.spec.asyncapi.validation
 import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.fixture.codes
 import com.davils.kapi.spec.asyncapi.fixture.readingOf
+import com.davils.kapi.spec.asyncapi.fixture.readingWith
+import com.davils.kapi.spec.asyncapi.fixture.yamlOf
+import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -97,6 +100,19 @@ class ChannelRulesTest : FunSpec({
             )
 
             reading.codes() shouldBe listOf(DiagnosticCodes.CHANNEL_SERVER_PLACEMENT)
+        }
+
+        test("are no other objects, no servers that are missing and none of another document") {
+            val events = DocumentUri("memory:/api/events.yaml")
+            val documents = mapOf(events to yamlOf("servers: {production: {host: example.com, protocol: ws}}"))
+            val missing = listOf("#/servers", "#/servers/missing")
+            val references = missing + listOf("#/channels/good", "events.yaml#/servers/production")
+            val servers = references.joinToString { reference -> $$"{$ref: '$$reference'}" }
+            val root = "servers: {production: {host: example.com, protocol: ws}}"
+            val reading = readingWith(documents, "$root\nchannels: {good: {}, bad: {servers: [$servers]}}")
+
+            val misplaced = reading.codes().count { code -> code == DiagnosticCodes.CHANNEL_SERVER_PLACEMENT }
+            misplaced shouldBe references.size
         }
 
         test("may be left out") {

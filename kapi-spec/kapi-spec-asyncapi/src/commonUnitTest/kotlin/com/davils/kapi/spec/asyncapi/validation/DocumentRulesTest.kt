@@ -18,6 +18,7 @@ package com.davils.kapi.spec.asyncapi.validation
 
 import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.fixture.codes
+import com.davils.kapi.spec.asyncapi.fixture.document
 import com.davils.kapi.spec.asyncapi.fixture.readingOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -36,7 +37,7 @@ class DocumentRulesTest : FunSpec({
     }
 
     context("the keys of a document") {
-        test("of components, channels, operations and messages hold letters, digits, dots, hyphens and underscores") {
+        test("of components hold letters, digits, dots, hyphens and underscores, others are warned about") {
             val reading = readingOf(
                 """
                     |channels:
@@ -52,7 +53,22 @@ class DocumentRulesTest : FunSpec({
                 """.trimMargin(),
             )
 
-            reading.codes() shouldBe List(FINDINGS) { DiagnosticCodes.KEY_INVALID }
+            reading.codes() shouldBe
+                listOf(DiagnosticCodes.KEY_NAMING, DiagnosticCodes.KEY_NAMING, DiagnosticCodes.KEY_INVALID)
+        }
+
+        test("of channels, operations and messages may be an address, as a converter writes them") {
+            val reading = readingOf(
+                $$"""
+                    |channels:
+                    |  user/signedup: {address: user/signedup, messages: {'signed up': {}}}
+                    |operations:
+                    |  user/signedup.publish: {action: receive, channel: {$ref: '#/channels/user~1signedup'}}
+                """.trimMargin(),
+            )
+
+            reading.document()
+            reading.codes() shouldBe List(FINDINGS) { DiagnosticCodes.KEY_NAMING }
         }
 
         test("of servers and parameters hold letters, digits, hyphens and underscores") {

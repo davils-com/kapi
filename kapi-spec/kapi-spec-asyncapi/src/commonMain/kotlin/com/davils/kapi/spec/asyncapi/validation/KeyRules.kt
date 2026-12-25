@@ -21,21 +21,22 @@ import com.davils.kapi.spec.asyncapi.diagnostic.shown
 import com.davils.kapi.spec.asyncapi.model.channel.Channel
 import com.davils.kapi.spec.asyncapi.model.component.Components
 import com.davils.kapi.spec.core.model.Referable
+import com.davils.kore.core.validation.violation.ViolationCode
+
+private const val COMPONENT: String = "letters, digits, dots, hyphens and underscores"
+
+private const val IDENTIFIER: String = "letters, digits, hyphens and underscores"
 
 internal object KeyRules {
-    private const val COMPONENT: String = "letters, digits, dots, hyphens and underscores"
-
-    private const val IDENTIFIER: String = "letters, digits, hyphens and underscores"
-
     fun check(scope: RuleScope) {
         val document = scope.document
-        keys(scope = scope, subject = "server", map = document.servers, isIdentifier = true)
-        keys(scope = scope, subject = "channel", map = document.channels, isIdentifier = false)
-        keys(scope = scope, subject = "operation", map = document.operations, isIdentifier = false)
+        keys(scope = scope, subject = "server", map = document.servers, pattern = Pattern.Identifier)
+        keys(scope = scope, subject = "channel", map = document.channels, pattern = Pattern.Free)
+        keys(scope = scope, subject = "operation", map = document.operations, pattern = Pattern.Free)
         document.components?.let { components -> components(scope, components) }
         scope.all<Channel>().forEach { channel ->
-            keys(scope = scope, subject = "message", map = channel.messages, isIdentifier = false)
-            keys(scope = scope, subject = "parameter", map = channel.parameters, isIdentifier = true)
+            keys(scope = scope, subject = "message", map = channel.messages, pattern = Pattern.Free)
+            keys(scope = scope, subject = "parameter", map = channel.parameters, pattern = Pattern.Identifier)
         }
     }
 
@@ -61,20 +62,22 @@ internal object KeyRules {
             components.operationBindings,
             components.messageBindings,
         )
-        maps.forEach { map -> keys(scope = scope, subject = "component", map = map, isIdentifier = false) }
+        maps.forEach { map -> keys(scope = scope, subject = "component", map = map, pattern = Pattern.Component) }
     }
 
-    private fun keys(scope: RuleScope, subject: String, map: Map<String, Referable<*>>, isIdentifier: Boolean) {
-        val allowed = IDENTIFIER.takeIf { isIdentifier } ?: COMPONENT
-        val invalid = map.entries.filter { [key, _] -> !isValid(key, isIdentifier) }
+    private fun keys(scope: RuleScope, subject: String, map: Map<String, Referable<*>>, pattern: Pattern) {
+        val invalid = map.entries.filterNot { [key, _] -> pattern.accepts(key) }
         invalid.forEach { [key, referable] ->
-            val message = "The key ${shown(key)} of a $subject may only hold $allowed"
-            scope.report(DiagnosticCodes.KEY_INVALID, message, referable)
+            val message = "The key ${shown(key)} of a $subject ${pattern.demand}"
+            scope.report(pattern.code, message, referable)
         }
     }
 
-    private fun isValid(key: String, isIdentifier: Boolean): Boolean {
-        if (isIdentifier) return Grammars.isIdentifier(key)
-        return Grammars.isComponentKey(key)
+    private enum class Pattern(val code: ViolationCode, val demand: String, val accepts: (String) -> Boolean) {
+        Component(DiagnosticCodes.KEY_INVALID, "may only hold $COMPONENT", Grammars::isComponentKey),
+
+        Identifier(DiagnosticCodes.KEY_INVALID, "may only hold $IDENTIFIER", Grammars::isIdentifier),
+
+        Free(DiagnosticCodes.KEY_NAMING, "should only hold $COMPONENT", Grammars::isComponentKey),
     }
 }

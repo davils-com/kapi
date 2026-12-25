@@ -29,18 +29,25 @@ import com.davils.kapi.spec.asyncapi.diagnostic.Findings
 import com.davils.kapi.spec.asyncapi.model.schema.Schema
 import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.core.diagnostic.PointerTree
+import com.davils.kapi.spec.core.diagnostic.ReportedPlaces
 import com.davils.kapi.spec.core.load.LoadedDocument
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kapi.spec.schema.OutputUnit
 import com.davils.kapi.spec.schema.Validation
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedSet
+import com.davils.kore.core.validation.violation.ViolationCode
 
 private const val SOURCE: String = "The schema of AsyncAPI 3.0"
 
 private const val REFERENCE: String = $$"$ref"
 
 private val interpreted: Set<SchemaFormat> = setOf(SchemaFormat.AsyncApi, SchemaFormat.JsonSchema, SchemaFormat.OpenApi)
+
+private val corrections: Map<ViolationCode, (YamlNode) -> YamlNode?> = mapOf(
+    DiagnosticCodes.FIELD_UNKNOWN to { _ -> null },
+    DiagnosticCodes.FIELD_VERSION to { _ -> null },
+)
 
 internal class StructureValidation(
     private val findings: Findings,
@@ -51,18 +58,20 @@ internal class StructureValidation(
 
     private val opaque: OrderedSet<String> = OrderedSet(placesOf(model) { schema -> schema.format !in interpreted })
 
+    private val gaps: SchemaGaps = SchemaGaps(document.uri, model)
+
     suspend fun check(schema: OfficialSchema) {
         val compiled = schema.get()
-        val reported = PointerTree(findings.pointersIn(document.uri))
-        when (val validation = compiled.validate(document.root)) {
+        val reported = findings.placesIn(document.uri, corrections)
+        when (val validation = compiled.validate(gaps.closed(reported.corrected(document.root)))) {
             is Validation.Valid -> Unit
             is Validation.Invalid -> invalid(validation.errors, reported)
             is Validation.Refused -> refused(validation, reported)
         }
     }
 
-    private fun invalid(errors: List<OutputUnit>, reported: PointerTree) {
-        val fresh = errors.filterNot { error -> reported.isRelated(error.instanceLocation) }
+    private fun invalid(errors: List<OutputUnit>, reported: ReportedPlaces) {
+        val fresh = errors.filterNot { error -> reported.isCovered(error.instanceLocation) }
         val places = PointerTree(fresh.map(OutputUnit::instanceLocation))
         val deepest = fresh.filterNot { error -> places.hasBelow(error.instanceLocation) || isResolved(error) }
         val seen = OrderedSet<String>()
@@ -90,8 +99,8 @@ internal class StructureValidation(
         return inRoot.map { location -> location.pointer.text }.toList()
     }
 
-    private fun refused(refusal: Validation.Refused, reported: PointerTree) {
-        if (reported.isRelated(refusal.instanceLocation)) return
+    private fun refused(refusal: Validation.Refused, reported: ReportedPlaces) {
+        if (reported.isRefused(refusal.instanceLocation)) return
         report(refusal.instanceLocation, "$SOURCE could not check the document: ${refusal.message}")
     }
 

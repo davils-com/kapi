@@ -14,31 +14,33 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.asyncapi.validation
 
 import com.davils.kapi.spec.asyncapi.DiagnosticCodes
+import com.davils.kapi.spec.asyncapi.TraitMerge
 import com.davils.kapi.spec.asyncapi.model.message.Message
 import com.davils.kapi.spec.asyncapi.model.operation.Operation
-import com.davils.kapi.spec.core.model.Element
-import com.davils.kapi.spec.core.model.Referable
-
-private const val FIELDS_PER_TRAIT: Long = 1L
+import com.davils.kore.core.annotation.DavilsInternal
 
 internal object TraitRules {
     fun check(scope: RuleScope) {
-        val operations = scope.all<Operation>().sumOf { operation -> inherited(scope, operation.traits) }
-        val messages = scope.all<Message>().sumOf { message -> inherited(scope, message.traits) }
-        val total = operations + messages
         val maximum = scope.limits.maximumNodes
-        if (total <= maximum) return
-        val message = "Applying the traits copies $total extensions and fields, more than the $maximum nodes a " +
-            "document may have"
+        var copied = 0L
+        val merge = TraitMerge(scope.document) { count -> copied += count }
+        val operations = scope.all<Operation>().filter { operation -> operation.traits.isNotEmpty() }
+        val messages = scope.all<Message>().filter { message -> message.traits.isNotEmpty() }
+        val isWithin = operations.all { operation ->
+            merge.operation(operation)
+            copied <= maximum
+        }
+        val isDone = messages.all { message ->
+            if (isWithin) merge.message(message)
+            copied <= maximum
+        }
+        if (isWithin && isDone) return
+        val message = "Applying the traits copies more fields than the $maximum nodes a document may have"
         scope.report(DiagnosticCodes.TRAIT_TOO_LARGE, message, scope.document)
     }
-
-    private inline fun <reified T : Element> inherited(scope: RuleScope, traits: List<Referable<T>>): Long =
-        traits.sumOf { trait ->
-            val extensions = scope.resolve(trait)?.run { extensions.entries }
-            extensions.orEmpty().size + FIELDS_PER_TRAIT
-        }
 }

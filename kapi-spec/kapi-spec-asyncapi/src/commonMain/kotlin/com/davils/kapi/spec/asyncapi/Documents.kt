@@ -49,33 +49,31 @@ public inline fun <reified T : Element> Document.resolve(referable: Referable<T>
  * the order the traits are declared, a later trait over an earlier one, and a field the operation declares itself
  * always wins.
  *
- * The merge is shallow: a field is taken as a whole, from the operation or from the last trait that declares it, and
- * so are the extensions, by name. A trait whose reference cannot be resolved is left out. The result declares no
- * traits and keeps the location of [operation].
+ * Objects are merged field by field, as a JSON Merge Patch does it: the bindings, the external documentation and the
+ * extensions. A list, such as `required` or the tags, is taken as a whole, and so is a schema of another format, a
+ * boolean schema and an object with a reference below the first level. A `null` is a value like any other and deletes
+ * nothing. A trait whose reference cannot be resolved is left out. The result declares no traits and keeps the location
+ * of [operation].
  *
  * @param operation an operation of this document.
  * @return the effective operation.
  * @since 1.0.0
  */
-public fun Document.effective(operation: Operation): Operation {
-    val traits = operation.traits.mapNotNull { trait -> resolve(trait) }
-    return TraitMerge.operation(operation, traits)
-}
+public fun Document.effective(operation: Operation): Operation = TraitMerge(this).operation(operation)
 
 /**
  * Returns [message] with its traits applied, as AsyncAPI defines it: each trait is merged into the message in the
  * order the traits are declared, a later trait over an earlier one, and a field the message declares itself always
  * wins.
  *
- * The merge is shallow: a field is taken as a whole, from the message or from the last trait that declares it, and
- * so are the extensions, by name. A trait whose reference cannot be resolved is left out. The result declares no
+ * Objects are merged field by field, as a JSON Merge Patch does it: the headers, the bindings, the correlation id, the
+ * external documentation and the extensions. A list, such as `required` or the tags, is taken as a whole, and so is a
+ * schema of another format, a boolean schema and an object with a reference below the first level. A `null` is a value
+ * like any other and deletes nothing. A trait whose reference cannot be resolved is left out. The result declares no
  * traits and keeps the location of [message].
  *
  * @param message a message of this document.
  * @return the effective message.
  * @since 1.0.0
  */
-public fun Document.effective(message: Message): Message {
-    val traits = message.traits.mapNotNull { trait -> resolve(trait) }
-    return TraitMerge.message(message, traits)
-}
+public fun Document.effective(message: Message): Message = TraitMerge(this).message(message)

@@ -21,7 +21,9 @@ package com.davils.kapi.spec.asyncapi.structure
 import com.davils.kaml.core.Yaml
 import com.davils.kaml.core.YamlParseResult
 import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kapi.spec.asyncapi.AsyncApi
 import com.davils.kapi.spec.asyncapi.DiagnosticCodes
+import com.davils.kapi.spec.asyncapi.Reading
 import com.davils.kapi.spec.asyncapi.StructureCheck
 import com.davils.kapi.spec.asyncapi.diagnostic.Findings
 import com.davils.kapi.spec.asyncapi.fixture.apiUri
@@ -35,10 +37,13 @@ import com.davils.kapi.spec.core.load.LoadedDocument
 import com.davils.kapi.spec.core.policy.ReadLimits
 import com.davils.kapi.spec.core.policy.ReadLimitsBuilder
 import com.davils.kapi.spec.core.policy.SeverityPolicy
+import com.davils.kapi.spec.core.source.Source
 import com.davils.kapi.spec.core.source.SourceDocument
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -67,9 +72,31 @@ private const val BROKER: String = """
     |        qos: 7
 """.trimMargin()
 
+private const val FORGOTTEN: String = """
+    |components:
+    |  serverBindings: {A: {mqtt5: {}, mercure: {}}}
+    |  channelBindings: {A: {mqtt5: {}, mercure: {}}}
+    |  operationBindings: {A: {mqtt5: {}, mercure: {}, pulsar: {}}}
+    |  messageBindings: {A: {mqtt5: {}, mercure: {}, pulsar: {}, ibmmq: {}}}
+    |  messages: {A: {examples: [{payload: 1, x-a: {b: 1}}]}}
+    |  securitySchemes:
+    |    A:
+    |      type: oauth2
+    |      flows:
+    |        x-a: 1
+    |        implicit: {authorizationUrl: https://example.com, availableScopes: {}}
+""".trimMargin()
+
+private fun Reading.pointers(): List<String?> = diagnostics.map { finding -> finding.location?.run { pointer.text } }
+
 private const val DEEP: String = "x-deep: {a: {b: {c: {d: 1}}}}"
 
-private suspend fun checked(body: String, limits: ReadLimits, reported: JsonPointer?): List<Diagnostic> {
+private suspend fun checked(
+    body: String,
+    limits: ReadLimits,
+    reported: JsonPointer?,
+    code: ViolationCode = DiagnosticCodes.FIELD_UNKNOWN,
+): List<Diagnostic> {
     val text = yamlOf(head + body.lines())
     val parsed = Yaml.Default.parse(text).shouldBeInstanceOf<YamlParseResult.Parsed>()
     val single = parsed.stream.single.shouldNotBeNull()
@@ -79,7 +106,7 @@ private suspend fun checked(body: String, limits: ReadLimits, reported: JsonPoin
     val findings = Findings(SeverityPolicy.Default, MAXIMUM_DIAGNOSTICS)
     reported?.let { pointer ->
         val location = document.locate(pointer = pointer, range = null)
-        findings.report(code = DiagnosticCodes.FIELD_UNKNOWN, message = KNOWN, location = location)
+        findings.report(code = code, message = KNOWN, location = location)
     }
     StructureValidation(findings = findings, document = document, model = model).check(OfficialSchema(limits))
     return findings.sorted(mapOf(apiUri to 0))
@@ -106,6 +133,36 @@ class StructureValidationTest : FunSpec({
 
         test("is silent about a document the reader and the schema accept") {
             readingOf("channels:\n  chat:\n    address: chat").diagnostics.shouldBeEmpty()
+        }
+
+        test("accepts what the specification allows and the schema forgot") {
+            readingOf(FORGOTTEN).diagnostics.shouldBeEmpty()
+        }
+
+        test("still checks what stands beside a gap of the schema") {
+            val reading = readingOf(
+                """
+                    |components:
+                    |  messageBindings:
+                    |    A: {mqtt5: {}, ibmmq: {type: text}, kafka: {bindingVersion: 9.9.9}}
+                    |  serverBindings:
+                    |    A: {pulsar: {tenant: 5}}
+                """.trimMargin(),
+            )
+
+            reading.pointers() shouldContainExactlyInAnyOrder listOf(
+                "/components/messageBindings/A/ibmmq/type",
+                "/components/messageBindings/A/kafka/bindingVersion",
+                "/components/serverBindings/A/pulsar/tenant",
+            )
+        }
+
+        test("keeps a binding of IBM MQ that says what it is") {
+            val bindings = "{A: {ibmmq: {headers: Content-Type}}, B: {ibmmq: {type: jms}}}"
+
+            readingOf("components: {messageBindings: $bindings}").diagnostics.shouldBeEmpty()
+            readingOf("components: {messageBindings: {A: {ibmmq: 5}}}").pointers() shouldBe
+                listOf("/components/messageBindings/A/ibmmq")
         }
 
         test("leaves references, boolean schemas and schemas of other formats to the reader") {
@@ -148,6 +205,25 @@ class StructureValidationTest : FunSpec({
             }
         }
 
+        test("is not kept from an error by a warning around it or by a directive") {
+            val sibling = readingOf(
+                $$"""
+                    |channels:
+                    |  room:
+                    |    $ref: '#/components/channels/Room'
+                    |    bindings: {ws: {method: PUT}}
+                    |components:
+                    |  channels:
+                    |    Room: {address: room}
+                """.trimMargin(),
+            )
+            val text = "%NOTE x\n---\n" + yamlOf(head + BROKER.lines())
+            val directed = AsyncApi.reader().read(Source.Text(text, apiUri))
+
+            sibling.codes() shouldBe listOf(DiagnosticCodes.REFERENCE_SIBLING)
+            directed.shouldBeInstanceOf<Reading.Invalid>()
+        }
+
         test("can be switched off") {
             readingOf(BROKER) { structure = StructureCheck.Reader }.diagnostics.shouldBeEmpty()
         }
@@ -174,6 +250,20 @@ class StructureValidationTest : FunSpec({
             val diagnostics = checked(DEEP, shallow(), JsonPointer.parse("/x-deep/a/b"))
 
             diagnostics.map(Diagnostic::code) shouldBe listOf(DiagnosticCodes.FIELD_UNKNOWN)
+        }
+
+        test("is reported beside a warning") {
+            val place = JsonPointer.parse("/x-deep/a/b")
+            val diagnostics = checked(
+                body = DEEP,
+                limits = shallow(),
+                reported = place,
+                code = DiagnosticCodes.REFERENCE_SIBLING,
+            )
+            val codes = diagnostics.map(Diagnostic::code)
+
+            codes shouldContainExactlyInAnyOrder
+                listOf(DiagnosticCodes.STRUCTURE_SCHEMA, DiagnosticCodes.REFERENCE_SIBLING)
         }
     }
 

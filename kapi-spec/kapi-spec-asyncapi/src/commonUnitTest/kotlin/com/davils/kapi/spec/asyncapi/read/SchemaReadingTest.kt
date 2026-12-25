@@ -118,6 +118,26 @@ class SchemaReadingTest : FunSpec({
     }
 
     context("a multi-format schema") {
+        test("leaves the references in an extension alone, which is free in what it holds") {
+            val reading = readingOf(
+                $$"""
+                    |components:
+                    |  schemas:
+                    |    Pet:
+                    |      type: object
+                    |      x-doc: {$ref: 'https://example.com/doc'}
+                    |      properties:
+                    |        name:
+                    |          type: string
+                    |          x-source: {$ref: '#/nowhere'}
+                    |        x-owner:
+                    |          $ref: '#/components/schemas/Owner'
+                """.trimMargin(),
+            )
+
+            reading.codes() shouldBe listOf(DiagnosticCodes.REFERENCE_UNRESOLVED)
+        }
+
         test("recognises every format kapi knows by its media type and version") {
             val formats = mapOf(
                 "application/vnd.aai.asyncapi;version=3.0.0" to SchemaFormat.AsyncApi,

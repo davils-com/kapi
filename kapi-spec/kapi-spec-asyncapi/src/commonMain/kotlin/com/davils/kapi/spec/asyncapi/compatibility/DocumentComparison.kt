@@ -19,16 +19,15 @@
 package com.davils.kapi.spec.asyncapi.compatibility
 
 import com.davils.kapi.spec.asyncapi.Document
-import com.davils.kapi.spec.asyncapi.model.channel.Channel
 import com.davils.kapi.spec.asyncapi.model.server.Server
-import com.davils.kapi.spec.asyncapi.resolve
+import com.davils.kapi.spec.asyncapi.model.server.ServerVariable
 import com.davils.kapi.spec.core.compatibility.ChangeLog
 import com.davils.kapi.spec.core.compatibility.Comparison
 import com.davils.kapi.spec.core.compatibility.ComparisonSettings
-import com.davils.kapi.spec.core.compatibility.Impact
 import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.OrderedSet
 
 private const val PREFIX: String = "asyncapi"
 
@@ -38,13 +37,21 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
 
     private val entries: Entries = Entries(context)
 
-    fun compare(): Comparison {
-        val servers = Both(before = context.baseline.servers, after = context.candidate.servers)
+    private val security: SecurityComparison = SecurityComparison(context)
+
+    private val channelRules: ChannelComparison = ChannelComparison(context)
+
+    fun compare(): Comparison = context.log.compared {
+        val before = context.baseline.document
+        val after = context.candidate.document
+        val servers = Both(before = before.servers, after = after.servers)
         entries.compare(entries = servers, kind = Kind.Servers, common = ::server)
-        val channels = Both(before = context.baseline.channels, after = context.candidate.channels)
-        entries.compare(entries = channels, kind = Kind.Channels, common = ::channel)
-        OperationComparison(context).compare()
-        return context.log.comparison()
+        val channels = Both(before = before.channels, after = after.channels)
+        entries.compare(entries = channels, kind = Kind.Channels, common = channelRules::compare)
+        val operations = OperationComparison(context)
+        operations.compare()
+        operations.compareUnused()
+        security.schemes()
     }
 
     private fun server(key: String, servers: Both<Server>) {
@@ -69,24 +76,26 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
             )
         }
         val requirements = Both(before = before.security, after = after.security)
-        context.security(label = label, requirements = requirements, owners = owners)
+        security.compare(label = label, requirements = requirements, owners = owners)
+        variables(label = label, servers = servers)
     }
 
-    private fun channel(key: String, channels: Both<Channel>) {
-        val before = channels.before
-        val after = channels.after
-        val owners = Both<Element>(before = before, after = after)
-        val label = "The channel ${shown(key)}"
-        if (before.address != after.address) {
-            val message = "$label moves to ${shown(after.address.orEmpty())}"
-            report(rule = "channel-address-changed", message = message, owners = owners)
-        }
-        val [boundBefore, boundAfter] = context.resolved(before = before.bindings, after = after.bindings)
-        if (boundBefore != boundAfter) {
-            report(
-                rule = "channel-bindings-changed",
-                message = "The bindings of $label change",
-                owners = owners,
+    private fun variables(label: String, servers: Both<Server>) {
+        val old = servers.before.variables
+        val new = servers.after.variables
+        val names = OrderedSet(old.keys + new.keys)
+        context.log.spend(names.size.toLong())
+        names.forEach { name ->
+            val before = old[name]?.let { variable -> context.baseline.resolve<ServerVariable>(variable) }
+            val after = new[name]?.let { variable -> context.candidate.resolve<ServerVariable>(variable) }
+            val values = AllowedValues(before = before?.enumeration.orEmpty(), after = after?.enumeration.orEmpty())
+            if (values.isSame) return@forEach
+            context.report(
+                rule = "server-variable-changed",
+                impacts = clientBreaking.takeIf { values.isNarrowed } ?: neitherBreaking,
+                message = "The variable ${shown(name)} of $label allows other values",
+                before = servers.before,
+                after = servers.after,
             )
         }
     }
@@ -99,12 +108,6 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
             before = owners.before,
             after = owners.after,
         )
-    }
-
-    enum class Kind(val word: String, val removal: Pair<Impact, Impact>, val addition: Pair<Impact, Impact>) {
-        Servers(word = "server", removal = clientBreaking, addition = neitherBreaking),
-        Channels(word = "channel", removal = clientBreaking, addition = neitherBreaking),
-        Operations(word = "operation", removal = clientBreaking, addition = providerBreaking),
     }
 
     class Entries(val context: Context) {

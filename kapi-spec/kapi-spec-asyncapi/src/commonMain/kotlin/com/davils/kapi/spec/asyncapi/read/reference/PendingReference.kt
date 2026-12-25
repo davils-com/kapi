@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.asyncapi.read.reference
 
+import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.asyncapi.read.Cursor
 import com.davils.kapi.spec.core.model.Reference
 
@@ -23,4 +24,5 @@ internal data class PendingReference(
     val reference: Reference,
     val kind: ReferenceKind,
     val from: Cursor,
+    val format: SchemaFormat,
 )

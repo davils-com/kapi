@@ -45,7 +45,7 @@ internal object Values {
     private suspend fun DeepRecursiveScope<Cursor, Value>.value(cursor: Cursor): Value = when (val node = cursor.node) {
         is YamlNode.Scalar -> scalar(cursor, node)
         is YamlNode.Sequence -> sequence(cursor)
-        is YamlNode.Mapping -> mapping(cursor)
+        is YamlNode.Mapping -> cursor.scope.values[cursor.key] ?: mapping(cursor)
     }
 
     private suspend fun DeepRecursiveScope<Cursor, Value>.sequence(cursor: Cursor): Value {
@@ -56,7 +56,9 @@ internal object Values {
     private suspend fun DeepRecursiveScope<Cursor, Value>.mapping(cursor: Cursor): Value {
         val entries = cursor.entries()
         val values = entries.map { entry -> entry.key to callRecursive(entry.value) }
-        return Value.Mapping(values.toKeyedMap(), cursor.location)
+        val mapping = Value.Mapping(values.toKeyedMap(), cursor.location)
+        cursor.scope.values[cursor.key] = mapping
+        return mapping
     }
 
     private fun scalar(cursor: Cursor, node: YamlNode.Scalar): Value {

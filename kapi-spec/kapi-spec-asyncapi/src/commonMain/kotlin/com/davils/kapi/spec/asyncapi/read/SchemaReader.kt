@@ -32,6 +32,8 @@ import com.davils.kapi.spec.asyncapi.read.shape.Shapes
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kore.core.annotation.DavilsInternal
 
+private const val EXTENSION: String = "x-"
+
 internal object SchemaReader {
     private val data: Set<String> = setOf("const", "enum", "default", "examples", "example")
 
@@ -55,22 +57,27 @@ internal object SchemaReader {
     fun slot(fields: Fields, name: String): Referable<Schema>? =
         fields.cursor(name)?.referable(ReferenceKind.Schema, ::schema)
 
-    fun schema(cursor: Cursor): Schema? {
+    fun schema(cursor: Cursor): Schema? = schema(cursor, SchemaFormat.AsyncApi)
+
+    fun schema(cursor: Cursor, format: SchemaFormat): Schema? {
         val isMultiFormat = cursor.entries().any { entry -> entry.key == Keys.SCHEMA_FORMAT }
         if (isMultiFormat) return multiFormat(cursor)
-        return plain(cursor)
+        return plain(cursor, format)
     }
 
-    private fun plain(cursor: Cursor): Schema? {
+    private fun plain(cursor: Cursor, format: SchemaFormat): Schema? {
         if (!FieldKind.Schema.accepts(cursor.node)) {
             cursor.report(DiagnosticCodes.FIELD_TYPE, "A schema must be an object or a boolean")
             return null
         }
-        nested(cursor, isNameMap = false)
+        nested(cursor, format)
         val builder = SchemaBuilder()
+        builder.format = format
         builder.location = cursor.location
         builder.definition = Values.of(cursor)
-        return builder.build()
+        val schema = builder.build()
+        cursor.scope.elements.add(schema)
+        return schema
     }
 
     private fun multiFormat(cursor: Cursor): Schema = cursor.read(Shapes.multiFormatSchema, SchemaBuilder()) { fields ->
@@ -79,7 +86,7 @@ internal object SchemaReader {
         written?.let { text -> format = formatOf(fields, text) }
         val body = fields.cursor(Keys.SCHEMA)
         body?.let { declared -> definition = Values.of(declared) }
-        body?.takeIf { format in resolvable }?.let { declared -> nested(declared, isNameMap = false) }
+        body?.takeIf { format in resolvable }?.let { declared -> nested(declared, format) }
     }
 
     private fun formatOf(fields: Fields, text: String): SchemaFormat {
@@ -91,23 +98,29 @@ internal object SchemaReader {
         return format
     }
 
-    private fun nested(cursor: Cursor, isNameMap: Boolean) {
-        scanning(Scan(cursor = cursor, isNameMap = isNameMap))
+    private fun nested(cursor: Cursor, format: SchemaFormat) {
+        scanning(Scan(cursor = cursor, isNameMap = false, format = format))
     }
 
     private suspend fun DeepRecursiveScope<Scan, Unit>.scan(scan: Scan) {
-        val entries = scan.cursor.entries()
+        val key = scan.cursor.key
+        if (!scan.isNameMap && key in scan.cursor.scope.scanned) return
+        if (!scan.isNameMap) scan.cursor.scope.scanned[key] = Unit
+        val entries = scan.cursor.named()
         val isReference = !scan.isNameMap && entries.any(References::isNested)
         if (isReference) {
-            References.read(scan.cursor, ReferenceKind.Schema)
+            References.read(scan.cursor, ReferenceKind.Schema, scan.format)
             return
         }
-        val schemas = entries.filterNot { entry -> !scan.isNameMap && entry.key in data }
+        if (!scan.isNameMap) SchemaPatterns.check(entries)
+        val schemas = entries.filterNot { entry -> !scan.isNameMap && isFree(entry.key) }
         schemas.forEach { entry ->
-            callRecursive(Scan(cursor = entry.value, isNameMap = !scan.isNameMap && entry.key in names))
+            callRecursive(scan.copy(cursor = entry.value, isNameMap = !scan.isNameMap && entry.key in names))
         }
-        scan.cursor.items().forEach { item -> callRecursive(Scan(cursor = item, isNameMap = false)) }
+        scan.cursor.items().forEach { item -> callRecursive(scan.copy(cursor = item, isNameMap = false)) }
     }
 
-    private data class Scan(val cursor: Cursor, val isNameMap: Boolean)
+    private fun isFree(key: String): Boolean = key in data || key.startsWith(EXTENSION)
+
+    private data class Scan(val cursor: Cursor, val isNameMap: Boolean, val format: SchemaFormat)
 }

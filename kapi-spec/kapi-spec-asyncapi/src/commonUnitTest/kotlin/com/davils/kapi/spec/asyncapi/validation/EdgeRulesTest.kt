@@ -23,6 +23,7 @@ import com.davils.kapi.spec.asyncapi.fixture.readingWith
 import com.davils.kapi.spec.asyncapi.fixture.yamlOf
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 
 private val events: DocumentUri = DocumentUri("memory:/api/events.yaml")
@@ -102,6 +103,29 @@ class EdgeRulesTest : FunSpec({
                 DiagnosticCodes.OPERATION_MESSAGE_NOT_IN_CHANNEL,
                 DiagnosticCodes.REFERENCE_UNRESOLVED,
             )
+        }
+
+        test("names no message of another document, even at the same place") {
+            val documents = mapOf(events to yamlOf("channels:", "  chat:", "    messages: {said: {name: other}}"))
+            val body = $$"""
+                |channels: {chat: {messages: {said: {}}}}
+                |operations:
+                |  send:
+                |    action: send
+                |    channel: {$ref: '#/channels/chat'}
+                |    messages: [{$ref: 'events.yaml#/channels/chat/messages/said'}]
+            """.trimMargin()
+
+            readingWith(documents, body).codes() shouldBe listOf(DiagnosticCodes.OPERATION_MESSAGE_NOT_IN_CHANNEL)
+        }
+
+        test("names no server as its channel") {
+            val body = $$"""
+                |servers: {broker: {host: example.com, protocol: ws}}
+                |operations: {send: {action: send, channel: {$ref: '#/servers/broker'}}}
+            """.trimMargin()
+
+            readingOf(body).codes() shouldContain DiagnosticCodes.OPERATION_CHANNEL_PLACEMENT
         }
 
         test("of the root names no channel of another document") {

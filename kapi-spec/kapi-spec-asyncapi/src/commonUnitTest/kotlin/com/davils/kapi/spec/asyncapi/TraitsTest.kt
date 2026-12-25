@@ -90,6 +90,8 @@ private const val USES: Int = 5
 
 private const val NODES: Long = 1_000L
 
+private const val HEADERS: Int = 40
+
 private val amplifying: String = buildList {
     add("components:")
     add("  messageTraits:")
@@ -110,6 +112,35 @@ class TraitsTest : FunSpec({
 
             readingOf(amplifying).codes() shouldBe emptyList()
             limited.codes() shouldBe listOf(DiagnosticCodes.TRAIT_TOO_LARGE)
+        }
+
+        test("of its operations are counted like those of its messages") {
+            val fields = List(EXTENSIONS) { index -> "x-e$index: $index" }.joinToString()
+            val uses = List(USES) { $$"{$ref: '#/components/operationTraits/big'}" }.joinToString()
+            val operations = List(MESSAGES) { index ->
+                $$"  o$$index: {action: send, channel: {$ref: '#/channels/chat'}, traits: [$$uses]}"
+            }
+            val shared = "components: {operationTraits: {big: {$fields}}, messages: {m: {traits: [{name: m}]}}}"
+            val body = (listOf("channels: {chat: {}}", shared, "operations:") + operations).joinToString("\n")
+
+            readingOf(body).codes() shouldBe emptyList()
+            readingOf(body) { limits { maximumNodes = NODES } }.codes() shouldBe
+                listOf(DiagnosticCodes.TRAIT_TOO_LARGE)
+        }
+
+        test("are refused when merging their headers would copy more than the document may have nodes") {
+            val names = List(HEADERS) { index -> "h$index: true" }
+            val headers = names.joinToString(prefix = "{", postfix = "}")
+            val messages = List(HEADERS) { index ->
+                $$"    m$$index: {headers: {properties: {}}, traits: [{$ref: '#/components/messageTraits/big'}]}"
+            }
+            val traits = "  messageTraits: {big: {headers: {properties: $headers}}}"
+            val lines = listOf("components:", traits, "  messages:") + messages
+            val body = lines.joinToString("\n")
+
+            readingOf(body).codes() shouldBe emptyList()
+            readingOf(body) { limits { maximumNodes = NODES } }.codes() shouldBe
+                listOf(DiagnosticCodes.TRAIT_TOO_LARGE)
         }
     }
 

@@ -22,7 +22,6 @@ import com.davils.kapi.spec.asyncapi.fixture.readingOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.string.shouldContain
 
 private const val CHANNELS: String =
     $$"""
@@ -57,7 +56,8 @@ private const val CHANNELS: String =
         |      name: ack
     """.trimMargin()
 
-private suspend fun readingWith(operations: String) = readingOf(operations.trimIndent() + "\n" + CHANNELS.trimIndent())
+private suspend fun readingWith(operations: String, components: String = "") =
+    readingOf(operations.trimIndent() + "\n" + CHANNELS + components)
 
 class OperationRulesTest : FunSpec({
     context("an operation") {
@@ -172,6 +172,41 @@ class OperationRulesTest : FunSpec({
             reading.codes() shouldBe listOf(DiagnosticCodes.REPLY_MESSAGE_NOT_IN_CHANNEL)
         }
 
+        test("of the root operations goes to a channel of the root channels, also through a component") {
+            val reading = readingWith(
+                $$"""
+                    |operations:
+                    |  ask:
+                    |    action: send
+                    |    channel: {$ref: '#/channels/chat'}
+                    |    reply:
+                    |      channel: {$ref: '#/components/channels/shared'}
+                    |  tell:
+                    |    action: send
+                    |    channel: {$ref: '#/channels/chat'}
+                    |    reply:
+                    |      channel: {$ref: '#/channels/aliased'}
+                """.trimMargin(),
+            )
+            val shared = readingWith(
+                $$"""
+                    |operations:
+                    |  ask: &ask
+                    |    action: send
+                    |    channel: {$ref: '#/channels/chat'}
+                    |    reply: {$ref: '#/components/replies/answer'}
+                    |  tell: *ask
+                """.trimMargin().trim(),
+                components = $$"""
+
+                    |  replies: {answer: {channel: {$ref: '#/components/channels/shared'}}}
+                """.trimMargin().trimEnd(),
+            )
+
+            reading.codes() shouldBe listOf(DiagnosticCodes.OPERATION_CHANNEL_PLACEMENT)
+            shared.codes() shouldBe listOf(DiagnosticCodes.OPERATION_CHANNEL_PLACEMENT)
+        }
+
         test("with an address names a channel without one") {
             val reading = readingWith(
                 $$"""
@@ -227,7 +262,7 @@ class OperationRulesTest : FunSpec({
             reading.codes().map { code -> code.value } shouldBe listOf("kaml.mapping.duplicate-key")
         }
 
-        test("list one operation under one key, so it has one id") {
+        test("may list one operation twice") {
             val reading = readingOf(
                 $$"""
                     |channels:
@@ -253,8 +288,7 @@ class OperationRulesTest : FunSpec({
                 """.trimMargin(),
             )
 
-            reading.codes() shouldBe List(2) { DiagnosticCodes.OPERATION_KEY_DUPLICATE }
-            reading.diagnostics.first().message shouldContain """"first", "second""""
+            reading.diagnostics.shouldBeEmpty()
         }
     }
 })

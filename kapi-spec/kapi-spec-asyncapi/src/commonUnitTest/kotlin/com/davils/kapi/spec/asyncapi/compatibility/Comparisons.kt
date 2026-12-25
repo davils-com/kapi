@@ -23,8 +23,17 @@ import com.davils.kapi.spec.asyncapi.fixture.readable
 import com.davils.kapi.spec.asyncapi.fixture.readingOf
 import com.davils.kapi.spec.core.compatibility.Change
 import com.davils.kapi.spec.core.compatibility.ComparisonBuilder
+import com.davils.kapi.spec.core.compatibility.Impact
 
 private const val PREFIX: String = "asyncapi.compatibility."
+
+internal val clientsBreak: Pair<Impact, Impact> = Impact.Breaking to Impact.NonBreaking
+
+internal val providersBreak: Pair<Impact, Impact> = Impact.NonBreaking to Impact.Breaking
+
+internal val bothBreak: Pair<Impact, Impact> = Impact.Breaking to Impact.Breaking
+
+internal val noneBreaks: Pair<Impact, Impact> = Impact.NonBreaking to Impact.NonBreaking
 
 internal const val BASE: String = $$"""
     |servers:
@@ -77,6 +86,9 @@ internal suspend fun Pair<String, String>.changes(configure: ComparisonBuilder.(
 
 internal suspend fun Pair<String, String>.rules(configure: ComparisonBuilder.() -> Unit = {}): List<String> =
     changes(configure).map(::ruleOf)
+
+internal suspend fun Pair<String, String>.outcome(): List<Pair<String, Pair<Impact, Impact>>> =
+    changes().map { change -> ruleOf(change) to (change.client to change.provider) }
 
 internal fun String.edited(change: Pair<String, String>): String {
     check(change.first in this) { "The text does not hold ${change.first}" }

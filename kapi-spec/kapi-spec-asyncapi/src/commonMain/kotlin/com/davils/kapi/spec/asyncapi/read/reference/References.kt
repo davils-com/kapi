@@ -20,6 +20,7 @@ package com.davils.kapi.spec.asyncapi.read.reference
 
 import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.diagnostic.shown
+import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.asyncapi.read.Cursor
 import com.davils.kapi.spec.asyncapi.read.Entry
 import com.davils.kapi.spec.asyncapi.read.shape.Keys
@@ -33,13 +34,13 @@ import com.davils.kore.core.validation.violation.ViolationCode
 internal object References {
     fun isReference(cursor: Cursor): Boolean = cursor.entries().any { entry -> entry.key == Keys.REFERENCE }
 
-    fun strict(cursor: Cursor, kind: ReferenceKind): Reference? {
+    fun strict(cursor: Cursor, kind: ReferenceKind, format: SchemaFormat): Reference? {
         val ignored = cursor.entries().filterNot { entry -> entry.key == Keys.REFERENCE }
         ignored.forEach { entry ->
             val message = "${shown(entry.key)} stands beside a reference and is ignored"
             entry.report(DiagnosticCodes.REFERENCE_SIBLING, message)
         }
-        return read(cursor, kind)
+        return read(cursor, kind, format)
     }
 
     fun required(cursor: Cursor, kind: ReferenceKind, subject: String): Reference? {
@@ -48,15 +49,18 @@ internal object References {
             cursor.report(DiagnosticCodes.REFERENCE_REQUIRED, message)
             return null
         }
-        return strict(cursor, kind)
+        return strict(cursor, kind, SchemaFormat.AsyncApi)
     }
 
-    fun read(cursor: Cursor, kind: ReferenceKind): Reference? {
+    fun read(cursor: Cursor, kind: ReferenceKind, format: SchemaFormat): Reference? {
         val entry = cursor.entries().first { candidate -> candidate.key == Keys.REFERENCE }
         val text = entry.value.text
         if (text == null) entry.value.report(DiagnosticCodes.REFERENCE_SYNTAX, "A reference must be a string")
         val reference = text?.let { written -> referenceOf(cursor, entry.value, written) }
-        reference?.let { found -> cursor.scope.references.request(PendingReference(found, kind, entry.value)) }
+        reference?.let { found ->
+            val pending = PendingReference(reference = found, kind = kind, from = entry.value, format = format)
+            cursor.scope.references.request(pending)
+        }
         return reference
     }
 
@@ -69,6 +73,7 @@ internal object References {
 
     private fun target(written: Cursor, text: String): Target? {
         val base = written.document.uri
+        written.scope.budget.spend(text.length.toLong())
         val uri = UriResolution.parse(text)
         val target = uri?.let { parsed -> UriResolution.target(base, parsed) }
         if (target == null) {

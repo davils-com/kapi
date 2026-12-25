@@ -19,6 +19,7 @@
 package com.davils.kapi.spec.asyncapi.read
 
 import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.Document
 import com.davils.kapi.spec.asyncapi.ReaderConfiguration
 import com.davils.kapi.spec.asyncapi.Reading
@@ -31,21 +32,44 @@ import com.davils.kapi.spec.asyncapi.structure.OfficialSchema
 import com.davils.kapi.spec.asyncapi.structure.StructureValidation
 import com.davils.kapi.spec.asyncapi.validation.DocumentRules
 import com.davils.kapi.spec.asyncapi.validation.RuleScope
+import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.diagnostic.Place
 import com.davils.kapi.spec.core.load.DocumentLoader
 import com.davils.kapi.spec.core.load.LoadedDocument
+import com.davils.kapi.spec.core.policy.WorkBudget
+import com.davils.kapi.spec.core.policy.WorkExhaustedException
 import com.davils.kapi.spec.core.source.Source
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 internal class ReadSession(
     private val configuration: ReaderConfiguration,
     private val schema: OfficialSchema,
-    source: Source,
+    private val source: Source,
 ) {
     private val findings: Findings = Findings(configuration.severities, configuration.limits.maximumDiagnostics)
 
-    private val loader: DocumentLoader = loaderOf(configuration, findings, source)
+    private val budget: WorkBudget = WorkBudget(configuration.limits)
 
-    suspend fun run(): Reading {
+    private val loader: DocumentLoader = loaderOf(
+        configuration = configuration,
+        findings = findings,
+        source = source,
+        budget = budget,
+    )
+
+    private var partial: Document? = null
+
+    suspend fun run(): Reading = try {
+        complete()
+    } catch (exhausted: WorkExhaustedException) {
+        val place = Location(source.uri, JsonPointer.ROOT)
+        findings.report(DiagnosticCodes.LIMIT_NODES, exhausted.message.orEmpty(), place)
+        outcome(partial)
+    }
+
+    private suspend fun complete(): Reading {
         val root = loader.root()
         val version = root?.let { loaded -> VersionReader(loaded, findings).read() }
         val document = documentOf(root, version)
@@ -58,18 +82,28 @@ internal class ReadSession(
     }
 
     private suspend fun read(root: LoadedDocument, version: Version): Document {
-        val scope = ReadScope(configuration, version.family, findings)
-        val cursor = Cursor(scope = scope, document = root, pointer = JsonPointer.ROOT, node = root.root)
+        val scope = ReadScope(
+            configuration = configuration,
+            family = version.family,
+            findings = findings,
+            budget = budget,
+        )
+        currentCoroutineContext().ensureActive()
+        val cursor = Cursor(scope = scope, document = root, place = Place.ROOT, node = root.root)
         val builder = DocumentReader.fill(cursor, version)
-        builder.targets.putAll(TargetResolver(scope, loader).resolve())
+        builder.targets.putAll(TargetResolver(scope, loader, root.uri).resolve())
+        currentCoroutineContext().ensureActive()
         val document = builder.build()
+        partial = document
         val rules = RuleScope(
             document = document,
             findings = findings,
             documents = loader.documents,
             limits = configuration.limits,
+            budget = budget,
         )
         DocumentRules.check(rules)
+        currentCoroutineContext().ensureActive()
         if (configuration.structure == StructureCheck.ReaderAndOfficialSchema) {
             StructureValidation(findings = findings, document = root, model = document).check(schema)
         }

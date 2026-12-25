@@ -152,7 +152,8 @@ class SchemaRulesTest : FunSpec({
 
             (accepting to refusing).rules() shouldBe listOf("accepts")
             (left("      payload: {items: 5}") to left("      payload: {items: 6}")).rules() shouldBe listOf("opaque")
-            (left("      payload: {items: [true]}") to left("      payload: {items: [false]}")).rules().shouldBeEmpty()
+            (left("      payload: {items: [true]}") to left("      payload: {items: [false]}")).rules() shouldBe
+                listOf("accepts")
         }
     }
 
@@ -182,6 +183,15 @@ class SchemaRulesTest : FunSpec({
             val changed = cyclic.edited("type: object" to "type: [object, 'null']")
 
             (cyclic to changed).rules() shouldBe listOf("nullable-added")
+        }
+
+        test("stops with the first step the limits do not allow") {
+            val servers = listOf("a", "b", "c").map { name -> "  $name: {host: example.com, protocol: wss}" }
+            val before = (listOf("servers:") + servers).joinToString("\n")
+
+            val rules = (before to "servers: {}").rules { limits { maximumNodes = 1 } }
+
+            rules shouldBe listOf("server-removed", INCOMPLETE)
         }
 
         test("of huge enums is compared within the steps of the limits") {

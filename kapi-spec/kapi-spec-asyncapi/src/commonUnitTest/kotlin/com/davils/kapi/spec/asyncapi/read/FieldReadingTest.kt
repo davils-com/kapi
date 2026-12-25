@@ -122,6 +122,19 @@ class FieldReadingTest : FunSpec({
             readingOf(text) { hasMergeKeys = true }.codes() shouldBe emptyList()
         }
 
+        test("refuses merge keys in a schema and in the names of its properties") {
+            val payloads = listOf("{<<: *base}", "{type: object, properties: {<<: *base}}")
+            payloads.forEach { payload ->
+                val lines = listOf("x-base: &base {title: Chat}", "components:", "  schemas:", "    A: $payload")
+
+                readingOf(lines).codes() shouldBe listOf(DiagnosticCodes.SOURCE_MERGE_KEY)
+            }
+        }
+
+        test("takes a quoted merge key as a name like any other") {
+            readingOf("x-names: {'<<': text}").codes() shouldBe emptyList()
+        }
+
         test("refuses a key that is no scalar") {
             readingOf("channels:\n  ? [a]\n  : {}").codes() shouldBe listOf(DiagnosticCodes.SOURCE_KEY_NOT_SCALAR)
         }

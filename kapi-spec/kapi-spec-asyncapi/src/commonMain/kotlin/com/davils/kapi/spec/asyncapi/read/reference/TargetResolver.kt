@@ -21,20 +21,31 @@ package com.davils.kapi.spec.asyncapi.read.reference
 import com.davils.kaml.document.pointer.at
 import com.davils.kapi.spec.asyncapi.DiagnosticCodes
 import com.davils.kapi.spec.asyncapi.diagnostic.shown
+import com.davils.kapi.spec.asyncapi.model.schema.Schema
+import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.asyncapi.read.Cursor
 import com.davils.kapi.spec.asyncapi.read.ReadScope
 import com.davils.kapi.spec.core.collection.KeyedMap
 import com.davils.kapi.spec.core.collection.toKeyedMap
+import com.davils.kapi.spec.core.diagnostic.DocumentUri
+import com.davils.kapi.spec.core.diagnostic.Place
 import com.davils.kapi.spec.core.load.DocumentLoader
 import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.model.Target
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedSet
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
+private const val COMPONENT_DEPTH: Int = 3
+
+private val schemas: List<String> = listOf("components", "schemas")
 
 internal class TargetResolver(
     private val scope: ReadScope,
     private val loader: DocumentLoader,
+    private val root: DocumentUri,
 ) {
     private val targets: MutableMap<Target, Element> = KeyedMap()
 
@@ -45,6 +56,7 @@ internal class TargetResolver(
     suspend fun resolve(): Map<Target, Element> {
         var pending = scope.references.next()
         while (pending != null) {
+            currentCoroutineContext().ensureActive()
             follow(pending)
             pending = scope.references.next()
         }
@@ -55,13 +67,32 @@ internal class TargetResolver(
         val target = pending.reference.target
         val first = requests[target]
         if (first == null) {
-            requests[target] = pending
-            return load(pending)
+            val request = pending.copy(format = declaredFormat(target) ?: pending.format)
+            requests[target] = request
+            load(request)
+            return format(request, pending)
         }
-        if (first.kind == pending.kind) return
+        if (first.kind == pending.kind) return format(first, pending)
         val text = pending.reference.text
         val message = "${shown(text)} is read as ${first.kind.label} elsewhere and as ${pending.kind.label} here"
         pending.from.report(DiagnosticCodes.REFERENCE_KIND, message)
+    }
+
+    private fun declaredFormat(target: Target): SchemaFormat? {
+        val tokens = target.pointer.tokens
+        val isComponent = tokens.size == COMPONENT_DEPTH && tokens.take(2) == schemas
+        return SchemaFormat.AsyncApi.takeIf { isComponent && target.document == root }
+    }
+
+    private fun format(first: PendingReference, pending: PendingReference) {
+        val read = targets[first.reference.target] as? Schema
+        val isOwn = read?.schemaFormat != null
+        val formats = setOf(first.format, pending.format)
+        val isMixed = formats.size > 1 && SchemaFormat.OpenApi in formats
+        if (isOwn || !isMixed) return
+        val message = "${shown(pending.reference.text)} is read as a schema of the format ${first.format} elsewhere, " +
+            "but the schema here has the format ${pending.format}"
+        pending.from.report(DiagnosticCodes.SCHEMA_FORMAT_MIXED, message)
     }
 
     private suspend fun load(pending: PendingReference) {
@@ -72,8 +103,8 @@ internal class TargetResolver(
             val message = "${shown(pending.reference.text)} points at nothing in ${target.document}"
             return pending.from.report(DiagnosticCodes.REFERENCE_UNRESOLVED, message)
         }
-        val cursor = Cursor(scope = scope, document = document, pointer = target.pointer, node = node)
-        keep(target, TargetReaders.read(pending.kind, cursor))
+        val cursor = Cursor(scope = scope, document = document, place = Place.of(target.pointer), node = node)
+        keep(target, TargetReaders.read(pending.kind, cursor, pending.format))
     }
 
     private fun keep(target: Target, read: Referable<Element>?) {
