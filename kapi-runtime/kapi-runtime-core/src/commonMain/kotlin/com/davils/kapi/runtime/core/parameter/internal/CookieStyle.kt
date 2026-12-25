@@ -42,24 +42,33 @@ private const val COMMA: Char = ','
 private const val NOT_COOKIE_OCTETS: String = "\";\\"
 
 internal object CookieStyle {
-    fun text(format: ParameterFormat, value: ParameterValue): String? {
+    fun entries(format: ParameterFormat, value: ParameterValue): List<ParameterEntry>? {
         val entries = EntryStyle.entries(format, value).map { entry -> written(format, entry) }
         val isSafe = entries.all { entry -> FieldGrammar.isToken(entry.name) && entry.value.all(::isCookieOctet) }
-        return entries.joinToString(PAIR_SEPARATOR) { entry -> entry.name + ASSIGN + entry.value }.takeIf { isSafe }
+        return entries.takeIf { isSafe && Delimited.isWellFormed(value) && !Ambiguity.inCookie(format, value) }
     }
+
+    fun text(format: ParameterFormat, value: ParameterValue): String? =
+        entries(format, value)?.joinToString(PAIR_SEPARATOR) { entry -> entry.name + ASSIGN + entry.value }
 
     fun read(format: ParameterFormat, header: String?, shape: ParameterShape, names: Set<String>): ParameterReading {
         if (header == null) return ParameterReading.Absent
-        val decoded = pairs(header)?.let { found -> decoded(format, found) }
-        val reading = decoded?.let { entries ->
-            EntryStyle.read(format = format, entries = entries, shape = shape, names = names)
+        val isRaw = format.style == ParameterStyle.Cookie
+        val reading = grouped(header)?.let { entries ->
+            EntryStyle.read(
+                format = format,
+                entries = entries,
+                shape = shape,
+                names = names,
+                decode = { text -> text.takeIf { isRaw } ?: PercentCoding.decode(text) },
+            )
         }
         return reading ?: ParameterReading.Malformed
     }
 
     private fun written(format: ParameterFormat, entry: ParameterEntry): ParameterEntry {
         if (format.style == ParameterStyle.Cookie) return entry
-        val value = PercentCoding.encode(entry.value, isKept = ::isFormKept)
+        val value = entry.encodedValue ?: PercentCoding.encode(entry.value, isKept = ::isFormKept)
         return ParameterEntry(entry.name, value)
     }
 
@@ -81,15 +90,10 @@ internal object CookieStyle {
         return (name to unquoted).takeIf { ASSIGN in trimmed && name.isNotEmpty() }
     }
 
-    private fun decoded(format: ParameterFormat, pairs: List<Pair<String, String>>): Map<String, List<String>>? {
-        val isRaw = format.style == ParameterStyle.Cookie
+    private fun grouped(header: String): Map<String, List<String>>? {
+        val pairs = pairs(header) ?: return null
         val grouped = OrderedMap<String, MutableList<String>>()
-        var isValid = true
-        pairs.forEach { [name, value] ->
-            val text = value.takeIf { isRaw } ?: PercentCoding.decode(value)
-            isValid = isValid && text != null
-            text?.let { found -> grouped.getOrPut(name) { ArrayList() } += found }
-        }
-        return grouped.entries.toMap().takeIf { isValid }
+        pairs.forEach { [name, value] -> grouped.getOrPut(name) { mutableListOf() } += value }
+        return grouped.entries.toMap()
     }
 }

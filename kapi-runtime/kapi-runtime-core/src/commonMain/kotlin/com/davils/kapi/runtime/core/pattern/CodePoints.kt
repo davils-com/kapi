@@ -143,6 +143,6 @@ private fun readBracedEscape(text: String, start: Int): Scanned<Int>? {
     val isClosed = index < text.length && text[index] == '}' && index > start
     val isBounded = isClosed && digits <= MAXIMUM_BRACED_DIGITS
     val value = readHex(text, start = significant, count = digits).takeIf { isBounded }
-    val codePoint = value?.takeIf { it <= LAST_CODE_POINT }
+    val codePoint = value?.takeIf { it in 0..LAST_CODE_POINT }
     return codePoint?.let { Scanned(it, end = index + 1) }
 }

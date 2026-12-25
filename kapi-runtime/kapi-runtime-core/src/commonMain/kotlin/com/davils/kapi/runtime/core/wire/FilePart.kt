@@ -25,12 +25,6 @@ import kotlinx.serialization.Serializable
 
 private const val NO_NAME: String = "unnamed"
 
-private const val SLASH: Char = '/'
-
-private const val BACKSLASH: Char = '\\'
-
-private val reserved: Set<String> = setOf("", ".", "..")
-
 /**
  * A file sent as a part of `multipart/form-data` or as a body of its own, with the name and the media type the sender
  * gave it.
@@ -43,7 +37,8 @@ private val reserved: Set<String> = setOf("", ".", "..")
  * @property content the bytes of the file.
  * @property filename the file name the sender gave, or `null`.
  * @property contentType the media type the sender gave, or `null`.
- * @param headers the other header fields of the part.
+ * @param headers the other header fields of the part. They have no effect: `multipart/form-data` knows none by RFC 7578
+ * §4.8, so no client sends them and no server reads them.
  * @since 1.0.0
  */
 @Serializable(with = FilePartSerializer::class)
@@ -53,28 +48,31 @@ public class FilePart(
     public val contentType: String? = null,
     headers: Map<String, List<String>> = emptyMap(),
 ) {
+    private val fields: Map<String, List<String>> = headers.toMap()
+
     /**
-     * The other header fields of the part, copied when the part was made.
+     * The other header fields the part was made with, copied then.
+     *
+     * They have no effect: RFC 7578 §4.8 allows no other header fields in a part of `multipart/form-data`, so the
+     * client does not send them, and the server does not read those of a request.
      *
      * @since 1.0.0
      */
-    public val headers: Map<String, List<String>> = headers.toMap()
+    @Deprecated("A part of multipart/form-data has no other header fields; they are neither sent nor read")
+    public val headers: Map<String, List<String>> get() = fields
 
     /**
-     * The last segment of [filename] after every slash and backslash, without control characters and surrounding
-     * blanks, or `null` if nothing usable is left, such as for `..`.
+     * The name to store the file under, the same on every platform, or `null` if nothing usable is left, such as for
+     * `..`, `D:..` or `CON`.
+     *
+     * It is the last segment of [filename] after every slash, backslash and colon, without control characters, blanks
+     * around it and dots at its end, and never a name Windows reserves for a device, with or without an extension.
      *
      * @since 1.0.0
      */
-    public val safeFilename: String?
-        get() {
-            val name = filename ?: return null
-            val last = name.substringAfterLast(SLASH).substringAfterLast(BACKSLASH)
-            val clean = last.filterNot(Char::isISOControl).trim()
-            return clean.takeIf { candidate -> candidate !in reserved }
-        }
+    public val safeFilename: String? get() = filename?.let(FileNames::safeOrNull)
 
-    private val identity: List<Any?> get() = listOf(content, filename, contentType, headers)
+    private val identity: List<Any?> get() = listOf(content, filename, contentType, fields)
 
     override fun equals(other: Any?): Boolean = other is FilePart && identity == other.identity
 

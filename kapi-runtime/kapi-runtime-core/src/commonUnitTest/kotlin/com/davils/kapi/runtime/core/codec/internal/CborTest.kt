@@ -26,14 +26,18 @@ import com.davils.kapi.runtime.core.codec.internal.fixture.readJson
 import com.davils.kapi.runtime.core.codec.internal.fixture.readVectors
 import com.davils.kapi.runtime.core.codec.internal.fixture.reasonOf
 import com.davils.kapi.runtime.core.codec.internal.fixture.refusedVectors
+import com.davils.kapi.runtime.core.codec.internal.fixture.treeLimits
 import com.davils.kapi.runtime.core.codec.internal.fixture.writeVectors
 import com.davils.kapi.runtime.core.codec.internal.fixture.written
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.io.bytestring.ByteString
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -42,9 +46,13 @@ import kotlinx.serialization.json.double
 
 private const val CBOR: String = "application/cbor"
 
+private const val HUGE: Double = 1e30
+
 private const val DEEP: Int = 300
 
 private val rex: Pet = Pet("Rex")
+
+private const val CHUNKS: Int = 10
 
 class CborTest : FunSpec({
     context("the reader") {
@@ -78,10 +86,10 @@ class CborTest : FunSpec({
             val deeper = ("81".repeat(Codecs.HARD_DEPTH + 1) + "00").hexToByteArray()
             onWorker {
                 nested.forEach { bytes ->
-                    val read = CborReader(bytes, Codecs.HARD_DEPTH).read()
+                    val read = CborReader(bytes, treeLimits.copy(maxDepth = Codecs.HARD_DEPTH)).read()
                     read.shouldBeInstanceOf<Decoding.Decoded<JsonElement>>()
                 }
-                val refused = CborReader(deeper, Codecs.HARD_DEPTH).read()
+                val refused = CborReader(deeper, treeLimits.copy(maxDepth = Codecs.HARD_DEPTH)).read()
                 refused.shouldBeInstanceOf<Decoding.Failed>()
             }
         }
@@ -110,6 +118,25 @@ class CborTest : FunSpec({
 
             huge.toByteArray().toHexString() shouldBe "653165393939"
             word.toByteArray().toHexString() shouldBe "63616263"
+        }
+    }
+
+    context("an integer beyond 64 bits") {
+        test("is refused by the writer instead of rounded, but a number that came from a Double is kept") {
+            listOf("18446744073709551616", "-9223372036854775809").forEach { whole ->
+                shouldThrow<SerializationException> { CborWriter().write(JsonUnquotedLiteral(whole)) }
+            }
+            readJson(written(JsonPrimitive(HUGE).toString())).shouldBeInstanceOf<JsonPrimitive>().double shouldBe HUGE
+        }
+
+        test("is refused when it is read into an unsigned type") {
+            val codec = Codecs.Default.codecFor(CBOR).shouldNotBeNull()
+            val read = listOf("1bffffffffffffffff", "20").map { hex ->
+                codec.decode(ULong.serializer(), ByteString(hex.hexToByteArray()))
+            }
+
+            read.first() shouldBe Decoding.Decoded(ULong.MAX_VALUE)
+            read.last().shouldBeInstanceOf<Decoding.Failed>()
         }
     }
 
@@ -150,5 +177,15 @@ class CborTest : FunSpec({
 
             decoding.shouldBeInstanceOf<Decoding.Failed>().reason shouldContain "deeper than 2"
         }
+    }
+
+    test("the empty chunks of a string count as values") {
+        val few = treeLimits.copy(maxNodes = CHUNKS)
+        val texts = listOf(CHUNKS - 1, CHUNKS).map { chunks -> "7f" + "60".repeat(chunks) + "ff" }
+
+        val [read, refused] = texts.map { text -> CborReader(text.hexToByteArray(), few).read() }
+
+        read.shouldBeInstanceOf<Decoding.Decoded<*>>()
+        refused.shouldBeInstanceOf<Decoding.Failed>().reason shouldBe "The content holds more than $CHUNKS values"
     }
 })

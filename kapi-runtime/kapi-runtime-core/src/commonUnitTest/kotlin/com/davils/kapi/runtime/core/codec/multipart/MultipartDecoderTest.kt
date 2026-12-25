@@ -19,6 +19,7 @@ package com.davils.kapi.runtime.core.codec.multipart
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -52,6 +53,12 @@ private fun failureOf(vararg chunks: String): MultipartFailure? {
     return outcomes.firstNotNullOfOrNull { outcome -> (outcome as? Outcome.Failure)?.failure }
 }
 
+private fun fieldsOf(body: String): List<Pair<String?, String>> {
+    val decoded = MultipartFormData.decode(body.encodeToByteString(), boundary)
+    val parts = decoded.getOrNull().shouldNotBeNull()
+    return parts.map { part -> part.name to part.content.decodeToString() }
+}
+
 class MultipartDecoderTest : FunSpec({
     context("the delimiter") {
         test("waits for the line break after padding that ends a chunk") {
@@ -73,6 +80,34 @@ class MultipartDecoderTest : FunSpec({
             body.getOrNull().shouldNotBeNull()
             decoder.feed("$CRLF$OPEN junk".encodeToByteString()) shouldBe Outcome.Success(emptyList())
             decoder.finish() shouldBe Outcome.Success(emptyList())
+        }
+    }
+
+    context("a part without content") {
+        val head = "$DISPOSITION: form-data; name="
+        val next = "$OPEN$CRLF${head}approved$CRLF${CRLF}no$CRLF$CLOSE"
+        val expected = listOf("title" to "", "approved" to "no")
+
+        test("ends at the delimiter after its header fields, with and without a line break of its own") {
+            fieldsOf("$OPEN$CRLF${head}title$CRLF$CRLF$next") shouldBe expected
+            fieldsOf("$OPEN$CRLF${head}title$CRLF$CRLF$CRLF$next") shouldBe expected
+        }
+
+        test("ends there however the chunks are cut") {
+            val body = "$OPEN$CRLF${head}title$CRLF$CRLF$next"
+            val decoder = MultipartDecoder(boundary)
+            val events = body.flatMap { char ->
+                val read = decoder.feed(char.toString().encodeToByteString())
+                read.getOrNull().shouldNotBeNull()
+            }
+
+            events.filter { event -> event == MultipartEvent.Ended } shouldHaveSize 2
+            decoder.finish() shouldBe Outcome.Success(emptyList())
+        }
+
+        test("needs no header fields and may be the last one") {
+            fieldsOf("$OPEN$CRLF$CRLF$CLOSE") shouldBe listOf(null to "")
+            fieldsOf("$OPEN$CRLF$CRLF-$CRLF$CLOSE") shouldBe listOf(null to "-")
         }
     }
 

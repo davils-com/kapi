@@ -38,6 +38,12 @@ class FormUrlEncodingTest : FunSpec({
                 Outcome.Success(listOf("a" to "1", "b" to "", "c" to "x y"))
         }
 
+        test("reads characters that were not percent-encoded, and refuses a lone surrogate") {
+            FormUrlEncoding.decode("😀=ü😀€") shouldBe Outcome.Success(listOf("😀" to "ü😀€"))
+            FormUrlEncoding.decode("a=\uD83D") shouldBe failed(FormFailure.NotUtf8)
+            FormUrlEncoding.decode("a=\uDE00\uD83D") shouldBe failed(FormFailure.NotUtf8)
+        }
+
         test("refuses text above the limit") {
             FormUrlEncoding.decode("a=12", small) shouldBe failed(FormFailure.TooLong)
         }

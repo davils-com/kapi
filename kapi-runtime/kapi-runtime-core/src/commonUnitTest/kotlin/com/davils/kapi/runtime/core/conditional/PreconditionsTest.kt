@@ -175,18 +175,27 @@ class PreconditionsTest : FunSpec({
             state shouldBe RepresentationState(current, HttpDate(MODIFIED))
             state.hashCode() shouldBe RepresentationState(current, HttpDate(MODIFIED)).hashCode()
             state.toString() shouldBe
-                "RepresentationState(entityTag=\"xyzzy\", lastModified=Sun, 06 Nov 1994 08:49:37 GMT, isPresent=true)"
+                "RepresentationState(entityTag=\"xyzzy\", lastModified=Sun, 06 Nov 1994 08:49:37 GMT, " +
+                "isPresent=true, isLastModifiedStrong=false)"
         }
     }
 
     context("If-Range") {
-        test("matches a strong tag and an exact date only") {
+        test("matches a date only if the application says that it identifies the content") {
+            val date = HttpDate(MODIFIED)
+            val strong = RepresentationState(lastModified = date, isLastModifiedStrong = true)
+
+            ifRange(date.toString()).matches(RepresentationState(lastModified = date)) shouldBe false
+            ifRange(date.toString()).matches(strong) shouldBe true
+            ifRange(NEWER).matches(strong) shouldBe false
+            strong shouldNotBe RepresentationState(lastModified = date)
+        }
+
+        test("matches a strong tag only") {
             ifRange(TAG).matches(state) shouldBe true
             ifRange(WEAK_TAG).matches(state) shouldBe false
             ifRange(quoted("old")).matches(state) shouldBe false
             ifRange(TAG).matches(RepresentationState()) shouldBe false
-            ifRange(HttpDate(MODIFIED).toString()).matches(state) shouldBe true
-            ifRange(NEWER).matches(state) shouldBe false
             IfRange.parseOrNull("tomorrow").shouldBeNull()
         }
 

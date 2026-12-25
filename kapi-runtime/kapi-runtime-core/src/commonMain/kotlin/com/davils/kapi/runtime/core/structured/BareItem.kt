@@ -18,6 +18,7 @@
 
 package com.davils.kapi.runtime.core.structured
 
+import com.davils.kapi.runtime.core.internal.Utf8
 import com.davils.kapi.runtime.core.structured.internal.StructuredGrammar
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
@@ -167,7 +168,7 @@ public sealed interface BareItem {
      */
     public class DisplayText(public val value: String) : BareItem {
         init {
-            require(StructuredGrammar.isWellFormed(value)) { "A display string holds no lone surrogate" }
+            require(Utf8.isWellFormed(value)) { "A display string holds no lone surrogate" }
         }
 
         override fun equals(other: Any?): Boolean = other is DisplayText && value == other.value

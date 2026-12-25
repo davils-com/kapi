@@ -140,6 +140,13 @@ public object ConstraintViolationCodes {
     public val NOT_NULL: ViolationCode = code("not-null")
 
     /**
+     * An object whose schema closes it with `additionalProperties: false` has a property the schema does not know.
+     *
+     * @since 2.1.0
+     */
+    public val ADDITIONAL_PROPERTIES: ViolationCode = code("additional-properties")
+
+    /**
      * Every code of this object.
      *
      * @since 1.0.0
@@ -161,6 +168,7 @@ public object ConstraintViolationCodes {
         DEPENDENT_REQUIRED,
         CONDITION,
         NOT_NULL,
+        ADDITIONAL_PROPERTIES,
     )
 
     private fun code(name: String): ViolationCode = ViolationCode("kapi.runtime.constraint.$name")

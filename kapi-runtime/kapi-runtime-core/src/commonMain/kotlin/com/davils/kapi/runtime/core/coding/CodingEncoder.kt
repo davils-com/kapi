@@ -90,6 +90,10 @@ public class CodingEncoder(
     /**
      * Decodes the bytes of [source] into the returned channel within [limits].
      *
+     * kompress reads up to 4 MiB of coded bytes ahead, so the first plain bytes come out once [source] handed out that
+     * many or ended. Do not ask for a coding of a live stream, such as server-sent events, whose items would be held
+     * back until then.
+     *
      * @param source the coded bytes.
      * @param coroutineContext the context of the coroutine that decodes.
      * @return the plain bytes; closed with a `CompressionException` of kompress when [source] is refused.

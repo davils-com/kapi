@@ -20,7 +20,10 @@ private const val QUOTE: Char = '"'
 
 private const val BACKSLASH: Char = '\\'
 
-internal class FieldScanner(private val text: String) {
+internal class FieldScanner(
+    private val text: String,
+    private val isEscapable: (Char) -> Boolean = FieldGrammar::isQuotable,
+) {
     var position: Int = 0
         private set
 
@@ -85,8 +88,8 @@ internal class FieldScanner(private val text: String) {
 
     private fun escaped(char: Char): Char? {
         if (char != BACKSLASH) return char.takeIf(::isQuotedChar)
-        val next = peek()?.takeIf(FieldGrammar::isQuotable)
+        val next = peek()?.takeIf(isEscapable)
         if (next != null) position += 1
-        return next
+        return next ?: char
     }
 }

@@ -68,8 +68,10 @@ class CredentialsTest : FunSpec({
             credentials.schemes shouldBe setOf(BEARER, API_KEY)
         }
 
-        test("takes the anonymous alternative when it comes first") {
-            credentials.choose(listOf(emptySet(), setOf(BEARER))) shouldBe emptySet()
+        test("takes the anonymous alternative last wherever it stands") {
+            credentials.choose(listOf(emptySet(), setOf(BEARER))) shouldBe setOf(BEARER)
+            credentials.choose(listOf(setOf(BEARER), emptySet())) shouldBe setOf(BEARER)
+            credentials.choose(listOf(emptySet(), setOf(OAUTH))) shouldBe emptySet()
         }
 
         test("chooses nothing when no alternative can be met") {

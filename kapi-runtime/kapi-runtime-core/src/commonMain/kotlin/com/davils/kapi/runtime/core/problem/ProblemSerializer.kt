@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.core.problem
 
+import com.davils.kapi.runtime.core.codec.internal.Members
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
@@ -116,8 +117,15 @@ public object ProblemSerializer : KSerializer<Problem> {
         instance = text(members, INSTANCE),
         code = text(members, CODE),
         violations = violationsOf(members[VIOLATIONS], json),
-        extensions = members.filterKeys { name -> name !in Problem.MEMBERS },
+        extensions = extensionsOf(members),
     )
+
+    private fun extensionsOf(members: JsonObject): Map<String, JsonElement> {
+        val extensions = Members<String, JsonElement>()
+        val unknown = members.entries.filter { [name, _] -> name !in Problem.MEMBERS }
+        unknown.forEach { [name, element] -> extensions.add(name, element) }
+        return extensions.build()
+    }
 
     private fun statusOf(members: JsonObject): Int? {
         val primitive = (members[STATUS] as? JsonPrimitive)?.takeUnless(JsonPrimitive::isString)

@@ -57,7 +57,8 @@ public class RangeRequest(specs: List<ByteRangeSpec>) {
      * @param completeLength the length of the representation.
      * @param ifRange the `If-Range` of the request, or `null` if it has none.
      * @param state the current representation, which [ifRange] is evaluated against.
-     * @return [RangeResolution.Full] if [ifRange] does not match, [RangeResolution.Partial] with the ranges that lie
+     * @return [RangeResolution.Full] if [ifRange] does not match or the end of an empty representation is asked for,
+     * [RangeResolution.Partial] with the ranges that lie
      * inside the representation, or [RangeResolution.Unsatisfiable] if none does.
      * @throws IllegalArgumentException if [completeLength] is negative.
      * @since 1.0.0
@@ -68,7 +69,9 @@ public class RangeRequest(specs: List<ByteRangeSpec>) {
         state: RepresentationState = RepresentationState(),
     ): RangeResolution {
         require(completeLength >= 0) { "A representation has no negative length" }
-        if (ifRange?.matches(state) == false) return RangeResolution.Full
+        val isEndOfNothing =
+            completeLength == 0L && specs.any { spec -> spec is ByteRangeSpec.Suffix && spec.length > 0 }
+        if (isEndOfNothing || ifRange?.matches(state) == false) return RangeResolution.Full
         val ranges = specs.mapNotNull { spec -> inside(spec, completeLength) }
         val partial = RangeResolution.Partial(coalesced(ranges), completeLength)
         return partial.takeIf { ranges.isNotEmpty() } ?: RangeResolution.Unsatisfiable(completeLength)

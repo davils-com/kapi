@@ -18,6 +18,7 @@ package com.davils.kapi.runtime.core.codec.internal
 
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.ByteStringBuilder
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -25,7 +26,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.longOrNull
+
+private const val REAL: String = ".eE"
 
 private val limits: List<Long> = listOf(0x100L, 0x10000L, 0x100000000L)
 
@@ -63,19 +65,27 @@ internal class CborWriter {
 
     private fun primitive(primitive: JsonPrimitive) {
         val literal = primitive.takeUnless(JsonPrimitive::isString)
-        literal?.let(::flag) ?: literal?.let(::whole) ?: literal?.let(::real) ?: text(primitive.content)
+        literal?.let(::flag) ?: literal?.let(::whole) ?: literal?.let(::unsigned)
+            ?: literal?.let(::real) ?: text(primitive.content)
     }
 
     private fun flag(literal: JsonPrimitive): Unit? =
         literal.booleanOrNull?.let { flag -> out.append(CborFormat.initial(CborMajor.Simple, flags.getValue(flag))) }
 
-    private fun whole(literal: JsonPrimitive): Unit? = literal.longOrNull?.let { whole ->
+    private fun whole(literal: JsonPrimitive): Unit? = literal.content.toLongOrNull()?.let { whole ->
         val isNegative = whole < 0
         val major = CborMajor.Negative.takeIf { isNegative } ?: CborMajor.Unsigned
         head(major, (-1 - whole).takeIf { isNegative } ?: whole)
     }
 
+    private fun unsigned(literal: JsonPrimitive): Unit? = literal.content.toULongOrNull()?.let { whole ->
+        out.append(CborFormat.initial(CborMajor.Unsigned, CborFormat.DIRECT + limits.size))
+        bytes(whole.toLong(), Long.SIZE_BYTES)
+    }
+
     private fun real(literal: JsonPrimitive): Unit? = literal.doubleOrNull?.takeIf(Double::isFinite)?.let { real ->
+        val isExact = literal.content.any { char -> char in REAL } || real.toString() == literal.content
+        if (!isExact) throw SerializationException("The integer ${literal.content} does not fit 64 bits of CBOR")
         out.append(CborFormat.initial(CborMajor.Simple, CborFormat.DOUBLE))
         bytes(real.toRawBits(), Long.SIZE_BYTES)
     }

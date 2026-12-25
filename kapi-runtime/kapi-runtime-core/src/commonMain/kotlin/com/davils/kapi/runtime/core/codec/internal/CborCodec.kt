@@ -18,15 +18,15 @@ package com.davils.kapi.runtime.core.codec.internal
 
 import com.davils.kapi.runtime.core.codec.Codec
 import com.davils.kapi.runtime.core.codec.Decoding
+import com.davils.kapi.runtime.core.codec.JsonTrees
 import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.io.bytestring.ByteString
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
 
-internal class CborCodec(private val json: Json, private val maxDepth: Int) : Codec {
-    private val trees: JsonCodec = JsonCodec(json, maxDepth)
-
+internal class CborCodec(private val json: Json, private val limits: TreeLimits) : Codec {
     override val mediaTypes: List<MediaRange> = listOf(
         MediaRange.of("application/cbor"),
         MediaRange.of("application/*+cbor"),
@@ -35,9 +35,20 @@ internal class CborCodec(private val json: Json, private val maxDepth: Int) : Co
     override fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString =
         CborWriter().write(json.encodeToJsonElement(serializer, value))
 
+    @OptIn(DavilsInternal::class)
     override fun <T> decode(deserializer: DeserializationStrategy<T>, content: ByteString): Decoding<T> =
-        when (val tree = CborReader(content.toByteArray(), maxDepth).read()) {
-            is Decoding.Failed -> tree
-            is Decoding.Decoded -> trees.decodeTree(deserializer, tree.value)
+        when (val tree = CborReader(content.toByteArray(), limits).read()) {
+            is Decoding.Failed -> {
+                tree
+            }
+
+            is Decoding.Decoded -> {
+                JsonTrees.decode(
+                    json = json,
+                    deserializer = deserializer,
+                    element = tree.value,
+                    maxDepth = limits.maxDepth,
+                )
+            }
         }
 }

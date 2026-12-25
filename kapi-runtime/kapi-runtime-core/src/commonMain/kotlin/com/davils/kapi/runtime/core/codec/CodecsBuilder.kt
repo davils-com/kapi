@@ -17,15 +17,12 @@
 package com.davils.kapi.runtime.core.codec
 
 import com.davils.kapi.runtime.core.codec.form.FormLimits
+import com.davils.kapi.runtime.core.codec.form.FormLimitsBuilder
+import com.davils.kapi.runtime.core.codec.internal.DefaultJson
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlinx.serialization.json.Json
-
-private val defaultJson: Json = Json {
-    ignoreUnknownKeys = true
-    explicitNulls = false
-    encodeDefaults = true
-}
+import com.davils.kapi.runtime.core.codec.form.formLimits as formLimitsOf
 
 /**
  * Configures [Codecs]: the JSON of the application, codecs of its own and the limits of decoding.
@@ -43,11 +40,20 @@ public class CodecsBuilder internal constructor() : ValidatingBuilder<Codecs>() 
 
     /**
      * The JSON configuration that the JSON, CBOR, text, form and octet-stream codecs share; by default it ignores
-     * unknown keys, leaves out nulls and writes defaults.
+     * unknown keys and leaves out every member that has its default value.
+     *
+     * A required member whose value may be null is always written, as `null` too, and an optional one is left out when
+     * it is null. Such a required member may be missing when content is read and counts as null then, because kapi
+     * before 2.1.0 leaves it out; `json = Json { ignoreUnknownKeys = true }` refuses content without it, once every
+     * peer writes it.
+     *
+     * A `Json` of the application applies exactly as it is, and two of its settings can break the document. With
+     * `explicitNulls = false` a required member is left out when it is null, and a missing one is accepted. With
+     * `encodeDefaults = true` alone an optional member is written as `null`, even if its schema does not allow that.
      *
      * @since 1.0.0
      */
-    public var json: Json = defaultJson
+    public var json: Json = DefaultJson.json
         set(value) {
             checkOpen()
             field = value
@@ -77,6 +83,31 @@ public class CodecsBuilder internal constructor() : ValidatingBuilder<Codecs>() 
         }
 
     /**
+     * The most values JSON and CBOR content may hold, each object, array, text, number, flag and `null` counted, at
+     * most [Codecs.HARD_NODES]; 250,000 by default.
+     *
+     * A value takes far more memory than its bytes, so this limit bounds what small content can fill.
+     *
+     * @since 2.1.0
+     */
+    public var maxNodes: Int = DEFAULT_NODES
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * The most members an object of JSON or CBOR content may have, at most [Codecs.HARD_MEMBERS]; 10,000 by default.
+     *
+     * @since 2.1.0
+     */
+    public var maxMembers: Int = DEFAULT_MEMBERS
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * The limits of the codec of `application/x-www-form-urlencoded`.
      *
      * @since 1.0.0
@@ -86,6 +117,23 @@ public class CodecsBuilder internal constructor() : ValidatingBuilder<Codecs>() 
             checkOpen()
             field = value
         }
+
+    /**
+     * Builds the limits of forms with [configure] and sets them, so `formLimits { … }` and
+     * `formLimits = formLimits { … }` do the same.
+     *
+     * [configure] starts from the defaults; a later call or assignment replaces what an earlier one set.
+     *
+     * @param configure changes the limits from their defaults.
+     * @return the limits that were set.
+     * @throws com.davils.kore.core.validation.report.ValidationException if a limit is out of range.
+     * @since 2.1.0
+     */
+    @IgnorableReturnValue
+    public fun formLimits(configure: FormLimitsBuilder.() -> Unit): FormLimits {
+        formLimits = formLimitsOf(configure)
+        return formLimits
+    }
 
     /**
      * Adds a codec of the application, which is asked before the built-in ones and before codecs added later.
@@ -103,6 +151,8 @@ public class CodecsBuilder internal constructor() : ValidatingBuilder<Codecs>() 
     private companion object {
         const val DEFAULT_CONTENT_BYTES: Int = 16 * 1_024 * 1_024
         const val DEFAULT_DEPTH: Int = 64
+        const val DEFAULT_NODES: Int = 250_000
+        const val DEFAULT_MEMBERS: Int = 10_000
     }
 }
 

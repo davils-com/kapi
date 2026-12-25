@@ -65,17 +65,31 @@ public class ServerSentEventReader(private val limits: FramingLimits = FramingLi
 
     private var eventType: String = ""
 
+    private var pendingId: String? = null
+
     private var isFirstLine: Boolean = true
 
     private var failure: FramingFailure? = null
 
     /**
-     * The last event ID of the stream, empty until an `id` field sets one.
+     * The last event ID of the stream like [lastEventId], but `null` until an event with an `id` field ended, which
+     * tells a stream that named no ID from one that reset it with an empty one.
+     *
+     * @since 2.1.0
+     */
+    public var announcedEventId: String? = null
+        private set
+
+    /**
+     * The last event ID of the stream, empty until an event with an `id` field ended.
+     *
+     * An `id` takes effect with the empty line that ends its event, also for an event without data, which is not
+     * dispatched. The ID of an event the stream cut off never does, so a client that resumes the stream with this ID
+     * gets that event again.
      *
      * @since 1.0.0
      */
-    public var lastEventId: String = ""
-        private set
+    public val lastEventId: String get() = announcedEventId.orEmpty()
 
     /**
      * The reconnection time in milliseconds the stream set, or `null` if it set none.
@@ -88,7 +102,7 @@ public class ServerSentEventReader(private val limits: FramingLimits = FramingLi
     private val handlers: Map<String, (String, Int) -> Unit> = mapOf(
         "event" to { value, _ -> eventType = value },
         "data" to ::appendData,
-        "id" to { value, _ -> if (NUL !in value) lastEventId = value },
+        "id" to { value, _ -> if (NUL !in value) pendingId = value },
         "retry" to { value, _ -> retryOf(value)?.let { milliseconds -> retry = milliseconds } },
     )
 
@@ -157,6 +171,7 @@ public class ServerSentEventReader(private val limits: FramingLimits = FramingLi
         val text = data.toString().removeSuffix("\n")
         val type = eventType.ifEmpty { MESSAGE }
         val isDispatched = data.isNotEmpty() && failure == null
+        if (failure == null) announcedEventId = pendingId
         data.clear()
         dataBytes = 0L
         eventType = ""

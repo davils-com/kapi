@@ -49,6 +49,7 @@ module com.davils.kapi.runtime.core {
     exports com.davils.kapi.runtime.core.log;
     exports com.davils.kapi.runtime.core.negotiation;
     exports com.davils.kapi.runtime.core.parameter;
+    exports com.davils.kapi.runtime.core.path;
     exports com.davils.kapi.runtime.core.pattern;
     exports com.davils.kapi.runtime.core.problem;
     exports com.davils.kapi.runtime.core.range;

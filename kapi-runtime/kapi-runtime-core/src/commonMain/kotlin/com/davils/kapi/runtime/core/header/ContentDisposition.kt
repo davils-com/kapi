@@ -14,11 +14,15 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.core.header
 
 import com.davils.kapi.runtime.core.internal.ExtValue
 import com.davils.kapi.runtime.core.internal.FieldGrammar
 import com.davils.kapi.runtime.core.internal.FieldScanner
+import com.davils.kapi.runtime.core.wire.FileNames
+import com.davils.kore.core.annotation.DavilsInternal
 
 private const val FILENAME: String = "filename"
 
@@ -30,7 +34,7 @@ private const val SEMICOLON: Char = ';'
 
 private const val ASSIGN: Char = '='
 
-private const val SLASH: Char = '/'
+private const val QUOTE: Char = '"'
 
 private const val BACKSLASH: Char = '\\'
 
@@ -39,8 +43,6 @@ private const val REPLACEMENT: Char = '_'
 private const val MAX_LENGTH: Int = 8_192
 
 private const val MAX_PARAMETERS: Int = 32
-
-private val reserved: Set<String> = setOf("", ".", "..")
 
 /**
  * The value of `Content-Disposition` of RFC 6266, with the `form-data` disposition of RFC 7578 §4.2 and the
@@ -97,17 +99,15 @@ public class ContentDisposition(type: String, parameters: List<Pair<String, Stri
     public val name: String? get() = parameter(NAME)
 
     /**
-     * The last segment of [filename] after every slash and backslash, without control characters and surrounding
-     * blanks, or `null` if nothing usable is left, such as for `..`.
+     * The name to store the file under, the same on every platform, or `null` if nothing usable is left, such as for
+     * `..`, `D:..` or `CON`.
+     *
+     * It is the last segment of [filename] after every slash, backslash and colon, without control characters, blanks
+     * around it and dots at its end, and never a name Windows reserves for a device, with or without an extension.
      *
      * @since 1.0.0
      */
-    public val safeFilename: String?
-        get() {
-            val last = filename?.run { substringAfterLast(SLASH).substringAfterLast(BACKSLASH) }
-            val clean = last?.run { filterNot(Char::isISOControl).trim() }
-            return clean?.takeIf { candidate -> candidate !in reserved }
-        }
+    public val safeFilename: String? get() = filename?.let(FileNames::safeOrNull)
 
     /**
      * Returns the value of the parameter [name].
@@ -179,6 +179,10 @@ public class ContentDisposition(type: String, parameters: List<Pair<String, Stri
          * Quoted strings may hold Unicode text, as the headers of `multipart/form-data` do. A `filename*` is decoded
          * from UTF-8 or ISO-8859-1; one in another charset or malformed refuses the value.
          *
+         * Browsers and other writers of forms send a backslash as it is, so it is an escape only before a quote and
+         * another backslash. It stands for itself everywhere if the value cannot be read otherwise, such as one with a
+         * file name that ends in a backslash.
+         *
          * @param text the field value, which may come from an attacker.
          * @return the disposition, or `null` if [text] is malformed, repeats a parameter, holds a control character,
          * is longer than 8192 characters or has more than 32 parameters.
@@ -186,7 +190,9 @@ public class ContentDisposition(type: String, parameters: List<Pair<String, Stri
          */
         public fun parseOrNull(text: String): ContentDisposition? {
             if (text.length > MAX_LENGTH) return null
-            return Reader(FieldScanner(FieldGrammar.trimmed(text))).read()
+            val value = FieldGrammar.trimmed(text)
+            val escaped = Reader(FieldScanner(value) { char -> char == QUOTE || char == BACKSLASH })
+            return escaped.read() ?: Reader(FieldScanner(value) { false }).read()
         }
 
         private fun named(type: String, filename: String?): ContentDisposition =

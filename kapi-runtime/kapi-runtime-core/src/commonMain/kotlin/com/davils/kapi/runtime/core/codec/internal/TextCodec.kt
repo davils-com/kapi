@@ -14,15 +14,19 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.core.codec.internal
 
+import com.davils.kapi.runtime.core.codec.Charsets
 import com.davils.kapi.runtime.core.codec.Codec
 import com.davils.kapi.runtime.core.codec.Decoding
+import com.davils.kapi.runtime.core.codec.JsonTrees
 import com.davils.kapi.runtime.core.internal.Utf8
 import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.io.bytestring.ByteString
-import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
@@ -36,15 +40,16 @@ private val readers: Map<String, (ByteArray) -> String?> = mapOf(
 )
 
 internal class TextCodec(private val json: Json) : Codec {
-    private val trees: JsonCodec = JsonCodec(json, 1)
-
     override val mediaTypes: List<MediaRange> = listOf(MediaRange.of("text/plain"))
 
-    override fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString {
+    override fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString =
+        encode(serializer = serializer, value = value, mediaType = MediaType.TextPlain)
+
+    override fun <T> encode(serializer: SerializationStrategy<T>, value: T, mediaType: MediaType): ByteString {
         val element = json.encodeToJsonElement(serializer, value)
         val primitive = element as? JsonPrimitive
         require(primitive != null && primitive != JsonNull) { "text/plain carries a single text, number or flag" }
-        return primitive.content.encodeToByteString()
+        return Charsets.encode(text = primitive.content, charset = mediaType.charset)
     }
 
     override fun <T> decode(deserializer: DeserializationStrategy<T>, content: ByteString): Decoding<T> =
@@ -57,7 +62,7 @@ internal class TextCodec(private val json: Json) : Codec {
     ): Decoding<T> {
         val charset = mediaType.charset ?: UTF_8
         val text = readers[charset]?.invoke(content.toByteArray()) ?: return Decoding.Failed(failureOf(charset))
-        return trees.decodeTree(deserializer, JsonPrimitive(text))
+        return JsonTrees.decodeTexts(json, deserializer, JsonPrimitive(text))
     }
 
     private fun failureOf(charset: String): String {

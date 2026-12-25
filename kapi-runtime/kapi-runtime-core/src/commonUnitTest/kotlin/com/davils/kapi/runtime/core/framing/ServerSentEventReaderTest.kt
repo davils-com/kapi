@@ -40,6 +40,12 @@ private const val DATA_TEST: String = "data: test"
 
 private const val DATA_X: String = "data: x"
 
+private const val DATA_A: String = "data: a"
+
+private const val DATA_B: String = "data: b"
+
+private const val ID_ONE: String = "id: 1"
+
 private const val SMALL: Int = 8
 
 private val byteOrderMark: ByteArray = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
@@ -69,7 +75,7 @@ class ServerSentEventReaderTest : FunSpec({
                 ": test stream",
                 "",
                 "data: first event",
-                "id: 1",
+                ID_ONE,
                 "",
                 "data:second event",
                 "id",
@@ -131,8 +137,41 @@ class ServerSentEventReaderTest : FunSpec({
             reader.retry shouldBe RETRY
         }
 
+        test("take the ID over with the empty line that ends its event, also without data") {
+            val reader = ServerSentEventReader()
+            val ids = listOf(stream(ID_ONE, DATA_X, ""), stream("id: 2"), stream(DATA_X), "data: cut", "$LF$LF")
+            val taken = ids.map { text ->
+                read(text, reader = reader)
+                reader.lastEventId
+            }
+
+            taken shouldBe listOf("1", "1", "1", "1", "2")
+            read(stream("id: 3", ""), reader = reader) shouldBe emptyList()
+            reader.lastEventId shouldBe "3"
+            read(stream("id", ""), reader = reader)
+            reader.lastEventId shouldBe ""
+        }
+
+        test("tell a stream that names no ID from one that resets it") {
+            val reader = ServerSentEventReader()
+
+            read(stream(DATA_X, ""), reader = reader)
+            reader.announcedEventId shouldBe null
+            read(stream("id", DATA_X, ""), reader = reader)
+            reader.announcedEventId shouldBe ""
+        }
+
+        test("leave the last ID as it was when the event breaks a limit") {
+            val reader = ServerSentEventReader(framingLimits { maxEventBytes = SMALL })
+            val tooLong = stream("id: 2", DATA_A, DATA_B, "")
+
+            reader.feed(stream(ID_ONE, DATA_A, "").encodeToByteString())
+            reader.feed(tooLong.encodeToByteString()) shouldBe Outcome.Failure(FramingFailure.EventTooLong)
+            reader.lastEventId shouldBe "1"
+        }
+
         test("ignore an ID with NUL, a retry that is no number and unknown fields") {
-            val text = stream("id: 1", "id: a\u0000b", "retry: 1s", "retry", "foo: bar", DATA_X, "")
+            val text = stream(ID_ONE, "id: a\u0000b", "retry: 1s", "retry", "foo: bar", DATA_X, "")
 
             read(text) shouldBe listOf(event("x", id = "1"))
         }
@@ -151,8 +190,8 @@ class ServerSentEventReaderTest : FunSpec({
 
         test("refuse data of one event that grows too large") {
             val reader = ServerSentEventReader(framingLimits { maxEventBytes = SMALL * 2 })
-            val two = stream("data: a", "data: b", "")
-            val three = stream("data: a", "data: b", "data: c", "")
+            val two = stream(DATA_A, DATA_B, "")
+            val three = stream(DATA_A, DATA_B, "data: c", "")
 
             reader.feed(two.encodeToByteString()) shouldBe Outcome.Success(listOf(event(lines("a", "b"))))
             reader.feed(three.encodeToByteString()) shouldBe Outcome.Failure(FramingFailure.EventTooLong)

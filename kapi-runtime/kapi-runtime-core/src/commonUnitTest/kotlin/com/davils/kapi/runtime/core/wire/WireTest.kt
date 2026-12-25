@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.core.wire
 
+import com.davils.kapi.runtime.core.header.ContentDisposition
 import com.davils.kapi.runtime.core.wire.fixture.NotePatch
 import com.davils.kapi.runtime.core.wire.fixture.Photo
 import io.kotest.assertions.throwables.shouldThrow
@@ -98,7 +99,12 @@ class WireTest : FunSpec({
             part.content shouldBe hello
             part.filename shouldBe NAME
             part.contentType shouldBe PNG
-            part.headers shouldBe mapOf("X-Origin" to listOf("camera"))
+            part shouldBe FilePart(
+                content = hello,
+                filename = NAME,
+                contentType = PNG,
+                headers = mapOf("X-Origin" to listOf("camera")),
+            )
         }
 
         test("equals a part of the same content and description") {
@@ -122,6 +128,28 @@ class WireTest : FunSpec({
             named(" photo.png ").safeFilename shouldBe NAME
             named("pho\u0000to.png\n").safeFilename shouldBe NAME
             listOf(null, "", "/", "..", "a/.", " ").forEach { filename -> named(filename).safeFilename shouldBe null }
+        }
+
+        test("has a safe name without a drive, a data stream, a device and a dot at its end, on every platform") {
+            val names = mapOf(
+                "C:photo.png" to NAME,
+                "report.txt: photo.png" to NAME,
+                "photo.png. . " to NAME,
+                "photo.png\u0000." to NAME,
+                "console.txt" to "console.txt",
+                "COM10" to "COM10",
+                ".profile" to ".profile",
+            )
+            val refused =
+                listOf("D:..", "C:", "...", "CON", "nul.txt", "aux .h", "x:Prn", "com1", "LPT9.a.b", "COM²", "conin$")
+
+            names.forEach { [name, safe] -> named(name).safeFilename shouldBe safe }
+            refused.forEach { name -> named(name).safeFilename shouldBe null }
+            (names.keys + refused).forEach { name ->
+                val sent = listOf("filename" to name.filterNot(Char::isISOControl))
+
+                ContentDisposition("attachment", sent).safeFilename shouldBe named(name).safeFilename
+            }
         }
     }
 

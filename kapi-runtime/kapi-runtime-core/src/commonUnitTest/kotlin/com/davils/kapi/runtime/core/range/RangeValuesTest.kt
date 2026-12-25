@@ -69,6 +69,14 @@ class RangeValuesTest : FunSpec({
             }
         }
 
+        test("compares its unit without case") {
+            val satisfied = ContentRange.Satisfied(ResolvedRange(first = 0L, last = 1L), LENGTH)
+
+            ContentRange.parseOrNull("Bytes 0-1/100") shouldBe satisfied
+            ContentRange.parseOrNull("BYTES */100") shouldBe ContentRange.Unsatisfied(LENGTH)
+            ContentRange.parseOrNull("pages 0-1/100").shouldBeNull()
+        }
+
         test("reads a range of an unknown length") {
             ContentRange.parseOrNull("bytes 0-1/*") shouldBe
                 ContentRange.Satisfied(ResolvedRange(first = 0L, last = 1L))
@@ -108,9 +116,14 @@ class RangeValuesTest : FunSpec({
             )
         }
 
-        test("cannot satisfy a suffix of nothing or of an empty representation") {
+        test("cannot satisfy a suffix of nothing") {
             request("bytes=-0").resolve(LENGTH) shouldBe RangeResolution.Unsatisfiable(LENGTH)
-            request("bytes=-5").resolve(0L) shouldBe RangeResolution.Unsatisfiable(0L)
+            request("bytes=-0").resolve(0L) shouldBe RangeResolution.Unsatisfiable(0L)
+        }
+
+        test("sends an empty representation as a whole when its end is asked for") {
+            request("bytes=-5").resolve(0L) shouldBe RangeResolution.Full
+            request("bytes=3-4, -5").resolve(0L) shouldBe RangeResolution.Full
         }
 
         test("is equal by its ranges") {

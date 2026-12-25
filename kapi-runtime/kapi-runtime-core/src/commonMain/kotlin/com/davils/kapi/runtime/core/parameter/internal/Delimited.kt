@@ -18,6 +18,7 @@
 
 package com.davils.kapi.runtime.core.parameter.internal
 
+import com.davils.kapi.runtime.core.internal.Utf8
 import com.davils.kapi.runtime.core.parameter.ParameterShape
 import com.davils.kapi.runtime.core.parameter.ParameterValue
 import com.davils.kore.core.annotation.DavilsInternal
@@ -40,19 +41,35 @@ internal object Delimited {
         is ParameterValue.Fields -> fieldParts(value.values, isExploded, escape)
     }
 
-    fun value(text: String, shape: ParameterShape, separator: String, isExploded: Boolean): ParameterValue? =
-        when (shape) {
-            ParameterShape.Text -> ParameterValue.Text(text)
-            ParameterShape.Items -> split(text, separator)?.let(ParameterValue::Items)
-            ParameterShape.Fields -> split(text, separator)?.let { parts -> fields(parts, isExploded) }
-        }
+    fun flat(value: ParameterValue): List<String> = parts(value, isExploded = false)
 
-    fun fields(parts: List<String>, isExploded: Boolean): ParameterValue.Fields? {
+    fun isWellFormed(value: ParameterValue): Boolean = flat(value).all(Utf8::isWellFormed)
+
+    fun value(
+        text: String,
+        shape: ParameterShape,
+        separator: String,
+        isExploded: Boolean,
+        decode: (String) -> String? = { part -> part },
+    ): ParameterValue? = when (shape) {
+        ParameterShape.Text -> decode(text)?.let(ParameterValue::Text)
+        ParameterShape.Items -> split(text, separator)?.let { parts -> items(parts, decode) }
+        ParameterShape.Fields -> split(text, separator)?.let { parts -> fields(parts, isExploded, decode) }
+    }
+
+    fun items(parts: List<String>, decode: (String) -> String?): ParameterValue.Items? {
+        val decoded = parts.mapNotNull(decode)
+        return ParameterValue.Items(decoded).takeIf { decoded.size == parts.size }
+    }
+
+    fun fields(parts: List<String>, isExploded: Boolean, decode: (String) -> String?): ParameterValue.Fields? {
         val pairs = when (isExploded) {
             true -> assigned(parts)
             false -> alternating(parts)
         }
-        return pairs?.let(::unique)?.let(ParameterValue::Fields)
+        val decoded = pairs?.mapNotNull { [key, value] -> decodedPair(key, value, decode) }
+        val complete = decoded?.takeIf { found -> found.size == pairs.size }
+        return complete?.let(::unique)?.let(ParameterValue::Fields)
     }
 
     fun unique(pairs: List<Pair<String, String>>): Map<String, String>? {
@@ -70,6 +87,11 @@ internal object Delimited {
     private fun fieldParts(fields: Map<String, String>, isExploded: Boolean, escape: (String) -> String): List<String> {
         if (isExploded) return fields.map { [key, value] -> escape(key) + ASSIGN + escape(value) }
         return fields.flatMap { [key, value] -> listOf(escape(key), escape(value)) }
+    }
+
+    private fun decodedPair(key: String, value: String, decode: (String) -> String?): Pair<String, String>? {
+        val name = decode(key) ?: return null
+        return decode(value)?.let { text -> name to text }
     }
 
     private fun alternating(parts: List<String>): List<Pair<String, String>>? {

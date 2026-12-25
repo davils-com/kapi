@@ -18,8 +18,6 @@ package com.davils.kapi.runtime.core.codec.internal
 
 import com.davils.kapi.runtime.core.codec.Decoding
 import com.davils.kapi.runtime.core.internal.Utf8
-import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.collection.OrderedMap
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -44,10 +42,12 @@ private val floats: Map<Int, (Long) -> Double> = mapOf(
     CborFormat.DOUBLE to CborFloats::double,
 )
 
-internal class CborReader(private val bytes: ByteArray, private val maxDepth: Int = DEFAULT_DEPTH) {
+internal class CborReader(private val bytes: ByteArray, limits: TreeLimits) {
+    private val budget: TreeBudget = TreeBudget(limits)
+
     private var position: Int = 0
 
-    private var failure: String? = null
+    private val failure: String? get() = budget.failure
 
     private val reading = DeepRecursiveFunction<Int, JsonElement> { depth -> item(depth) }
 
@@ -59,11 +59,12 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
     }
 
     private suspend fun DeepRecursiveScope<Int, JsonElement>.item(depth: Int): JsonElement {
-        if (depth > maxDepth) fail("The CBOR item nests deeper than $maxDepth levels")
+        budget.nesting(depth)
+        budget.node()
         if (failure != null) return JsonNull
         val head = head()
         return when (head.major) {
-            CborMajor.Unsigned -> JsonPrimitive(whole(head))
+            CborMajor.Unsigned -> unsigned(head)
             CborMajor.Negative -> JsonPrimitive(-1 - whole(head))
             CborMajor.Binary -> JsonPrimitive(Base64.encode(binary(head)))
             CborMajor.Text -> JsonPrimitive(text(head))
@@ -81,8 +82,13 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
 
     private fun whole(head: CborHead): Long {
         val argument = argument(head.info)
-        if (argument < 0) return failed("A CBOR integer does not fit 64 signed bits", 0L)
+        if (argument < 0) return failed("A negative CBOR integer does not fit 64 signed bits", 0L)
         return argument
+    }
+
+    private fun unsigned(head: CborHead): JsonElement {
+        val argument = argument(head.info)
+        return JsonPrimitive(argument.toULong())
     }
 
     private suspend fun DeepRecursiveScope<Int, JsonElement>.tagged(head: CborHead, depth: Int): JsonElement {
@@ -90,15 +96,14 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
         return callRecursive(depth + 1)
     }
 
-    @OptIn(DavilsInternal::class)
     private suspend fun DeepRecursiveScope<Int, JsonElement>.members(head: CborHead, depth: Int): JsonElement {
-        val entries = each(head, 2) { key() to callRecursive(depth + 1) }
-        val members = OrderedMap<String, JsonElement>()
-        entries.forEach { [key, value] ->
-            if (key in members) fail("A CBOR map repeats a key")
-            members[key] = value
+        val members = Members<String, JsonElement>()
+        each(head, 2) {
+            val isNew = members.add(key(), callRecursive(depth + 1))
+            if (!isNew) fail("A CBOR map repeats a key")
+            budget.members(members.size)
         }
-        return JsonObject(members.entries.toMap())
+        return JsonObject(members.build())
     }
 
     private fun key(): String {
@@ -136,6 +141,7 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
         val [found, info] = head()
         val isChunk = found == major && info != CborFormat.INDEFINITE
         if (!isChunk) return failed("A CBOR string of indefinite length has a chunk that is none", empty)
+        budget.node()
         return take(length(argument(info), 1))
     }
 
@@ -193,13 +199,9 @@ internal class CborReader(private val bytes: ByteArray, private val maxDepth: In
         return fallback
     }
 
-    private fun fail(reason: String) {
-        failure = failure ?: reason
-    }
+    private fun fail(reason: String): Unit = budget.fail(reason)
 
-    companion object {
-        const val DEFAULT_DEPTH: Int = 256
-
-        private const val ENDS_EARLY: String = "The CBOR item ends early"
+    private companion object {
+        const val ENDS_EARLY: String = "The CBOR item ends early"
     }
 }

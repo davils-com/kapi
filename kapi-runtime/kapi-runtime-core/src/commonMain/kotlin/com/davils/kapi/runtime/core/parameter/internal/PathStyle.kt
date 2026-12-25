@@ -45,10 +45,19 @@ internal object PathStyle {
         }
     }
 
-    fun read(format: ParameterFormat, text: String, shape: ParameterShape): ParameterValue? = when (format.style) {
-        ParameterStyle.Label -> label(format, text, shape)
+    fun read(
+        format: ParameterFormat,
+        text: String,
+        shape: ParameterShape,
+        decode: (String) -> String? = { part -> part },
+    ): ParameterValue? = when (format.style) {
+        ParameterStyle.Label -> {
+            label(format = format, text = text, shape = shape, decode = decode)
+        }
 
-        ParameterStyle.Matrix -> matrix(format, text, shape)
+        ParameterStyle.Matrix -> {
+            matrix(format = format, text = text, shape = shape, decode = decode)
+        }
 
         ParameterStyle.Simple,
         ParameterStyle.Form,
@@ -56,7 +65,15 @@ internal object PathStyle {
         ParameterStyle.PipeDelimited,
         ParameterStyle.DeepObject,
         ParameterStyle.Cookie,
-        -> Delimited.value(text = text, shape = shape, separator = Delimited.COMMA, isExploded = format.isExploded)
+        -> {
+            Delimited.value(
+                text = text,
+                shape = shape,
+                separator = Delimited.COMMA,
+                isExploded = format.isExploded,
+                decode = decode,
+            )
+        }
     }
 
     private fun labelSeparator(format: ParameterFormat): String = when (format.isExploded) {
@@ -83,47 +100,66 @@ internal object PathStyle {
         return name + ASSIGN
     }
 
-    private fun label(format: ParameterFormat, text: String, shape: ParameterShape): ParameterValue? {
+    private fun label(
+        format: ParameterFormat,
+        text: String,
+        shape: ParameterShape,
+        decode: (String) -> String?,
+    ): ParameterValue? {
         if (!text.startsWith(LABEL)) return null
         return Delimited.value(
             text = text.substring(1),
             shape = shape,
             separator = labelSeparator(format),
             isExploded = format.isExploded,
+            decode = decode,
         )
     }
 
-    private fun matrix(format: ParameterFormat, text: String, shape: ParameterShape): ParameterValue? {
+    private fun matrix(
+        format: ParameterFormat,
+        text: String,
+        shape: ParameterShape,
+        decode: (String) -> String?,
+    ): ParameterValue? {
+        val marked = text.takeIf { candidate -> candidate.startsWith(MATRIX) }?.substring(1)
         val isSplit = format.isExploded && shape != ParameterShape.Text
-        if (isSplit) return split(format, text, shape)
-        val rest = rest(format, text)
-        return rest?.let { value ->
-            Delimited.value(text = value, shape = shape, separator = Delimited.COMMA, isExploded = false)
+        if (isSplit) {
+            val parts = marked?.let { found -> Delimited.split(text = found, separator = MATRIX) }
+            return parts?.let { found -> split(format = format, parts = found, shape = shape, decode = decode) }
+        }
+        val assigned = marked?.let { found -> assignedTo(format, found, decode) }
+        return assigned?.let { value ->
+            Delimited.value(
+                text = value,
+                shape = shape,
+                separator = Delimited.COMMA,
+                isExploded = false,
+                decode = decode,
+            )
         }
     }
 
-    private fun rest(format: ParameterFormat, text: String): String? {
-        val head = MATRIX + format.name
-        if (text == head) return ""
-        val assigned = text.takeIf { candidate -> candidate.startsWith(head + ASSIGN) }
-        return assigned?.substring(head.length + 1)
+    private fun assignedTo(format: ParameterFormat, part: String, decode: (String) -> String?): String? {
+        val name = decode(part.substringBefore(ASSIGN))
+        return part.substringAfter(delimiter = ASSIGN, missingDelimiterValue = "").takeIf { name == format.name }
     }
 
-    private fun split(format: ParameterFormat, text: String, shape: ParameterShape): ParameterValue? {
-        val parts = text.takeIf { candidate -> candidate.startsWith(MATRIX) }?.let { found ->
-            Delimited.split(text = found.substring(1), separator = MATRIX)
+    private fun split(
+        format: ParameterFormat,
+        parts: List<String>,
+        shape: ParameterShape,
+        decode: (String) -> String?,
+    ): ParameterValue? {
+        if (shape == ParameterShape.Fields) {
+            return Delimited.fields(parts = parts.map(::assigned), isExploded = true, decode = decode)
         }
-        return parts?.let { found -> splitParts(format, found, shape) }
+        val items = parts.mapNotNull { part -> assignedTo(format, part, decode) }
+        return Delimited.items(items, decode).takeIf { items.size == parts.size }
     }
 
-    private fun splitParts(format: ParameterFormat, parts: List<String>, shape: ParameterShape): ParameterValue? {
-        if (shape == ParameterShape.Fields) return Delimited.fields(parts, isExploded = true)
-        return items(format, parts)
-    }
-
-    private fun items(format: ParameterFormat, parts: List<String>): ParameterValue.Items? {
-        val prefix = format.name + ASSIGN
-        if (parts.any { part -> !part.startsWith(prefix) }) return null
-        return ParameterValue.Items(parts.map { part -> part.removePrefix(prefix) })
+    private fun assigned(part: String): String {
+        if (ASSIGN in part) return part
+        return part + ASSIGN
     }
 }

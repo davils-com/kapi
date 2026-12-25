@@ -21,10 +21,12 @@ package com.davils.kapi.runtime.core.codec
 import com.davils.kapi.runtime.core.bounded
 import com.davils.kapi.runtime.core.codec.form.FormLimits
 import com.davils.kapi.runtime.core.codec.internal.CborCodec
+import com.davils.kapi.runtime.core.codec.internal.DefaultJson
 import com.davils.kapi.runtime.core.codec.internal.FormCodec
 import com.davils.kapi.runtime.core.codec.internal.JsonCodec
 import com.davils.kapi.runtime.core.codec.internal.OctetStreamCodec
 import com.davils.kapi.runtime.core.codec.internal.TextCodec
+import com.davils.kapi.runtime.core.codec.internal.TreeLimits
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
@@ -43,7 +45,12 @@ import kotlinx.serialization.json.Json
  * `application/octet-stream` for values whose serializer writes Base64, such as
  * [Base64Serializer][com.davils.kapi.runtime.core.wire.Base64Serializer]. [decode] refuses content larger than
  * [maxContentBytes] before any codec reads it, and the JSON and CBOR codecs refuse content that nests deeper than
- * [maxDepth]. The codecs are immutable and safe to share between threads.
+ * [maxDepth], holds more values than [maxNodes] or an object with more members than [maxMembers], before they build
+ * more of it. A repeated member of an object, a word that is no JSON value and a number outside the range of a
+ * `Double` are refused, and a value of a number or a flag is never read from a text. A free-form value, such as a
+ * `JsonElement`, may nest seven eighths of [maxDepth] deep, so that it can be written as a part of other content and
+ * read again; its numbers are kept and written as they were sent, however many digits they have. The codecs are
+ * immutable and safe to share between threads.
  *
  * @since 1.0.0
  */
@@ -70,19 +77,35 @@ public class Codecs internal constructor(builder: CodecsBuilder) : Validatable {
     public val maxDepth: Int = builder.maxDepth
 
     /**
+     * The most values JSON and CBOR content may hold.
+     *
+     * @since 2.1.0
+     */
+    public val maxNodes: Int = builder.maxNodes
+
+    /**
+     * The most members an object of JSON or CBOR content may have.
+     *
+     * @since 2.1.0
+     */
+    public val maxMembers: Int = builder.maxMembers
+
+    /**
      * The limits of the codec of `application/x-www-form-urlencoded`.
      *
      * @since 1.0.0
      */
     public val formLimits: FormLimits = builder.formLimits
 
+    private val limits: TreeLimits = TreeLimits(maxDepth = maxDepth, maxNodes = maxNodes, maxMembers = maxMembers)
+
     private val all: List<Codec> = builder.codecs +
         listOf(
-            JsonCodec(json, maxDepth),
-            CborCodec(json, maxDepth),
-            TextCodec(json),
-            FormCodec(json, formLimits),
-            OctetStreamCodec(json),
+            JsonCodec(json, limits),
+            CborCodec(json, limits),
+            TextCodec(DefaultJson.tolerantOf(json)),
+            FormCodec(DefaultJson.tolerantOf(json), formLimits),
+            OctetStreamCodec(DefaultJson.tolerantOf(json)),
         )
 
     /**
@@ -161,6 +184,8 @@ public class Codecs internal constructor(builder: CodecsBuilder) : Validatable {
     override fun ValidationScope.validate() {
         bounded(::maxContentBytes, HARD_CONTENT_BYTES.toLong())
         bounded(::maxDepth, HARD_DEPTH.toLong())
+        bounded(::maxNodes, HARD_NODES.toLong())
+        bounded(::maxMembers, HARD_MEMBERS.toLong())
     }
 
     override fun toString(): String = "Codecs(${all.flatMap(Codec::mediaTypes)})"
@@ -189,6 +214,20 @@ public class Codecs internal constructor(builder: CodecsBuilder) : Validatable {
          * @since 1.0.0
          */
         public const val HARD_DEPTH: Int = 512
+
+        /**
+         * The hard ceiling of [maxNodes].
+         *
+         * @since 2.1.0
+         */
+        public const val HARD_NODES: Int = 10_000_000
+
+        /**
+         * The hard ceiling of [maxMembers].
+         *
+         * @since 2.1.0
+         */
+        public const val HARD_MEMBERS: Int = 1_000_000
 
         private const val MISSING: String = "The content has no media type that can be read"
 

@@ -22,6 +22,7 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.map
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.ByteStringBuilder
+import kotlinx.io.bytestring.append
 
 private const val LINE: String = "\r\n"
 
@@ -33,7 +34,7 @@ private const val BOUNDARY: String = "boundary"
  * Writes and reads `multipart/form-data` of RFC 7578.
  *
  * [encode] writes every part with its header fields in UTF-8 and refuses a part whose content holds the delimiter of
- * the boundary, which would end it early: with a boundary of [Boundary.random] this never happens by chance. [decode]
+ * the boundary or starts with it, which would end it early: with a boundary of [Boundary.random] this never happens by chance. [decode]
  * reads a whole body with a [MultipartDecoder] and its limits; a server that streams an upload uses the decoder
  * itself. The functions keep no state and are safe to call from any thread.
  *
@@ -72,13 +73,13 @@ public object MultipartFormData {
         val delimiter = "$LINE$DASHES${boundary.value}".encodeToByteArray()
         val out = ByteStringBuilder()
         parts.forEach { part ->
-            val content = part.content.toByteArray()
             val window = ByteWindow()
-            window.append(content)
+            window.append(ByteString(LINE.encodeToByteArray()))
+            window.append(part.content)
             require(window.indexOf(delimiter) < 0) { "The content of a part holds the delimiter of its boundary" }
             val head = part.headers.joinToString("") { [name, value] -> "$name: $value$LINE" }
             out.append("$DASHES${boundary.value}$LINE$head$LINE".encodeToByteArray())
-            out.append(content)
+            out.append(part.content)
             out.append(LINE.encodeToByteArray())
         }
         out.append("$DASHES${boundary.value}$DASHES$LINE".encodeToByteArray())
@@ -113,7 +114,7 @@ public object MultipartFormData {
         var content = ByteStringBuilder()
         events.forEach { event ->
             (event as? MultipartEvent.Started)?.let { started -> headers = started.part.headers }
-            (event as? MultipartEvent.Content)?.let { piece -> content.append(piece.bytes.toByteArray()) }
+            (event as? MultipartEvent.Content)?.let { piece -> content.append(piece.bytes) }
             if (event == MultipartEvent.Ended) {
                 parts += MultipartPart(headers, content.toByteString())
                 content = ByteStringBuilder()

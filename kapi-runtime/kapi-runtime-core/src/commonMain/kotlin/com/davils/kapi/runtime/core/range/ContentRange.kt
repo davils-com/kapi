@@ -79,7 +79,7 @@ public sealed interface ContentRange {
      */
     public companion object {
         /**
-         * Reads the value of `Content-Range` with the unit `bytes`.
+         * Reads the value of `Content-Range` with the unit `bytes`, compared without case.
          *
          * @param text the field value, which may come from an attacker.
          * @return the content range, or `null` if [text] is malformed, has another unit, or names a range outside
@@ -87,8 +87,8 @@ public sealed interface ContentRange {
          * @since 1.0.0
          */
         public fun parseOrNull(text: String): ContentRange? {
-            val isBytes = text.length <= MAX_LENGTH && text.startsWith(UNIT)
-            val rest = text.removePrefix(UNIT).takeIf { isBytes } ?: return null
+            val isBytes = text.length <= MAX_LENGTH && text.startsWith(UNIT, ignoreCase = true)
+            val rest = text.takeIf { isBytes }?.substring(UNIT.length) ?: return null
             val range = rest.substringBefore('/')
             val length = rest.substringAfter('/', "")
             return unsatisfied(range, length) ?: satisfied(range, length)

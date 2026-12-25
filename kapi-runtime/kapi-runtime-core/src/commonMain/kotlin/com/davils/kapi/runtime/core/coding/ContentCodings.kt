@@ -16,11 +16,14 @@
 
 package com.davils.kapi.runtime.core.coding
 
+import com.davils.kompress.core.ByteInput
+import com.davils.kompress.core.ByteOutput
 import com.davils.kompress.core.CompressionException
 import com.davils.kompress.core.CompressionFailure
 import com.davils.kompress.core.DecompressionLimits
 import com.davils.kompress.core.compress
 import com.davils.kompress.core.decompress
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.io.bytestring.ByteString
 
@@ -46,6 +49,46 @@ public fun ContentCoding.decoded(content: ByteString, maxBytes: Long): Outcome<B
     return try {
         Outcome.Success(compression.decompress(content))
     } catch (refused: CompressionException) {
+        Outcome.Failure(refused.failure)
+    }
+}
+
+/**
+ * Decodes what [input] reads, which is coded with this coding, and hands the decoded bytes to [consume] in pieces.
+ *
+ * Internal to kapi: the server decodes an upload with it, so the decoded content is never in memory as a whole. At most
+ * 4 MiB of coded bytes are read ahead. The limits are those of [decoded], but pieces are handed out before a failure
+ * further on is found.
+ *
+ * @receiver the coding.
+ * @param input reads the coded bytes; what it throws passes through.
+ * @param maxBytes the most bytes the decoded content may have, at least one.
+ * @param consume takes a piece of at most 64 KiB; what it throws passes through.
+ * @return the number of decoded bytes, or the failure, as [decoded] reports it.
+ * @throws com.davils.kore.core.validation.report.ValidationException if [maxBytes] is below one or above
+ * [DecompressionLimits.HARD_MAXIMUM_OUTPUT_BYTES].
+ * @since 2.1.0
+ */
+@DavilsInternal
+public suspend fun ContentCoding.decodedInPieces(
+    input: ByteInput,
+    maxBytes: Long,
+    consume: suspend (ByteString) -> Unit,
+): Outcome<Long, CompressionFailure> {
+    val compression = compression(DecompressionLimits(maximumOutputBytes = maxBytes))
+    var total = 0L
+    var isConsuming = false
+    val output = ByteOutput { from, offset, length ->
+        total += length
+        isConsuming = true
+        consume(ByteString(data = from, startIndex = offset, endIndex = offset + length))
+        isConsuming = false
+    }
+    return try {
+        compression.decompress(input = input, output = output)
+        Outcome.Success(total)
+    } catch (refused: CompressionException) {
+        if (isConsuming) throw refused
         Outcome.Failure(refused.failure)
     }
 }

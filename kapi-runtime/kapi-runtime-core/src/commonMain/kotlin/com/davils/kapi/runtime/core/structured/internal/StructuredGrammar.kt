@@ -70,18 +70,6 @@ internal object StructuredGrammar {
         return isTokenStart(first) && text.all(::isTokenChar)
     }
 
-    fun isWellFormed(text: String): Boolean {
-        var index = 0
-        var isValid = true
-        while (isValid && index < text.length) {
-            val char = text[index]
-            val isPair = char.isHighSurrogate() && text.getOrNull(index + 1)?.isLowSurrogate() == true
-            isValid = isPair || !char.isSurrogate()
-            index += 2.takeIf { isPair } ?: 1
-        }
-        return isValid
-    }
-
     fun decimalText(thousandths: Long): String {
         val sign = "-".takeIf { thousandths < 0 }.orEmpty()
         val magnitude = abs(thousandths)

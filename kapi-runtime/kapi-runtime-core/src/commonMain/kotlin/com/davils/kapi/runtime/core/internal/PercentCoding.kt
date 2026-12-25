@@ -57,12 +57,13 @@ internal object PercentCoding {
         var index = 0
         var isValid = true
         while (isValid && index < text.length) {
-            val char = text[index]
-            val isEscaped = char == PERCENT
-            isValid = !isEscaped || isEscape(text, index)
-            if (isEscaped && isValid) out.append(escapedAt(text, index).toByte())
-            if (!isEscaped) appendPlain(out, char, isPlusSpace)
-            index += ESCAPE_LENGTH.takeIf { isEscaped } ?: 1
+            val isEscaped = text[index] == PERCENT
+            val width = ESCAPE_LENGTH.takeIf { isEscaped } ?: Utf8.widthAt(text, index)
+            isValid = width > 0 && (!isEscaped || isEscape(text, index))
+            if (isValid && isEscaped) out.append(escapedAt(text, index).toByte())
+            val end = index + width
+            if (isValid && !isEscaped) appendPlain(out, text.substring(startIndex = index, endIndex = end), isPlusSpace)
+            index = end
         }
         val bytes = out.toByteString()
         return bytes.toByteArray().takeIf { isValid }
@@ -83,12 +84,13 @@ internal object PercentCoding {
     private fun escapedAt(text: String, index: Int): Int =
         text[index + 1].digitToInt(RADIX) * RADIX + text[index + 2].digitToInt(RADIX)
 
-    private fun appendPlain(out: ByteStringBuilder, char: Char, isPlusSpace: Boolean) {
+    private fun appendPlain(out: ByteStringBuilder, character: String, isPlusSpace: Boolean) {
+        val char = character.first()
         if (char.code < ASCII_LIMIT) {
             out.append((SPACE.takeIf { isPlusSpace && char == PLUS } ?: char).code.toByte())
             return
         }
-        out.append(char.toString().encodeToByteArray())
+        out.append(character.encodeToByteArray())
     }
 
     private fun append(out: StringBuilder, code: Int, isKept: (Char) -> Boolean, isSpacePlus: Boolean) {

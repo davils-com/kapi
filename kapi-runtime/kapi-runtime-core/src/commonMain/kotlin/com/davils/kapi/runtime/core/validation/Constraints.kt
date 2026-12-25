@@ -82,6 +82,27 @@ public object Constraints {
     }
 
     /**
+     * Returns whether [value] is a whole multiple of [factor], exactly, by the decimal text of both: the float `0.3`
+     * is a multiple of `0.1`, although the double it widens to is not.
+     *
+     * @param value the number.
+     * @param factor the factor.
+     * @return `true` if both are finite, [factor] is not zero and divides [value] exactly.
+     * @since 2.1.0
+     */
+    public fun isMultipleOf(value: Float, factor: Double): Boolean = isMultipleOf(value.toString().toDouble(), factor)
+
+    /**
+     * Returns whether [value] is a whole multiple of [factor].
+     *
+     * @param value the number.
+     * @param factor the factor.
+     * @return `true` if [factor] is not zero and divides [value].
+     * @since 2.1.0
+     */
+    public fun isMultipleOf(value: ULong, factor: ULong): Boolean = factor != 0uL && value % factor == 0uL
+
+    /**
      * Returns whether [value] is a whole multiple of [factor], exactly.
      *
      * @param value the number.

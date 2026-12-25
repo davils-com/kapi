@@ -180,6 +180,11 @@ class HeadersTest : FunSpec({
             single("4.2").long(COUNT) shouldBe null
             single("half").double(COUNT) shouldBe null
             single("half").float(COUNT) shouldBe null
+            listOf("NaN", "Infinity", "-Infinity", "1e999", "0x1p4", "10d").forEach { word ->
+                single(word).double(COUNT) shouldBe null
+                single(word).float(COUNT) shouldBe null
+            }
+            single("1e39").float(COUNT) shouldBe null
             single("yes").flag(COUNT) shouldBe null
             Headers.Empty.int(COUNT).shouldBeNull()
             Headers.Empty.long(COUNT).shouldBeNull()

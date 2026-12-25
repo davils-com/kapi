@@ -18,7 +18,9 @@ package com.davils.kapi.runtime.core.codec.internal
 
 import com.davils.kapi.runtime.core.codec.Codec
 import com.davils.kapi.runtime.core.codec.Decoding
+import com.davils.kapi.runtime.core.codec.JsonTrees
 import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.io.bytestring.ByteString
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
@@ -30,8 +32,6 @@ private const val NOT_BYTES: String =
     "application/octet-stream carries only bytes, written as Base64 by their serializer"
 
 internal class OctetStreamCodec(private val json: Json) : Codec {
-    private val trees: JsonCodec = JsonCodec(json, 1)
-
     override val mediaTypes: List<MediaRange> = listOf(MediaRange.of("application/octet-stream"))
 
     override fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString {
@@ -40,6 +40,7 @@ internal class OctetStreamCodec(private val json: Json) : Codec {
         return ByteString(Base64.decode(primitive.content))
     }
 
+    @OptIn(DavilsInternal::class)
     override fun <T> decode(deserializer: DeserializationStrategy<T>, content: ByteString): Decoding<T> =
-        trees.decodeTree(deserializer, JsonPrimitive(Base64.encode(content.toByteArray())))
+        JsonTrees.decodeTexts(json, deserializer, JsonPrimitive(Base64.encode(content.toByteArray())))
 }

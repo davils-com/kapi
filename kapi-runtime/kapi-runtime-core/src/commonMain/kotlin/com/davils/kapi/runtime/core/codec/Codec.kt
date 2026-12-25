@@ -52,6 +52,22 @@ public interface Codec {
     public fun <T> encode(serializer: SerializationStrategy<T>, value: T): ByteString
 
     /**
+     * Writes [value] as content that is sent as [mediaType], such as text in the charset its type names.
+     *
+     * The default ignores [mediaType] and calls the other [encode].
+     *
+     * @param T the type of the value.
+     * @param serializer the serializer of the value.
+     * @param value the value.
+     * @param mediaType the media type the content is sent as.
+     * @return the content.
+     * @throws IllegalArgumentException if the value has a shape the media type cannot carry.
+     * @since 2.1.0
+     */
+    public fun <T> encode(serializer: SerializationStrategy<T>, value: T, mediaType: MediaType): ByteString =
+        encode(serializer, value)
+
+    /**
      * Reads [content] as a value.
      *
      * @param T the type of the value.

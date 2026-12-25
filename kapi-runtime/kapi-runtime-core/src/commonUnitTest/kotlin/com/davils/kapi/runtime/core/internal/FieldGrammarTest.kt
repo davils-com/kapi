@@ -77,7 +77,7 @@ class FieldGrammarTest : FunSpec({
         test("reads characters beyond Latin-1 only where Unicode is allowed") {
             quoted("\"$BEYOND_LATIN\"").shouldBeNull()
             quoted("\"$BEYOND_LATIN\"", isUnicode = true) shouldBe BEYOND_LATIN.toString()
-            quoted(inQuotes("\\$BEYOND_LATIN"), isUnicode = true).shouldBeNull()
+            quoted(inQuotes("\\$BEYOND_LATIN"), isUnicode = true) shouldBe "\\$BEYOND_LATIN"
             quoted("\"$DELETE\"", isUnicode = true).shouldBeNull()
         }
 

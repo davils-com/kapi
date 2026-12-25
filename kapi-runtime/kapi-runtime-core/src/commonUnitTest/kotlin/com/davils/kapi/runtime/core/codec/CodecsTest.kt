@@ -22,7 +22,6 @@ import com.davils.kapi.runtime.core.codec.fixture.Order
 import com.davils.kapi.runtime.core.codec.fixture.Pet
 import com.davils.kapi.runtime.core.codec.fixture.SilentSerializer
 import com.davils.kapi.runtime.core.codec.fixture.UpperCodec
-import com.davils.kapi.runtime.core.codec.form.formLimits
 import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kore.core.validation.report.ValidationException
@@ -47,6 +46,8 @@ private const val FORM: String = "application/x-www-form-urlencoded"
 
 private const val TEXT: String = "text/plain"
 
+private const val ASCII: String = "text/plain; charset=us-ascii"
+
 private const val OCTETS: String = "application/octet-stream"
 
 private const val UPPER: String = "text/upper"
@@ -54,6 +55,8 @@ private const val UPPER: String = "text/upper"
 private const val INVALID_BYTE: Int = 0xFF
 
 private const val LATIN_E_ACUTE: Int = 0xE9
+
+private const val LATIN_U_UMLAUT: Int = 0xFC
 
 private const val DEEP: Int = 100
 
@@ -189,14 +192,37 @@ class CodecsTest : FunSpec({
             shouldThrow<IllegalArgumentException> { codec.encode(Pet.serializer(), rex) }
         }
 
+        test("writes in the charset the media type names, or not at all") {
+            val codec = Codecs.Default.codecFor(TEXT).shouldNotBeNull()
+            val latin = MediaType.parse("text/plain; charset=iso-8859-1")
+            val ascii = MediaType.parse(ASCII)
+            val umlaut = "\u00FC"
+
+            codec.encode(String.serializer(), umlaut, latin) shouldBe ByteString(LATIN_U_UMLAUT.toByte())
+            codec.encode(String.serializer(), "gu", ascii).decodeToString() shouldBe "gu"
+            codec.encode(String.serializer(), umlaut, MediaType.TextPlain).decodeToString() shouldBe umlaut
+            shouldThrow<IllegalArgumentException> { codec.encode(String.serializer(), umlaut, ascii) }
+            shouldThrow<IllegalArgumentException> { codec.encode(String.serializer(), "g\u20AC", latin) }
+            shouldThrow<IllegalArgumentException> {
+                codec.encode(String.serializer(), "g", MediaType.parse("text/plain; charset=utf-16"))
+            }
+        }
+
+        test("a codec that knows no media type writes as it always does") {
+            val codec = Codecs.Default.codecFor("application/json").shouldNotBeNull()
+
+            codec.encode(Pet.serializer(), rex, MediaType.parse("application/json; charset=us-ascii")) shouldBe
+                codec.encode(Pet.serializer(), rex)
+        }
+
         test("reads the charsets it knows and refuses every other") {
-            val latin = ByteString(byteArrayOf(0x67, 0xFC.toByte()))
+            val latin = ByteString(byteArrayOf(0x67, LATIN_U_UMLAUT.toByte()))
             val codecs = Codecs.Default
 
             codecs.decode(String.serializer(), latin, "text/plain; charset=ISO-8859-1") shouldBe Decoding.Decoded("gü")
-            codecs.decode(String.serializer(), "abc".encodeToByteString(), "text/plain; charset=us-ascii") shouldBe
+            codecs.decode(String.serializer(), "abc".encodeToByteString(), ASCII) shouldBe
                 Decoding.Decoded("abc")
-            codecs.decode(String.serializer(), latin, "text/plain; charset=us-ascii") shouldBe
+            codecs.decode(String.serializer(), latin, ASCII) shouldBe
                 Decoding.Failed("The content is no us-ascii")
             codecs.decode(String.serializer(), latin, TEXT) shouldBe Decoding.Failed("The content is no utf-8")
             codecs.decode(String.serializer(), latin, "text/plain; charset=utf-16") shouldBe
@@ -230,8 +256,13 @@ class CodecsTest : FunSpec({
                 Decoding.Decoded(mapOf("a" to "1", "b" to "x y"))
         }
 
+        test("keeps the limits of a block and of an assignment") {
+            codecs { formLimits { maxFields = 1 } }.formLimits.maxFields shouldBe 1
+            codecs { formLimits = formLimits { maxFields = 1 } }.formLimits.maxFields shouldBe 1
+        }
+
         test("refuses a nested object and a malformed or oversized form") {
-            val limited = codecs { formLimits = formLimits { maxFields = 1 } }
+            val limited = codecs { formLimits { maxFields = 1 } }
             val small = limited.codecFor(FORM).shouldNotBeNull()
 
             shouldThrow<IllegalArgumentException> { codec.encode(Nested.serializer(), Nested(Order("x"))) }

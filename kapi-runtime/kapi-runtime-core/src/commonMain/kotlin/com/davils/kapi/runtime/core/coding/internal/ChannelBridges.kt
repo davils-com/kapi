@@ -22,9 +22,15 @@ import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.ByteWriteChannel
 import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.writeFully
+import kotlinx.io.IOException
+
+private const val BROKEN: String = "The coded content broke before its end"
 
 internal fun byteInputOf(channel: ByteReadChannel): ByteInput = ByteInput { into, offset, length ->
-    channel.readAvailable(buffer = into, offset = offset, length = length)
+    val count = channel.readAvailable(buffer = into, offset = offset, length = length)
+    val cause = channel.closedCause?.takeIf { count < 0 }
+    cause?.let { failure -> throw IOException(BROKEN, failure) }
+    count
 }
 
 internal fun byteOutputOf(channel: ByteWriteChannel): ByteOutput = ByteOutput { from, offset, length ->

@@ -143,10 +143,16 @@ public final class com/davils/kapi/runtime/core/cache/Vary$Companion {
 	public static synthetic fun parseOrNull$default (Lcom/davils/kapi/runtime/core/cache/Vary$Companion;Ljava/lang/String;Lcom/davils/kapi/runtime/core/FieldLimits;ILjava/lang/Object;)Lcom/davils/kapi/runtime/core/cache/Vary;
 }
 
+public final class com/davils/kapi/runtime/core/codec/Charsets {
+	public static final field INSTANCE Lcom/davils/kapi/runtime/core/codec/Charsets;
+	public final fun encode (Ljava/lang/String;Ljava/lang/String;)Lkotlinx/io/bytestring/ByteString;
+}
+
 public abstract interface class com/davils/kapi/runtime/core/codec/Codec {
 	public abstract fun decode (Lkotlinx/serialization/DeserializationStrategy;Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kapi/runtime/core/codec/Decoding;
 	public fun decode (Lkotlinx/serialization/DeserializationStrategy;Lkotlinx/io/bytestring/ByteString;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)Lcom/davils/kapi/runtime/core/codec/Decoding;
 	public abstract fun encode (Lkotlinx/serialization/SerializationStrategy;Ljava/lang/Object;)Lkotlinx/io/bytestring/ByteString;
+	public fun encode (Lkotlinx/serialization/SerializationStrategy;Ljava/lang/Object;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)Lkotlinx/io/bytestring/ByteString;
 	public abstract fun getMediaTypes ()Ljava/util/List;
 }
 
@@ -154,6 +160,8 @@ public final class com/davils/kapi/runtime/core/codec/Codecs : com/davils/kore/c
 	public static final field Companion Lcom/davils/kapi/runtime/core/codec/Codecs$Companion;
 	public static final field HARD_CONTENT_BYTES I
 	public static final field HARD_DEPTH I
+	public static final field HARD_MEMBERS I
+	public static final field HARD_NODES I
 	public final fun codecFor (Lcom/davils/kapi/runtime/core/negotiation/MediaType;)Lcom/davils/kapi/runtime/core/codec/Codec;
 	public final fun codecFor (Ljava/lang/String;)Lcom/davils/kapi/runtime/core/codec/Codec;
 	public final fun decode (Lkotlinx/serialization/DeserializationStrategy;Lkotlinx/io/bytestring/ByteString;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)Lcom/davils/kapi/runtime/core/codec/Decoding;
@@ -162,6 +170,8 @@ public final class com/davils/kapi/runtime/core/codec/Codecs : com/davils/kore/c
 	public final fun getJson ()Lkotlinx/serialization/json/Json;
 	public final fun getMaxContentBytes ()I
 	public final fun getMaxDepth ()I
+	public final fun getMaxMembers ()I
+	public final fun getMaxNodes ()I
 	public final fun supports (Ljava/lang/String;)Z
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
@@ -174,14 +184,19 @@ public final class com/davils/kapi/runtime/core/codec/Codecs$Companion {
 public final class com/davils/kapi/runtime/core/codec/CodecsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun codec (Lcom/davils/kapi/runtime/core/codec/Codec;)V
+	public final fun formLimits (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/runtime/core/codec/form/FormLimits;
 	public final fun getFormLimits ()Lcom/davils/kapi/runtime/core/codec/form/FormLimits;
 	public final fun getJson ()Lkotlinx/serialization/json/Json;
 	public final fun getMaxContentBytes ()I
 	public final fun getMaxDepth ()I
+	public final fun getMaxMembers ()I
+	public final fun getMaxNodes ()I
 	public final fun setFormLimits (Lcom/davils/kapi/runtime/core/codec/form/FormLimits;)V
 	public final fun setJson (Lkotlinx/serialization/json/Json;)V
 	public final fun setMaxContentBytes (I)V
 	public final fun setMaxDepth (I)V
+	public final fun setMaxMembers (I)V
+	public final fun setMaxNodes (I)V
 }
 
 public final class com/davils/kapi/runtime/core/codec/CodecsBuilderKt {
@@ -206,6 +221,22 @@ public final class com/davils/kapi/runtime/core/codec/Decoding$Failed : com/davi
 	public final fun getReason ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/core/codec/JsonFailures {
+	public static final field INSTANCE Lcom/davils/kapi/runtime/core/codec/JsonFailures;
+	public final fun reasonOf (Ljava/lang/Throwable;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun reasonOf$default (Lcom/davils/kapi/runtime/core/codec/JsonFailures;Ljava/lang/Throwable;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/core/codec/JsonTrees {
+	public static final field INSTANCE Lcom/davils/kapi/runtime/core/codec/JsonTrees;
+	public final fun decode (Lkotlinx/serialization/json/Json;Lkotlinx/serialization/DeserializationStrategy;Lkotlinx/serialization/json/JsonElement;I)Lcom/davils/kapi/runtime/core/codec/Decoding;
+	public final fun decodeTexts (Lkotlinx/serialization/json/Json;Lkotlinx/serialization/DeserializationStrategy;Lkotlinx/serialization/json/JsonElement;)Lcom/davils/kapi/runtime/core/codec/Decoding;
+	public final fun numberOrNull (Ljava/lang/String;)Lkotlinx/serialization/json/JsonPrimitive;
+	public final fun objectOrNull (Ljava/util/List;)Lkotlinx/serialization/json/JsonObject;
+	public final fun read (Lcom/davils/kapi/runtime/core/codec/Codecs;Ljava/lang/String;)Lcom/davils/kapi/runtime/core/codec/Decoding;
+	public final fun tolerant (Lkotlinx/serialization/json/Json;)Lkotlinx/serialization/json/Json;
 }
 
 public final class com/davils/kapi/runtime/core/codec/form/FormFailure : java/lang/Enum {
@@ -434,6 +465,7 @@ public final class com/davils/kapi/runtime/core/coding/ContentCoding$Companion {
 
 public final class com/davils/kapi/runtime/core/coding/ContentCodingsKt {
 	public static final fun decoded (Lcom/davils/kapi/runtime/core/coding/ContentCoding;Lkotlinx/io/bytestring/ByteString;J)Lcom/davils/kore/core/outcome/Outcome;
+	public static final fun decodedInPieces (Lcom/davils/kapi/runtime/core/coding/ContentCoding;Lcom/davils/kompress/core/ByteInput;JLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static final fun encoded (Lcom/davils/kapi/runtime/core/coding/ContentCoding;Lkotlinx/io/bytestring/ByteString;)Lkotlinx/io/bytestring/ByteString;
 }
 
@@ -564,10 +596,13 @@ public final class com/davils/kapi/runtime/core/conditional/RepresentationState 
 	public fun <init> ()V
 	public synthetic fun <init> (Lcom/davils/kapi/runtime/core/conditional/EntityTag;Lcom/davils/kapi/runtime/core/conditional/HttpDate;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Lcom/davils/kapi/runtime/core/conditional/EntityTag;Lcom/davils/kapi/runtime/core/conditional/HttpDate;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kapi/runtime/core/conditional/EntityTag;Lcom/davils/kapi/runtime/core/conditional/HttpDate;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kapi/runtime/core/conditional/EntityTag;Lcom/davils/kapi/runtime/core/conditional/HttpDate;ZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEntityTag ()Lcom/davils/kapi/runtime/core/conditional/EntityTag;
 	public final fun getLastModified-q-17t14 ()Lcom/davils/kapi/runtime/core/conditional/HttpDate;
 	public fun hashCode ()I
+	public final fun isLastModifiedStrong ()Z
 	public final fun isPresent ()Z
 	public fun toString ()Ljava/lang/String;
 }
@@ -747,6 +782,12 @@ public final class com/davils/kapi/runtime/core/digest/DigestFields {
 	public final fun strongest (Ljava/util/List;)Lkotlin/Pair;
 }
 
+public final class com/davils/kapi/runtime/core/framing/EventObjects {
+	public static final field INSTANCE Lcom/davils/kapi/runtime/core/framing/EventObjects;
+	public final fun eventOf (Lkotlinx/serialization/json/JsonElement;)Lcom/davils/kapi/runtime/core/framing/ServerSentEvent;
+	public final fun objectsOf (Lcom/davils/kapi/runtime/core/framing/ServerSentEvent;)Ljava/util/List;
+}
+
 public final class com/davils/kapi/runtime/core/framing/FramingFailure : java/lang/Enum {
 	public static final field EventTooLong Lcom/davils/kapi/runtime/core/framing/FramingFailure;
 	public static final field NotUtf8 Lcom/davils/kapi/runtime/core/framing/FramingFailure;
@@ -823,6 +864,7 @@ public final class com/davils/kapi/runtime/core/framing/ServerSentEventReader {
 	public synthetic fun <init> (Lcom/davils/kapi/runtime/core/framing/FramingLimits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun feed (Lkotlinx/io/bytestring/ByteString;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun finish ()Lcom/davils/kore/core/outcome/Outcome;
+	public final fun getAnnouncedEventId ()Ljava/lang/String;
 	public final fun getLastEventId ()Ljava/lang/String;
 	public final fun getRetry ()Ljava/lang/Long;
 	public final fun isIncomplete ()Z
@@ -1072,7 +1114,9 @@ public final class com/davils/kapi/runtime/core/negotiation/Weighted {
 
 public final class com/davils/kapi/runtime/core/parameter/ParameterEntry {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEncodedValue ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getValue ()Ljava/lang/String;
 	public fun hashCode ()I
@@ -1092,8 +1136,10 @@ public final class com/davils/kapi/runtime/core/parameter/ParameterFormat {
 }
 
 public final class com/davils/kapi/runtime/core/parameter/ParameterFormatsKt {
+	public static final fun cookieEntriesOrNull (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/core/parameter/ParameterValue;)Ljava/util/List;
 	public static final fun cookieTextOrNull (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/core/parameter/ParameterValue;)Ljava/lang/String;
 	public static final fun entries (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/core/parameter/ParameterValue;)Ljava/util/List;
+	public static final fun entriesOrNull (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/core/parameter/ParameterValue;)Ljava/util/List;
 	public static final fun headerTextOrNull (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/core/parameter/ParameterValue;)Ljava/lang/String;
 	public static final fun pathSegmentOrNull (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/core/parameter/ParameterValue;)Ljava/lang/String;
 	public static final fun queryEntries (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Lcom/davils/kapi/runtime/core/parameter/ParameterValue;)Ljava/util/List;
@@ -1104,6 +1150,9 @@ public final class com/davils/kapi/runtime/core/parameter/ParameterFormatsKt {
 	public static synthetic fun readEntries$default (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Ljava/util/Map;Lcom/davils/kapi/runtime/core/parameter/ParameterShape;Ljava/util/Set;ILjava/lang/Object;)Lcom/davils/kapi/runtime/core/parameter/ParameterReading;
 	public static final fun readHeader (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Ljava/lang/String;Lcom/davils/kapi/runtime/core/parameter/ParameterShape;)Lcom/davils/kapi/runtime/core/parameter/ParameterReading;
 	public static final fun readPath (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Ljava/lang/String;Lcom/davils/kapi/runtime/core/parameter/ParameterShape;)Lcom/davils/kapi/runtime/core/parameter/ParameterReading;
+	public static final fun readRawEntries (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Ljava/util/Map;Lcom/davils/kapi/runtime/core/parameter/ParameterShape;Ljava/util/Set;)Lcom/davils/kapi/runtime/core/parameter/ParameterReading;
+	public static synthetic fun readRawEntries$default (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Ljava/util/Map;Lcom/davils/kapi/runtime/core/parameter/ParameterShape;Ljava/util/Set;ILjava/lang/Object;)Lcom/davils/kapi/runtime/core/parameter/ParameterReading;
+	public static final fun readRawPath (Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;Ljava/lang/String;Lcom/davils/kapi/runtime/core/parameter/ParameterShape;)Lcom/davils/kapi/runtime/core/parameter/ParameterReading;
 }
 
 public abstract interface class com/davils/kapi/runtime/core/parameter/ParameterReading {
@@ -1181,6 +1230,43 @@ public final class com/davils/kapi/runtime/core/parameter/QueryString {
 	public static final field INSTANCE Lcom/davils/kapi/runtime/core/parameter/QueryString;
 	public final fun encode (Ljava/lang/String;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)Ljava/lang/String;
 	public final fun read (Ljava/lang/String;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)Lcom/davils/kapi/runtime/core/parameter/ParameterReading;
+}
+
+public final class com/davils/kapi/runtime/core/path/PathSegment {
+	public static final field Companion Lcom/davils/kapi/runtime/core/path/PathSegment$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCloseness ()I
+	public final fun getNames ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun match (Ljava/lang/String;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/core/path/PathSegment$Companion {
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/davils/kapi/runtime/core/path/PathSegment;
+}
+
+public final class com/davils/kapi/runtime/core/path/PathSegments {
+	public static final field INSTANCE Lcom/davils/kapi/runtime/core/path/PathSegments;
+	public final fun decodeOrNull (Ljava/lang/String;)Ljava/lang/String;
+	public final fun of (Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class com/davils/kapi/runtime/core/path/PathTemplate {
+	public static final field Companion Lcom/davils/kapi/runtime/core/path/PathTemplate$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHasTrailingSlash ()Z
+	public final fun getSegments ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun match (Ljava/lang/String;)Ljava/util/List;
+	public final fun matchEnd (Ljava/lang/String;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/core/path/PathTemplate$Companion {
+	public final fun parseOrNull (Ljava/lang/String;)Lcom/davils/kapi/runtime/core/path/PathTemplate;
 }
 
 public final class com/davils/kapi/runtime/core/pattern/CodePointSet {
@@ -1811,6 +1897,7 @@ public final class com/davils/kapi/runtime/core/structured/StructuredFields {
 
 public final class com/davils/kapi/runtime/core/validation/ConstraintViolationCodes {
 	public static final field INSTANCE Lcom/davils/kapi/runtime/core/validation/ConstraintViolationCodes;
+	public final fun getADDITIONAL_PROPERTIES-J_S2PC0 ()Ljava/lang/String;
 	public final fun getAll ()Ljava/util/List;
 	public final fun getCONDITION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCONST-J_S2PC0 ()Ljava/lang/String;
@@ -1833,8 +1920,10 @@ public final class com/davils/kapi/runtime/core/validation/ConstraintViolationCo
 public final class com/davils/kapi/runtime/core/validation/Constraints {
 	public static final field INSTANCE Lcom/davils/kapi/runtime/core/validation/Constraints;
 	public final fun isMultipleOf (DD)Z
+	public final fun isMultipleOf (FD)Z
 	public final fun isMultipleOf (JJ)Z
 	public final fun isMultipleOf (Lcom/davils/kapi/runtime/core/validation/Decimal;Lcom/davils/kapi/runtime/core/validation/Decimal;)Z
+	public final fun isMultipleOf-PWzV0Is (JJ)Z
 	public final fun isUnique (Ljava/util/Collection;)Z
 	public final fun length (Ljava/lang/String;)I
 	public final fun matches (Ljava/lang/String;Lcom/davils/kapi/runtime/core/pattern/Pattern;)Z
@@ -1861,6 +1950,15 @@ public final class com/davils/kapi/runtime/core/validation/Decimal$Companion {
 	public final fun parseOrNull (Ljava/lang/String;)Lcom/davils/kapi/runtime/core/validation/Decimal;
 }
 
+public final class com/davils/kapi/runtime/core/validation/ElementChecksKt {
+	public static final fun eachEntry (Lcom/davils/kore/core/validation/ValidationScope;Ljava/util/Map;Lkotlin/jvm/functions/Function2;)V
+	public static final fun eachItem (Lcom/davils/kore/core/validation/ValidationScope;Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)V
+}
+
+public final class com/davils/kapi/runtime/core/validation/UnknownPropertiesKt {
+	public static final fun unknownProperties (Lcom/davils/kore/core/validation/ValidationScope;Ljava/lang/Iterable;)V
+}
+
 public final class com/davils/kapi/runtime/core/wire/Base64Serializer : kotlinx/serialization/KSerializer {
 	public static final field INSTANCE Lcom/davils/kapi/runtime/core/wire/Base64Serializer;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
@@ -1868,6 +1966,20 @@ public final class com/davils/kapi/runtime/core/wire/Base64Serializer : kotlinx/
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lkotlinx/io/bytestring/ByteString;)V
+}
+
+public abstract class com/davils/kapi/runtime/core/wire/ClosedSerializer : kotlinx/serialization/KSerializer {
+	public fun <init> (Lkotlinx/serialization/KSerializer;Ljava/util/Set;)V
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	protected abstract fun tell (Ljava/lang/Object;Ljava/util/Set;)V
+}
+
+public final class com/davils/kapi/runtime/core/wire/FileNames {
+	public static final field INSTANCE Lcom/davils/kapi/runtime/core/wire/FileNames;
+	public final fun safeOrNull (Ljava/lang/String;)Ljava/lang/String;
+	public final fun segmentOrNull (Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class com/davils/kapi/runtime/core/wire/FilePart {
@@ -1895,6 +2007,22 @@ public final class com/davils/kapi/runtime/core/wire/FilePartSerializer : kotlin
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/davils/kapi/runtime/core/wire/FilePart;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public abstract interface annotation class com/davils/kapi/runtime/core/wire/NeverNull : java/lang/annotation/Annotation {
+}
+
+public final synthetic class com/davils/kapi/runtime/core/wire/NeverNull$Impl : com/davils/kapi/runtime/core/wire/NeverNull {
+	public fun <init> ()V
+}
+
+public final class com/davils/kapi/runtime/core/wire/OrderedMapSerializer : kotlinx/serialization/KSerializer {
+	public fun <init> (Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;)V
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/util/Map;
+	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/util/Map;)V
 }
 
 public abstract interface class com/davils/kapi/runtime/core/wire/Patch {
@@ -1931,5 +2059,18 @@ public final class com/davils/kapi/runtime/core/wire/PatchSerializer : kotlinx/s
 	public fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/davils/kapi/runtime/core/wire/Patch;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+}
+
+public final class com/davils/kapi/runtime/core/wire/ShownText {
+	public static final field INSTANCE Lcom/davils/kapi/runtime/core/wire/ShownText;
+	public final fun of (Ljava/lang/Object;)Ljava/lang/String;
+}
+
+public abstract class com/davils/kapi/runtime/core/wire/UnionSerializer : kotlinx/serialization/KSerializer {
+	public fun <init> (Lkotlin/reflect/KClass;)V
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	protected abstract fun select (Lkotlinx/serialization/json/JsonElement;)Lkotlinx/serialization/DeserializationStrategy;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 }
 

@@ -14,7 +14,12 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.core.response
+
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.parseDecimalOrNull
 
 /**
  * Builds the header fields of a response or a request.
@@ -48,20 +53,27 @@ public fun Headers.long(name: String): Long? = trimmed(name)?.toLongOrNull()
 /**
  * Returns the first value of the field [name] as a double, whatever blanks surround it.
  *
- * @param name the name of the field.
- * @return the number, or `null` if the field is absent or no number.
- * @since 1.0.0
- */
-public fun Headers.double(name: String): Double? = trimmed(name)?.toDoubleOrNull()
-
-/**
- * Returns the first value of the field [name] as a float, whatever blanks surround it.
+ * Only a finite decimal number is one, such as `-1.5e3`; `NaN` and `Infinity` are not.
  *
  * @param name the name of the field.
  * @return the number, or `null` if the field is absent or no number.
  * @since 1.0.0
  */
-public fun Headers.float(name: String): Float? = trimmed(name)?.toFloatOrNull()
+public fun Headers.double(name: String): Double? = trimmed(name)?.let(::parseDecimalOrNull)
+
+/**
+ * Returns the first value of the field [name] as a float, whatever blanks surround it.
+ *
+ * Only a finite decimal number is one, such as `-1.5e3`; `NaN` and `Infinity` are not.
+ *
+ * @param name the name of the field.
+ * @return the number, or `null` if the field is absent or no number.
+ * @since 1.0.0
+ */
+public fun Headers.float(name: String): Float? {
+    val number = double(name)?.toFloat() ?: return null
+    return number.takeIf(Float::isFinite)
+}
 
 /**
  * Returns the first value of the field [name] as a flag: exactly `true` or `false`.

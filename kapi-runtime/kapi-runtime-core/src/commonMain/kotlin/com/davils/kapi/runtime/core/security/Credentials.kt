@@ -50,14 +50,15 @@ public class Credentials internal constructor(builder: CredentialsBuilder) : Val
     public val schemes: Set<String> get() = sources.keys + peers
 
     /**
-     * Chooses the first alternative of a security requirement whose schemes this client can all meet.
+     * Chooses the first alternative of a security requirement whose schemes this client can all meet, and an empty one
+     * last wherever it stands, so a client with credentials is not anonymous where the document only allows it to be.
      *
      * @param alternatives the alternatives in the order of the document; an empty set allows anonymous access.
      * @return the chosen schemes, or `null` if no alternative can be met.
      * @since 1.0.0
      */
     public fun choose(alternatives: List<Set<String>>): Set<String>? =
-        alternatives.firstOrNull { alternative -> alternative.all { scheme -> scheme in schemes } }
+        alternatives.sortedBy(Set<String>::isEmpty).firstOrNull(schemes::containsAll)
 
     /**
      * Returns what the scheme [scheme] holds now.

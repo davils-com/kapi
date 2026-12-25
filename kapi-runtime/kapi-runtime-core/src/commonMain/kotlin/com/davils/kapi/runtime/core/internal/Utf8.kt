@@ -41,10 +41,25 @@ internal object Utf8 {
         var count = 0
         var index = 0
         while (index < text.length) {
-            val isPair = text[index].isHighSurrogate() && index + 1 < text.length && text[index + 1].isLowSurrogate()
-            index += 2.takeIf { isPair } ?: 1
+            index += maxOf(a = 1, b = widthAt(text, index))
             count += 1
         }
         return count
+    }
+
+    fun widthAt(text: String, index: Int): Int {
+        val isPair = text[index].isHighSurrogate() && text.getOrNull(index + 1)?.isLowSurrogate() == true
+        if (isPair) return 2
+        return 0.takeIf { text[index].isSurrogate() } ?: 1
+    }
+
+    fun isWellFormed(text: String): Boolean {
+        var index = 0
+        var width = 1
+        while (width > 0 && index < text.length) {
+            width = widthAt(text, index)
+            index += width
+        }
+        return width > 0
     }
 }

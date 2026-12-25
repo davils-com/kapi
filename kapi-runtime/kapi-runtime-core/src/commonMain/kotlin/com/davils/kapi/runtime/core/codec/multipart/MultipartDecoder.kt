@@ -44,7 +44,8 @@ private const val COLON: Char = ':'
  * not to begin a boundary, its end and the end of the body. It is strict: a boundary is recognised only at the start
  * of a line, and one that is followed by anything other than `--`, blanks and a line break fails the body rather
  * than being read as content; a folded header line, a header name that is no token, a control character in a header
- * value and header octets that are no UTF-8 fail it as well. A part whose content is itself multipart, with a
+ * value and header octets that are no UTF-8 fail it as well. A boundary that follows the header fields of a part right
+ * away ends the part without content. A part whose content is itself multipart, with a
  * boundary of its own, is handed out as opaque content. Every limit of [MultipartLimits] is checked before more is
  * buffered; the decoder buffers at most a header block, the preamble and the length of a delimiter. Bytes after the
  * closing boundary are ignored. A decoder that failed stays failed. A decoder holds the state of one body and is not
@@ -72,7 +73,7 @@ public class MultipartDecoder(boundary: Boundary, private val limits: MultipartL
     private var preambleBytes: Long = -lineBreak.size.toLong()
 
     init {
-        window.append(lineBreak)
+        window.append(ByteString(lineBreak))
     }
 
     /**
@@ -87,7 +88,7 @@ public class MultipartDecoder(boundary: Boundary, private val limits: MultipartL
         bodyBytes += chunk.size
         if (bodyBytes > limits.maxBodyBytes) fail(MultipartFailure.BodyTooLarge)
         if (failure == null && stage != Stage.Epilogue) {
-            window.append(chunk.toByteArray())
+            window.append(chunk)
             process(events)
         }
         return outcome(events)
@@ -112,6 +113,7 @@ public class MultipartDecoder(boundary: Boundary, private val limits: MultipartL
                 Stage.Preamble -> preamble()
                 Stage.Delimiter -> delimiter(events)
                 Stage.Headers -> headers(events)
+                Stage.Start -> start()
                 Stage.Body -> body(events)
                 Stage.Epilogue -> false
             }
@@ -162,18 +164,25 @@ public class MultipartDecoder(boundary: Boundary, private val limits: MultipartL
         val fields = fieldsOf(block)
         fields?.let { found -> events += MultipartEvent.Started(MultipartPart(found, ByteString())) }
         partBytes = 0L
-        stage = Stage.Body
+        stage = Stage.Start
         return fields != null
     }
 
     private fun headerBlock(): ByteArray? {
-        if (window.startsWith(lineBreak)) return window.take(0).also { window.drop(lineBreak.size) }
+        if (window.startsWith(lineBreak)) return window.take(0)
         val end = window.indexOf(headerEnd)
         val isTooLong = (end < 0 && window.size > limits.maxHeaderBytes) || end > limits.maxHeaderBytes
         if (isTooLong) fail(MultipartFailure.HeadersTooLong)
         val block = window.takeIf { end >= 0 && !isTooLong }?.take(end)
-        if (block != null) window.drop(headerEnd.size)
+        if (block != null) window.drop(lineBreak.size)
         return block
+    }
+
+    private fun start(): Boolean {
+        if (window.size < delimiter.size) return false
+        if (!window.startsWith(delimiter)) window.drop(lineBreak.size)
+        stage = Stage.Body
+        return true
     }
 
     private fun fieldsOf(block: ByteArray): List<Pair<String, String>>? {
@@ -224,6 +233,7 @@ public class MultipartDecoder(boundary: Boundary, private val limits: MultipartL
         Preamble,
         Delimiter,
         Headers,
+        Start,
         Body,
         Epilogue,
     }

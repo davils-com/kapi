@@ -40,6 +40,9 @@ private const val DELAY: Long = 5L
 
 private val file: Pair<String, String> = FILENAME to "a.txt"
 
+private fun filenameOf(written: String): String? =
+    ContentDisposition.parseOrNull("attachment; filename=\"$written\"")?.filename
+
 private fun links(text: String): List<LinkValue>? = Links.parseOrNull(text)
 
 class HeaderValuesTest : FunSpec({
@@ -73,11 +76,33 @@ class HeaderValuesTest : FunSpec({
             ContentDisposition.parseOrNull("attachment; =a").shouldBeNull()
             ContentDisposition.parseOrNull("attachment; filename*=UTF-8''%zz").shouldBeNull()
         }
+
+        test("keeps a backslash that is no escape, as browsers and other writers of forms send it") {
+            filenameOf("""C:\Users\me\photo.png""") shouldBe """C:\Users\me\photo.png"""
+            filenameOf("""a\b.txt""") shouldBe """a\b.txt"""
+            filenameOf("""a\"b\\c""") shouldBe """a"b\c"""
+        }
+
+        test("reads a name that ends in a backslash, and the parameters around it") {
+            val read = ContentDisposition
+                .parseOrNull("""form-data; filename="report\"; name="file"""")
+                .shouldNotBeNull()
+
+            read.filename shouldBe """report\"""
+            read.name shouldBe "file"
+            ContentDisposition.parseOrNull("""attachment; filename="open\""").shouldBeNull()
+        }
     }
 
     context("Link") {
-        test("refuses a target that is missing, unclosed or no URI reference") {
-            links("<>").shouldBeNull()
+        test("reads an empty target, which refers to the resource itself") {
+            val read = links("""<>; rel="self", </a?page=2>; rel="next"""").shouldNotBeNull()
+
+            read.map(LinkValue::target) shouldBe listOf("", "/a?page=2")
+            Links.format(read) shouldBe """<>; rel="self", </a?page=2>; rel="next""""
+        }
+
+        test("refuses a target that is unclosed or no URI reference") {
             links("</a").shouldBeNull()
             links("/a>").shouldBeNull()
             links("<a b>").shouldBeNull()
@@ -86,8 +111,24 @@ class HeaderValuesTest : FunSpec({
 
         test("refuses a parameter without a name and a value a field cannot carry") {
             links("<$TARGET>; =x").shouldBeNull()
-            links("<$TARGET>; title=\"é\"").shouldBeNull()
             links("<$TARGET>; title*=UTF-8''%zz").shouldBeNull()
+        }
+
+        test("leaves out a parameter with text outside ASCII and keeps the link") {
+            listOf("é", "€", "\\€").forEach { title ->
+                val link = links("<$TARGET>; title=\"$title\"; rel=next").shouldNotBeNull()
+
+                link shouldBe listOf(LinkValue(TARGET, listOf("rel" to "next")))
+            }
+            links("<$TARGET>; title=\"a\rb\"").shouldBeNull()
+        }
+
+        test("finds no link that describes another resource") {
+            val foreign = links("</b>; rel=next; anchor=\"/ü\", <$TARGET>; rel=next").shouldNotBeNull()
+
+            foreign.first().parameter("anchor") shouldBe "/%C3%BC"
+            Links.find(foreign, Links.NEXT)?.target shouldBe TARGET
+            Links.find(foreign.take(1), Links.NEXT).shouldBeNull()
         }
 
         test("keeps the first of a repeated parameter and reads one without a value") {

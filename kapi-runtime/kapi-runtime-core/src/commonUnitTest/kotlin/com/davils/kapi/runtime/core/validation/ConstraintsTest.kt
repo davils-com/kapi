@@ -76,6 +76,15 @@ class ConstraintsTest : FunSpec({
             Constraints.isMultipleOf(value = Double.NaN, factor = TENTH) shouldBe false
             Constraints.isMultipleOf(value = THIRD, factor = Double.POSITIVE_INFINITY) shouldBe false
             Constraints.isMultipleOf(value = THIRD, factor = 0.0) shouldBe false
+            Constraints.isMultipleOf(value = Float.NaN, factor = TENTH) shouldBe false
+        }
+
+        test("divides floats the way they are written and unsigned numbers in their whole range") {
+            Constraints.isMultipleOf(value = THIRD.toFloat(), factor = TENTH) shouldBe true
+            Constraints.isMultipleOf(value = THIRD.toFloat(), factor = QUARTER) shouldBe false
+            Constraints.isMultipleOf(value = ULong.MAX_VALUE, factor = 5u) shouldBe true
+            Constraints.isMultipleOf(value = ULong.MAX_VALUE, factor = 2u) shouldBe false
+            Constraints.isMultipleOf(value = ULong.MAX_VALUE, factor = 0u) shouldBe false
         }
     }
 

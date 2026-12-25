@@ -108,7 +108,7 @@ class ConditionalValuesTest : FunSpec({
             state shouldNotBe RepresentationState(tag, earlier, isPresent = false)
             state.equals(tag) shouldBe false
             RepresentationState().toString() shouldBe "RepresentationState(entityTag=none, lastModified=none, " +
-                "isPresent=true)"
+                "isPresent=true, isLastModifiedStrong=false)"
         }
     }
 

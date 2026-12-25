@@ -125,7 +125,7 @@ public object FormUrlEncoding {
         private fun decoded(part: String): String? {
             val bytes = PercentCoding.decodeBytes(part, isPlusSpace = true)
             val text = bytes?.let(Utf8::decodeOrNull)
-            failure = failure ?: FormFailure.MalformedEscape.takeIf { bytes == null }
+            failure = failure ?: FormFailure.MalformedEscape.takeIf { bytes == null && Utf8.isWellFormed(part) }
                 ?: FormFailure.NotUtf8.takeIf { text == null }
             return text
         }

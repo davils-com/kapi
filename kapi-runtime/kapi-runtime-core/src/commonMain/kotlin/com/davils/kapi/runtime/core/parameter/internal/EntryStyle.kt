@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.core.parameter.internal
 
 import com.davils.kapi.runtime.core.parameter.ParameterEntry
@@ -22,10 +24,13 @@ import com.davils.kapi.runtime.core.parameter.ParameterReading
 import com.davils.kapi.runtime.core.parameter.ParameterShape
 import com.davils.kapi.runtime.core.parameter.ParameterStyle
 import com.davils.kapi.runtime.core.parameter.ParameterValue
+import com.davils.kore.core.annotation.DavilsInternal
 
 private const val OPEN: Char = '['
 
 private const val CLOSE: Char = ']'
+
+private const val ENCODED_COMMA: String = "%2C"
 
 internal object EntryStyle {
     fun entries(format: ParameterFormat, value: ParameterValue): List<ParameterEntry> = when (value) {
@@ -34,15 +39,41 @@ internal object EntryStyle {
         is ParameterValue.Fields -> fields(format, value)
     }
 
+    fun isJoined(format: ParameterFormat, value: ParameterValue): Boolean = when (value) {
+        is ParameterValue.Text -> false
+        is ParameterValue.Items -> !format.isExploded
+        is ParameterValue.Fields -> !format.isExploded && format.style != ParameterStyle.DeepObject
+    }
+
+    fun separator(style: ParameterStyle): String = when (style) {
+        ParameterStyle.SpaceDelimited -> " "
+
+        ParameterStyle.PipeDelimited -> "|"
+
+        ParameterStyle.Simple,
+        ParameterStyle.Label,
+        ParameterStyle.Matrix,
+        ParameterStyle.Form,
+        ParameterStyle.DeepObject,
+        ParameterStyle.Cookie,
+        -> Delimited.COMMA
+    }
+
+    fun encodedJoin(parts: List<String>, encode: (String) -> String): String =
+        parts.joinToString(Delimited.COMMA) { part ->
+            encode(part).replace(oldValue = Delimited.COMMA, newValue = ENCODED_COMMA)
+        }
+
     fun read(
         format: ParameterFormat,
         entries: Map<String, List<String>>,
         shape: ParameterShape,
         names: Set<String>,
+        decode: (String) -> String? = { text -> text },
     ): ParameterReading = when (shape) {
-        ParameterShape.Text -> single(entries[format.name], ParameterValue::Text)
-        ParameterShape.Items -> items(format, entries)
-        ParameterShape.Fields -> fields(format, entries, names)
+        ParameterShape.Text -> single(entries[format.name]) { text -> decode(text)?.let(ParameterValue::Text) }
+        ParameterShape.Items -> items(format, entries, decode)
+        ParameterShape.Fields -> fields(format = format, entries = entries, names = names, decode = decode)
     }
 
     private fun items(format: ParameterFormat, values: List<String>): List<ParameterEntry> {
@@ -63,21 +94,13 @@ internal object EntryStyle {
 
     private fun joined(format: ParameterFormat, parts: List<String>): List<ParameterEntry> {
         if (parts.isEmpty()) return emptyList()
-        return listOf(ParameterEntry(name = format.name, value = parts.joinToString(separator(format.style))))
-    }
-
-    private fun separator(style: ParameterStyle): String = when (style) {
-        ParameterStyle.SpaceDelimited -> " "
-
-        ParameterStyle.PipeDelimited -> "|"
-
-        ParameterStyle.Simple,
-        ParameterStyle.Label,
-        ParameterStyle.Matrix,
-        ParameterStyle.Form,
-        ParameterStyle.DeepObject,
-        ParameterStyle.Cookie,
-        -> Delimited.COMMA
+        val separator = separator(format.style)
+        val entry = ParameterEntry(
+            name = format.name,
+            value = parts.joinToString(separator),
+            encodedValue = encodedJoin(parts, UriEncoding::encode).takeIf { separator == Delimited.COMMA },
+        )
+        return listOf(entry)
     }
 
     private fun single(values: List<String>?, read: (String) -> ParameterValue?): ParameterReading {
@@ -86,31 +109,62 @@ internal object EntryStyle {
         return value.toReading()
     }
 
-    private fun items(format: ParameterFormat, entries: Map<String, List<String>>): ParameterReading {
+    private fun items(
+        format: ParameterFormat,
+        entries: Map<String, List<String>>,
+        decode: (String) -> String?,
+    ): ParameterReading {
         val values = entries[format.name]
         val exploded = values?.takeIf { format.isExploded }
-        if (exploded != null) return explodedItems(exploded)
-        return single(values) { text -> delimited(format, text, ParameterShape.Items) }
+        if (exploded != null) return explodedItems(exploded, decode)
+        return single(values) { text -> joinedItems(format, text, decode) }
     }
 
-    private fun explodedItems(values: List<String>): ParameterReading {
+    private fun joinedItems(format: ParameterFormat, text: String, decode: (String) -> String?): ParameterValue? {
+        if (text.isEmpty()) return ParameterValue.Items(listOf(text))
+        return delimited(format = format, text = text, shape = ParameterShape.Items, decode = decode)
+    }
+
+    private fun explodedItems(values: List<String>, decode: (String) -> String?): ParameterReading {
         val bounded = values.takeIf { found -> found.size <= Delimited.MAX_PARTS }
-        return bounded?.let(ParameterValue::Items).toReading()
+        return bounded?.let { found -> Delimited.items(found, decode) }.toReading()
     }
 
     private fun fields(
         format: ParameterFormat,
         entries: Map<String, List<String>>,
         names: Set<String>,
+        decode: (String) -> String?,
     ): ParameterReading {
         val isDeep = format.style == ParameterStyle.DeepObject
         val isJoined = !isDeep && !format.isExploded
-        if (!isJoined) return spread(members(format = format, entries = entries, names = names, isDeep = isDeep))
-        return single(entries[format.name]) { text -> delimited(format, text, ParameterShape.Fields) }
+        if (!isJoined) {
+            return spread(members(format = format, entries = entries, names = names, isDeep = isDeep), decode)
+        }
+        return single(entries[format.name]) { text ->
+            delimited(format = format, text = text, shape = ParameterShape.Fields, decode = decode)
+        }
     }
 
-    private fun delimited(format: ParameterFormat, text: String, shape: ParameterShape): ParameterValue? =
-        Delimited.value(text = text, shape = shape, separator = separator(format.style), isExploded = false)
+    private fun delimited(
+        format: ParameterFormat,
+        text: String,
+        shape: ParameterShape,
+        decode: (String) -> String?,
+    ): ParameterValue? {
+        val separator = separator(format.style)
+        val isCommaSeparated = separator == Delimited.COMMA
+        val source = text.takeIf { isCommaSeparated } ?: decode(text)
+        return source?.let { found ->
+            Delimited.value(
+                text = found,
+                shape = shape,
+                separator = separator,
+                isExploded = false,
+                decode = decode.takeIf { isCommaSeparated } ?: { part -> part },
+            )
+        }
+    }
 
     private fun members(
         format: ParameterFormat,
@@ -124,10 +178,12 @@ internal object EntryStyle {
         return deep.mapKeys { [key, _] -> key.substring(startIndex = prefix.length, endIndex = key.length - 1) }
     }
 
-    private fun spread(members: Map<String, List<String>>): ParameterReading {
+    private fun spread(members: Map<String, List<String>>, decode: (String) -> String?): ParameterReading {
         if (members.isEmpty()) return ParameterReading.Absent
         val isPlain = members.all { [key, values] -> values.size == 1 && OPEN !in key && CLOSE !in key }
-        val fields = members.takeIf { isPlain }?.mapValues { [_, values] -> values.first() }
-        return fields?.let(ParameterValue::Fields).toReading()
+        val texts = members.takeIf { isPlain }?.mapValues { [_, values] -> decode(values.first()) }
+        val fields = texts?.mapNotNull { [key, text] -> text?.let { found -> key to found } }
+        val complete = fields?.takeIf { found -> found.size == members.size }
+        return complete?.let { found -> ParameterValue.Fields(found.toMap()) }.toReading()
     }
 }

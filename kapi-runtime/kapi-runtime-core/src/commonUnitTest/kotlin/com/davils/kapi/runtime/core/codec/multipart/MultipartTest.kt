@@ -120,6 +120,9 @@ class MultipartTest : FunSpec({
             shouldThrow<IllegalArgumentException> {
                 MultipartFormData.encode(listOf(MultipartPart.field(name = "a", value = "x$CRLF$CLOSE")), boundary)
             }
+            shouldThrow<IllegalArgumentException> {
+                MultipartFormData.encode(listOf(MultipartPart.field(name = "a", value = "$CLOSE$CRLF")), boundary)
+            }
         }
 
         test("names its media type and its boundary") {

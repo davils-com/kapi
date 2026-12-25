@@ -35,6 +35,8 @@ import io.ktor.utils.io.readBuffer
 import io.ktor.utils.io.writeFully
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+import kotlinx.io.IOException
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.io.readByteArray
@@ -92,6 +94,23 @@ class ContentCodingTest : FunSpec({
 
                 coded shouldNotBe plain
                 coding.decoded(coded, LIMIT) shouldBe Outcome.Success(plain)
+            }
+        }
+
+        test("never codes the part of a source that broke as if it were whole") {
+            ContentCoding.entries.forEach { coding ->
+                val source = ByteChannel()
+                source.writeFully(plain.toByteArray())
+                source.flush()
+                source.cancel(IOException("reset"))
+
+                val broken: ByteReadChannel = source
+
+                val encoder = CodingEncoder(coding)
+
+                shouldThrowAny {
+                    supervisorScope { encoder.encode(broken, coroutineContext).all() }
+                }
             }
         }
 

@@ -29,7 +29,8 @@ public sealed interface IfRange {
      *
      * @param state the current representation.
      * @return `true` if the entity tag matches the current one strongly or the date equals the last modification
-     * exactly; a weak entity tag never matches.
+     * exactly and [RepresentationState.isLastModifiedStrong] says that this identifies the content; a weak entity tag
+     * never matches.
      * @since 1.0.0
      */
     public fun matches(state: RepresentationState): Boolean
@@ -60,7 +61,8 @@ public sealed interface IfRange {
      * @since 1.0.0
      */
     public class Date(public val date: HttpDate) : IfRange {
-        override fun matches(state: RepresentationState): Boolean = state.lastModified == date
+        override fun matches(state: RepresentationState): Boolean =
+            state.isLastModifiedStrong && state.lastModified == date
 
         override fun equals(other: Any?): Boolean = other is Date && date == other.date
 

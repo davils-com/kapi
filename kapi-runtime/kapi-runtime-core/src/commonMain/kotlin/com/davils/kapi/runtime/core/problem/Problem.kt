@@ -18,6 +18,7 @@
 
 package com.davils.kapi.runtime.core.problem
 
+import com.davils.kapi.runtime.core.codec.internal.Members
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.core.validation.report.ValidationReport
@@ -68,7 +69,7 @@ public class Problem(
      *
      * @since 1.0.0
      */
-    public val extensions: Map<String, JsonElement> = extensions.toMap()
+    public val extensions: Map<String, JsonElement> = Members.copyOf(extensions)
 
     init {
         require(status == null || status in FIRST_STATUS..LAST_STATUS) { "A status lies between 100 and 599" }

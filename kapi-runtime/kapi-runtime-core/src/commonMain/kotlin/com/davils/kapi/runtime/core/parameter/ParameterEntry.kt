@@ -24,13 +24,29 @@ import com.davils.kore.core.text.SafeText
 private const val HASH_FACTOR: Int = 31
 
 /**
- * One name and value of a query or a cookie, as a parameter writes it.
+ * One name and value of a query or a cookie, as a parameter writes it. Two entries are equal if their names and their
+ * values are.
  *
  * @property name the name.
  * @property value the value.
+ * @property encodedValue the value percent-encoded for a query if the parts of a list or an object were encoded one by
+ * one and joined afterwards, or `null` if [value] is to be encoded as a whole.
  * @since 1.0.0
  */
-public class ParameterEntry(public val name: String, public val value: String) {
+public class ParameterEntry @DavilsInternal constructor(
+    public val name: String,
+    public val value: String,
+    @property:DavilsInternal public val encodedValue: String?,
+) {
+    /**
+     * One name and value of a query or a cookie, which is encoded as a whole.
+     *
+     * @param name the name.
+     * @param value the value.
+     * @since 1.0.0
+     */
+    public constructor(name: String, value: String) : this(name = name, value = value, encodedValue = null)
+
     override fun equals(other: Any?): Boolean = other is ParameterEntry && name == other.name && value == other.value
 
     override fun hashCode(): Int = name.hashCode() * HASH_FACTOR + value.hashCode()
