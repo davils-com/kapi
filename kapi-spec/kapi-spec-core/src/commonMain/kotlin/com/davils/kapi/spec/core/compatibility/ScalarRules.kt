@@ -18,12 +18,13 @@
 
 package com.davils.kapi.spec.core.compatibility
 
+import com.davils.kapi.spec.core.value.NumberValue
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
 private val both: Pair<Impact, Impact> = Impact.Breaking to Impact.Breaking
 
-private val informed: Pair<Impact, Impact> = Impact.Info to Impact.Info
+private val zero: NumberValue = NumberValue.of(0L)
 
 private const val NOTHING: String = "nothing"
 
@@ -33,7 +34,7 @@ internal object ScalarRules {
             view.maxLength to false
         },
         Bound(rule = "min-length", keyword = "minLength", isUpper = false) { view ->
-            view.minLength to false
+            floorOf(view.minLength) to false
         },
         Bound(rule = "maximum", keyword = "maximum", isUpper = true) { view ->
             view.maximum to view.isMaximumExclusive
@@ -45,13 +46,13 @@ internal object ScalarRules {
             view.maxItems to false
         },
         Bound(rule = "min-items", keyword = "minItems", isUpper = false) { view ->
-            view.minItems to false
+            floorOf(view.minItems) to false
         },
         Bound(rule = "max-properties", keyword = "maxProperties", isUpper = true) { view ->
             view.maxProperties to false
         },
         Bound(rule = "min-properties", keyword = "minProperties", isUpper = false) { view ->
-            view.minProperties to false
+            floorOf(view.minProperties) to false
         },
     )
 
@@ -70,12 +71,21 @@ internal object ScalarRules {
         bounds.forEach { bound -> bound.compare(pairing) }
         texts(pairing = pairing, rule = "pattern", keyword = "pattern") { view -> view.pattern }
         texts(pairing = pairing, rule = "format", keyword = "format") { view -> view.format }
-        texts(pairing = pairing, rule = "multiple-of", keyword = "multipleOf") { view -> view.multipleOf?.literal }
+        multiples(pairing)
         unique(pairing)
         EnumRules.compare(pairing)
         discriminator(pairing)
-        deprecated(pairing)
     }
+
+    private fun multiples(pairing: Pairing) {
+        val before = pairing.baseline.multipleOf
+        val after = pairing.candidate.multipleOf
+        val isSame = before != null && after != null && before.compareTo(after) == 0
+        if (isSame) return
+        texts(pairing = pairing, rule = "multiple-of", keyword = "multipleOf") { view -> view.multipleOf?.literal }
+    }
+
+    private fun floorOf(bound: NumberValue?): NumberValue? = bound?.takeIf { value -> value > zero }
 
     private fun opaque(pairing: Pairing) {
         if (pairing.baseline.opaque == pairing.candidate.opaque) return
@@ -111,18 +121,12 @@ internal object ScalarRules {
         pairing.report(rule = "unique-items", impacts = impacts, message = message)
     }
 
-    private fun discriminator(pairing: Pairing) {
+    fun discriminator(pairing: Pairing) {
         val before = pairing.baseline.discriminator
         val after = pairing.candidate.discriminator
         if (before == after) return
         val message = "The discriminator of a schema ${pairing.label} changes from ${shown(before)} to ${shown(after)}"
         pairing.report(rule = "discriminator", impacts = both, message = message)
-    }
-
-    private fun deprecated(pairing: Pairing) {
-        val isNew = pairing.candidate.isDeprecated && !pairing.baseline.isDeprecated
-        val message = "A schema ${pairing.label} is deprecated"
-        if (isNew) pairing.report(rule = "deprecated", impacts = informed, message = message)
     }
 
     private fun shown(text: String?): String = text?.let(SafeText::quoted) ?: NOTHING

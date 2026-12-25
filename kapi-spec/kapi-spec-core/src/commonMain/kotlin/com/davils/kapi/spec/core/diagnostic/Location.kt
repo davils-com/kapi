@@ -14,9 +14,12 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.core.diagnostic
 
 import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.TextPosition
 import com.davils.kore.core.text.TextRange
 
@@ -27,18 +30,41 @@ import com.davils.kore.core.text.TextRange
  * Every part of a location is canonical text with a restricted alphabet, so a location is safe to show as it is.
  *
  * @property document the document.
- * @property pointer the JSON Pointer from the root of the document.
+ * @property place the place in the document that [pointer] leads to.
  * @property range the range of the text, or `null` for a document built in code.
  * @property position the line and column of the start, counted from zero, or `null` when unknown.
  * @since 1.0.0
  */
-public class Location(
+public class Location internal constructor(
     public val document: DocumentUri,
-    public val pointer: JsonPointer,
-    public val range: TextRange? = null,
-    public val position: TextPosition? = null,
+    internal val place: Place,
+    public val range: TextRange?,
+    public val position: TextPosition?,
 ) {
-    private val identity: List<Any?> get() = listOf(document, pointer, range, position)
+    /**
+     * The JSON Pointer from the root of the document.
+     *
+     * @since 1.0.0
+     */
+    public val pointer: JsonPointer get() = place.pointer
+
+    private val identity: List<Any?> get() = listOf(document, place, range, position)
+
+    /**
+     * Creates the location of [pointer] in [document].
+     *
+     * @param document the document.
+     * @param pointer the JSON Pointer from the root of the document.
+     * @param range the range of the text, or `null` for a document built in code.
+     * @param position the line and column of the start, counted from zero, or `null` when unknown.
+     * @since 1.0.0
+     */
+    public constructor(
+        document: DocumentUri,
+        pointer: JsonPointer,
+        range: TextRange? = null,
+        position: TextPosition? = null,
+    ) : this(document = document, place = Place.of(pointer), range = range, position = position)
 
     override fun equals(other: Any?): Boolean = other is Location && identity == other.identity
 

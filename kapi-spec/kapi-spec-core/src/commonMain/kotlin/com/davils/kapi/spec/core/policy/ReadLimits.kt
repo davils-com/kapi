@@ -28,6 +28,15 @@ import kotlin.reflect.KProperty0
  * these bounds fails. A reading refuses what exceeds a limit with a diagnostic and never truncates silently. Limits are
  * immutable and safe to share between threads.
  *
+ * What a reading does after a document is parsed, such as the upgrade of Swagger 2.0, the resolution of references and
+ * the rules, has no limit of its own: it may grow with the length of the documents and with [maximumAliasExpansion],
+ * and a document whose parts multiply each other ends the reading with a diagnostic.
+ *
+ * The limits bound the memory of a reading, but the defaults do not make it small. A document near the default of
+ * [maximumDocumentLength] or [maximumNodes] needs up to 2 GiB of heap while it is read, and one that consists of
+ * nothing but short properties holds about 160 bytes per character afterwards. A service that reads documents of
+ * others in less memory lowers both limits in proportion, such as 4 MiB of text and 500,000 nodes for 512 MiB.
+ *
  * @param builder the builder whose values the limits take over.
  * @since 1.0.0
  */

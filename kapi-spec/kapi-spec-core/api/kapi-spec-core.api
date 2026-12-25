@@ -32,6 +32,13 @@ public final class com/davils/kapi/spec/core/collection/KeyingKt {
 	public static final fun toKeyedMap (Ljava/lang/Iterable;)Ljava/util/Map;
 }
 
+public final class com/davils/kapi/spec/core/compatibility/AlternativeMatching {
+	public fun <init> (Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public final fun getAdded ()Ljava/util/List;
+	public final fun getChanged ()Ljava/util/List;
+	public final fun getRemoved ()Ljava/util/List;
+}
+
 public final class com/davils/kapi/spec/core/compatibility/Change {
 	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kapi/spec/core/compatibility/Impact;Lcom/davils/kapi/spec/core/compatibility/Impact;Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kapi/spec/core/diagnostic/Location;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kapi/spec/core/compatibility/Impact;Lcom/davils/kapi/spec/core/compatibility/Impact;Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kapi/spec/core/diagnostic/Location;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -50,10 +57,13 @@ public final class com/davils/kapi/spec/core/compatibility/Change {
 public final class com/davils/kapi/spec/core/compatibility/ChangeLog {
 	public fun <init> (Ljava/lang/String;Lcom/davils/kapi/spec/core/compatibility/ComparisonSettings;)V
 	public final fun code-09zFoAs (Ljava/lang/String;)Ljava/lang/String;
+	public final fun compared (Lkotlin/jvm/functions/Function0;)Lcom/davils/kapi/spec/core/compatibility/Comparison;
 	public final fun comparison ()Lcom/davils/kapi/spec/core/compatibility/Comparison;
 	public final fun getLimits ()Lcom/davils/kapi/spec/core/policy/ReadLimits;
 	public final fun incomplete (Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kapi/spec/core/diagnostic/Location;)V
 	public final fun report (Ljava/lang/String;Lkotlin/Pair;Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kapi/spec/core/diagnostic/Location;)V
+	public final fun reversed ()Lcom/davils/kapi/spec/core/compatibility/ChangeLog;
+	public final fun spend (J)V
 	public final fun step (Lcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kapi/spec/core/diagnostic/Location;)Z
 	public final fun steps (JLcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kapi/spec/core/diagnostic/Location;)Z
 }
@@ -157,7 +167,10 @@ public abstract class com/davils/kapi/spec/core/compatibility/SchemaView {
 	public abstract fun getAdditionalProperties ()Lcom/davils/kapi/spec/core/compatibility/SchemaView;
 	public abstract fun getAllOf ()Ljava/util/List;
 	public abstract fun getAnyOf ()Ljava/util/List;
+	public fun getConditions ()Ljava/util/Map;
 	public abstract fun getConstant ()Lcom/davils/kapi/spec/core/value/Value;
+	public fun getDependentRequired ()Ljava/util/Map;
+	public fun getDetails ()Ljava/util/Map;
 	public abstract fun getDiscriminator ()Ljava/lang/String;
 	public abstract fun getEnumeration ()Ljava/util/List;
 	public abstract fun getFormat ()Ljava/lang/String;
@@ -178,6 +191,7 @@ public abstract class com/davils/kapi/spec/core/compatibility/SchemaView {
 	public abstract fun getPattern ()Ljava/lang/String;
 	public abstract fun getProperties ()Ljava/util/Map;
 	public abstract fun getRequired ()Ljava/util/List;
+	public fun getSubtypes ()Ljava/util/Map;
 	public abstract fun getTarget ()Lcom/davils/kapi/spec/core/compatibility/SchemaView;
 	public abstract fun getTypes ()Ljava/util/Set;
 	public abstract fun isAccepting ()Ljava/lang/Boolean;
@@ -187,6 +201,11 @@ public abstract class com/davils/kapi/spec/core/compatibility/SchemaView {
 	public abstract fun isReadOnly ()Z
 	public abstract fun isUnresolved ()Z
 	public abstract fun isWriteOnly ()Z
+}
+
+public final class com/davils/kapi/spec/core/compatibility/SubtypeIndex {
+	public fun <init> (Ljava/util/Map;Lcom/davils/kapi/spec/core/compatibility/ChangeLog;)V
+	public final fun of (Lcom/davils/kapi/spec/core/compatibility/SchemaView;Ljava/util/Map;)Ljava/util/Map;
 }
 
 public final class com/davils/kapi/spec/core/diagnostic/Diagnostic {
@@ -237,6 +256,7 @@ public class com/davils/kapi/spec/core/diagnostic/Findings {
 	public synthetic fun <init> (Lcom/davils/kapi/spec/core/policy/SeverityPolicy;ILjava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun adopt-ITHqWAI (Ljava/lang/String;Lcom/davils/kore/core/validation/violation/Severity;Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kore/core/text/TextSnippet;)V
 	public final fun getHasErrors ()Z
+	public final fun placesIn-ABZ1FNU (Ljava/lang/String;Ljava/util/Map;)Lcom/davils/kapi/spec/core/diagnostic/ReportedPlaces;
 	public final fun pointersIn-zhsEnvQ (Ljava/lang/String;)Ljava/util/Set;
 	public final fun report-XlT1djc (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kore/core/text/TextSnippet;)V
 	public static synthetic fun report-XlT1djc$default (Lcom/davils/kapi/spec/core/diagnostic/Findings;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Location;Lcom/davils/kore/core/text/TextSnippet;ILjava/lang/Object;)V
@@ -255,10 +275,47 @@ public final class com/davils/kapi/spec/core/diagnostic/Location {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/spec/core/diagnostic/Place : java/lang/Comparable {
+	public static final field Companion Lcom/davils/kapi/spec/core/diagnostic/Place$Companion;
+	public final fun child (Ljava/lang/String;)Lcom/davils/kapi/spec/core/diagnostic/Place;
+	public fun compareTo (Lcom/davils/kapi/spec/core/diagnostic/Place;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getParent ()Lcom/davils/kapi/spec/core/diagnostic/Place;
+	public final fun getPointer ()Lcom/davils/kaml/document/pointer/JsonPointer;
+	public final fun getToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/spec/core/diagnostic/Place$Companion {
+	public final fun getROOT ()Lcom/davils/kapi/spec/core/diagnostic/Place;
+	public final fun of (Lcom/davils/kaml/document/pointer/JsonPointer;)Lcom/davils/kapi/spec/core/diagnostic/Place;
+}
+
+public final class com/davils/kapi/spec/core/diagnostic/PlaceKey : java/lang/Comparable {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Place;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun compareTo (Lcom/davils/kapi/spec/core/diagnostic/PlaceKey;)I
+	public synthetic fun compareTo (Ljava/lang/Object;)I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDocument-bXwvJfo ()Ljava/lang/String;
+	public final fun getPlace ()Lcom/davils/kapi/spec/core/diagnostic/Place;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kapi/spec/core/diagnostic/PointerTree {
 	public fun <init> (Ljava/lang/Iterable;)V
+	public final fun changed (Lcom/davils/kaml/core/node/YamlNode;Lkotlin/jvm/functions/Function1;)Lcom/davils/kaml/core/node/YamlNode;
 	public final fun hasBelow (Lcom/davils/kaml/document/pointer/JsonPointer;)Z
 	public final fun isRelated (Lcom/davils/kaml/document/pointer/JsonPointer;)Z
+	public final fun isReported (Lcom/davils/kaml/document/pointer/JsonPointer;)Z
+}
+
+public final class com/davils/kapi/spec/core/diagnostic/ReportedPlaces {
+	public final fun corrected (Lcom/davils/kaml/core/node/YamlNode;)Lcom/davils/kaml/core/node/YamlNode;
+	public final fun isCovered (Lcom/davils/kaml/document/pointer/JsonPointer;)Z
+	public final fun isRefused (Lcom/davils/kaml/document/pointer/JsonPointer;)Z
 }
 
 public final class com/davils/kapi/spec/core/load/DocumentLoader {
@@ -305,7 +362,13 @@ public final class com/davils/kapi/spec/core/load/LoadedDocument {
 	public final fun getUri-bXwvJfo ()Ljava/lang/String;
 	public final fun locate (Lcom/davils/kaml/document/pointer/JsonPointer;Lcom/davils/kaml/core/node/YamlNode;)Lcom/davils/kapi/spec/core/diagnostic/Location;
 	public final fun locate (Lcom/davils/kaml/document/pointer/JsonPointer;Lcom/davils/kore/core/text/TextRange;)Lcom/davils/kapi/spec/core/diagnostic/Location;
+	public final fun locate (Lcom/davils/kapi/spec/core/diagnostic/Place;Lcom/davils/kore/core/text/TextRange;)Lcom/davils/kapi/spec/core/diagnostic/Location;
 	public final fun snippet (Lcom/davils/kapi/spec/core/diagnostic/Location;)Lcom/davils/kore/core/text/TextSnippet;
+}
+
+public final class com/davils/kapi/spec/core/load/RepeatedKeys {
+	public synthetic fun <init> (Lcom/davils/kapi/spec/core/diagnostic/Findings;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun review (Lcom/davils/kapi/spec/core/load/LoadedDocument;)V
 }
 
 public abstract class com/davils/kapi/spec/core/model/Element : com/davils/kore/core/validation/Validatable {
@@ -327,6 +390,13 @@ public abstract class com/davils/kapi/spec/core/model/ElementBuilder : com/davil
 	public final fun getExtensions ()Lcom/davils/kapi/spec/core/value/Extensions;
 	public final fun getLocation ()Lcom/davils/kapi/spec/core/diagnostic/Location;
 	public final fun setLocation (Lcom/davils/kapi/spec/core/diagnostic/Location;)V
+}
+
+public final class com/davils/kapi/spec/core/model/ElementIndex {
+	public fun <init> (Lcom/davils/kapi/spec/core/policy/WorkBudget;)V
+	public final fun add (Lcom/davils/kapi/spec/core/model/Element;)Z
+	public final fun distinct (Lcom/davils/kapi/spec/core/model/Element;)Ljava/util/List;
+	public final fun find-ABZ1FNU (Ljava/lang/String;Lcom/davils/kapi/spec/core/diagnostic/Place;)Lcom/davils/kapi/spec/core/model/Element;
 }
 
 public abstract interface class com/davils/kapi/spec/core/model/Referable {
@@ -494,6 +564,19 @@ public final class com/davils/kapi/spec/core/policy/SeverityPolicyBuilder : com/
 	public final fun downgrade-7GJnixg (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun getAreWarningsErrors ()Z
 	public final fun setAreWarningsErrors (Z)V
+}
+
+public final class com/davils/kapi/spec/core/policy/WorkBudget {
+	public fun <init> (J)V
+	public fun <init> (Lcom/davils/kapi/spec/core/policy/ReadLimits;)V
+	public final fun getRemaining ()J
+	public final fun grant (I)V
+	public final fun spend (J)V
+	public static synthetic fun spend$default (Lcom/davils/kapi/spec/core/policy/WorkBudget;JILjava/lang/Object;)V
+	public final fun spendText (I)V
+}
+
+public final class com/davils/kapi/spec/core/policy/WorkExhaustedException : java/lang/IllegalStateException {
 }
 
 public final class com/davils/kapi/spec/core/source/Refusal : java/lang/Enum {
@@ -752,5 +835,11 @@ public final class com/davils/kapi/spec/core/value/ValueKind : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/spec/core/value/ValueKind;
 	public static fun values ()[Lcom/davils/kapi/spec/core/value/ValueKind;
+}
+
+public final class com/davils/kapi/spec/core/write/DocumentOutput {
+	public static final field INSTANCE Lcom/davils/kapi/spec/core/write/DocumentOutput;
+	public final fun write (Lcom/davils/kaml/core/node/YamlNode;I)Ljava/lang/String;
+	public static synthetic fun write$default (Lcom/davils/kapi/spec/core/write/DocumentOutput;Lcom/davils/kaml/core/node/YamlNode;IILjava/lang/Object;)Ljava/lang/String;
 }
 

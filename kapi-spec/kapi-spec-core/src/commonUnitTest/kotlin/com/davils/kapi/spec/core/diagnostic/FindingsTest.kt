@@ -18,6 +18,9 @@
 
 package com.davils.kapi.spec.core.diagnostic
 
+import com.davils.kaml.core.Yaml
+import com.davils.kaml.core.YamlParseResult
+import com.davils.kaml.core.node.get
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.policy.SeverityPolicy
 import com.davils.kapi.spec.core.policy.SeverityPolicyBuilder
@@ -27,8 +30,10 @@ import com.davils.kore.core.text.TextRange
 import com.davils.kore.core.validation.violation.Severity
 import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 
 private const val TEXT: String = "a: 1\nb: 2\n"
 
@@ -47,6 +52,20 @@ private val second: DocumentUri = DocumentUri("memory:/second.yaml")
 private val broken: ViolationCode = ViolationCode("test.broken")
 
 private val doubtful: ViolationCode = ViolationCode("test.doubtful")
+
+private val accepted: ViolationCode = ViolationCode("test.accepted")
+
+private val errorPlace: JsonPointer = JsonPointer.of("error", "a")
+
+private val warningPlace: JsonPointer = JsonPointer.of("warning", "a")
+
+private val acceptedPlace: JsonPointer = JsonPointer.of("accepted", "a")
+
+private val otherPlace: JsonPointer = JsonPointer.of("other", "a")
+
+private const val BELOW: String = "below"
+
+private const val LONGEST: Int = 1024
 
 private val overflow: ViolationCode = ViolationCode("test.overflow")
 
@@ -86,6 +105,16 @@ class FindingsTest : FunSpec({
 
             errors.hasErrors shouldBe true
             promoted.hasErrors shouldBe true
+        }
+
+        test("cuts a long message and says how long it was") {
+            val findings = findings()
+
+            findings.report(broken, "a".repeat(LONGEST))
+            findings.report(broken, "b".repeat(LONGEST - 1) + "\uD83D\uDE00")
+
+            val messages = findings.sorted(emptyMap()).map(Diagnostic::message)
+            messages shouldBe listOf("a".repeat(LONGEST), "b".repeat(LONGEST - 1) + "… (1025 characters)")
         }
 
         test("is kept once, however often it is made") {
@@ -132,6 +161,23 @@ class FindingsTest : FunSpec({
     }
 
     context("the limit of a reading") {
+        test("drops an adopted finding beyond it") {
+            val findings = findings(maximum = 1)
+            val snippet = LineMap.of(TEXT).snippet(TextRange.at(0))
+            findings.report(doubtful, ONE, at(first, 0))
+
+            findings.adopt(
+                code = broken,
+                base = Severity.Error,
+                message = "adopted",
+                location = at(first, 0),
+                snippet = snippet,
+            )
+
+            findings.sorted(emptyMap()).map(Diagnostic::code) shouldBe listOf(doubtful, overflow)
+            findings.placesIn(first, emptyMap()).isCovered(pointer) shouldBe false
+        }
+
         test("keeps the findings up to it and counts the rest in one error") {
             val findings = findings(maximum = 2)
 
@@ -180,6 +226,48 @@ class FindingsTest : FunSpec({
 
             findings.pointersIn(first) shouldBe setOf(pointer)
             findings.pointersIn(DocumentUri("memory:/third.yaml")) shouldBe emptySet()
+        }
+
+        test("tell what a further check need not report again") {
+            val builder = SeverityPolicyBuilder()
+            builder.downgrade(accepted, "known")
+            val findings = findings(policy = builder.build())
+            val range = TextRange(start = 0, end = 1)
+            findings.report(broken, ONE, Location(first, errorPlace))
+            findings.report(doubtful, ONE, Location(first, warningPlace))
+            findings.report(accepted, ONE, Location(first, acceptedPlace))
+            findings.report(broken, ONE, Location(second, otherPlace))
+            val snippet = LineMap.of(TEXT).snippet(range)
+            findings.adopt(
+                code = broken,
+                base = Severity.Error,
+                message = ONE,
+                location = Location(first, JsonPointer.ROOT),
+                snippet = snippet,
+            )
+
+            val places = findings.placesIn(first, emptyMap())
+
+            places.isCovered(errorPlace.child(BELOW)) shouldBe true
+            places.isCovered(warningPlace) shouldBe false
+            places.isCovered(acceptedPlace) shouldBe true
+            places.isCovered(acceptedPlace.child(BELOW)) shouldBe false
+            places.isCovered(otherPlace) shouldBe false
+        }
+
+        test("correct what a further check sees at the place of a warning") {
+            val findings = findings()
+            findings.report(doubtful, ONE, Location(first, JsonPointer.of("a")))
+            findings.report(broken, ONE, Location(first, JsonPointer.of("b")))
+            findings.report(broken, NOWHERE)
+            val parsed = Yaml.Default.parse(TEXT).shouldBeInstanceOf<YamlParseResult.Parsed>()
+            val document = parsed.stream.single.shouldNotBeNull()
+            val root = document.root
+
+            val corrected = findings.placesIn(first, mapOf(doubtful to { null }, broken to { null })).corrected(root)
+
+            corrected["a"] shouldBe null
+            corrected["b"] shouldBe root["b"]
         }
     }
 })

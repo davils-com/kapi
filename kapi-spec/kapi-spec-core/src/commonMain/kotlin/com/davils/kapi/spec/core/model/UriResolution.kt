@@ -18,6 +18,7 @@
 
 package com.davils.kapi.spec.core.model
 
+import com.davils.kaml.core.limit.YamlLimitsBuilder
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kore.core.annotation.DavilsInternal
@@ -28,6 +29,8 @@ private const val HEX_RADIX: Int = 16
 private const val PERCENT: Char = '%'
 
 private const val ESCAPE_WIDTH: Int = 3
+
+private const val MAXIMUM_FRAGMENT_LENGTH: Int = ESCAPE_WIDTH * YamlLimitsBuilder.DEFAULT_POINTER_LENGTH
 
 /**
  * Resolves the URI references of API documents by RFC 3986 against the document that holds them: the document they
@@ -117,16 +120,19 @@ public object UriResolution {
     }
 
     private fun decode(fragment: String): String? {
-        val bytes = ArrayList<Byte>(fragment.length)
+        if (fragment.length > MAXIMUM_FRAGMENT_LENGTH) return null
+        val bytes = ByteArray(fragment.length)
+        var size = 0
         var index = 0
         while (index < fragment.length) {
             val isEscape = fragment[index] == PERCENT
             val width = ESCAPE_WIDTH.takeIf { isEscape } ?: 1
-            bytes.add(octetAt(fragment, index, isEscape).toByte())
+            bytes[size] = octetAt(fragment, index, isEscape).toByte()
+            size += 1
             index += width
         }
         return try {
-            bytes.toByteArray().decodeToString(throwOnInvalidSequence = true)
+            bytes.decodeToString(endIndex = size, throwOnInvalidSequence = true)
         } catch (_: CharacterCodingException) {
             null
         }

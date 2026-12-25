@@ -43,8 +43,9 @@ internal enum class Shape {
         }
 
         fun rankOf(view: SchemaView): Int {
-            val isAccepting = view.isAccepting ?: return CONSTRAINED
-            return ACCEPTING.takeIf { isAccepting } ?: REFUSING
+            val refusing = REFUSING.takeIf { view.isAccepting == false }
+            val accepting = ACCEPTING.takeIf { Constraints.isAnything(view) }
+            return refusing ?: accepting ?: CONSTRAINED
         }
 
         fun nameOf(rank: Int): String = names[rank]

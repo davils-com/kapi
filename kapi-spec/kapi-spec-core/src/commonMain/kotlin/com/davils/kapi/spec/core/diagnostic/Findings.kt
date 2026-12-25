@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.core.diagnostic
 
+import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.policy.SeverityPolicy
 import com.davils.kore.core.annotation.DavilsInternal
@@ -25,9 +26,12 @@ import com.davils.kore.core.validation.violation.ViolationCode
 
 private const val UNLOCATED: Int = -1
 
+private const val MAXIMUM_MESSAGE_LENGTH: Int = 1024
+
 /**
  * The findings of one reading, shared by the readers of kapi: each finding once, at most [maximum] of them, with the
- * severity the [policy] gives it.
+ * severity the [policy] gives it. A message of more than 1024 characters, which shows a long text of a document, is cut
+ * there and says how long it was.
  *
  * Findings are not safe to share between threads; a reading owns its findings.
  *
@@ -47,6 +51,8 @@ public open class Findings(
     private val reported: MutableList<Diagnostic> = mutableListOf()
 
     private val seen: MutableSet<Diagnostic> = hashSetOf()
+
+    private val adopted: MutableSet<Diagnostic> = hashSetOf()
 
     private var dropped: Int = 0
 
@@ -71,7 +77,7 @@ public open class Findings(
             Diagnostic(
                 code = code,
                 severity = policy.severityOf(code, baseSeverity(code)),
-                message = message,
+                message = shortened(message),
                 location = location,
                 snippet = snippet,
             ),
@@ -89,15 +95,15 @@ public open class Findings(
      * @since 1.0.0
      */
     public fun adopt(code: ViolationCode, base: Severity, message: String, location: Location, snippet: TextSnippet) {
-        add(
-            Diagnostic(
-                code = code,
-                severity = policy.severityOf(code, base),
-                message = message,
-                location = location,
-                snippet = snippet,
-            ),
+        val diagnostic = Diagnostic(
+            code = code,
+            severity = policy.severityOf(code, base),
+            message = shortened(message),
+            location = location,
+            snippet = snippet,
         )
+        add(diagnostic)
+        if (diagnostic in seen) adopted += diagnostic
     }
 
     /**
@@ -111,6 +117,33 @@ public open class Findings(
         val locations = reported.mapNotNull(Diagnostic::location)
         val inDocument = locations.filter { location -> location.document == document }
         return inDocument.map(Location::pointer).toSet()
+    }
+
+    /**
+     * Returns what the reader reported in [document], for a further check of the same document.
+     *
+     * Findings of another component, such as the YAML parser, are left out: they name the root of the document whatever
+     * line they are about.
+     *
+     * @param document the document.
+     * @param corrections what the further check sees at the place of a finding that is a warning, by its code; `null`
+     * leaves the field out.
+     * @return the places of the errors and of the errors the policy accepted.
+     * @since 2.1.0
+     */
+    public fun placesIn(
+        document: DocumentUri,
+        corrections: Map<ViolationCode, (YamlNode) -> YamlNode?>,
+    ): ReportedPlaces {
+        val own = reported.filter { diagnostic -> diagnostic !in adopted && diagnostic.location?.document == document }
+        val [errors, warnings] = own.partition(Diagnostic::isError)
+        return ReportedPlaces(
+            errors = treeOf(errors),
+            accepted = treeOf(warnings.filter { diagnostic -> baseSeverity(diagnostic.code) == Severity.Error }),
+            corrections = corrections.map { [code, correction] ->
+                treeOf(warnings.filter { diagnostic -> diagnostic.code == code }) to correction
+            },
+        )
     }
 
     /**
@@ -130,6 +163,11 @@ public open class Findings(
         return reported.sortedWith(byPlace) + overflowed()
     }
 
+    private fun treeOf(diagnostics: List<Diagnostic>): PointerTree {
+        val locations = diagnostics.mapNotNull(Diagnostic::location)
+        return PointerTree(locations.map(Location::pointer))
+    }
+
     private fun add(diagnostic: Diagnostic) {
         if (diagnostic in seen) return
         if (reported.size >= maximum) {
@@ -138,6 +176,12 @@ public open class Findings(
         }
         seen += diagnostic
         reported += diagnostic
+    }
+
+    private fun shortened(message: String): String {
+        if (message.length <= MAXIMUM_MESSAGE_LENGTH) return message
+        val start = message.take(MAXIMUM_MESSAGE_LENGTH).trimEnd(Char::isHighSurrogate)
+        return "$start… (${message.length} characters)"
     }
 
     private fun overflowed(): List<Diagnostic> {

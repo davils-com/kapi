@@ -18,6 +18,11 @@
 
 package com.davils.kapi.spec.core.diagnostic
 
+import com.davils.kaml.core.node.YamlEntry
+import com.davils.kaml.core.node.YamlNode
+import com.davils.kaml.core.node.string
+import com.davils.kaml.core.node.withEntries
+import com.davils.kaml.core.node.withItems
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedMap
@@ -76,6 +81,75 @@ public class PointerTree(pointers: Iterable<JsonPointer>) {
         var branch: Branch? = root
         for (token in pointer.tokens) branch = branch?.let { found -> found.children[token] }
         return branch?.let { found -> found.children.size > 0 } == true
+    }
+
+    /**
+     * Whether a finding was reported at exactly [pointer].
+     *
+     * @param pointer the place.
+     * @return `true` if [pointer] is a place of the tree.
+     * @since 2.1.0
+     */
+    public fun isReported(pointer: JsonPointer): Boolean {
+        var branch: Branch? = root
+        for (token in pointer.tokens) branch = branch?.let { found -> found.children[token] }
+        return branch?.isMarked == true
+    }
+
+    /**
+     * Returns the document at [node] with [change] applied to what lies at the places of the tree. An entry of a
+     * mapping that [change] answers with `null` is left out, everything else then stays as it is.
+     *
+     * @param node the root of a document.
+     * @param change what takes the place of a node.
+     * @return the changed document; [node] itself if the tree has no place below the root.
+     * @since 2.1.0
+     */
+    public fun changed(node: YamlNode, change: (YamlNode) -> YamlNode?): YamlNode {
+        val changing = DeepRecursiveFunction<Pair<YamlNode, Branch>, YamlNode> { [part, branch] ->
+            changedPart(part, branch, change)
+        }
+        return changing(node to root)
+    }
+
+    private suspend fun DeepRecursiveScope<Pair<YamlNode, Branch>, YamlNode>.changedPart(
+        node: YamlNode,
+        branch: Branch,
+        change: (YamlNode) -> YamlNode?,
+    ): YamlNode {
+        if (branch.children.size == 0) return node
+        return when (node) {
+            is YamlNode.Mapping -> node.withEntries(node.entries.mapNotNull { entry -> entryOf(entry, branch, change) })
+            is YamlNode.Sequence -> node.withItems(itemsOf(node, branch, change))
+            is YamlNode.Scalar -> node
+        }
+    }
+
+    private suspend fun DeepRecursiveScope<Pair<YamlNode, Branch>, YamlNode>.itemsOf(
+        sequence: YamlNode.Sequence,
+        branch: Branch,
+        change: (YamlNode) -> YamlNode?,
+    ): List<YamlNode> = sequence.items.mapIndexed { index, item ->
+        below(item, branch.children[index.toString()], change) ?: item
+    }
+
+    private suspend fun DeepRecursiveScope<Pair<YamlNode, Branch>, YamlNode>.entryOf(
+        entry: YamlEntry,
+        branch: Branch,
+        change: (YamlNode) -> YamlNode?,
+    ): YamlEntry? {
+        val child = entry.key.string()?.let { key -> branch.children[key] }
+        return below(entry.value, child, change)?.let { value -> YamlEntry(key = entry.key, value = value) }
+    }
+
+    private suspend fun DeepRecursiveScope<Pair<YamlNode, Branch>, YamlNode>.below(
+        node: YamlNode,
+        branch: Branch?,
+        change: (YamlNode) -> YamlNode?,
+    ): YamlNode? {
+        val part = branch?.let { found -> callRecursive(node to found) } ?: node
+        if (branch?.isMarked == true) return change(part)
+        return part
     }
 
     private fun add(pointer: JsonPointer) {

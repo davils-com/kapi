@@ -97,10 +97,15 @@ class ElementTest : FunSpec({
             }
 
             pet shouldNotBe node("toy")
+            pet shouldNotBe node(PET) { items += node(PET) }
+            pet shouldNotBe node(PET) { named[PET] = node(PET) }
+            pet shouldNotBe node(PET) { referable = Referable.Inline(node(PET)) }
+            node(PET) { named[PET] = pet } shouldNotBe node(PET) { named[SECOND] = pet }
             pet shouldNotBe node(PET) { extension(vendor, Value.Null()) }
             (pet == stranger) shouldBe false
             val text: Any = PET
             (pet == text) shouldBe false
+            stranger.toString() shouldBe "Element(built)"
         }
 
         test("names its class and where it was read") {

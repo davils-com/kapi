@@ -81,6 +81,9 @@ class ValueTest : FunSpec({
             Value.Sequence(emptyList()).equals(emptyList<String>()) shouldBe false
             Value.Mapping(emptyMap()).equals(emptyMap<String, String>()) shouldBe false
             Value.Text("a") shouldNotBe Value.Text("b")
+            Value.Sequence(emptyList()) shouldNotBe Value.Mapping(emptyMap())
+            Value.Mapping(emptyMap()) shouldNotBe Value.Sequence(emptyList())
+            Value.Mapping(emptyMap()) shouldNotBe Value.Text("a")
         }
 
         test("has the hash of its content") {
@@ -126,6 +129,7 @@ class ValueTest : FunSpec({
             mapping shouldBe Value.Mapping(mapOf("b" to Value.Flag(true)))
             mapping.hashCode() shouldBe mapping.entries.hashCode()
             mapping shouldNotBe Value.Mapping(emptyMap())
+            mapping shouldNotBe Value.Mapping(mapOf("c" to Value.Flag(true)))
             mapping.toString() shouldBe "{\"b\"=true}"
         }
 

@@ -27,8 +27,6 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 
-private const val PREFIX: String = "test.compatibility."
-
 private const val TEN: Long = 10L
 
 private const val FIVE: Long = 5L
@@ -59,27 +57,9 @@ private const val NUMBER: String = "number"
 
 private const val STAMP: String = "stamp"
 
+private const val ITEMS: String = "items"
+
 private const val PROPERTY_REMOVED: String = "property-removed"
-
-private val narrowedInRequest: Pair<Impact, Impact> = Impact.Breaking to Impact.NonBreaking
-
-private val widenedInRequest: Pair<Impact, Impact> = Impact.NonBreaking to Impact.Breaking
-
-private fun Pair<SchemaView, SchemaView>.compared(
-    direction: Direction = Direction.Request,
-    configure: ComparisonBuilder.() -> Unit = {},
-): Comparison {
-    val builder = ComparisonBuilder()
-    builder.configure()
-    val log = ChangeLog("test", builder.build())
-    SchemaComparison(log).compare(baseline = first, candidate = second, direction = direction)
-    return log.comparison()
-}
-
-private fun Comparison.rules(): List<String> = changes.map { change -> change.code.value.removePrefix(PREFIX) }
-
-private fun Comparison.impacts(): List<Pair<Impact, Impact>> =
-    changes.map { change -> change.client to change.provider }
 
 private fun Comparison.impactSet(): Set<Pair<Impact, Impact>> = impacts().toSet()
 
@@ -252,6 +232,7 @@ class SchemaComparisonTest : FunSpec({
                 listOf("discriminator")
             val deprecated = schema { isDeprecated = true }
             (schema() to deprecated).compared().impacts() shouldBe listOf(Impact.Info to Impact.Info)
+            (deprecated to schema { isDeprecated = true }).compared().changes.shouldBeEmpty()
             (schema { isDeprecated = true } to schema()).compared().changes.shouldBeEmpty()
         }
     }
@@ -377,6 +358,15 @@ class SchemaComparisonTest : FunSpec({
             (after to before).compared(Direction.Request).changes.shouldBeEmpty()
         }
 
+        test("leave out a name that is no longer required once it is described as read-only") {
+            val before = schema { required = listOf(STAMP) }
+            val after = schema { properties = mapOf(STAMP to schema { isReadOnly = true }) }
+
+            (before to after).compared().changes.shouldBeEmpty()
+            val rules = (before to after).compared(Direction.Response).rules()
+            rules.toSet() shouldBe setOf("property-added", "property-optional")
+        }
+
         test("report whether they may hold what they do not name") {
             val open = schema()
             val closed = schema { additionalProperties = schema { isAccepting = false } }
@@ -394,7 +384,7 @@ class SchemaComparisonTest : FunSpec({
         test("compare their items") {
             val strings = schema { items = schema { types = setOf(STRING) } }
 
-            (schema() to strings).compared().rules() shouldBe listOf("items")
+            (schema() to strings).compared().rules() shouldBe listOf(ITEMS)
             (strings to schema()).compared().impacts() shouldBe listOf(widenedInRequest)
             (strings to schema { items = schema() }).compared().rules() shouldBe listOf(TYPE_WIDENED)
         }
@@ -407,6 +397,26 @@ class SchemaComparisonTest : FunSpec({
             allOf.compared().rules() shouldBe listOf("all-of", TYPE_WIDENED)
             (schema { anyOf = one } to schema { anyOf = two }).compared().firstImpacts() shouldBe widenedInRequest
             (schema { oneOf = two } to schema { oneOf = one }).compared().firstImpacts() shouldBe narrowedInRequest
+        }
+
+        test("tell items without a rule from items with alternatives") {
+            val choice = schema { items = schema { oneOf = listOf(schema { types = setOf(STRING) }) } }
+            val told = schema { items = schema { discriminator = NAME } }
+
+            (schema() to choice).compared().rules() shouldBe listOf(ITEMS)
+            (told to schema()).compared().rules() shouldBe listOf(ITEMS)
+            (schema { items = schema() } to schema()).compared().changes.shouldBeEmpty()
+        }
+
+        test("are counted when an anyOf and a oneOf stand side by side") {
+            val alternatives = listOf(schema { types = setOf(STRING) })
+            val both = schema {
+                anyOf = alternatives
+                oneOf = alternatives
+            }
+
+            (schema() to both).compared().rules() shouldBe listOf("any-of", "one-of")
+            (both to schema()).compared().impactSet() shouldBe setOf(widenedInRequest)
         }
     }
 
@@ -440,6 +450,16 @@ class SchemaComparisonTest : FunSpec({
             (before to after).compared().rules() shouldBe listOf(TYPE_NARROWED)
             val unlocated = schema { types = setOf(STRING) }
             (before to unlocated).compared().rules() shouldBe listOf(TYPE_NARROWED, PROPERTY_REMOVED)
+        }
+
+        test("that hold themselves in an allOf end") {
+            val member = schema { location = at("/member") }
+            member.allOf = listOf(member)
+            val reference = schema { location = at("/reference") }
+            reference.allOf = listOf(schema { target = reference })
+
+            (member to member).compared().changes.shouldBeEmpty()
+            (reference to reference).compared().changes.shouldBeEmpty()
         }
 
         test("that nest deeper than the limits make the comparison incomplete") {

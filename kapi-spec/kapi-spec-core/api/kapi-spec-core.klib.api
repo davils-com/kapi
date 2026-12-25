@@ -399,6 +399,14 @@ abstract class com.davils.kapi.spec.core.compatibility/SchemaView { // com.davil
         abstract fun <get-target>(): com.davils.kapi.spec.core.compatibility/SchemaView? // com.davils.kapi.spec.core.compatibility/SchemaView.target.<get-target>|<get-target>(){}[0]
     abstract val types // com.davils.kapi.spec.core.compatibility/SchemaView.types|{}types[0]
         abstract fun <get-types>(): kotlin.collections/Set<kotlin/String>? // com.davils.kapi.spec.core.compatibility/SchemaView.types.<get-types>|<get-types>(){}[0]
+    open val conditions // com.davils.kapi.spec.core.compatibility/SchemaView.conditions|{}conditions[0]
+        open fun <get-conditions>(): kotlin.collections/Map<kotlin/String, com.davils.kapi.spec.core.compatibility/SchemaView> // com.davils.kapi.spec.core.compatibility/SchemaView.conditions.<get-conditions>|<get-conditions>(){}[0]
+    open val dependentRequired // com.davils.kapi.spec.core.compatibility/SchemaView.dependentRequired|{}dependentRequired[0]
+        open fun <get-dependentRequired>(): kotlin.collections/Map<kotlin/String, kotlin.collections/List<kotlin/String>> // com.davils.kapi.spec.core.compatibility/SchemaView.dependentRequired.<get-dependentRequired>|<get-dependentRequired>(){}[0]
+    open val details // com.davils.kapi.spec.core.compatibility/SchemaView.details|{}details[0]
+        open fun <get-details>(): kotlin.collections/Map<kotlin/String, kotlin/Any> // com.davils.kapi.spec.core.compatibility/SchemaView.details.<get-details>|<get-details>(){}[0]
+    open val subtypes // com.davils.kapi.spec.core.compatibility/SchemaView.subtypes|{}subtypes[0]
+        open fun <get-subtypes>(): kotlin.collections/Map<kotlin/String, com.davils.kapi.spec.core.compatibility/SchemaView> // com.davils.kapi.spec.core.compatibility/SchemaView.subtypes.<get-subtypes>|<get-subtypes>(){}[0]
 
     final fun dereferenced(kotlin/Int): com.davils.kapi.spec.core.compatibility/SchemaView // com.davils.kapi.spec.core.compatibility/SchemaView.dereferenced|dereferenced(kotlin.Int){}[0]
 }
@@ -418,6 +426,17 @@ abstract class com.davils.kapi.spec.core.model/Element : com.davils.kore.core.va
     final fun toString(): kotlin/String // com.davils.kapi.spec.core.model/Element.toString|toString(){}[0]
     final fun walk(): kotlin.sequences/Sequence<com.davils.kapi.spec.core.model/Element> // com.davils.kapi.spec.core.model/Element.walk|walk(){}[0]
     open fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.spec.core.model/Element.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+}
+
+final class <#A: kotlin/Any> com.davils.kapi.spec.core.compatibility/AlternativeMatching { // com.davils.kapi.spec.core.compatibility/AlternativeMatching|null[0]
+    constructor <init>(kotlin.collections/List<#A>, kotlin.collections/List<#A>, kotlin/Function1<#A, kotlin/String>, kotlin/Function1<#A, kotlin/String>) // com.davils.kapi.spec.core.compatibility/AlternativeMatching.<init>|<init>(kotlin.collections.List<1:0>;kotlin.collections.List<1:0>;kotlin.Function1<1:0,kotlin.String>;kotlin.Function1<1:0,kotlin.String>){}[0]
+
+    final val added // com.davils.kapi.spec.core.compatibility/AlternativeMatching.added|{}added[0]
+        final fun <get-added>(): kotlin.collections/List<#A> // com.davils.kapi.spec.core.compatibility/AlternativeMatching.added.<get-added>|<get-added>(){}[0]
+    final val changed // com.davils.kapi.spec.core.compatibility/AlternativeMatching.changed|{}changed[0]
+        final fun <get-changed>(): kotlin.collections/List<kotlin/Pair<#A, #A>> // com.davils.kapi.spec.core.compatibility/AlternativeMatching.changed.<get-changed>|<get-changed>(){}[0]
+    final val removed // com.davils.kapi.spec.core.compatibility/AlternativeMatching.removed|{}removed[0]
+        final fun <get-removed>(): kotlin.collections/List<#A> // com.davils.kapi.spec.core.compatibility/AlternativeMatching.removed.<get-removed>|<get-removed>(){}[0]
 }
 
 final class <#A: kotlin/Comparable<#A>, #B: kotlin/Any> com.davils.kapi.spec.core.collection/KeyedMap : kotlin.collections/AbstractMutableMap<#A, #B> { // com.davils.kapi.spec.core.collection/KeyedMap|null[0]
@@ -465,9 +484,12 @@ final class com.davils.kapi.spec.core.compatibility/ChangeLog { // com.davils.ka
         final fun <get-limits>(): com.davils.kapi.spec.core.policy/ReadLimits // com.davils.kapi.spec.core.compatibility/ChangeLog.limits.<get-limits>|<get-limits>(){}[0]
 
     final fun code(kotlin/String): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.core.compatibility/ChangeLog.code|code(kotlin.String){}[0]
+    final fun compared(kotlin/Function0<kotlin/Unit>): com.davils.kapi.spec.core.compatibility/Comparison // com.davils.kapi.spec.core.compatibility/ChangeLog.compared|compared(kotlin.Function0<kotlin.Unit>){}[0]
     final fun comparison(): com.davils.kapi.spec.core.compatibility/Comparison // com.davils.kapi.spec.core.compatibility/ChangeLog.comparison|comparison(){}[0]
     final fun incomplete(kotlin/String, com.davils.kapi.spec.core.diagnostic/Location?, com.davils.kapi.spec.core.diagnostic/Location?) // com.davils.kapi.spec.core.compatibility/ChangeLog.incomplete|incomplete(kotlin.String;com.davils.kapi.spec.core.diagnostic.Location?;com.davils.kapi.spec.core.diagnostic.Location?){}[0]
     final fun report(kotlin/String, kotlin/Pair<com.davils.kapi.spec.core.compatibility/Impact, com.davils.kapi.spec.core.compatibility/Impact>, kotlin/String, com.davils.kapi.spec.core.diagnostic/Location?, com.davils.kapi.spec.core.diagnostic/Location?) // com.davils.kapi.spec.core.compatibility/ChangeLog.report|report(kotlin.String;kotlin.Pair<com.davils.kapi.spec.core.compatibility.Impact,com.davils.kapi.spec.core.compatibility.Impact>;kotlin.String;com.davils.kapi.spec.core.diagnostic.Location?;com.davils.kapi.spec.core.diagnostic.Location?){}[0]
+    final fun reversed(): com.davils.kapi.spec.core.compatibility/ChangeLog // com.davils.kapi.spec.core.compatibility/ChangeLog.reversed|reversed(){}[0]
+    final fun spend(kotlin/Long) // com.davils.kapi.spec.core.compatibility/ChangeLog.spend|spend(kotlin.Long){}[0]
     final fun step(com.davils.kapi.spec.core.diagnostic/Location?, com.davils.kapi.spec.core.diagnostic/Location?): kotlin/Boolean // com.davils.kapi.spec.core.compatibility/ChangeLog.step|step(com.davils.kapi.spec.core.diagnostic.Location?;com.davils.kapi.spec.core.diagnostic.Location?){}[0]
     final fun steps(kotlin/Long, com.davils.kapi.spec.core.diagnostic/Location?, com.davils.kapi.spec.core.diagnostic/Location?): kotlin/Boolean // com.davils.kapi.spec.core.compatibility/ChangeLog.steps|steps(kotlin.Long;com.davils.kapi.spec.core.diagnostic.Location?;com.davils.kapi.spec.core.diagnostic.Location?){}[0]
 }
@@ -591,6 +613,12 @@ final class com.davils.kapi.spec.core.compatibility/SchemaComparison { // com.da
     final fun compare(com.davils.kapi.spec.core.compatibility/SchemaView, com.davils.kapi.spec.core.compatibility/SchemaView, com.davils.kapi.spec.core.compatibility/Direction) // com.davils.kapi.spec.core.compatibility/SchemaComparison.compare|compare(com.davils.kapi.spec.core.compatibility.SchemaView;com.davils.kapi.spec.core.compatibility.SchemaView;com.davils.kapi.spec.core.compatibility.Direction){}[0]
 }
 
+final class com.davils.kapi.spec.core.compatibility/SubtypeIndex { // com.davils.kapi.spec.core.compatibility/SubtypeIndex|null[0]
+    constructor <init>(kotlin.collections/Map<kotlin/String, com.davils.kapi.spec.core.compatibility/SchemaView>, com.davils.kapi.spec.core.compatibility/ChangeLog) // com.davils.kapi.spec.core.compatibility/SubtypeIndex.<init>|<init>(kotlin.collections.Map<kotlin.String,com.davils.kapi.spec.core.compatibility.SchemaView>;com.davils.kapi.spec.core.compatibility.ChangeLog){}[0]
+
+    final fun of(com.davils.kapi.spec.core.compatibility/SchemaView, kotlin.collections/Map<kotlin/String, com.davils.kapi.spec.core.compatibility/SchemaView>): kotlin.collections/Map<kotlin/String, com.davils.kapi.spec.core.compatibility/SchemaView> // com.davils.kapi.spec.core.compatibility/SubtypeIndex.of|of(com.davils.kapi.spec.core.compatibility.SchemaView;kotlin.collections.Map<kotlin.String,com.davils.kapi.spec.core.compatibility.SchemaView>){}[0]
+}
+
 final class com.davils.kapi.spec.core.diagnostic/Diagnostic { // com.davils.kapi.spec.core.diagnostic/Diagnostic|null[0]
     constructor <init>(com.davils.kore.core.validation.violation/ViolationCode, com.davils.kore.core.validation.violation/Severity, kotlin/String, com.davils.kapi.spec.core.diagnostic/Location? = ..., com.davils.kore.core.text/TextSnippet? = ...) // com.davils.kapi.spec.core.diagnostic/Diagnostic.<init>|<init>(com.davils.kore.core.validation.violation.ViolationCode;com.davils.kore.core.validation.violation.Severity;kotlin.String;com.davils.kapi.spec.core.diagnostic.Location?;com.davils.kore.core.text.TextSnippet?){}[0]
 
@@ -629,11 +657,55 @@ final class com.davils.kapi.spec.core.diagnostic/Location { // com.davils.kapi.s
     final fun toString(): kotlin/String // com.davils.kapi.spec.core.diagnostic/Location.toString|toString(){}[0]
 }
 
+final class com.davils.kapi.spec.core.diagnostic/Place : kotlin/Comparable<com.davils.kapi.spec.core.diagnostic/Place> { // com.davils.kapi.spec.core.diagnostic/Place|null[0]
+    final val parent // com.davils.kapi.spec.core.diagnostic/Place.parent|{}parent[0]
+        final fun <get-parent>(): com.davils.kapi.spec.core.diagnostic/Place? // com.davils.kapi.spec.core.diagnostic/Place.parent.<get-parent>|<get-parent>(){}[0]
+    final val pointer // com.davils.kapi.spec.core.diagnostic/Place.pointer|{}pointer[0]
+        final fun <get-pointer>(): com.davils.kaml.document.pointer/JsonPointer // com.davils.kapi.spec.core.diagnostic/Place.pointer.<get-pointer>|<get-pointer>(){}[0]
+    final val token // com.davils.kapi.spec.core.diagnostic/Place.token|{}token[0]
+        final fun <get-token>(): kotlin/String? // com.davils.kapi.spec.core.diagnostic/Place.token.<get-token>|<get-token>(){}[0]
+
+    final fun child(kotlin/String): com.davils.kapi.spec.core.diagnostic/Place // com.davils.kapi.spec.core.diagnostic/Place.child|child(kotlin.String){}[0]
+    final fun compareTo(com.davils.kapi.spec.core.diagnostic/Place): kotlin/Int // com.davils.kapi.spec.core.diagnostic/Place.compareTo|compareTo(com.davils.kapi.spec.core.diagnostic.Place){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.spec.core.diagnostic/Place.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.spec.core.diagnostic/Place.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.spec.core.diagnostic/Place.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.spec.core.diagnostic/Place.Companion|null[0]
+        final val ROOT // com.davils.kapi.spec.core.diagnostic/Place.Companion.ROOT|{}ROOT[0]
+            final fun <get-ROOT>(): com.davils.kapi.spec.core.diagnostic/Place // com.davils.kapi.spec.core.diagnostic/Place.Companion.ROOT.<get-ROOT>|<get-ROOT>(){}[0]
+
+        final fun of(com.davils.kaml.document.pointer/JsonPointer): com.davils.kapi.spec.core.diagnostic/Place // com.davils.kapi.spec.core.diagnostic/Place.Companion.of|of(com.davils.kaml.document.pointer.JsonPointer){}[0]
+    }
+}
+
+final class com.davils.kapi.spec.core.diagnostic/PlaceKey : kotlin/Comparable<com.davils.kapi.spec.core.diagnostic/PlaceKey> { // com.davils.kapi.spec.core.diagnostic/PlaceKey|null[0]
+    constructor <init>(com.davils.kapi.spec.core.diagnostic/DocumentUri, com.davils.kapi.spec.core.diagnostic/Place) // com.davils.kapi.spec.core.diagnostic/PlaceKey.<init>|<init>(com.davils.kapi.spec.core.diagnostic.DocumentUri;com.davils.kapi.spec.core.diagnostic.Place){}[0]
+
+    final val document // com.davils.kapi.spec.core.diagnostic/PlaceKey.document|{}document[0]
+        final fun <get-document>(): com.davils.kapi.spec.core.diagnostic/DocumentUri // com.davils.kapi.spec.core.diagnostic/PlaceKey.document.<get-document>|<get-document>(){}[0]
+    final val place // com.davils.kapi.spec.core.diagnostic/PlaceKey.place|{}place[0]
+        final fun <get-place>(): com.davils.kapi.spec.core.diagnostic/Place // com.davils.kapi.spec.core.diagnostic/PlaceKey.place.<get-place>|<get-place>(){}[0]
+
+    final fun compareTo(com.davils.kapi.spec.core.diagnostic/PlaceKey): kotlin/Int // com.davils.kapi.spec.core.diagnostic/PlaceKey.compareTo|compareTo(com.davils.kapi.spec.core.diagnostic.PlaceKey){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.spec.core.diagnostic/PlaceKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.spec.core.diagnostic/PlaceKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.spec.core.diagnostic/PlaceKey.toString|toString(){}[0]
+}
+
 final class com.davils.kapi.spec.core.diagnostic/PointerTree { // com.davils.kapi.spec.core.diagnostic/PointerTree|null[0]
     constructor <init>(kotlin.collections/Iterable<com.davils.kaml.document.pointer/JsonPointer>) // com.davils.kapi.spec.core.diagnostic/PointerTree.<init>|<init>(kotlin.collections.Iterable<com.davils.kaml.document.pointer.JsonPointer>){}[0]
 
+    final fun changed(com.davils.kaml.core.node/YamlNode, kotlin/Function1<com.davils.kaml.core.node/YamlNode, com.davils.kaml.core.node/YamlNode?>): com.davils.kaml.core.node/YamlNode // com.davils.kapi.spec.core.diagnostic/PointerTree.changed|changed(com.davils.kaml.core.node.YamlNode;kotlin.Function1<com.davils.kaml.core.node.YamlNode,com.davils.kaml.core.node.YamlNode?>){}[0]
     final fun hasBelow(com.davils.kaml.document.pointer/JsonPointer): kotlin/Boolean // com.davils.kapi.spec.core.diagnostic/PointerTree.hasBelow|hasBelow(com.davils.kaml.document.pointer.JsonPointer){}[0]
     final fun isRelated(com.davils.kaml.document.pointer/JsonPointer): kotlin/Boolean // com.davils.kapi.spec.core.diagnostic/PointerTree.isRelated|isRelated(com.davils.kaml.document.pointer.JsonPointer){}[0]
+    final fun isReported(com.davils.kaml.document.pointer/JsonPointer): kotlin/Boolean // com.davils.kapi.spec.core.diagnostic/PointerTree.isReported|isReported(com.davils.kaml.document.pointer.JsonPointer){}[0]
+}
+
+final class com.davils.kapi.spec.core.diagnostic/ReportedPlaces { // com.davils.kapi.spec.core.diagnostic/ReportedPlaces|null[0]
+    final fun corrected(com.davils.kaml.core.node/YamlNode): com.davils.kaml.core.node/YamlNode // com.davils.kapi.spec.core.diagnostic/ReportedPlaces.corrected|corrected(com.davils.kaml.core.node.YamlNode){}[0]
+    final fun isCovered(com.davils.kaml.document.pointer/JsonPointer): kotlin/Boolean // com.davils.kapi.spec.core.diagnostic/ReportedPlaces.isCovered|isCovered(com.davils.kaml.document.pointer.JsonPointer){}[0]
+    final fun isRefused(com.davils.kaml.document.pointer/JsonPointer): kotlin/Boolean // com.davils.kapi.spec.core.diagnostic/ReportedPlaces.isRefused|isRefused(com.davils.kaml.document.pointer.JsonPointer){}[0]
 }
 
 final class com.davils.kapi.spec.core.load/DocumentLoader { // com.davils.kapi.spec.core.load/DocumentLoader|null[0]
@@ -683,7 +755,22 @@ final class com.davils.kapi.spec.core.load/LoadedDocument { // com.davils.kapi.s
 
     final fun locate(com.davils.kaml.document.pointer/JsonPointer, com.davils.kaml.core.node/YamlNode?): com.davils.kapi.spec.core.diagnostic/Location // com.davils.kapi.spec.core.load/LoadedDocument.locate|locate(com.davils.kaml.document.pointer.JsonPointer;com.davils.kaml.core.node.YamlNode?){}[0]
     final fun locate(com.davils.kaml.document.pointer/JsonPointer, com.davils.kore.core.text/TextRange?): com.davils.kapi.spec.core.diagnostic/Location // com.davils.kapi.spec.core.load/LoadedDocument.locate|locate(com.davils.kaml.document.pointer.JsonPointer;com.davils.kore.core.text.TextRange?){}[0]
+    final fun locate(com.davils.kapi.spec.core.diagnostic/Place, com.davils.kore.core.text/TextRange?): com.davils.kapi.spec.core.diagnostic/Location // com.davils.kapi.spec.core.load/LoadedDocument.locate|locate(com.davils.kapi.spec.core.diagnostic.Place;com.davils.kore.core.text.TextRange?){}[0]
     final fun snippet(com.davils.kapi.spec.core.diagnostic/Location): com.davils.kore.core.text/TextSnippet? // com.davils.kapi.spec.core.load/LoadedDocument.snippet|snippet(com.davils.kapi.spec.core.diagnostic.Location){}[0]
+}
+
+final class com.davils.kapi.spec.core.load/RepeatedKeys { // com.davils.kapi.spec.core.load/RepeatedKeys|null[0]
+    constructor <init>(com.davils.kapi.spec.core.diagnostic/Findings, com.davils.kore.core.validation.violation/ViolationCode) // com.davils.kapi.spec.core.load/RepeatedKeys.<init>|<init>(com.davils.kapi.spec.core.diagnostic.Findings;com.davils.kore.core.validation.violation.ViolationCode){}[0]
+
+    final fun review(com.davils.kapi.spec.core.load/LoadedDocument) // com.davils.kapi.spec.core.load/RepeatedKeys.review|review(com.davils.kapi.spec.core.load.LoadedDocument){}[0]
+}
+
+final class com.davils.kapi.spec.core.model/ElementIndex { // com.davils.kapi.spec.core.model/ElementIndex|null[0]
+    constructor <init>(com.davils.kapi.spec.core.policy/WorkBudget) // com.davils.kapi.spec.core.model/ElementIndex.<init>|<init>(com.davils.kapi.spec.core.policy.WorkBudget){}[0]
+
+    final fun add(com.davils.kapi.spec.core.model/Element): kotlin/Boolean // com.davils.kapi.spec.core.model/ElementIndex.add|add(com.davils.kapi.spec.core.model.Element){}[0]
+    final fun distinct(com.davils.kapi.spec.core.model/Element): kotlin.collections/List<com.davils.kapi.spec.core.model/Element> // com.davils.kapi.spec.core.model/ElementIndex.distinct|distinct(com.davils.kapi.spec.core.model.Element){}[0]
+    final fun find(com.davils.kapi.spec.core.diagnostic/DocumentUri, com.davils.kapi.spec.core.diagnostic/Place): com.davils.kapi.spec.core.model/Element? // com.davils.kapi.spec.core.model/ElementIndex.find|find(com.davils.kapi.spec.core.diagnostic.DocumentUri;com.davils.kapi.spec.core.diagnostic.Place){}[0]
 }
 
 final class com.davils.kapi.spec.core.model/Reference { // com.davils.kapi.spec.core.model/Reference|null[0]
@@ -873,6 +960,20 @@ final class com.davils.kapi.spec.core.policy/SeverityPolicyBuilder : com.davils.
     final fun downgrade(com.davils.kore.core.validation.violation/ViolationCode, kotlin/String) // com.davils.kapi.spec.core.policy/SeverityPolicyBuilder.downgrade|downgrade(com.davils.kore.core.validation.violation.ViolationCode;kotlin.String){}[0]
 }
 
+final class com.davils.kapi.spec.core.policy/WorkBudget { // com.davils.kapi.spec.core.policy/WorkBudget|null[0]
+    constructor <init>(com.davils.kapi.spec.core.policy/ReadLimits) // com.davils.kapi.spec.core.policy/WorkBudget.<init>|<init>(com.davils.kapi.spec.core.policy.ReadLimits){}[0]
+    constructor <init>(kotlin/Long) // com.davils.kapi.spec.core.policy/WorkBudget.<init>|<init>(kotlin.Long){}[0]
+
+    final val remaining // com.davils.kapi.spec.core.policy/WorkBudget.remaining|{}remaining[0]
+        final fun <get-remaining>(): kotlin/Long // com.davils.kapi.spec.core.policy/WorkBudget.remaining.<get-remaining>|<get-remaining>(){}[0]
+
+    final fun grant(kotlin/Int) // com.davils.kapi.spec.core.policy/WorkBudget.grant|grant(kotlin.Int){}[0]
+    final fun spend(kotlin/Long = ...) // com.davils.kapi.spec.core.policy/WorkBudget.spend|spend(kotlin.Long){}[0]
+    final fun spendText(kotlin/Int) // com.davils.kapi.spec.core.policy/WorkBudget.spendText|spendText(kotlin.Int){}[0]
+}
+
+final class com.davils.kapi.spec.core.policy/WorkExhaustedException : kotlin/IllegalStateException // com.davils.kapi.spec.core.policy/WorkExhaustedException|null[0]
+
 final class com.davils.kapi.spec.core.source/SourceDocument { // com.davils.kapi.spec.core.source/SourceDocument|null[0]
     constructor <init>(com.davils.kapi.spec.core.diagnostic/DocumentUri, kotlin/Int, kotlinx.io.bytestring/ByteString) // com.davils.kapi.spec.core.source/SourceDocument.<init>|<init>(com.davils.kapi.spec.core.diagnostic.DocumentUri;kotlin.Int;kotlinx.io.bytestring.ByteString){}[0]
 
@@ -979,6 +1080,7 @@ open class com.davils.kapi.spec.core.diagnostic/Findings { // com.davils.kapi.sp
         final fun <get-hasErrors>(): kotlin/Boolean // com.davils.kapi.spec.core.diagnostic/Findings.hasErrors.<get-hasErrors>|<get-hasErrors>(){}[0]
 
     final fun adopt(com.davils.kore.core.validation.violation/ViolationCode, com.davils.kore.core.validation.violation/Severity, kotlin/String, com.davils.kapi.spec.core.diagnostic/Location, com.davils.kore.core.text/TextSnippet) // com.davils.kapi.spec.core.diagnostic/Findings.adopt|adopt(com.davils.kore.core.validation.violation.ViolationCode;com.davils.kore.core.validation.violation.Severity;kotlin.String;com.davils.kapi.spec.core.diagnostic.Location;com.davils.kore.core.text.TextSnippet){}[0]
+    final fun placesIn(com.davils.kapi.spec.core.diagnostic/DocumentUri, kotlin.collections/Map<com.davils.kore.core.validation.violation/ViolationCode, kotlin/Function1<com.davils.kaml.core.node/YamlNode, com.davils.kaml.core.node/YamlNode?>>): com.davils.kapi.spec.core.diagnostic/ReportedPlaces // com.davils.kapi.spec.core.diagnostic/Findings.placesIn|placesIn(com.davils.kapi.spec.core.diagnostic.DocumentUri;kotlin.collections.Map<com.davils.kore.core.validation.violation.ViolationCode,kotlin.Function1<com.davils.kaml.core.node.YamlNode,com.davils.kaml.core.node.YamlNode?>>){}[0]
     final fun pointersIn(com.davils.kapi.spec.core.diagnostic/DocumentUri): kotlin.collections/Set<com.davils.kaml.document.pointer/JsonPointer> // com.davils.kapi.spec.core.diagnostic/Findings.pointersIn|pointersIn(com.davils.kapi.spec.core.diagnostic.DocumentUri){}[0]
     final fun report(com.davils.kore.core.validation.violation/ViolationCode, kotlin/String, com.davils.kapi.spec.core.diagnostic/Location? = ..., com.davils.kore.core.text/TextSnippet? = ...) // com.davils.kapi.spec.core.diagnostic/Findings.report|report(com.davils.kore.core.validation.violation.ViolationCode;kotlin.String;com.davils.kapi.spec.core.diagnostic.Location?;com.davils.kore.core.text.TextSnippet?){}[0]
     final fun sorted(kotlin.collections/Map<com.davils.kapi.spec.core.diagnostic/DocumentUri, kotlin/Int>): kotlin.collections/List<com.davils.kapi.spec.core.diagnostic/Diagnostic> // com.davils.kapi.spec.core.diagnostic/Findings.sorted|sorted(kotlin.collections.Map<com.davils.kapi.spec.core.diagnostic.DocumentUri,kotlin.Int>){}[0]
@@ -1001,6 +1103,10 @@ final object com.davils.kapi.spec.core.policy/PolicyCodes { // com.davils.kapi.s
         final fun <get-REASON_MISSING>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.core.policy/PolicyCodes.REASON_MISSING.<get-REASON_MISSING>|<get-REASON_MISSING>(){}[0]
     final val ROOT_NOT_DIRECTORY // com.davils.kapi.spec.core.policy/PolicyCodes.ROOT_NOT_DIRECTORY|{}ROOT_NOT_DIRECTORY[0]
         final fun <get-ROOT_NOT_DIRECTORY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.core.policy/PolicyCodes.ROOT_NOT_DIRECTORY.<get-ROOT_NOT_DIRECTORY>|<get-ROOT_NOT_DIRECTORY>(){}[0]
+}
+
+final object com.davils.kapi.spec.core.write/DocumentOutput { // com.davils.kapi.spec.core.write/DocumentOutput|null[0]
+    final fun write(com.davils.kaml.core.node/YamlNode, kotlin/Int = ...): kotlin/String // com.davils.kapi.spec.core.write/DocumentOutput.write|write(com.davils.kaml.core.node.YamlNode;kotlin.Int){}[0]
 }
 
 final val com.davils.kapi.spec.core.diagnostic/hasErrors // com.davils.kapi.spec.core.diagnostic/hasErrors|@kotlin.collections.Iterable<com.davils.kapi.spec.core.diagnostic.Diagnostic>{}hasErrors[0]

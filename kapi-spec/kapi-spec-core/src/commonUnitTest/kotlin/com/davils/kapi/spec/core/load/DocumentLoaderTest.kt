@@ -331,6 +331,15 @@ class DocumentLoaderTest : FunSpec({
             loading.codes shouldBe listOf(TestLoadCodes.missing)
         }
 
+        test("shares the position of the document it is read from the address of") {
+            val loading = Loading(inline, answers = mapOf(petstore to found(petstoreText)))
+            loading.loader.root()
+
+            loading.loader.overlay(Source.Located(petstore)).shouldNotBeNull()
+
+            loading.loader.order shouldBe mapOf(petstore to 0)
+        }
+
         test("is applied by replacing the document of the same address") {
             val loading = Loading(inline)
             val root = loading.loader.root().shouldNotBeNull()

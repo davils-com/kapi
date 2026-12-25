@@ -57,10 +57,12 @@ class FixedSchemaViewTest : FunSpec({
                 view.isWriteOnly,
             )
             val empty = listOf(view.properties.keys, view.required, view.allOf, view.anyOf, view.oneOf)
+            val unjudged = listOf(view.subtypes, view.dependentRequired, view.conditions, view.details)
 
             nothing.all { value -> value == null } shouldBe true
             flags.none { flag -> flag } shouldBe true
             empty.all(Collection<Any>::isEmpty) shouldBe true
+            unjudged.all(Map<String, Any>::isEmpty) shouldBe true
             view.isAccepting shouldBe true
             view.dereferenced(maximumHops = 1) shouldBe view
         }

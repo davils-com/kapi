@@ -36,4 +36,5 @@ module com.davils.kapi.spec.core {
     exports com.davils.kapi.spec.core.policy;
     exports com.davils.kapi.spec.core.source;
     exports com.davils.kapi.spec.core.value;
+    exports com.davils.kapi.spec.core.write;
 }

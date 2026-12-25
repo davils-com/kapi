@@ -266,6 +266,36 @@ public abstract class SchemaView {
     public abstract val isWriteOnly: Boolean
 
     /**
+     * The schemas the `discriminator` tells apart, by the value that names each of them.
+     *
+     * @since 2.1.0
+     */
+    public open val subtypes: Map<String, SchemaView> get() = emptyMap()
+
+    /**
+     * The names each property of `dependentRequired` makes necessary.
+     *
+     * @since 2.1.0
+     */
+    public open val dependentRequired: Map<String, List<String>> get() = emptyMap()
+
+    /**
+     * The schemas of keywords whose effect the comparison does not judge, such as `not` and `if`, by their keyword. A
+     * change inside one of them breaks both sides.
+     *
+     * @since 2.1.0
+     */
+    public open val conditions: Map<String, SchemaView> get() = emptyMap()
+
+    /**
+     * The values of further keywords the comparison does not judge, such as `minContains`, by their keyword. A change
+     * of one of them is reported as incomplete.
+     *
+     * @since 2.1.0
+     */
+    public open val details: Map<String, Any> get() = emptyMap()
+
+    /**
      * Returns the schema the references of this schema lead to, following at most [maximumHops] of them.
      *
      * @param maximumHops the most references to follow in a row.

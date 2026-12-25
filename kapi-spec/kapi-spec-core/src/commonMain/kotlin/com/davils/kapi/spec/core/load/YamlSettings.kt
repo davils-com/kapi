@@ -29,6 +29,7 @@ internal object YamlSettings {
         val core = yamlSchema(YamlSchema.Core) { this.hasMergeKeys = hasMergeKeys }
         return yaml {
             schema = core
+            isSchemaSelectedByVersion = false
             duplicateKeys = YamlDuplicateKeys.Refuse
             unknownTags = YamlUnknownTags.Refuse
             limits {

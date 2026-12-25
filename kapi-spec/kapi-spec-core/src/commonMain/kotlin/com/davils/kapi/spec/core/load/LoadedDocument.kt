@@ -20,6 +20,7 @@ import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.diagnostic.Place
 import com.davils.kapi.spec.core.source.SourceDocument
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.LineMap
@@ -68,15 +69,22 @@ public class LoadedDocument(
      * @return the location.
      * @since 1.0.0
      */
-    public fun locate(pointer: JsonPointer, range: TextRange?): Location {
-        if (range == null) return Location(uri, pointer)
-        return Location(
-            document = uri,
-            pointer = pointer,
-            range = range,
-            position = lines.positionOf(range.start),
-        )
-    }
+    public fun locate(pointer: JsonPointer, range: TextRange?): Location = locate(Place.of(pointer), range)
+
+    /**
+     * Returns the location of [range] at [place].
+     *
+     * @param place the place.
+     * @param range the range of the text, or `null`.
+     * @return the location.
+     * @since 2.1.0
+     */
+    public fun locate(place: Place, range: TextRange?): Location = Location(
+        document = uri,
+        place = place,
+        range = range,
+        position = range?.let { known -> lines.positionOf(known.start) },
+    )
 
     /**
      * Returns the line of the source around [location].

@@ -20,8 +20,8 @@ package com.davils.kapi.spec.core.compatibility
 
 import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.policy.ReadLimits
+import com.davils.kapi.spec.core.policy.WorkExhaustedException
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.collection.OrderedSet
 import com.davils.kore.core.validation.violation.ViolationCode
 
 private const val INCOMPLETE: String = "incomplete"
@@ -34,12 +34,16 @@ private const val INCOMPLETE: String = "incomplete"
  * [ReadLimits.maximumNodes] steps were taken, [step] answers `false` and the comparison is reported as incomplete
  * once. Nothing is dropped silently. A log is not safe to share between threads.
  *
- * @param prefix the prefix of the codes, such as `openapi`.
- * @param settings the settings of the comparison.
  * @since 1.0.0
  */
 @DavilsInternal
-public class ChangeLog(private val prefix: String, settings: ComparisonSettings) {
+public class ChangeLog private constructor(
+    private val prefix: String,
+    private val settings: ComparisonSettings,
+    private val counter: StepCounter,
+    private val ledger: Ledger,
+    private val sides: Sides,
+) {
     /**
      * The limits of the comparison.
      *
@@ -47,15 +51,45 @@ public class ChangeLog(private val prefix: String, settings: ComparisonSettings)
      */
     public val limits: ReadLimits = settings.limits
 
-    private val recorded: MutableList<Change> = mutableListOf()
+    /**
+     * Creates an empty log.
+     *
+     * @param prefix the prefix of the codes, such as `openapi`.
+     * @param settings the settings of the comparison.
+     * @since 1.0.0
+     */
+    public constructor(prefix: String, settings: ComparisonSettings) : this(
+        prefix = prefix,
+        settings = settings,
+        counter = StepCounter(settings.limits.maximumNodes),
+        ledger = Ledger(settings.limits.maximumDiagnostics),
+        sides = Sides(isSwapped = false, outer = null),
+    )
 
-    private val seen: OrderedSet<String> = OrderedSet()
+    /**
+     * Returns a log that records into this one what a client and a provider do in each other's place, such as the
+     * request of a webhook, which the provider sends: what breaks clients there breaks providers here.
+     *
+     * @return the log, which shares the limits and the changes of this one.
+     * @since 2.1.0
+     */
+    public fun reversed(): ChangeLog = ChangeLog(
+        prefix = prefix,
+        settings = settings,
+        counter = counter,
+        ledger = ledger,
+        sides = Sides(isSwapped = !sides.isSwapped, outer = sides.outer),
+    )
 
-    private val incompletes: OrderedSet<String> = OrderedSet()
+    internal fun probe(): ChangeLog = ChangeLog(
+        prefix = prefix,
+        settings = settings,
+        counter = counter,
+        ledger = Ledger(settings.limits.maximumDiagnostics),
+        sides = Sides(isSwapped = false, outer = this),
+    )
 
-    private var dropped: Int = 0
-
-    private var steps: Long = 0L
+    internal fun verdict(direction: Direction): Verdict = Verdict.of(ledger.changes, direction)
 
     /**
      * Returns the code of [rule].
@@ -83,19 +117,16 @@ public class ChangeLog(private val prefix: String, settings: ComparisonSettings)
         baseline: Location?,
         candidate: Location?,
     ) {
+        val [first, second] = impacts
         val change = Change(
             code = code(rule),
-            client = impacts.first,
-            provider = impacts.second,
+            client = second.takeIf { sides.isSwapped } ?: first,
+            provider = first.takeIf { sides.isSwapped } ?: second,
             message = message,
             baseline = baseline,
             candidate = candidate,
         )
-        val places = "${baseline?.toString().orEmpty()}|${candidate?.toString().orEmpty()}"
-        val key = "${change.code}|$impacts|$message|$places"
-        val isFull = recorded.size >= limits.maximumDiagnostics
-        if (isFull) dropped += 1
-        if (!isFull && seen.add(key)) recorded += change
+        ledger.record(change)
     }
 
     /**
@@ -119,13 +150,41 @@ public class ChangeLog(private val prefix: String, settings: ComparisonSettings)
      * @since 1.0.0
      */
     public fun steps(count: Long, baseline: Location?, candidate: Location?): Boolean {
-        steps += count
-        val isWithin = steps <= limits.maximumNodes
+        val isWithin = counter.take(count)
         if (!isWithin) {
             val message = "The comparison stopped after ${limits.maximumNodes} steps, so it may miss changes"
             incomplete(message = message, baseline = baseline, candidate = candidate)
         }
         return isWithin
+    }
+
+    /**
+     * Counts [count] steps of work outside a schema and ends the comparison once [limits] allow no more, so that
+     * nothing is computed whose result nobody would see.
+     *
+     * @param count the number of steps.
+     * @throws WorkExhaustedException if the comparison has no steps left; [compared] ends it and keeps what was found.
+     * @since 2.1.0
+     */
+    public fun spend(count: Long) {
+        val isWithin = steps(count = count, baseline = null, candidate = null)
+        if (!isWithin) throw WorkExhaustedException("The comparison stopped after ${limits.maximumNodes} steps")
+    }
+
+    /**
+     * Runs [compare] until it is done or has no steps left, and returns what was reported by then.
+     *
+     * @param compare reports the changes to this log.
+     * @return the comparison, with an `incomplete` change if it stopped early.
+     * @since 2.1.0
+     */
+    public fun compared(compare: () -> Unit): Comparison {
+        try {
+            compare()
+        } catch (_: WorkExhaustedException) {
+            return comparison()
+        }
+        return comparison()
     }
 
     /**
@@ -138,7 +197,8 @@ public class ChangeLog(private val prefix: String, settings: ComparisonSettings)
      * @since 1.0.0
      */
     public fun incomplete(message: String, baseline: Location?, candidate: Location?) {
-        if (!incompletes.add(message)) return
+        sides.outer?.incomplete(message = message, baseline = baseline, candidate = candidate)
+        if (!ledger.isNewGap(message)) return
         report(
             rule = INCOMPLETE,
             impacts = Impact.Breaking to Impact.Breaking,
@@ -155,6 +215,8 @@ public class ChangeLog(private val prefix: String, settings: ComparisonSettings)
      * @since 1.0.0
      */
     public fun comparison(): Comparison {
+        val recorded = ledger.changes
+        val dropped = ledger.dropped
         if (dropped == 0) return Comparison(recorded)
         val message = "$dropped further changes were dropped, because a comparison reports at most " +
             "${limits.maximumDiagnostics}"
@@ -166,4 +228,6 @@ public class ChangeLog(private val prefix: String, settings: ComparisonSettings)
         )
         return Comparison(recorded + overflow)
     }
+
+    private data class Sides(val isSwapped: Boolean, val outer: ChangeLog?)
 }

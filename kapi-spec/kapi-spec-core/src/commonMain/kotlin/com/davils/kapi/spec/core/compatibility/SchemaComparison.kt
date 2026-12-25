@@ -35,16 +35,23 @@ import com.davils.kore.core.collection.OrderedSet
  * `max-items`, `min-items`, `max-properties`, `min-properties`, `multiple-of`, `pattern`, `format`, `unique-items`,
  * `enum`, `enum-value-removed`, `enum-value-added`, `const`, `discriminator`, `deprecated`, `property-removed`,
  * `property-added`, `required-property-added`, `property-required`, `property-optional`, `additional-properties`,
- * `items`, `all-of`, `any-of`, `one-of` and `incomplete`.
+ * `items`, `all-of`, `any-of`, `one-of`, `dependent-required` and `incomplete`.
+ *
+ * A keyword that is missing restricts nothing, so it is compared as the schema that accepts everything. An `allOf` of
+ * one schema without further rules is compared as that schema. A schema that becomes an `anyOf` or a `oneOf`, or stops
+ * being one, is judged as a whole by the values it accepts. Keywords the comparison does not judge, such as `not`, are
+ * reported once they change, breaking both sides.
  *
  * @param log the log the changes go to.
  * @since 1.0.0
  */
 @DavilsInternal
 public class SchemaComparison(private val log: ChangeLog) {
-    private val visited: OrderedSet<String> = OrderedSet()
+    private val visited: OrderedSet<ChangeKey> = OrderedSet()
 
-    private val objects: ObjectRules = ObjectRules(peek = ::peek)
+    private val objects: ObjectRules = ObjectRules(chain = ::chainOf)
+
+    private val choices: ChoiceRules = ChoiceRules(resolve = ::resolved)
 
     private val nesting = DeepRecursiveFunction<Pairing, Unit> { pairing -> nested(pairing) }
 
@@ -57,7 +64,15 @@ public class SchemaComparison(private val log: ChangeLog) {
      * @since 1.0.0
      */
     public fun compare(baseline: SchemaView, candidate: SchemaView, direction: Direction) {
-        nesting(Pairing(baseline = baseline, candidate = candidate, direction = direction, depth = 0, log = log))
+        val scope = PairingScope(log = log, visited = visited)
+        val pairing = Pairing(
+            baseline = baseline,
+            candidate = candidate,
+            direction = direction,
+            depth = 0,
+            scope = scope,
+        )
+        nesting(pairing)
     }
 
     private suspend fun DeepRecursiveScope<Pairing, Unit>.nested(pairing: Pairing) {
@@ -65,42 +80,72 @@ public class SchemaComparison(private val log: ChangeLog) {
         val candidate = resolved(view = pairing.candidate, pairing = pairing)
         if (baseline == null || candidate == null) return
         val resolved = pairing.resolved(baseline = baseline, candidate = candidate)
-        if (isWithin(resolved) && isFirstVisit(resolved)) rules(resolved)
+        if (!isWithin(resolved) || !resolved.isFirstVisit()) return
+        if (!pairing.isUnwrapped) deprecated(pairing)
+        val unwrapped = unwrapped(resolved)
+        unwrapped?.let { inner -> callRecursive(inner) } ?: rules(resolved)
+    }
+
+    private fun unwrapped(pairing: Pairing): Pairing? {
+        val baseline = pairing.baseline
+        val candidate = pairing.candidate
+        val before = Constraints.onlyMember(baseline).takeIf { candidate.allOf.isEmpty() }
+        val after = Constraints.onlyMember(candidate).takeIf { baseline.allOf.isEmpty() }
+        if (before == null && after == null) return null
+        return pairing.unwrapped(baseline = before ?: baseline, candidate = after ?: candidate)
     }
 
     private suspend fun DeepRecursiveScope<Pairing, Unit>.rules(pairing: Pairing) {
+        if (choices.isJudged(pairing)) {
+            ScalarRules.discriminator(pairing)
+            with(choices) { compare(pairing) }
+            return
+        }
+        val before = Constraints.partsOf(view = pairing.baseline, other = pairing.candidate)
+        val after = Constraints.partsOf(view = pairing.candidate, other = pairing.baseline)
+        if (before != null && after != null) {
+            alternatives(pairing = pairing, keyword = Keyword.AllOf, before = before, after = after)
+            return
+        }
         val isStructured = ScalarRules.compare(pairing)
-        if (!isStructured) return
+        if (isStructured) structures(pairing)
+    }
+
+    private suspend fun DeepRecursiveScope<Pairing, Unit>.structures(pairing: Pairing) {
+        val baseline = pairing.baseline
+        val candidate = pairing.candidate
         with(objects) { compare(pairing) }
         items(pairing)
-        alternatives(pairing = pairing, keyword = Keyword.AllOf) { view -> view.allOf }
-        alternatives(pairing = pairing, keyword = Keyword.AnyOf) { view -> view.anyOf }
-        alternatives(pairing = pairing, keyword = Keyword.OneOf) { view -> view.oneOf }
+        alternatives(pairing = pairing, keyword = Keyword.AllOf, before = baseline.allOf, after = candidate.allOf)
+        alternatives(pairing = pairing, keyword = Keyword.AnyOf, before = baseline.anyOf, after = candidate.anyOf)
+        alternatives(pairing = pairing, keyword = Keyword.OneOf, before = baseline.oneOf, after = candidate.oneOf)
+        with(UnjudgedRules) { compare(pairing) }
+        with(SubtypeRules) { compare(pairing) }
     }
 
     private suspend fun DeepRecursiveScope<Pairing, Unit>.items(pairing: Pairing) {
         val before = pairing.baseline.items
         val after = pairing.candidate.items
         if (before != null && after != null) callRecursive(pairing.child(baseline = before, candidate = after))
-        if (before == null && after != null) {
+        if (before == null && after?.let(::isAnything) == false) {
             val message = "The items of an array ${pairing.label} are now described by a schema"
             pairing.report(rule = "items", impacts = pairing.narrowed, message = message)
         }
-        if (before != null && after == null) {
+        if (after == null && before?.let(::isAnything) == false) {
             val message = "The items of an array ${pairing.label} are no longer described by a schema"
             pairing.report(rule = "items", impacts = pairing.widened, message = message)
         }
     }
 
-    private suspend inline fun DeepRecursiveScope<Pairing, Unit>.alternatives(
+    private suspend fun DeepRecursiveScope<Pairing, Unit>.alternatives(
         pairing: Pairing,
         keyword: Keyword,
-        read: (SchemaView) -> List<SchemaView>,
+        before: List<SchemaView>,
+        after: List<SchemaView>,
     ) {
-        val before = read(pairing.baseline)
-        val after = read(pairing.candidate)
         if (before.size != after.size) {
-            val isNarrowed = after.size > before.size == keyword.isNarrowedByMore
+            val isMoreNarrower = keyword.isNarrowedByMore || before.isEmpty() || after.isEmpty()
+            val isNarrowed = after.size > before.size == isMoreNarrower
             val impacts = pairing.narrowed.takeIf { isNarrowed } ?: pairing.widened
             val counts = "from ${before.size} to ${after.size} schemas"
             val message = "The ${keyword.text} of a schema ${pairing.label} changes $counts"
@@ -110,32 +155,42 @@ public class SchemaComparison(private val log: ChangeLog) {
         pairs.forEach { [old, new] -> callRecursive(pairing.child(baseline = old, candidate = new)) }
     }
 
+    private fun deprecated(pairing: Pairing) {
+        val isDeprecatedBefore = chainOf(pairing.baseline).any(SchemaView::isDeprecated)
+        val isDeprecatedAfter = chainOf(pairing.candidate).any(SchemaView::isDeprecated)
+        val message = "A schema ${pairing.label} is deprecated"
+        if (isDeprecatedAfter && !isDeprecatedBefore) {
+            pairing.report(rule = "deprecated", impacts = Impact.Info to Impact.Info, message = message)
+        }
+    }
+
     private fun resolved(view: SchemaView, pairing: Pairing): SchemaView? {
         val limit = log.limits.maximumReferenceHops
-        val chain = generateSequence(view, SchemaView::target)
-        val hops = chain.take(limit + 2).toList()
-        val last = hops.last()
-        val isTooLong = hops.size > limit + 1
+        val chain = generateSequence(view, SchemaView::target).take(limit + 1)
+        val last = chain.last()
+        val isTooLong = last.target != null
         val isUnresolved = last.isUnresolved
         if (isTooLong) pairing.incomplete("A schema ${pairing.label} passes through more than $limit references")
         if (isUnresolved) pairing.incomplete("A reference of a schema ${pairing.label} leads nowhere")
         return last.takeIf { !isTooLong && !isUnresolved }
     }
 
-    private fun peek(view: SchemaView): SchemaView = view.dereferenced(log.limits.maximumReferenceHops)
+    private fun hopsOf(view: SchemaView): List<Hop> {
+        val limits = log.limits
+        val first = Hop(view = view, references = 0, members = 0)
+        val hops = generateSequence(first) { hop -> hop.takeIf { found -> found.isWithin(limits) }?.next() }
+        return hops.toList()
+    }
+
+    private fun chainOf(view: SchemaView): List<SchemaView> = hopsOf(view).map(Hop::view)
+
+    private fun isAnything(view: SchemaView): Boolean = Constraints.isAnything(chainOf(view).last())
 
     private fun isWithin(pairing: Pairing): Boolean {
         val limit = log.limits.maximumDepth
         val isShallow = pairing.depth <= limit
         if (!isShallow) pairing.incomplete("A schema ${pairing.label} is nested deeper than $limit levels")
         return isShallow && log.step(baseline = pairing.baseline.location, candidate = pairing.candidate.location)
-    }
-
-    private fun isFirstVisit(pairing: Pairing): Boolean {
-        val baseline = pairing.baseline.location
-        val candidate = pairing.candidate.location
-        if (baseline == null || candidate == null) return true
-        return visited.add("${pairing.direction}|$baseline|$candidate")
     }
 
     private enum class Keyword(val rule: String, val text: String, val isNarrowedByMore: Boolean) {

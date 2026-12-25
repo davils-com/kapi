@@ -101,4 +101,12 @@ internal class FakeSchema : SchemaView() {
     override var isReadOnly: Boolean = false
 
     override var isWriteOnly: Boolean = false
+
+    override var subtypes: Map<String, SchemaView> = emptyMap()
+
+    override var dependentRequired: Map<String, List<String>> = emptyMap()
+
+    override var conditions: Map<String, SchemaView> = emptyMap()
+
+    override var details: Map<String, Any> = emptyMap()
 }

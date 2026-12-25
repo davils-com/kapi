@@ -32,6 +32,8 @@ import io.kotest.matchers.string.shouldContain
 
 private const val RULE: String = "path-removed"
 
+private const val REMOVED: String = "removed"
+
 private const val TWO_CHANGES: Int = 2
 
 private val breaking: Pair<Impact, Impact> = Impact.Breaking to Impact.NonBreaking
@@ -131,7 +133,7 @@ class ComparisonTest : FunSpec({
         test("records every change once and names its code after the prefix") {
             val log = log()
             repeat(TWO_CHANGES) {
-                log.report(rule = RULE, impacts = breaking, message = "removed", baseline = at("/a"), candidate = null)
+                log.report(rule = RULE, impacts = breaking, message = REMOVED, baseline = at("/a"), candidate = null)
             }
 
             log.code(RULE).value shouldBe "openapi.compatibility.path-removed"
@@ -166,6 +168,29 @@ class ComparisonTest : FunSpec({
             log.step(baseline = null, candidate = null) shouldBe false
             val changes = log.comparison().changes
             changes.single().message shouldContain "stopped after 1 steps"
+        }
+
+        test("keeps what was reported before the steps ran out") {
+            val log = log { limits { maximumNodes = 1 } }
+
+            val comparison = log.compared {
+                log.report(rule = RULE, impacts = breaking, message = REMOVED, baseline = null, candidate = null)
+                log.spend(count = 2L)
+                log.report(rule = "path-added", impacts = breaking, message = "late", baseline = null, candidate = null)
+            }
+
+            comparison.changes.map { change -> change.code } shouldBe listOf(log.code(RULE), log.code("incomplete"))
+        }
+
+        test("returns everything that was reported within its steps") {
+            val log = log { limits { maximumNodes = 2 } }
+
+            val comparison = log.compared {
+                log.spend(count = 2L)
+                log.report(rule = RULE, impacts = breaking, message = REMOVED, baseline = null, candidate = null)
+            }
+
+            comparison.changes.single().code shouldBe log.code(RULE)
         }
     }
 

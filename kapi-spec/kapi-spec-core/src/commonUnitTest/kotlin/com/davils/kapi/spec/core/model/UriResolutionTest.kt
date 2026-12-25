@@ -62,6 +62,7 @@ class UriResolutionTest : FunSpec({
             documentOf(base, "?version=2") shouldBe DocumentUri("memory:/api/petstore.yaml?version=2")
             documentOf(base, "https://example.com/x.yaml") shouldBe DocumentUri("https://example.com/x.yaml")
             documentOf(remote, "//other.example.com/y.yaml") shouldBe DocumentUri("https://other.example.com/y.yaml")
+            documentOf(DocumentUri("file://host"), MODELS) shouldBe DocumentUri("file://host/models.yaml")
         }
 
         test("is unknown when the base is no hierarchical URI") {
