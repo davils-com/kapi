@@ -31,6 +31,7 @@ import com.davils.kapi.spec.openapi.model.parameter.Header
 import com.davils.kapi.spec.openapi.model.parameter.Parameter
 import com.davils.kapi.spec.openapi.model.path.Operation
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.OrderedSet
 
 internal object ContentRules {
     fun check(scope: RuleScope) {
@@ -46,7 +47,7 @@ internal object ContentRules {
     }
 
     private fun links(scope: RuleScope) {
-        val operations = scope.all<Operation>().mapNotNull(Operation::operationId)
+        val operations = OrderedSet(scope.all<Operation>().mapNotNull(Operation::operationId))
         scope.all<Link>().forEach { link ->
             val isNamed = link.operationId != null
             val isReferred = link.operationReference != null

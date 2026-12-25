@@ -26,11 +26,11 @@ import com.davils.kore.core.annotation.DavilsInternal
 internal object OperationRules {
     fun check(scope: RuleScope) {
         val operations = scope.all<Operation>()
-        val named = operations.filter { operation -> operation.operationId != null }
-        val groups = named.groupByKeyed { operation -> operation.operationId.orEmpty() }
+        val named = operations.mapNotNull { operation -> operation.operationId?.let { id -> id to operation } }
+        val groups = named.groupByKeyed { [id, _] -> id }
         val repeated = groups.values.flatMap { same -> same.drop(1) }
-        repeated.forEach { operation ->
-            val message = "The operation id ${operation.operationId.orEmpty()} names more than one operation"
+        repeated.forEach { [id, operation] ->
+            val message = "The operation id $id names more than one operation"
             scope.report(DiagnosticCodes.OPERATION_ID_DUPLICATE, message, operation)
         }
         val silent = operations.filter { operation -> operation.responses.entries.isEmpty() }

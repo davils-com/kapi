@@ -90,7 +90,7 @@ class RequestRulesTest : FunSpec({
 
             (before to after).rules() shouldBe listOf("max-length")
             (before to after).changes().single().client shouldBe Impact.Breaking
-            (before to content).rules() shouldBe listOf("type-changed", "max-length")
+            (before to content).rules() shouldBe listOf("parameter-serialization", "type-changed", "max-length")
         }
 
         test("match headers without case and an operation parameter over a path parameter") {
@@ -112,7 +112,8 @@ class RequestRulesTest : FunSpec({
             (none to optional).rules() shouldBe listOf("request-body-added")
             (none to optional).changes().single().client shouldBe Impact.NonBreaking
             (none to required).changes().single().client shouldBe Impact.Breaking
-            (required to none).rules() shouldBe listOf("request-body-removed")
+            (required to none).outcome() shouldBe listOf("request-body-removed" to bothBreak)
+            (optional to none).outcome() shouldBe listOf("request-body-removed" to clientsBreak)
         }
 
         test("reports becoming required or optional and its media types") {

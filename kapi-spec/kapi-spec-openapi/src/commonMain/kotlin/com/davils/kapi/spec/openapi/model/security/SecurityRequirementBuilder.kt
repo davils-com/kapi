@@ -20,6 +20,7 @@ package com.davils.kapi.spec.openapi.model.security
 
 import com.davils.kapi.spec.core.collection.KeyedMap
 import com.davils.kapi.spec.core.model.ElementBuilder
+import com.davils.kapi.spec.core.model.Reference
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.annotation.DavilsInternal
 
@@ -36,6 +37,8 @@ public class SecurityRequirementBuilder internal constructor() :
     override val subject: String get() = "openapi security requirement"
 
     internal val schemes: MutableMap<String, List<String>> = KeyedMap()
+
+    internal val references: MutableMap<String, Reference> = KeyedMap()
 
     override fun assemble(): SecurityRequirement = SecurityRequirement(this)
 }

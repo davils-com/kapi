@@ -14,18 +14,29 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.openapi.compatibility
 
 import com.davils.kapi.spec.core.value.ExtensionName
 import com.davils.kapi.spec.core.value.ExtensionReading
+import com.davils.kapi.spec.openapi.model.path.Callback
 import com.davils.kapi.spec.openapi.model.path.Operation
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.OrderedSet
 import com.davils.kore.core.concurrency.Criticality
 
 private val criticalityKeyword: ExtensionName = ExtensionName("x-kapi-criticality")
 
 private const val UNDECLARED: String = "undeclared"
 
-internal class OperationComparison(private val context: Context) {
+internal class OperationComparison(
+    private val context: Context,
+    private val calls: ArrayDeque<Call>,
+    private val depth: Int,
+) {
+    private val servers: ServerComparison = ServerComparison(context)
+
     private val parameters: ParameterComparison = ParameterComparison(context)
 
     private val contents: ContentComparison = ContentComparison(context)
@@ -50,14 +61,39 @@ internal class OperationComparison(private val context: Context) {
         )
     }
 
-    fun compare(name: String, paths: Both<DocumentComparison.Path>, operations: Both<Operation>) {
+    fun compare(name: String, paths: Both<Path>, operations: Both<Operation>) {
+        context.spend(1)
         deprecated(name, operations)
         identity(name, operations)
         criticality(name, operations)
+        servers.operation(name = name, paths = paths, operations = operations)
         parameters.compare(name = name, paths = paths, operations = operations)
         contents.request(name, operations)
         contents.responses(name, operations)
         SecurityComparison.requirements(context = context, name = name, operations = operations)
+        callbacks(name, operations)
+    }
+
+    private fun callbacks(name: String, operations: Both<Operation>) {
+        val old = operations.before.callbacks
+        val new = operations.after.callbacks
+        val names = OrderedSet(old.keys + new.keys)
+        context.spend(names.size)
+        names.forEach { callback ->
+            val before = old[callback]
+            val after = new[callback]
+            val items = Both(
+                before = before?.let { found -> context.baseline.resolve<Callback>(found) }?.expressions.orEmpty(),
+                after = after?.let { found -> context.candidate.resolve<Callback>(found) }?.expressions.orEmpty(),
+            )
+            calls += Call(
+                context = context,
+                kind = Call.Kind.Callback,
+                name = " as ${shown(callback)} of $name",
+                items = items,
+                depth = depth + 1,
+            )
+        }
     }
 
     private fun deprecated(name: String, operations: Both<Operation>) {
@@ -89,7 +125,7 @@ internal class OperationComparison(private val context: Context) {
         val before = criticalityOf(operations.before)
         val after = criticalityOf(operations.after)
         if (before == after) return
-        val shown = "${before?.token ?: UNDECLARED} to ${after?.token ?: UNDECLARED}"
+        val shown = listOf(before, after).joinToString(" to ") { criticality -> criticality?.token ?: UNDECLARED }
         context.report(
             rule = "operation-criticality",
             impacts = informing,

@@ -18,6 +18,8 @@ package com.davils.kapi.spec.openapi
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.collections.shouldNotContainDuplicates
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
@@ -30,6 +32,12 @@ class DiagnosticCodesTest : FunSpec({
 
         test("names no code twice") {
             DiagnosticCodes.all.shouldNotContainDuplicates()
+        }
+
+        test("knows which of them a policy may downgrade") {
+            DiagnosticCodes.all shouldContainAll DiagnosticCodes.adjustable
+            DiagnosticCodes.adjustable shouldContain DiagnosticCodes.FIELD_UNKNOWN
+            DiagnosticCodes.adjustable shouldNotContain DiagnosticCodes.LIMIT_NODES
         }
 
         test("lists the codes it declares") {

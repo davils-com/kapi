@@ -21,16 +21,6 @@ import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.get
 import com.davils.kapi.spec.openapi.read.shape.Keys
 
-private val methods: Set<String> = setOf(
-    Keys.GET,
-    Keys.PUT,
-    Keys.POST,
-    Keys.DELETE,
-    Keys.OPTIONS,
-    Keys.HEAD,
-    Keys.PATCH,
-)
-
 internal class PathUpgrade(private val context: UpgradeContext) {
     private val operations: OperationUpgrade = OperationUpgrade(context)
 
@@ -38,7 +28,10 @@ internal class PathUpgrade(private val context: UpgradeContext) {
         val item = place.node as? YamlNode.Mapping ?: return place.node
         val declared = Located.items(item[Keys.PARAMETERS], place.pointer.child(Keys.PARAMETERS))
         val [bodies, plain] = declared.partition { parameter -> context.isBody(parameter.node) }
-        val parameters = Trees.sequenceOf(plain.map(context.parameters::upgraded)).takeIf { plain.isNotEmpty() }
+        val list = item[Keys.PARAMETERS]?.let { node ->
+            context.parametersOf(node, place.pointer.child(Keys.PARAMETERS), plain)
+        }
+        val parameters = list?.takeIf { bodies.isEmpty() || plain.isNotEmpty() }
         val others = item.entries.filterNot { entry -> Trees.keyOf(entry) == Keys.PARAMETERS }
         val entries = others.map { entry -> entryOf(entry, place, bodies) }
         return Trees.mappingAt(item, Trees.entries(Keys.PARAMETERS to parameters) + entries)
@@ -46,7 +39,7 @@ internal class PathUpgrade(private val context: UpgradeContext) {
 
     private fun entryOf(entry: YamlEntry, place: Located, bodies: List<Located>): YamlEntry {
         val key = Trees.keyOf(entry).orEmpty()
-        val pointer = place.pointer.child(key).takeIf { key in methods }
+        val pointer = place.pointer.child(key).takeIf { key in SwaggerKeys.methods }
         val operation = pointer?.let { found -> operations.upgraded(Located(entry.value, found), bodies) }
         val reference = ReferenceUpgrade.upgradedEntry(entry).takeIf { key == Keys.REFERENCE }
         return operation?.let { upgraded -> YamlEntry(key = entry.key, value = upgraded) } ?: reference ?: entry

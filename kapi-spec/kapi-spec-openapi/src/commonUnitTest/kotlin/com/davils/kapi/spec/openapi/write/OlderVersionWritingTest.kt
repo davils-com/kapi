@@ -22,6 +22,7 @@ import com.davils.kapi.spec.openapi.DocumentBuilder
 import com.davils.kapi.spec.openapi.OpenApi
 import com.davils.kapi.spec.openapi.Version
 import com.davils.kapi.spec.openapi.fixture.document
+import com.davils.kapi.spec.openapi.fixture.head31
 import com.davils.kapi.spec.openapi.fixture.petstoreUri
 import com.davils.kapi.spec.openapi.fixture.yamlOf
 import com.davils.kapi.spec.testing.Corpus
@@ -130,6 +131,27 @@ class OlderVersionWritingTest : FunSpec({
             written shouldContain "type: oauth2"
             written shouldContain "operationId: listItems"
             written shouldContain "in: cookie"
+        }
+    }
+
+    context("a document of OpenAPI 3.2 written as OpenAPI 3.2") {
+        test("keeps every field that OpenAPI 3.2 adds") {
+            val written = OpenApi.write(latest())
+
+            fieldsOf32.forEach { field -> written shouldContain field }
+        }
+    }
+
+    context("a schema that admits null written as OpenAPI 3.0") {
+        test("is nullable instead of naming null as a type") {
+            val lines = head31 + listOf("components:", "  schemas:", "    Name: {type: [string, 'null']}")
+            val reading = OpenApi.reader().read(Source.Text(yamlOf(lines), petstoreUri))
+            val document = reading.document()
+
+            val written = OpenApi.write(document.asVersion("3.0.3"))
+
+            written shouldContain "nullable: true"
+            written shouldContain "type: string"
         }
     }
 

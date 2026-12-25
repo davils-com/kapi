@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.openapi
 
+import com.davils.kapi.spec.openapi.diagnostic.CodeRules
 import com.davils.kore.core.validation.violation.ViolationCode
 
 /**
@@ -49,6 +50,14 @@ public object DiagnosticCodes {
      * @since 1.0.0
      */
     public val SOURCE_KEY_NOT_SCALAR: ViolationCode = code("source.key-not-scalar")
+
+    /**
+     * A mapping has two keys that differ in YAML but have the same text, such as `200` and `'200'`, of which JSON can
+     * express only one.
+     *
+     * @since 2.1.0
+     */
+    public val SOURCE_KEY_DUPLICATE: ViolationCode = code("source.key-duplicate")
 
     /**
      * A value has a YAML type that JSON cannot express, such as a timestamp or binary data.
@@ -114,6 +123,13 @@ public object DiagnosticCodes {
     public val UPGRADE_LOSSY: ViolationCode = code("upgrade.lossy")
 
     /**
+     * A Swagger 2.0 document could not be rewritten to OpenAPI 3.
+     *
+     * @since 2.1.0
+     */
+    public val UPGRADE_FAILED: ViolationCode = code("upgrade.failed")
+
+    /**
      * An overlay names no version of the Overlay specification the reader knows.
      *
      * @since 1.0.0
@@ -156,6 +172,13 @@ public object DiagnosticCodes {
     public val OVERLAY_UPDATE: ViolationCode = code("overlay.update")
 
     /**
+     * An overlay action removes what an operation requires of its callers, so that it admits everyone.
+     *
+     * @since 2.1.0
+     */
+    public val OVERLAY_SECURITY: ViolationCode = code("overlay.security")
+
+    /**
      * A required field is missing.
      *
      * @since 1.0.0
@@ -184,6 +207,13 @@ public object DiagnosticCodes {
     public val FIELD_VERSION: ViolationCode = code("field.version")
 
     /**
+     * A list whose values are distinct, such as the media types of a Swagger 2.0 operation, repeats one.
+     *
+     * @since 2.1.0
+     */
+    public val FIELD_DUPLICATE: ViolationCode = code("field.duplicate")
+
+    /**
      * A reference leads to nothing.
      *
      * @since 1.0.0
@@ -210,6 +240,14 @@ public object DiagnosticCodes {
      * @since 1.0.0
      */
     public val REFERENCE_SIBLING: ViolationCode = code("reference.sibling")
+
+    /**
+     * A reference in a schema with an `$id` leads elsewhere than JSON Schema says, which resolves it against the `$id`;
+     * the reader resolves it against the document.
+     *
+     * @since 2.1.0
+     */
+    public val REFERENCE_BASE: ViolationCode = code("reference.base")
 
     /**
      * The fragment of a reference is no valid JSON Pointer.
@@ -296,7 +334,8 @@ public object DiagnosticCodes {
     public val LOAD_FAILED: ViolationCode = code("load.failed")
 
     /**
-     * A document has more nodes than the limit of the reading.
+     * A document has more nodes than the limit of the reading, or would cause more work after it was parsed than a
+     * document of its size may: its parts multiply each other, such as media types, operations and shared parameters.
      *
      * @since 1.0.0
      */
@@ -359,6 +398,13 @@ public object DiagnosticCodes {
      * @since 1.0.0
      */
     public val PATH_TEMPLATE: ViolationCode = code("path.template")
+
+    /**
+     * The text of a path outside its parameters holds a character no path carries, such as `?`, `#` or a space.
+     *
+     * @since 2.1.0
+     */
+    public val PATH_CHARACTER: ViolationCode = code("path.character")
 
     /**
      * Two path templates match the same requests.
@@ -449,7 +495,8 @@ public object DiagnosticCodes {
     public val SECURITY_LOCATION: ViolationCode = code("security.location")
 
     /**
-     * A security requirement names a scheme the components do not declare.
+     * A security requirement names a scheme the components do not declare, or from OpenAPI 3.2 on a URI that leads to
+     * no security scheme.
      *
      * @since 1.0.0
      */
@@ -582,6 +629,15 @@ public object DiagnosticCodes {
     public val PATH_METHOD_FIXED: ViolationCode = code("path.method-fixed")
 
     /**
+     * A path item declares the same field, such as an operation or a parameter, both beside its reference and in the
+     * path item the reference leads to, which OpenAPI leaves open; what stands beside the reference applies. A warning
+     * a severity policy may change.
+     *
+     * @since 2.1.0
+     */
+    public val PATH_REFERENCE_CONFLICT: ViolationCode = code("path.reference-conflict")
+
+    /**
      * A parameter in querystring has a schema, a style, explode or allowReserved, or a content without exactly one
      * media type; the whole query string is described by the one media type of its content.
      *
@@ -658,6 +714,7 @@ public object DiagnosticCodes {
         SOURCE_ENCODING,
         SOURCE_MULTIPLE_DOCUMENTS,
         SOURCE_KEY_NOT_SCALAR,
+        SOURCE_KEY_DUPLICATE,
         SOURCE_NON_JSON_VALUE,
         SOURCE_MERGE_KEY,
         DOCUMENT_NOT_MAPPING,
@@ -667,20 +724,24 @@ public object DiagnosticCodes {
         VERSION_PATCH_MISSING,
         VERSION_UPGRADED,
         UPGRADE_LOSSY,
+        UPGRADE_FAILED,
         OVERLAY_VERSION,
         OVERLAY_SHAPE,
         OVERLAY_TARGET,
         OVERLAY_ACTION,
         OVERLAY_UNMATCHED,
         OVERLAY_UPDATE,
+        OVERLAY_SECURITY,
         FIELD_MISSING,
         FIELD_TYPE,
         FIELD_UNKNOWN,
         FIELD_VERSION,
+        FIELD_DUPLICATE,
         REFERENCE_UNRESOLVED,
         REFERENCE_CYCLE,
         REFERENCE_CHAIN_TOO_LONG,
         REFERENCE_SIBLING,
+        REFERENCE_BASE,
         REFERENCE_POINTER,
         REFERENCE_SYNTAX,
         REFERENCE_NO_BASE,
@@ -702,6 +763,7 @@ public object DiagnosticCodes {
         RESPONSE_STATUS,
         PATH_NOT_ROOTED,
         PATH_TEMPLATE,
+        PATH_CHARACTER,
         PATH_AMBIGUOUS,
         PATH_PARAMETER_UNDECLARED,
         PATH_PARAMETER_UNUSED,
@@ -732,6 +794,7 @@ public object DiagnosticCodes {
         COMPONENT_NAME,
         PATH_METHOD_TOKEN,
         PATH_METHOD_FIXED,
+        PATH_REFERENCE_CONFLICT,
         PARAMETER_QUERYSTRING,
         PARAMETER_QUERYSTRING_REPEATED,
         PARAMETER_QUERYSTRING_WITH_QUERY,
@@ -742,6 +805,13 @@ public object DiagnosticCodes {
         SCHEMA_XML_DEPRECATED,
         DOCUMENT_SELF,
     )
+
+    /**
+     * The codes a severity policy may downgrade. Every other code keeps its severity, because it guards the reader.
+     *
+     * @since 2.1.0
+     */
+    public val adjustable: Set<ViolationCode> get() = CodeRules.adjustable
 
     private fun code(name: String): ViolationCode = ViolationCode("openapi.$name")
 }

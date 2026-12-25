@@ -39,7 +39,8 @@ public class PathItem internal constructor(builder: PathItemBuilder) :
     /**
      * The `$ref` of the path item, which refers to a path item defined elsewhere; `null` when the document writes none.
      *
-     * OpenAPI leaves open what fields written both beside the reference and in its target mean.
+     * The fields of this path item are those written beside the reference; [com.davils.kapi.spec.openapi.resolve] adds
+     * those of its target. OpenAPI leaves open what fields written in both places mean.
      *
      * @since 1.0.0
      */

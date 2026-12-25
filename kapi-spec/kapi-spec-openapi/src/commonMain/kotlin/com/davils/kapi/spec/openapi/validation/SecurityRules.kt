@@ -17,6 +17,7 @@
 package com.davils.kapi.spec.openapi.validation
 
 import com.davils.kapi.spec.core.model.Referable
+import com.davils.kapi.spec.core.model.Reference
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.model.security.OAuth2Scheme
@@ -37,7 +38,9 @@ internal object SecurityRules {
         requirement: SecurityRequirement,
         schemes: Map<String, Referable<SecurityScheme>>,
     ) {
-        val unknown = requirement.schemes.keys.filterNot { name -> name in schemes }
+        val unknown = requirement.schemes.keys.filterNot { name ->
+            name in schemes || isResolved(scope, requirement.references[name])
+        }
         unknown.forEach { name ->
             val message = "The security requirement names $name, which is no security scheme of the components"
             scope.report(DiagnosticCodes.SECURITY_UNKNOWN_SCHEME, message, requirement)
@@ -49,6 +52,11 @@ internal object SecurityRules {
             val message = "The security scheme $name has no scopes, so a requirement must not list any"
             scope.report(DiagnosticCodes.SECURITY_SCOPES, message, requirement)
         }
+    }
+
+    private fun isResolved(scope: RuleScope, reference: Reference?): Boolean {
+        val target = reference?.let { found -> scope.document.resolve(found) }
+        return target is SecurityScheme
     }
 
     private fun isMisplaced(scope: RuleScope, declared: Referable<SecurityScheme>?): Boolean {

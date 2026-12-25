@@ -14,14 +14,19 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.openapi.upgrade
 
 import com.davils.kaml.core.node.YamlNode
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kapi.spec.openapi.read.shape.Keys
+import com.davils.kore.core.annotation.DavilsInternal
 
 internal class Servers(
     private val host: String?,
     private val basePath: String?,
+    private val budget: WorkBudget,
 ) {
     fun ofDocument(schemes: List<String>): YamlNode? = sequenceOf(urlsOf(schemes))
 
@@ -37,7 +42,10 @@ internal class Servers(
     }
 
     private fun hostedOf(host: String, base: String, schemes: List<String>): List<String> {
-        val urls = schemes.map { scheme -> "$scheme://$host$base" }
+        val urls = schemes.map { scheme ->
+            budget.spendText(host.length + base.length)
+            "$scheme://$host$base"
+        }
         return urls.ifEmpty { listOf("//$host$base") }
     }
 

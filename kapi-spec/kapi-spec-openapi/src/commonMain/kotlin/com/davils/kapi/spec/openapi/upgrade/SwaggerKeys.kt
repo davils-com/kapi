@@ -16,6 +16,11 @@
 
 package com.davils.kapi.spec.openapi.upgrade
 
+import com.davils.kaml.core.node.YamlNode
+import com.davils.kaml.core.node.get
+import com.davils.kaml.core.node.string
+import com.davils.kapi.spec.openapi.read.shape.Keys
+
 internal object SwaggerKeys {
     const val VERSION: String = "2.0"
     const val UPGRADED_VERSION: String = "3.1.1"
@@ -54,4 +59,19 @@ internal object SwaggerKeys {
     const val JSON: String = "application/json"
     const val MULTIPART: String = "multipart/form-data"
     const val FORM: String = "application/x-www-form-urlencoded"
+
+    val methods: Set<String> = setOf(
+        Keys.GET,
+        Keys.PUT,
+        Keys.POST,
+        Keys.DELETE,
+        Keys.OPTIONS,
+        Keys.HEAD,
+        Keys.PATCH,
+    )
+
+    fun isContentType(parameter: YamlNode): Boolean {
+        val isHeader = parameter[Keys.IN].string() == HEADER
+        return isHeader && parameter[Keys.NAME].string()?.lowercase() == CONTENT_TYPE
+    }
 }

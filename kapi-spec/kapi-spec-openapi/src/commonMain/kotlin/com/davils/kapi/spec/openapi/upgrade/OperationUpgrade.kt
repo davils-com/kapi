@@ -21,6 +21,7 @@ package com.davils.kapi.spec.openapi.upgrade
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.get
 import com.davils.kaml.core.node.string
+import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.read.shape.Keys
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedSet
@@ -35,13 +36,18 @@ private val replacedKeys: Set<String> = setOf(
 
 internal class OperationUpgrade(private val context: UpgradeContext) {
     fun upgraded(place: Located, inherited: List<Located>): YamlNode {
-        val operation = place.node
+        val operation = place.node as? YamlNode.Mapping ?: return place.node
         val declared = Located.items(operation[Keys.PARAMETERS], place.pointer.child(Keys.PARAMETERS))
         val [own, others] = declared.partition { parameter -> context.isBody(parameter.node) }
-        val [contentTypes, plain] = others.partition(::isContentType)
+        val [contentTypes, plain] = others.partition { parameter ->
+            SwaggerKeys.isContentType(context.resolved(parameter.node))
+        }
         val consumes = typesOf(contentTypes) ?: Trees.texts(operation[SwaggerKeys.CONSUMES]) ?: context.consumes
         val produces = Trees.texts(operation[SwaggerKeys.PRODUCES]) ?: context.produces
-        val parameters = Trees.sequenceOf(plain.map(context.parameters::upgraded)).takeIf { plain.isNotEmpty() }
+        val list = operation[Keys.PARAMETERS]?.let { node ->
+            context.parametersOf(node, place.pointer.child(Keys.PARAMETERS), plain)
+        }
+        val parameters = list?.takeIf { declared.isEmpty() || plain.isNotEmpty() }
         val responses = operation[Keys.RESPONSES]?.let { found ->
             responsesOf(Located(found, place.pointer.child(Keys.RESPONSES)), produces)
         }
@@ -56,10 +62,21 @@ internal class OperationUpgrade(private val context: UpgradeContext) {
     }
 
     private fun responsesOf(place: Located, produces: List<String>): YamlNode {
-        val responses = Trees.mapped(place.node) { status, response ->
-            context.responses.upgraded(Located(response, place.pointer.child(status)), produces)
+        val isCommon = produces == context.produces
+        return Trees.keyed(place.node) { status, response ->
+            val declared = Located(response, place.pointer.child(status))
+            context.responses.upgraded(declared.takeIf { isCommon } ?: produced(declared), produces)
         }
-        return responses
+    }
+
+    private fun produced(response: Located): Located {
+        val reference = ReferenceUpgrade.referenceOf(response.node) ?: return response
+        val shared = context.responseOf(reference)
+        if (shared == null) {
+            val message = "The response keeps the types its own document produces, not those of the operation"
+            context.notes.lost(response, message)
+        }
+        return shared?.takeIf { found -> found.node[Keys.SCHEMA] != null } ?: response
     }
 
     private fun merged(own: List<Located>, inherited: List<Located>): List<Located> {
@@ -77,26 +94,45 @@ internal class OperationUpgrade(private val context: UpgradeContext) {
     private fun bodyOf(parameters: List<Located>, consumes: List<String>): YamlNode? {
         val resolved = parameters.map { [node, pointer] -> Located(context.resolved(node), pointer) }
         val body = resolved.firstOrNull { parameter -> placementOf(parameter) == SwaggerKeys.BODY }
+        body?.let { found -> resolved.filterNot { other -> other === found }.forEach(::reportSecond) }
         val fields = resolved.filter { parameter -> placementOf(parameter) == SwaggerKeys.FORM_DATA }
-        return body?.let { found -> context.bodies.fromBody(found.node, consumes) } ?: formOf(fields, consumes)
+        val upgraded = body?.let { found -> context.bodies.fromBody(found.node, consumes) }
+        return upgraded ?: formOf(distinct(fields), consumes)
     }
+
+    private fun reportSecond(parameter: Located) {
+        val message = "An operation with a body parameter has no second body and no form fields"
+        context.notes.wrong(DiagnosticCodes.PARAMETER_DUPLICATE, message, parameter)
+    }
+
+    private fun distinct(fields: List<Located>): List<Located> {
+        val names = OrderedSet<String>()
+        val [first, repeated] = fields.partition { field -> names.add(nameOf(field)) }
+        repeated.filter { field -> field.node[Keys.NAME] != null }.forEach { field ->
+            val message = "The form field '${nameOf(field)}' is declared twice"
+            context.notes.wrong(DiagnosticCodes.PARAMETER_DUPLICATE, message, field)
+        }
+        return first
+    }
+
+    private fun nameOf(parameter: Located): String = parameter.node[Keys.NAME].string().orEmpty()
 
     private fun formOf(fields: List<Located>, consumes: List<String>): YamlNode? {
         if (fields.isEmpty()) return null
+        fields.filter { field -> Trees.isTrue(field.node[Keys.ALLOW_EMPTY_VALUE]) }.forEach { field ->
+            context.notes.lost(field, "${Keys.ALLOW_EMPTY_VALUE} of a form field has no equivalent in OpenAPI 3")
+        }
         return context.bodies.fromForm(fields, consumes)
     }
 
     private fun placementOf(parameter: Located): String? = parameter.node[Keys.IN].string()
 
-    private fun isContentType(parameter: Located): Boolean {
-        val resolved = context.resolved(parameter.node)
-        val isHeader = resolved[Keys.IN].string() == SwaggerKeys.HEADER
-        return isHeader && resolved[Keys.NAME].string()?.lowercase() == SwaggerKeys.CONTENT_TYPE
-    }
-
     private fun typesOf(contentTypes: List<Located>): List<String>? {
-        val enumerations = contentTypes.map { parameter -> context.resolved(parameter.node)[Keys.ENUM] }
-        val declared = enumerations.flatMap { values -> Trees.texts(values).orEmpty() }
-        return declared.takeIf { types -> types.isNotEmpty() }
+        val declared = contentTypes.flatMap { parameter ->
+            val types = Trees.texts(context.resolved(parameter.node)[Keys.ENUM]).orEmpty()
+            context.budget.spend(types.size.toLong())
+            types
+        }
+        return declared.distinct().takeIf { types -> types.isNotEmpty() }
     }
 }

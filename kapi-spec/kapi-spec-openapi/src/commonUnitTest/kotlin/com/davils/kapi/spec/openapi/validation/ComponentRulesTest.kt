@@ -50,7 +50,10 @@ class ComponentRulesTest : FunSpec({
         test("is reported when it holds another character") {
             val reading = reading31("components:", "  schemas:", "    'Pet Store': {type: object}")
 
+            val location = reading.diagnostics.single().location
+
             reading.codes() shouldBe listOf(DiagnosticCodes.COMPONENT_NAME)
+            location?.run { pointer.text } shouldBe "/components/schemas/Pet Store"
         }
     }
 })

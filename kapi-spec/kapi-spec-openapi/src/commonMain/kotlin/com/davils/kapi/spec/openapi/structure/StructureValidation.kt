@@ -21,6 +21,7 @@ package com.davils.kapi.spec.openapi.structure
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kaml.document.pointer.at
 import com.davils.kapi.spec.core.diagnostic.PointerTree
+import com.davils.kapi.spec.core.diagnostic.ReportedPlaces
 import com.davils.kapi.spec.core.load.LoadedDocument
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.VersionFamily
@@ -39,16 +40,16 @@ internal class StructureValidation(
 
     suspend fun check(schemas: OfficialSchemas) {
         val schema = schemas.of(family)
-        val reported = PointerTree(findings.pointersIn(document.uri))
-        when (val validation = schema.validate(document.root)) {
+        val reported = findings.placesIn(document.uri, Corrections.byCode)
+        when (val validation = schema.validate(reported.corrected(document.root))) {
             is Validation.Valid -> Unit
             is Validation.Invalid -> invalid(validation.errors, reported)
             is Validation.Refused -> refused(validation, reported)
         }
     }
 
-    private fun invalid(errors: List<OutputUnit>, reported: PointerTree) {
-        val fresh = errors.filterNot { error -> reported.isRelated(error.instanceLocation) }
+    private fun invalid(errors: List<OutputUnit>, reported: ReportedPlaces) {
+        val fresh = errors.filterNot { error -> reported.isCovered(error.instanceLocation) }
         val places = PointerTree(fresh.map(OutputUnit::instanceLocation))
         val deepest = fresh.filterNot { error -> places.hasBelow(error.instanceLocation) }
         val seen = OrderedSet<String>()
@@ -56,8 +57,8 @@ internal class StructureValidation(
         distinct.forEach { error -> report(error.instanceLocation, "$source says: ${error.error}") }
     }
 
-    private fun refused(refusal: Validation.Refused, reported: PointerTree) {
-        if (reported.isRelated(refusal.instanceLocation)) return
+    private fun refused(refusal: Validation.Refused, reported: ReportedPlaces) {
+        if (reported.isRefused(refusal.instanceLocation)) return
         report(refusal.instanceLocation, "$source could not check the document: ${refusal.message}")
     }
 

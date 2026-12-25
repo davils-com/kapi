@@ -20,9 +20,10 @@ package com.davils.kapi.spec.openapi.read
 
 import com.davils.kaml.core.model.YamlTag
 import com.davils.kaml.core.node.yamlTagged
-import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.diagnostic.Diagnostic
+import com.davils.kapi.spec.core.diagnostic.Place
 import com.davils.kapi.spec.core.load.LoadedDocument
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kapi.spec.core.source.SourceDocument
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kapi.spec.openapi.DiagnosticCodes
@@ -47,13 +48,18 @@ class ValuesTest : FunSpec({
         test("is kept as its text and reported") {
             val configuration = configuration()
             val findings = Findings(configuration.severities, configuration.limits.maximumDiagnostics)
-            val scope = ReadScope(configuration, VersionFamily.V31, findings)
+            val scope = ReadScope(
+                configuration = configuration,
+                family = VersionFamily.V31,
+                findings = findings,
+                budget = WorkBudget(configuration.limits),
+            )
             val node = yamlTagged(PHOTO, YamlTag.BINARY)
             val source = SourceDocument(petstoreUri, PHOTO.length, ByteString())
             val cursor = Cursor(
                 scope = scope,
                 document = LoadedDocument(PHOTO, node, source),
-                pointer = JsonPointer.ROOT,
+                place = Place.ROOT,
                 node = node,
             )
 

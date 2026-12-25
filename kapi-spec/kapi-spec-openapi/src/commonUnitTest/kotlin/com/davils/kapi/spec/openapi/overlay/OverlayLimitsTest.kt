@@ -25,12 +25,17 @@ import com.davils.kapi.spec.openapi.fixture.nestedNode
 import com.davils.kapi.spec.openapi.fixture.onWorker
 import com.davils.kapi.spec.openapi.upgrade.nodeOf
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
 private const val NODES: Long = 40
 
+private const val HALF: Int = 15
+
 private const val DEPTH: Int = 6
+
+private const val TARGET: String = "  - target: $.a"
 
 private const val MANY: Int = 10_001
 
@@ -47,7 +52,7 @@ class OverlayLimitsTest : FunSpec({
         test("leaves out an action that grows the document past its nodes, with a finding") {
             val document = listOf("a: {}")
             val fields = (1..NODES).joinToString { index -> "k$index: $index" }
-            val overlay = overlayHead + listOf("  - target: $.a", "    update: {$fields}")
+            val overlay = overlayHead + listOf(TARGET, "    update: {$fields}")
 
             val result = overlaid(document, overlay, small)
 
@@ -55,9 +60,24 @@ class OverlayLimitsTest : FunSpec({
             result.codes shouldBe listOf(DiagnosticCodes.OVERLAY_UPDATE)
         }
 
+        test("counts what an action replaces only once") {
+            val fields = (1..HALF).joinToString { index -> "k$index: $index" }
+            val changed = (1..HALF).joinToString { index -> "k$index: 0" }
+            val added = (1..HALF).joinToString { index -> "n$index: 0" }
+            val document = listOf("a: {$fields}")
+
+            val replaced = overlaid(document, overlayHead + listOf(TARGET, "    update: {$changed}"), small)
+            val grown = overlaid(document, overlayHead + listOf(TARGET, "    update: {$added}"), small)
+
+            replaced.root["a"] shouldBe nodeOf("{$changed}")
+            replaced.codes.shouldBeEmpty()
+            grown.root["a"] shouldBe nodeOf("{$fields}")
+            grown.codes shouldBe listOf(DiagnosticCodes.OVERLAY_UPDATE)
+        }
+
         test("leaves out an action that nests the document past its depth, with a finding") {
             val document = listOf("a: {}")
-            val overlay = overlayHead + listOf("  - target: $.a", "    update: {b: {c: {d: {e: {f: {g: 1}}}}}}")
+            val overlay = overlayHead + listOf(TARGET, "    update: {b: {c: {d: {e: {f: {g: 1}}}}}}")
 
             overlaid(document, overlay, small).codes shouldBe listOf(DiagnosticCodes.OVERLAY_UPDATE)
         }

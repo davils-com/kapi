@@ -21,6 +21,8 @@ package com.davils.kapi.spec.openapi.read
 import com.davils.kapi.spec.core.collection.KeyedMap
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.model.ElementIndex
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kapi.spec.openapi.ReaderConfiguration
 import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.diagnostic.Findings
@@ -34,8 +36,12 @@ internal class ReadScope(
     val configuration: ReaderConfiguration,
     val family: VersionFamily,
     private val findings: Findings,
+    val budget: WorkBudget,
+    val securitySchemes: Set<String> = emptySet(),
 ) {
     val references: ReferenceQueue = ReferenceQueue()
+
+    val elements: ElementIndex = ElementIndex(budget)
 
     private val adopted: OrderedSet<DocumentUri> = OrderedSet()
 
@@ -58,6 +64,7 @@ internal class ReadScope(
     fun retrievalOf(uri: DocumentUri): DocumentUri = retrievals[uri] ?: uri
 
     fun report(code: ViolationCode, message: String, location: Location, snippet: TextSnippet?) {
+        budget.spendText(message.length)
         findings.report(code = code, message = message, location = location, snippet = snippet)
     }
 }

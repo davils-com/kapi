@@ -20,6 +20,7 @@ import com.davils.kapi.spec.core.source.Source
 import com.davils.kapi.spec.openapi.CompatibilityCodes
 import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.openapi.OpenApi
+import com.davils.kapi.spec.openapi.fixture.EMPTY_PATHS
 import com.davils.kapi.spec.openapi.fixture.HARD_DEPTH
 import com.davils.kapi.spec.openapi.fixture.nested
 import com.davils.kapi.spec.openapi.fixture.onWorker
@@ -118,6 +119,14 @@ class HostileComparisonTest : FunSpec({
 
             (before to after).rules() shouldBe listOf("enum-value-removed")
             (before to after).rules { limits { maximumNodes = VALUES.toLong() } } shouldBe listOf(INCOMPLETE)
+        }
+
+        test("stops with the first step the limits do not allow") {
+            val before = "servers: [{url: /a}, {url: /b}, {url: /c}]\npaths: {}"
+
+            val rules = (before to EMPTY_PATHS).rules { limits { maximumNodes = 1 } }
+
+            rules shouldBe listOf("server-removed", INCOMPLETE)
         }
 
         test("with keys whose hash codes collide is compared like any other") {

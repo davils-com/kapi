@@ -30,20 +30,6 @@ internal object NodeBudget {
         return counted
     }
 
-    fun isWithin(root: YamlNode, maximumNodes: Long, maximumDepth: Int): Boolean {
-        val pending = ArrayDeque<Pair<YamlNode, Int>>()
-        pending.addLast(root to 1)
-        var counted = 0L
-        var isWithin = true
-        while (pending.isNotEmpty() && isWithin) {
-            val [node, depth] = pending.removeLast()
-            counted += 1
-            isWithin = counted <= maximumNodes && depth <= maximumDepth
-            childrenOf(node).forEach { child -> pending.addLast(child to depth + 1) }
-        }
-        return isWithin
-    }
-
     private fun childrenOf(node: YamlNode): List<YamlNode> = when (node) {
         is YamlNode.Mapping -> node.entries.flatMap { entry -> listOf(entry.key, entry.value) }
         is YamlNode.Sequence -> node.items

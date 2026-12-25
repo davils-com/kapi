@@ -137,6 +137,27 @@ class SelfReadingTest : FunSpec({
             owners shouldBe listOf(DocumentUri("memory:/api/shared.yaml"), nested)
         }
 
+        test("names the first document that declares it") {
+            val declaring = { type: String -> yamlOf("openapi: 3.2.0", $$"$self: '$$REMOTE'", "Pet: {type: $type}") }
+            val documents = mapOf(models to declaring("object"), nested to declaring("string"))
+            val components = listOf(
+                "components:",
+                "  schemas:",
+                $$"    A: {$ref: 'models.yaml#/Pet'}",
+                $$"    B: {$ref: 'v2/models.yaml#/Pet'}",
+            )
+
+            val document = readingWith(documents, head32 + components).document()
+
+            document.targets.keys.map { target -> target.document } shouldBe listOf(models, nested)
+        }
+
+        test("is an error when it is no text") {
+            val reading = readingWith(emptyMap(), head32 + $$"$self: 5" + schemas(TOY))
+
+            reading.codes() shouldBe listOf(DiagnosticCodes.FIELD_TYPE)
+        }
+
         test("is no field before OpenAPI 3.2 and changes no reference there") {
             val lines = buildList {
                 addAll(head31)

@@ -24,7 +24,8 @@ internal class ParameterUpgrade(
     private val styles: CollectionStyles,
 ) {
     fun upgraded(place: Located): YamlNode {
-        if (ReferenceUpgrade.referenceOf(place.node) != null) return ReferenceUpgrade.upgradedNode(place.node)
+        val untouched = ReferenceUpgrade.untouched(place.node)
+        if (untouched != null) return untouched
         val kept = Trees.without(place.node, SimpleSchemaUpgrade.keys + SwaggerKeys.COLLECTION_FORMAT)
         val schema = Trees.entries(Keys.SCHEMA to schemas.schemaOf(place))
         val entries = buildList {

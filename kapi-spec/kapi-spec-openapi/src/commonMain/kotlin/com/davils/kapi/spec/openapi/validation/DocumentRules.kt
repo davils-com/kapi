@@ -29,6 +29,7 @@ internal object DocumentRules {
     private val rules: List<(RuleScope) -> Unit> = listOf(
         ::content,
         OperationRules::check,
+        PathItemRules::check,
         PathRules::check,
         MethodRules::check,
         ParameterRules::check,

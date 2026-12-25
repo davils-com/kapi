@@ -14,14 +14,15 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.openapi.validation
 
-import com.davils.kapi.runtime.core.pattern.Pattern
 import com.davils.kapi.runtime.core.pattern.PatternCompilation
-import com.davils.kapi.runtime.core.pattern.PatternLimits
-import com.davils.kapi.runtime.core.pattern.patternLimits
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
+import com.davils.kapi.spec.schema.PatternReview
+import com.davils.kore.core.annotation.DavilsInternal
 
 internal object PatternRules {
     private const val INVALID: String = "A pattern is no regular expression of ECMA-262"
@@ -30,24 +31,23 @@ internal object PatternRules {
         "A pattern needs what kapi cannot match in linear time, so no value is checked against it"
 
     fun check(scope: RuleScope) {
-        val limits = patternLimits { maximumSourceLength = scope.limits.maximumPatternLength }
+        val review = PatternReview(scope.limits.maximumPatternLength, scope.budget)
         scope.all<SchemaDefinition>().forEach { schema ->
             val patterns = listOfNotNull(schema.pattern) + schema.patternProperties.keys
-            patterns.forEach { pattern -> pattern(scope = scope, schema = schema, pattern = pattern, limits = limits) }
+            patterns.forEach { pattern -> pattern(scope = scope, schema = schema, pattern = pattern, review = review) }
         }
     }
 
-    private fun pattern(scope: RuleScope, schema: SchemaDefinition, pattern: String, limits: PatternLimits) {
-        val limit = limits.maximumSourceLength
-        if (pattern.length > limit) {
+    private fun pattern(scope: RuleScope, schema: SchemaDefinition, pattern: String, review: PatternReview) {
+        if (review.isTooLong(pattern)) {
+            val limit = scope.limits.maximumPatternLength
             val message = "A pattern of ${pattern.length} characters is longer than the $limit a reading accepts"
             return scope.report(DiagnosticCodes.LIMIT_PATTERN_LENGTH, message, schema)
         }
-        compiled(scope = scope, schema = schema, pattern = pattern, limits = limits)
+        review.refusal(pattern)?.let { refused -> refused(scope, schema, refused) }
     }
 
-    private fun compiled(scope: RuleScope, schema: SchemaDefinition, pattern: String, limits: PatternLimits) {
-        val refused = Pattern.compile(pattern, limits) as? PatternCompilation.Refused ?: return
+    private fun refused(scope: RuleScope, schema: SchemaDefinition, refused: PatternCompilation.Refused) {
         val isInvalid = !refused.reason.isValidSyntax
         val invalid = DiagnosticCodes.SCHEMA_PATTERN_INVALID.takeIf { isInvalid }
         val reason = INVALID.takeIf { isInvalid } ?: UNSUPPORTED

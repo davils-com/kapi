@@ -21,6 +21,7 @@ package com.davils.kapi.spec.openapi.load
 import com.davils.kapi.spec.core.diagnostic.Diagnostic
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.load.DocumentLoader
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kapi.spec.core.source.Resolution
 import com.davils.kapi.spec.core.source.Source
 import com.davils.kapi.spec.openapi.ReaderBuilder
@@ -45,7 +46,12 @@ internal class Loading(
 
     private val findings: Findings = Findings(configuration.severities, configuration.limits.maximumDiagnostics)
 
-    val loader: DocumentLoader = loaderOf(configuration, findings, source)
+    val loader: DocumentLoader = loaderOf(
+        configuration = configuration,
+        findings = findings,
+        source = source,
+        budget = WorkBudget(configuration.limits),
+    )
 
     val diagnostics: List<Diagnostic> get() = findings.sorted(loader.order)
 

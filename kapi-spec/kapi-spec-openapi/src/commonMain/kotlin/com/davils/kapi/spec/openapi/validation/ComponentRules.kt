@@ -16,6 +16,8 @@
 
 package com.davils.kapi.spec.openapi.validation
 
+import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.model.component.Components
 
@@ -24,17 +26,17 @@ internal object ComponentRules {
 
     fun check(scope: RuleScope) {
         scope.all<Components>().forEach { components ->
-            val named = namesOf(components).filterNot(::isName)
-            named.forEach { key ->
+            val named = entriesOf(components).filterNot { [key, _] -> isName(key) }
+            named.forEach { [key, location] ->
                 val message = "The component name '$key' may only hold letters, digits, dots, hyphens and underscores"
-                scope.report(DiagnosticCodes.COMPONENT_NAME, message, components)
+                scope.reportAt(DiagnosticCodes.COMPONENT_NAME, message, location ?: components.location)
             }
         }
     }
 
-    private fun namesOf(components: Components): List<String> {
+    private fun entriesOf(components: Components): List<Pair<String, Location?>> {
+        val written = components.schemas.map { [name, schema] -> name to schema.location }
         val sections = listOf(
-            components.schemas,
             components.responses,
             components.parameters,
             components.examples,
@@ -43,10 +45,16 @@ internal object ComponentRules {
             components.securitySchemes,
             components.links,
             components.callbacks,
-            components.pathItems,
             components.mediaTypes,
         )
-        return sections.flatMap { section -> section.keys }
+        val items = components.pathItems.map { [name, item] -> name to item.location }
+        val others = sections.flatMap { section -> section.map { [name, value] -> name to locationOf(value) } }
+        return written + others + items
+    }
+
+    private fun locationOf(component: Referable<*>): Location? = when (component) {
+        is Referable.Inline -> component.value.location
+        is Referable.Referenced -> component.reference.location
     }
 
     fun isName(key: String): Boolean = key.isNotEmpty() && key.all(::isNameCharacter)

@@ -22,7 +22,7 @@ import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.openapi.read.shape.Keys
 
 internal class ComponentUpgrade(private val context: UpgradeContext) {
-    fun upgraded(root: YamlNode.Mapping): YamlNode? {
+    fun upgraded(root: YamlNode): YamlNode? {
         val sections = Trees.entries(
             Keys.SCHEMAS to root[SwaggerKeys.DEFINITIONS]?.let(::schemasOf),
             Keys.PARAMETERS to parametersOf(root[Keys.PARAMETERS]),
@@ -33,7 +33,7 @@ internal class ComponentUpgrade(private val context: UpgradeContext) {
     }
 
     private fun schemasOf(definitions: YamlNode): YamlNode = Trees.mapped(definitions) { _, schema ->
-        SchemaUpgrade.upgraded(schema)
+        context.schemas.upgraded(schema)
     }
 
     private fun responsesOf(responses: YamlNode): YamlNode = Trees.mapped(responses) { name, response ->
@@ -46,6 +46,7 @@ internal class ComponentUpgrade(private val context: UpgradeContext) {
     }
 
     private fun parametersOf(node: YamlNode?): YamlNode? {
+        if (node != null && node !is YamlNode.Mapping) return node
         val plain = Trees.mappingOrNull(Trees.entriesOf(node).filterNot { entry -> context.isBody(entry.value) })
         return plain?.let { shared ->
             Trees.mapped(shared) { name, parameter ->

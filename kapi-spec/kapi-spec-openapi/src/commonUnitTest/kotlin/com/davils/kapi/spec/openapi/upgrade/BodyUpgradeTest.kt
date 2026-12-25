@@ -18,6 +18,7 @@ package com.davils.kapi.spec.openapi.upgrade
 
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.get
+import com.davils.kapi.spec.core.diagnostic.Diagnostic
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -187,7 +188,7 @@ class BodyUpgradeTest : FunSpec({
             )
         }
 
-        test("skip a field without a name and note a list delimited by tabs") {
+        test("report a field without a name and note a list delimited by tabs") {
             val upgrade = postWith(
                 parameters = listOf(
                     "{in: formData, type: string}",
@@ -200,7 +201,8 @@ class BodyUpgradeTest : FunSpec({
                 FORM,
                 "    schema: {type: object, properties: {ids: {type: array}}}",
             )
-            upgrade.notes.single().code shouldBe DiagnosticCodes.UPGRADE_LOSSY
+            upgrade.notes.map(Diagnostic::code) shouldBe
+                listOf(DiagnosticCodes.FIELD_MISSING, DiagnosticCodes.UPGRADE_LOSSY)
         }
     }
 

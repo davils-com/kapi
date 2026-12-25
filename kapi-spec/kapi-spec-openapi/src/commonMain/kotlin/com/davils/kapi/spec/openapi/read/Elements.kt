@@ -46,7 +46,11 @@ internal inline fun <T : Element, B : ElementBuilder<T>> Cursor.read(
     shape: ObjectShape,
     builder: B,
     fill: B.(Fields) -> Unit,
-): T = fill(shape, builder, fill).build()
+): T {
+    val element = fill(shape, builder, fill).build()
+    scope.elements.add(element)
+    return element
+}
 
 internal inline fun <T : Element, B : ElementBuilder<T>> Cursor.keyed(
     subject: String,
@@ -55,19 +59,21 @@ internal inline fun <T : Element, B : ElementBuilder<T>> Cursor.keyed(
 ): T {
     builder.location = location
     if (!isMapping) report(DiagnosticCodes.FIELD_TYPE, "$subject must be an object")
-    entries().forEach { entry ->
+    named().forEach { entry ->
         val extension = ExtensionName.parseOrNull(entry.key)
         extension?.let { name -> builder.extension(name, Values.of(entry.value)) }
         if (extension == null) builder.add(entry)
     }
-    return builder.build()
+    val element = builder.build()
+    scope.elements.add(element)
+    return element
 }
 
 internal fun <V : Any> List<Entry>.mapped(read: (Cursor) -> V): Map<String, V> = associateKeyed { entry ->
     entry.key to read(entry.value)
 }
 
-internal inline fun <T : Element> List<Entry>.referables(
+internal inline fun <reified T : Element> List<Entry>.referables(
     kind: ReferenceKind,
     inline: (Cursor) -> T?,
 ): Map<String, Referable<T>> {

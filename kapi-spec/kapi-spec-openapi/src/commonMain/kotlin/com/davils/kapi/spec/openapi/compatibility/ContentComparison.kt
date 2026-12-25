@@ -25,9 +25,7 @@ import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.content.RequestBody
 import com.davils.kapi.spec.openapi.model.content.Response
-import com.davils.kapi.spec.openapi.model.parameter.Header
 import com.davils.kapi.spec.openapi.model.path.Operation
-import com.davils.kapi.spec.openapi.resolve
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal class ContentComparison(private val context: Context) {
@@ -43,6 +41,8 @@ internal class ContentComparison(private val context: Context) {
         direction = Direction.Response,
     )
 
+    private val headers: HeaderComparison = HeaderComparison(context)
+
     fun request(name: String, operations: Both<Operation>) {
         val before = operations.before.requestBody?.let { body -> context.baseline.resolve<RequestBody>(body) }
         val after = operations.after.requestBody?.let { body -> context.candidate.resolve<RequestBody>(body) }
@@ -51,7 +51,7 @@ internal class ContentComparison(private val context: Context) {
         if (before != null && after == null) {
             context.report(
                 rule = "request-body-removed",
-                impacts = clientBreaking,
+                impacts = bothBreaking.takeIf { before.isRequired } ?: clientBreaking,
                 message = "$label is removed",
                 before = before,
                 after = null,
@@ -137,29 +137,7 @@ internal class ContentComparison(private val context: Context) {
         val owners = Both<Element>(before = before, after = after)
         val contents = Both(before = before.content, after = after.content)
         media(label = label, contents = contents, owners = owners, media = replies)
-        headers(label = label, responses = responses)
-    }
-
-    private fun headers(label: String, responses: Both<Response>) {
-        val old = keyedByLowercase(responses.before.headers)
-        val new = keyedByLowercase(responses.after.headers)
-        old.forEach { [header, referable] ->
-            val before = context.baseline.resolve<Header>(referable)
-            val found = new[header]
-            val after = found?.let { candidate -> context.candidate.resolve<Header>(candidate) }
-            if (found == null) {
-                context.report(
-                    rule = "response-header-removed",
-                    impacts = clientBreaking,
-                    message = "$label no longer sends the header ${shown(header)}",
-                    before = before,
-                    after = null,
-                )
-            }
-            if (before != null && after != null) {
-                context.schemas(before = before.schema, after = after.schema, direction = Direction.Response)
-            }
-        }
+        headers.compare(label = label, responses = responses)
     }
 
     private fun media(
@@ -184,7 +162,8 @@ internal class ContentComparison(private val context: Context) {
             val before = context.baseline.resolve<MediaType>(referable)
             val after = found?.let { candidate -> context.candidate.resolve<MediaType>(candidate) }
             if (before != null && after != null) {
-                context.schemas(before = before.schema, after = after.schema, direction = media.direction)
+                val types = Both(before = before, after = after)
+                described(label = "$label in ${shown(type)}", types = types, direction = media.direction)
             }
         }
         new.keys.filterNot { type -> type in old }.forEach { type ->
@@ -196,6 +175,16 @@ internal class ContentComparison(private val context: Context) {
                 after = owners.after,
             )
         }
+    }
+
+    private fun described(label: String, types: Both<MediaType>, direction: Direction) {
+        val [before, after] = types
+        context.schemas(before = before.schema, after = after.schema, direction = direction)
+        context.schemas(before = before.itemSchema, after = after.itemSchema, direction = direction)
+        val isSame = before.encoding == after.encoding && before.prefixEncoding == after.prefixEncoding
+        if (isSame && before.itemEncoding == after.itemEncoding) return
+        val message = "$label encodes its parts differently, which the comparison does not judge"
+        context.incomplete(message = message, before = before, after = after)
     }
 
     private fun <T : Any> keyedByLowercase(entries: Map<String, T>): Map<String, T> =

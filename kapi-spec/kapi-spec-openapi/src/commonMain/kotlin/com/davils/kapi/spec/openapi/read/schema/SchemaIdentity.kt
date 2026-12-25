@@ -18,7 +18,6 @@ package com.davils.kapi.spec.openapi.read.schema
 
 import com.davils.kapi.spec.core.model.Reference
 import com.davils.kapi.spec.openapi.DiagnosticCodes
-import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinitionBuilder
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
 import com.davils.kapi.spec.openapi.read.Cursor
@@ -29,12 +28,6 @@ import com.davils.kapi.spec.openapi.read.shape.Fields
 import com.davils.kapi.spec.openapi.read.shape.Keys
 
 internal object SchemaIdentity {
-    private val references: Map<VersionFamily, (Cursor, ReferenceKind) -> Reference?> = mapOf(
-        VersionFamily.V30 to References::strict,
-        VersionFamily.V31 to References::read,
-        VersionFamily.V32 to References::read,
-    )
-
     private val legacy: Set<String> = setOf(Keys.NULLABLE)
 
     fun fill(builder: SchemaDefinitionBuilder, fields: Fields) {
@@ -50,10 +43,8 @@ internal object SchemaIdentity {
         fields.unknown.forEach { [name, cursor] -> unknown(builder, name, cursor) }
     }
 
-    private fun referenceOf(fields: Fields): Reference? {
-        val read = references.getValue(fields.cursor.scope.family)
-        return fields.cursor(Keys.REFERENCE)?.let { read(fields.cursor, ReferenceKind.Schema) }
-    }
+    private fun referenceOf(fields: Fields): Reference? =
+        fields.cursor(Keys.REFERENCE)?.let { References.read(fields.cursor, ReferenceKind.Schema) }
 
     private fun typesOf(fields: Fields): List<SchemaType> {
         val written = fields.cursor(Keys.TYPE)

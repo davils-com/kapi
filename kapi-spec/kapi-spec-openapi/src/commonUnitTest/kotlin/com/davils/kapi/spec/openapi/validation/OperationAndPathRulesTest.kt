@@ -30,7 +30,9 @@ private const val PATHS: String = "paths:"
 
 private const val FINE: String = "responses: {'200': {description: Fine}}"
 
-private const val ID: String = "{name: id, in: path, required: true, schema: {type: string}}"
+private const val TEXT: String = "schema: {type: string}"
+
+private const val ID: String = "{name: id, in: path, required: true, $TEXT}"
 
 class OperationAndPathRulesTest : FunSpec({
     context("an operation id") {
@@ -62,6 +64,19 @@ class OperationAndPathRulesTest : FunSpec({
 
                 reading.codes() shouldBe listOf(DiagnosticCodes.PATH_TEMPLATE)
             }
+        }
+
+        test("holds no character that would end the path or that no path carries") {
+            listOf("/pets?all", "/pets#top", "/my pets", """/my\tpets""").forEach { path ->
+                reading31(PATHS, """  "$path": {}""").codes() shouldBe listOf(DiagnosticCodes.PATH_CHARACTER)
+            }
+        }
+
+        test("may hold a star and any other character in the name of a parameter") {
+            val get = "get: {parameters: [{name: 'my größe', in: path, required: true, $TEXT}], $FINE}"
+            val reading = reading31(PATHS, "  /files/*: {}", "  '/files/{my größe}': {$get}")
+
+            reading.diagnostics.shouldBeEmpty()
         }
 
         test("differs from every other template by more than the names of its parameters") {

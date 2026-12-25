@@ -19,9 +19,14 @@
 package com.davils.kapi.spec.openapi.read
 
 import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.diagnostic.Place
 import com.davils.kapi.spec.core.load.DocumentLoader
 import com.davils.kapi.spec.core.load.LoadedDocument
+import com.davils.kapi.spec.core.policy.WorkBudget
+import com.davils.kapi.spec.core.policy.WorkExhaustedException
 import com.davils.kapi.spec.core.source.Source
+import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.openapi.ReaderConfiguration
 import com.davils.kapi.spec.openapi.Reading
@@ -33,23 +38,47 @@ import com.davils.kapi.spec.openapi.overlay.OverlayAction
 import com.davils.kapi.spec.openapi.overlay.OverlayApplication
 import com.davils.kapi.spec.openapi.overlay.OverlayReader
 import com.davils.kapi.spec.openapi.read.reference.TargetResolver
+import com.davils.kapi.spec.openapi.read.security.SecurityNames
 import com.davils.kapi.spec.openapi.structure.OfficialSchemas
 import com.davils.kapi.spec.openapi.structure.StructureValidation
+import com.davils.kapi.spec.openapi.upgrade.Relocations
 import com.davils.kapi.spec.openapi.validation.DocumentRules
 import com.davils.kapi.spec.openapi.validation.RuleScope
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 internal class ReadSession(
     private val configuration: ReaderConfiguration,
     private val schemas: OfficialSchemas,
-    source: Source,
+    private val source: Source,
     private val overlays: List<Source>,
 ) {
     private val findings: Findings = Findings(configuration.severities, configuration.limits.maximumDiagnostics)
 
-    private val loader: DocumentLoader = loaderOf(configuration, findings, source)
+    private val budget: WorkBudget = WorkBudget(configuration.limits)
 
-    suspend fun run(): Reading {
+    private val relocations: Relocations = Relocations()
+
+    private val loader: DocumentLoader = loaderOf(
+        configuration = configuration,
+        findings = findings,
+        source = source,
+        budget = budget,
+        relocations = relocations,
+    )
+
+    private var partial: Document? = null
+
+    suspend fun run(): Reading = try {
+        complete()
+    } catch (exhausted: WorkExhaustedException) {
+        val place = Location(source.uri, JsonPointer.ROOT)
+        findings.report(DiagnosticCodes.LIMIT_NODES, exhausted.message.orEmpty(), place)
+        outcome(partial)
+    }
+
+    private suspend fun complete(): Reading {
         val root = loader.root()?.let { loaded -> overlaid(loaded) }
         val version = root?.let { loaded -> VersionReader(loaded, findings).read() }
         val document = version?.let { known -> read(root, known) }
@@ -59,7 +88,7 @@ internal class ReadSession(
     private suspend fun overlaid(document: LoadedDocument): LoadedDocument {
         if (overlays.isEmpty()) return document
         val actions = overlays.flatMap { overlay -> actionsOf(overlay) }
-        val root = OverlayApplication(findings, configuration.limits).applied(document.root, actions)
+        val root = OverlayApplication(findings, configuration.limits, budget).applied(document.root, actions)
         val applied = LoadedDocument(document.text, root, document.source)
         loader.replace(applied)
         return applied
@@ -71,18 +100,30 @@ internal class ReadSession(
     }
 
     private suspend fun read(root: LoadedDocument, version: Version): Document {
-        val scope = ReadScope(configuration, version.family, findings)
-        val cursor = Cursor(scope = scope, document = root, pointer = JsonPointer.ROOT, node = root.root)
+        val scope = ReadScope(
+            configuration = configuration,
+            family = version.family,
+            findings = findings,
+            budget = budget,
+            securitySchemes = SecurityNames.of(root.root),
+        )
+        currentCoroutineContext().ensureActive()
+        val cursor = Cursor(scope = scope, document = root, place = Place.ROOT, node = root.root)
         val builder = DocumentReader.fill(cursor, version)
-        builder.targets.putAll(TargetResolver(scope, loader).resolve())
+        builder.targets.putAll(TargetResolver(scope, loader, relocations).resolve())
+        currentCoroutineContext().ensureActive()
         val document = builder.build()
+        partial = document
         val rules = RuleScope(
             document = document,
             limits = configuration.limits,
             findings = findings,
             documents = loader.documents,
+            budget = budget,
+            baseOf = scope::baseOf,
         )
         DocumentRules.check(rules)
+        currentCoroutineContext().ensureActive()
         if (configuration.structure == StructureCheck.ReaderAndOfficialSchema) {
             StructureValidation(findings = findings, document = root, family = version.family).check(schemas)
         }

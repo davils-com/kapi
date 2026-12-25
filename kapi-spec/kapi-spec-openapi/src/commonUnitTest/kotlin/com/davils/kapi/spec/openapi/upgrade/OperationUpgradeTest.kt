@@ -19,6 +19,8 @@ package com.davils.kapi.spec.openapi.upgrade
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.get
 import com.davils.kaml.core.node.string
+import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kapi.spec.openapi.DiagnosticCodes
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
@@ -28,7 +30,19 @@ private const val PATHS: String = "paths:"
 
 private const val PETS: String = "  /pets:"
 
-private val Upgraded.post: YamlNode? get() = root["paths"]["/pets"]["post"]
+private const val POST: String = "    post:"
+
+private const val RESPONSES: String = "      responses: {}"
+
+private const val PATHS_KEY: String = "paths"
+
+private const val PET_PATH: String = "/pets"
+
+private const val PARAMETERS: String = "parameters"
+
+private const val REFERENCE: String = $$"$ref"
+
+private val Upgraded.post: YamlNode? get() = root[PATHS_KEY][PET_PATH]["post"]
 
 class OperationUpgradeTest : FunSpec({
     context("an operation") {
@@ -44,9 +58,9 @@ class OperationUpgradeTest : FunSpec({
                 PATHS,
                 PETS,
                 "    parameters: [{name: shared, in: body, schema: {type: string}}]",
-                "    post:",
+                POST,
                 "      parameters: [{name: own, in: body, schema: {type: integer}}]",
-                "      responses: {}",
+                RESPONSES,
             )
             val schema = upgrade.post["requestBody"]["content"]["application/json"]["schema"]
 
@@ -65,15 +79,57 @@ class OperationUpgradeTest : FunSpec({
             schema["type"].string() shouldBe "string"
         }
 
+        test("notes a form field that may be empty, which OpenAPI 3 cannot say") {
+            val upgrade = upgraded(
+                PATHS,
+                PETS,
+                POST,
+                "      parameters: [{name: note, in: formData, type: string, allowEmptyValue: true}]",
+                RESPONSES,
+            )
+
+            val note = upgrade.notes.single()
+            note.code shouldBe DiagnosticCodes.UPGRADE_LOSSY
+            note.location?.pointer shouldBe JsonPointer.of(PATHS_KEY, PET_PATH, "post", PARAMETERS, "0")
+        }
+
+        test("takes a parameter without a place once when the path declares it too") {
+            val upgrade = upgraded(
+                PATHS,
+                PETS,
+                "    parameters: [{name: q, type: string}]",
+                "    post: {parameters: [{name: q, type: integer}, {name: b, in: body, schema: {}}], responses: {}}",
+            )
+
+            val parameters = upgrade.post[PARAMETERS].shouldBeInstanceOf<YamlNode.Sequence>()
+            parameters.items.size shouldBe 1
+        }
+
+        test("keeps every entry whose key is no text") {
+            val upgrade = upgraded(
+                PATHS,
+                "  /pets: {? [1] : a, post: {? [2] : b, parameters: [{$REFERENCE: '#/parameters/P'}], responses: {}}}",
+                "parameters: {? [3] : c, P: {name: p, in: query, type: string}}",
+                "definitions: {A: {? [4] : d, properties: {? [5] : e, a: {type: file}}}}",
+            )
+            val schemas = upgrade.root["components"]["schemas"]
+            val reference = "{$REFERENCE: '#/components/parameters/P'}"
+
+            upgrade.root[PATHS_KEY][PET_PATH] shouldBe nodeOf(
+                "{? [1] : a, post: {? [2] : b, parameters: [$reference], responses: {}}}",
+            )
+            schemas shouldBe nodeOf("{A: {? [4] : d, properties: {? [5] : e, a: {type: string, format: binary}}}}")
+        }
+
         test("keeps a header without a name as a parameter, which names no content type") {
             val upgrade = upgraded(
                 PATHS,
                 PETS,
-                "    post:",
+                POST,
                 "      parameters: [{in: header, type: string}]",
-                "      responses: {}",
+                RESPONSES,
             )
-            val parameters = upgrade.post["parameters"].shouldBeInstanceOf<YamlNode.Sequence>()
+            val parameters = upgrade.post[PARAMETERS].shouldBeInstanceOf<YamlNode.Sequence>()
 
             parameters.items.size shouldBe 1
             val header = parameters.items.single()

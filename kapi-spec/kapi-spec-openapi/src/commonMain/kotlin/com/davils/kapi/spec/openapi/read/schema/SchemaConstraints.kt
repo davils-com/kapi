@@ -18,10 +18,11 @@ package com.davils.kapi.spec.openapi.read.schema
 
 import com.davils.kapi.spec.openapi.model.schema.Bound
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinitionBuilder
-import com.davils.kapi.spec.openapi.read.Cursor
 import com.davils.kapi.spec.openapi.read.Values
 import com.davils.kapi.spec.openapi.read.shape.Fields
 import com.davils.kapi.spec.openapi.read.shape.Keys
+
+private const val DEPENDENT_NAMES: String = "names of ${Keys.DEPENDENT_REQUIRED}"
 
 internal object SchemaConstraints {
     private val lowest: Comparator<Bound> = compareBy(Bound::value)
@@ -38,7 +39,7 @@ internal object SchemaConstraints {
         counts(builder, fields)
         builder.required.addAll(fields.texts(Keys.REQUIRED))
         fields.entries(Keys.DEPENDENT_REQUIRED).forEach { entry ->
-            builder.dependentRequired[entry.key] = entry.value.items().mapNotNull(Cursor::text)
+            builder.dependentRequired[entry.key] = entry.value.texts(DEPENDENT_NAMES)
         }
         builder.enumeration = fields.cursor(Keys.ENUM)?.let { fields.items(Keys.ENUM).map(Values::of) }
         builder.constant = fields.value(Keys.CONST)

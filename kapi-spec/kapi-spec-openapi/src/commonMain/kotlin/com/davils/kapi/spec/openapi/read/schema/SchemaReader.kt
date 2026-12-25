@@ -26,6 +26,8 @@ import com.davils.kapi.spec.openapi.model.schema.SchemaDefinitionBuilder
 import com.davils.kapi.spec.openapi.read.Cursor
 import com.davils.kapi.spec.openapi.read.Entry
 import com.davils.kapi.spec.openapi.read.read
+import com.davils.kapi.spec.openapi.read.reference.References
+import com.davils.kapi.spec.openapi.read.reference.SchemaBases
 import com.davils.kapi.spec.openapi.read.shape.Fields
 import com.davils.kapi.spec.openapi.read.shape.Keys
 import com.davils.kapi.spec.openapi.read.shape.ObjectShape
@@ -44,14 +46,22 @@ internal object SchemaReader {
     fun read(cursor: Cursor): Schema = reading(cursor)
 
     private suspend fun DeepRecursiveScope<Cursor, Schema>.schema(cursor: Cursor): Schema {
+        val known = cursor.scope.elements.find(cursor.document.uri, cursor.place) as? Schema
+        return known ?: unknown(cursor)
+    }
+
+    private suspend fun DeepRecursiveScope<Cursor, Schema>.unknown(cursor: Cursor): Schema {
         val isAccepting = cursor.flag() ?: return definition(cursor)
         val builder = FixedSchemaBuilder()
         builder.location = cursor.location
         builder.isAccepting = isAccepting
-        return builder.build()
+        val schema = builder.build()
+        cursor.scope.elements.add(schema)
+        return schema
     }
 
-    private suspend fun DeepRecursiveScope<Cursor, Schema>.definition(cursor: Cursor): Schema {
+    private suspend fun DeepRecursiveScope<Cursor, Schema>.definition(written: Cursor): Schema {
+        val cursor = SchemaBases.entered(References.alone(written))
         val shape = shapes.getValue(cursor.scope.family)
         return cursor.read(shape, SchemaDefinitionBuilder()) { fields ->
             definitions.putAll(named(fields.entries(Keys.DEFINITIONS)))

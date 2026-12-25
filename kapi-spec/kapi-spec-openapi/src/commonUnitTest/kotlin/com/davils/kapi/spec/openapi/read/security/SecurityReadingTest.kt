@@ -26,6 +26,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 
 private val head: List<String> = listOf("components:", "  securitySchemes:", "    subject:")
 
@@ -79,6 +80,21 @@ class SecurityReadingTest : FunSpec({
         test("is an object of schemes and their scopes") {
             reading31("security:", "  - bearer").codes() shouldBe listOf(DiagnosticCodes.FIELD_TYPE)
             reading31("security:", "  - bearer: read").codes() shouldContain DiagnosticCodes.FIELD_TYPE
+        }
+
+        test("is refused at a scope that is no text, although the operation has a warning") {
+            val scheme = "{type: http, scheme: bearer}"
+            listOf("orders: admin", "5", "null", "[]").forEach { scope ->
+                val template = "paths: {/orders: {delete: {security: [{oauth: [read, {$scope}]}]}}}"
+                val reading = reading31(
+                    template.replace(oldValue = "{$scope}", newValue = scope),
+                    "components: {securitySchemes: {oauth: $scheme}}",
+                )
+                val error = reading.diagnostics.first { diagnostic -> diagnostic.code == DiagnosticCodes.FIELD_TYPE }
+
+                reading.shouldBeInstanceOf<Reading.Invalid>()
+                error.location?.run { pointer.text } shouldBe "/paths/~1orders/delete/security/0/oauth/1"
+            }
         }
     }
 })

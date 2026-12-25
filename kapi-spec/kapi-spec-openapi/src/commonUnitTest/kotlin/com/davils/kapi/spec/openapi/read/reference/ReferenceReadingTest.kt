@@ -16,6 +16,7 @@
 
 package com.davils.kapi.spec.openapi.read.reference
 
+import com.davils.kapi.spec.core.diagnostic.Diagnostic
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.source.Source
@@ -242,6 +243,11 @@ class ReferenceReadingTest : FunSpec({
             val sibling = DiagnosticCodes.REFERENCE_SIBLING
 
             reading.codes() shouldBe listOf(sibling, sibling)
+            reading.diagnostics.map(Diagnostic::message).sorted() shouldBe listOf(
+                "description stands beside a reference and is ignored",
+                "title stands beside a reference and is ignored; " +
+                    "it holds beside allOf with the reference as its only member",
+            )
             reading.document()
         }
 

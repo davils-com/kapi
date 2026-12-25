@@ -14,13 +14,16 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.openapi
 
-import com.davils.kaml.core.Yaml
 import com.davils.kapi.spec.core.compatibility.Comparison
 import com.davils.kapi.spec.core.compatibility.ComparisonBuilder
+import com.davils.kapi.spec.core.write.DocumentOutput
 import com.davils.kapi.spec.openapi.compatibility.DocumentComparison
 import com.davils.kapi.spec.openapi.write.DocumentWriter
+import com.davils.kore.core.annotation.DavilsInternal
 
 /**
  * The entry point of OpenAPI in kapi: reads documents of OpenAPI 3.0, 3.1 and 3.2, and Swagger 2.0 by upgrading
@@ -67,11 +70,20 @@ public object OpenApi {
      * The comparison matches servers by their URL, paths by their shape, so a path that only renames its parameters
      * is the same path, operations by their method, parameters by their place and name, a path parameter by its
      * position, media types and headers by their name without case, responses by their status and security
-     * requirements by the names of their schemes. It follows references through the targets of each document, one
+     * requirements by the names and the scopes of their schemes; an alternative that is left over is reported on its
+     * own. It follows references through the targets of each document, one
      * hop at a time and at most [com.davils.kapi.spec.core.policy.ReadLimits.maximumReferenceHops] in a row, compares
      * every pair of schemas once, so cyclic schemas end, and judges a narrower schema of a request as breaking for
      * clients and a narrower schema of a response as breaking for providers. A schema with a reference is compared
-     * through its target; its sibling keywords are left out. Callbacks and webhooks are not compared.
+     * through its target; its sibling keywords are left out. A path item with a reference is compared as
+     * [Document.resolve] returns it, with what stands beside the reference. A schema that is missing accepts
+     * everything. The schemas a discriminator names, or that extend its schema through `allOf`, are compared by the
+     * value that names them.
+     *
+     * Webhooks and callbacks are matched by their names and expressions and compared as requests the provider sends
+     * and the client answers. The keywords the comparison does not judge, such as `not` and `if`, the `encoding` of a
+     * media type and a reference that leads nowhere are reported as [CompatibilityCodes.INCOMPLETE]. Descriptions,
+     * examples, tags, links, defaults of schemas and the encoding of their content are not compared.
      *
      * Every change carries a code of [CompatibilityCodes] and the places of the changed parts. The comparison stays
      * within the limits of [configure]: what lies beyond the depth, the reference hops or the steps, and the changes
@@ -106,12 +118,40 @@ public object OpenApi {
      * a parameter `in: querystring` is dropped from the components and from every list of parameters, also where the
      * list refers to it, and the style `cookie` is not written, so the default style of the location applies.
      *
+     * The text may hold up to [com.davils.kaml.core.limit.YamlLimits.HARD_INPUT_LENGTH] UTF-16 code units; the overload
+     * with a length takes a smaller limit. The indentation makes the text of a deep document longer than its source, so
+     * a document that was read within the limits of a reader may still be too long to be written.
+     *
      * @param document the document to write.
      * @return the YAML text of the document.
+     * @throws IllegalArgumentException if the document nests as deep as
+     * [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH] or deeper, which no reader reads, or if a text of it holds a
+     * character YAML cannot carry, such as a lone surrogate.
+     * @throws IllegalStateException if the text would be longer than the limit; no part of it is returned.
      * @since 1.0.0
      */
     public fun write(document: Document): String {
         val writer = DocumentWriter(document)
-        return Yaml.Default.emit(writer.document(document))
+        return DocumentOutput.write(writer.document(document))
+    }
+
+    /**
+     * Writes [document] as YAML of at most [maximumOutputLength] UTF-16 code units, otherwise as [write] does.
+     *
+     * @param document the document to write.
+     * @param maximumOutputLength the most UTF-16 code units the text may hold, from 1 to
+     * [com.davils.kaml.core.limit.YamlLimits.HARD_INPUT_LENGTH].
+     * @return the YAML text of the document.
+     * @throws com.davils.kore.core.validation.report.ValidationException if [maximumOutputLength] is outside its
+     * bounds.
+     * @throws IllegalArgumentException if the document nests as deep as
+     * [com.davils.kaml.core.limit.YamlLimits.HARD_DEPTH] or deeper, or if a text of it holds a character YAML cannot
+     * carry, such as a lone surrogate.
+     * @throws IllegalStateException if the text would be longer than [maximumOutputLength]; no part of it is returned.
+     * @since 2.1.0
+     */
+    public fun write(document: Document, maximumOutputLength: Int): String {
+        val writer = DocumentWriter(document)
+        return DocumentOutput.write(root = writer.document(document), maximumOutputLength = maximumOutputLength)
     }
 }

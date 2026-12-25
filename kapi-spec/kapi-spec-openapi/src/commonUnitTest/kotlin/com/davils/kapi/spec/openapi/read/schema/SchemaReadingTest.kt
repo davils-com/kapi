@@ -43,15 +43,34 @@ private const val TEN: Long = 10L
 
 private const val STRING: String = "type: string"
 
+private const val NULLABLE: String = "nullable: true"
+
+private const val INDENT: String = "      "
+
+private val ignored: Array<String> = arrayOf(
+    "description: Other",
+    "x-kapi-name: other",
+    "x-kapi-type: Other",
+    "maxLength: long",
+)
+
+private val applied: Array<String> = arrayOf(
+    NULLABLE,
+    "readOnly: true",
+    "writeOnly: true",
+    "x-kapi-sensitive: true",
+    "x-kapi-ignore: true",
+)
+
 private val head: List<String> = listOf("components:", "  schemas:", "    Subject:")
 
 private val ten: NumberValue = NumberValue.of(TEN)
 
 private val one: NumberValue = NumberValue.of(1L)
 
-private suspend fun schema30(vararg lines: String): Reading = reading30(head + lines.map { line -> "      $line" })
+private suspend fun schema30(vararg lines: String): Reading = reading30(head + lines.map { line -> INDENT + line })
 
-private suspend fun schema31(vararg lines: String): Reading = reading31(head + lines.map { line -> "      $line" })
+private suspend fun schema31(vararg lines: String): Reading = reading31(head + lines.map { line -> INDENT + line })
 
 private fun Reading.subject(): SchemaDefinition {
     val schemas = document().components.shouldNotBeNull().schemas
@@ -61,7 +80,7 @@ private fun Reading.subject(): SchemaDefinition {
 class SchemaReadingTest : FunSpec({
     context("a schema of OpenAPI 3.0") {
         test("lists null among its types when it is nullable") {
-            val subject = schema30(STRING, "nullable: true").subject()
+            val subject = schema30(STRING, NULLABLE).subject()
 
             subject.types shouldBe setOf(SchemaType.String, SchemaType.Null)
         }
@@ -75,6 +94,20 @@ class SchemaReadingTest : FunSpec({
 
         test("keeps its example") {
             schema30(STRING, "example: Rex").subject().examples shouldBe listOf(Value.Text("Rex"))
+        }
+
+        test("holds nothing beside its reference but the fields that are applied anyway") {
+            val fields = listOf($$"$ref: '#/components/schemas/Named'") + ignored + applied
+            val named = reading30(head + fields.map { line -> INDENT + line } + "    Named: {type: string}")
+            val subject = named.subject()
+
+            named.codes() shouldBe List(ignored.size + applied.size) { DiagnosticCodes.REFERENCE_SIBLING }
+            named.diagnostics.count { "is applied anyway" in it.message } shouldBe applied.size
+            subject.types shouldBe setOf(SchemaType.Null)
+            subject.description shouldBe null
+            subject.isReadOnly shouldBe true
+            subject.isWriteOnly shouldBe true
+            subject.extensions.names.map { name -> name.value } shouldBe listOf("x-kapi-sensitive", "x-kapi-ignore")
         }
 
         test("accepts a boolean where it says whether further properties are allowed") {
@@ -91,6 +124,16 @@ class SchemaReadingTest : FunSpec({
 
         test("names a single type") {
             schema30("type: [string]").codes() shouldBe listOf(DiagnosticCodes.FIELD_TYPE)
+        }
+    }
+
+    context("the names a property depends on") {
+        test("are a list of texts, or the document is refused") {
+            listOf("{card: cvc}", "{card: [5]}", "{card: {a: b}}").forEach { names ->
+                val reading = schema31("type: object", "dependentRequired: $names")
+
+                reading.codes() shouldBe listOf(DiagnosticCodes.FIELD_TYPE)
+            }
         }
     }
 
@@ -117,7 +160,7 @@ class SchemaReadingTest : FunSpec({
         }
 
         test("warns when it is written in the form of OpenAPI 3.0") {
-            val reading = schema31(STRING, "nullable: true")
+            val reading = schema31(STRING, NULLABLE)
 
             reading.codes() shouldBe listOf(DiagnosticCodes.SCHEMA_VERSION_FORM)
             reading.diagnostics.single().message shouldContain "lists null among its types"

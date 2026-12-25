@@ -106,6 +106,17 @@ class MediaTypeReadingTest : FunSpec({
             document.rewritten() shouldBe document
         }
 
+        test("nests the encoding of every further part") {
+            val nested = "{itemEncoding: {contentType: multipart/mixed, itemEncoding: {contentType: text/plain}}}"
+            val document = reading32("components:", "  mediaTypes:", "    Mixed: $nested").document()
+            val media = document.resolve(document.parts().mediaTypes.getValue("Mixed")).shouldNotBeNull()
+            val outer = media.itemEncoding.shouldNotBeNull()
+            val inner = outer.itemEncoding.shouldNotBeNull()
+
+            inner.contentType shouldBe "text/plain"
+            document.rewritten() shouldBe document
+        }
+
         test("is shared through the components and referred to from content") {
             val reading = reading32(shared)
             val document = reading.document()

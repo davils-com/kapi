@@ -98,5 +98,17 @@ class QueryStringRulesTest : FunSpec({
             shared.codes() shouldBe listOf(DiagnosticCodes.PARAMETER_QUERYSTRING_WITH_QUERY)
             additional.codes() shouldBe listOf(DiagnosticCodes.PARAMETER_QUERYSTRING_WITH_QUERY)
         }
+
+        test("stands beside no parameter in query that is written beside a reference to the path item") {
+            val reading = reading32(
+                PATHS,
+                $$"  /pets: {$ref: '#/components/pathItems/Pets', parameters: [$$QUERY]}",
+                "components:",
+                "  pathItems:",
+                "    Pets: {get: {parameters: [$WHOLE], $FINE}}",
+            )
+
+            reading.codes() shouldBe listOf(DiagnosticCodes.PARAMETER_QUERYSTRING_WITH_QUERY)
+        }
     }
 })

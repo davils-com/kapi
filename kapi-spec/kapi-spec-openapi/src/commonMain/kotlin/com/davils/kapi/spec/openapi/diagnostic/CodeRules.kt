@@ -24,7 +24,10 @@ internal object CodeRules {
     val warnings: Set<ViolationCode> = setOf(
         DiagnosticCodes.VERSION_UPGRADED,
         DiagnosticCodes.UPGRADE_LOSSY,
+        DiagnosticCodes.OVERLAY_SECURITY,
         DiagnosticCodes.REFERENCE_SIBLING,
+        DiagnosticCodes.REFERENCE_BASE,
+        DiagnosticCodes.PATH_REFERENCE_CONFLICT,
         DiagnosticCodes.OPERATION_RESPONSES_EMPTY,
         DiagnosticCodes.PARAMETER_PATH_OPTIONAL,
         DiagnosticCodes.SCHEMA_VERSION_FORM,
@@ -35,12 +38,17 @@ internal object CodeRules {
 
     val adjustable: Set<ViolationCode> = setOf(
         DiagnosticCodes.OVERLAY_UNMATCHED,
+        DiagnosticCodes.OVERLAY_SECURITY,
         DiagnosticCodes.VERSION_PATCH_MISSING,
         DiagnosticCodes.FIELD_UNKNOWN,
         DiagnosticCodes.FIELD_VERSION,
+        DiagnosticCodes.FIELD_DUPLICATE,
+        DiagnosticCodes.REFERENCE_BASE,
         DiagnosticCodes.STRUCTURE_SCHEMA,
+        DiagnosticCodes.PATH_CHARACTER,
         DiagnosticCodes.PATH_AMBIGUOUS,
         DiagnosticCodes.PATH_PARAMETER_UNUSED,
+        DiagnosticCodes.PATH_REFERENCE_CONFLICT,
         DiagnosticCodes.SERVER_VARIABLE_DEFAULT,
         DiagnosticCodes.SECURITY_SCOPES,
         DiagnosticCodes.SCHEMA_CONSTRAINT,

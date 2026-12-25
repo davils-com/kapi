@@ -19,6 +19,7 @@
 package com.davils.kapi.spec.openapi.compatibility
 
 import com.davils.kapi.spec.core.compatibility.ChangeLog
+import com.davils.kapi.spec.core.compatibility.Comparison
 import com.davils.kapi.spec.core.compatibility.Direction
 import com.davils.kapi.spec.core.compatibility.Impact
 import com.davils.kapi.spec.core.compatibility.SchemaComparison
@@ -40,10 +41,36 @@ internal val informing: Pair<Impact, Impact> = Impact.Info to Impact.Info
 
 internal fun shown(text: String): String = SafeText.quoted(text)
 
-internal class Context(val baseline: Document, val candidate: Document, val log: ChangeLog) {
+internal class Context private constructor(
+    private val documents: Both<Document>,
+    private val log: ChangeLog,
+    private val origin: Context?,
+) {
+    val baseline: Side = Side(document = documents.before, log = log)
+
+    val candidate: Side = Side(document = documents.after, log = log)
+
+    val isReversed: Boolean get() = origin != null
+
+    val maximumDepth: Int get() = log.limits.maximumDepth
+
+    val reversed: Context by lazy {
+        origin ?: Context(documents = documents, log = log.reversed(), origin = this)
+    }
+
     private val schemas: SchemaComparison = SchemaComparison(log)
 
+    constructor(baseline: Document, candidate: Document, log: ChangeLog) :
+        this(documents = Both(before = baseline, after = candidate), log = log, origin = null)
+
+    fun compared(compare: () -> Unit): Comparison = log.compared(compare)
+
+    fun spend(count: Int) {
+        log.spend(count.toLong())
+    }
+
     fun report(rule: String, impacts: Pair<Impact, Impact>, message: String, before: Element?, after: Element?) {
+        log.spend(1L)
         log.report(
             rule = rule,
             impacts = impacts,
@@ -53,12 +80,13 @@ internal class Context(val baseline: Document, val candidate: Document, val log:
         )
     }
 
+    fun incomplete(message: String, before: Element?, after: Element?) {
+        report(rule = "incomplete", impacts = bothBreaking, message = message, before = before, after = after)
+    }
+
     fun schemas(before: Schema?, after: Schema?, direction: Direction) {
-        if (before == null || after == null) return
-        schemas.compare(
-            baseline = DefinitionView.viewOf(schema = before, document = baseline),
-            candidate = DefinitionView.viewOf(schema = after, document = candidate),
-            direction = direction,
-        )
+        if (before == null && after == null) return
+        log.spend(1L)
+        schemas.compare(baseline = baseline.viewOf(before), candidate = candidate.viewOf(after), direction = direction)
     }
 }

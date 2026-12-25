@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.openapi.upgrade
 
 import com.davils.kaml.core.node.YamlEntry
@@ -25,6 +27,8 @@ import com.davils.kaml.core.node.withItems
 import com.davils.kaml.core.node.yamlMapping
 import com.davils.kaml.core.node.yamlScalar
 import com.davils.kaml.core.node.yamlSequence
+import com.davils.kapi.spec.core.collection.toKeyedMap
+import com.davils.kore.core.annotation.DavilsInternal
 
 internal object Trees {
     fun keyOf(entry: YamlEntry): String? = entry.key.string()
@@ -80,11 +84,26 @@ internal object Trees {
     fun valueOf(entries: List<YamlEntry>, key: String): YamlNode? =
         entries.firstOrNull { entry -> keyOf(entry) == key }?.value
 
+    fun byKey(entries: List<YamlEntry>): Map<String, YamlNode> {
+        val keyed = entries.mapNotNull { entry -> keyOf(entry)?.let { key -> key to entry.value } }
+        return keyed.toKeyedMap()
+    }
+
     fun replaced(entries: List<YamlEntry>, replacements: Map<String, YamlNode>): List<YamlEntry> =
         entries.map { entry -> replacedEntry(entry, replacements) }
 
-    fun mapped(node: YamlNode?, transform: (String, YamlNode) -> YamlNode): YamlNode.Mapping =
-        mappingAt(node, entriesOf(node).map { entry -> transformed(entry, transform) })
+    fun mapped(node: YamlNode, transform: (String, YamlNode) -> YamlNode): YamlNode {
+        val mapping = node as? YamlNode.Mapping ?: return node
+        return mapping.withEntries(mapping.entries.map { entry -> transformed(entry, transform) })
+    }
+
+    fun keyed(node: YamlNode, transform: (String, YamlNode) -> YamlNode): YamlNode {
+        val mapping = node as? YamlNode.Mapping ?: return node
+        val entries = mapping.entries.map { entry ->
+            entry.takeIf(::isExtension) ?: transformed(entry, transform)
+        }
+        return mapping.withEntries(entries)
+    }
 
     private fun replacedEntry(entry: YamlEntry, replacements: Map<String, YamlNode>): YamlEntry {
         val replacement = keyOf(entry)?.let(replacements::get) ?: return entry
@@ -92,7 +111,7 @@ internal object Trees {
     }
 
     private fun transformed(entry: YamlEntry, transform: (String, YamlNode) -> YamlNode): YamlEntry {
-        val key = keyOf(entry)?.takeUnless { isExtension(entry) } ?: return entry
+        val key = keyOf(entry) ?: return entry
         return YamlEntry(key = entry.key, value = transform(key, entry.value))
     }
 }

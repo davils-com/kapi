@@ -291,7 +291,7 @@ private const val EVERYTHING: String = $$"""
     |        parent:
     |          $dynamicRef: '#node'
     |        friend:
-    |          $ref: '#/components/schemas/Pet'
+    |          $ref: '#'
     |      patternProperties:
     |        '^x-':
     |          type: string

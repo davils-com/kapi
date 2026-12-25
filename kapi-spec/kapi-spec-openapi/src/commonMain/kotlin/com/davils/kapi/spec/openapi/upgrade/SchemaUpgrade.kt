@@ -14,24 +14,22 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.openapi.upgrade
 
 import com.davils.kaml.core.node.YamlEntry
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.boolean
 import com.davils.kaml.core.node.string
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kapi.spec.openapi.read.shape.Keys
+import com.davils.kore.core.annotation.DavilsInternal
 
-internal object SchemaUpgrade {
-    private val changes: Map<String, Change> = buildMap {
-        listOf(Keys.ADDITIONAL_PROPERTIES, Keys.NOT, Keys.ITEMS).forEach { key -> put(key, Change.Schema) }
-        listOf(Keys.ALL_OF, Keys.ANY_OF, Keys.ONE_OF).forEach { key -> put(key, Change.Schemas) }
-        put(Keys.PROPERTIES, Change.Properties)
-        put(Keys.REFERENCE, Change.Reference)
-        put(Keys.DISCRIMINATOR, Change.Discriminator)
-        put(Keys.TYPE, Change.Type)
-    }
-
+internal class SchemaUpgrade(
+    private val budget: WorkBudget,
+    private val moved: (String) -> String = ReferenceUpgrade::upgraded,
+) {
     private val upgrading = DeepRecursiveFunction<YamlNode, YamlNode> { node -> schema(node) }
 
     fun upgraded(node: YamlNode): YamlNode = upgrading(node)
@@ -42,6 +40,7 @@ internal object SchemaUpgrade {
     }
 
     private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.schemaOf(mapping: YamlNode.Mapping): YamlNode.Mapping {
+        budget.spend(1L + mapping.entries.size)
         val entries = mapping.entries.mapNotNull { entry -> entryOf(entry) }
         val maximum = bounded(entries = entries, limit = Keys.MAXIMUM, exclusive = Keys.EXCLUSIVE_MAXIMUM)
         val bounded = bounded(entries = maximum, limit = Keys.MINIMUM, exclusive = Keys.EXCLUSIVE_MINIMUM)
@@ -54,7 +53,8 @@ internal object SchemaUpgrade {
         val key = Trees.keyOf(entry)
         val change = key?.let(changes::get)
         val upgraded = change?.let { kind -> YamlEntry(key = entry.key, value = changed(kind, entry.value)) } ?: entry
-        return upgraded.takeUnless { key == SwaggerKeys.NULLABLE }
+        val isApplied = key == SwaggerKeys.NULLABLE && entry.value.boolean() is Boolean
+        return upgraded.takeUnless { isApplied }
     }
 
     private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.changed(change: Change, value: YamlNode): YamlNode =
@@ -78,19 +78,18 @@ internal object SchemaUpgrade {
     }
 
     private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.properties(value: YamlNode): YamlNode {
-        val entries = Trees.entriesOf(value).map { entry -> property(entry) }
-        return Trees.mappingAt(value, entries)
+        val mapping = value as? YamlNode.Mapping ?: return value
+        return Trees.mappingAt(mapping, mapping.entries.map { entry -> property(entry) })
     }
 
     private suspend fun DeepRecursiveScope<YamlNode, YamlNode>.property(entry: YamlEntry): YamlEntry {
-        val isSchema = Trees.keyOf(entry) != null && !Trees.isExtension(entry)
-        if (!isSchema) return entry
+        if (Trees.keyOf(entry) == null) return entry
         return YamlEntry(key = entry.key, value = callRecursive(entry.value))
     }
 
     private fun reference(value: YamlNode): YamlNode {
         val reference = value.string() ?: return value
-        val upgraded = ReferenceUpgrade.upgraded(reference)
+        val upgraded = moved(reference)
         return value.takeIf { upgraded == reference } ?: Trees.textOf(upgraded)
     }
 
@@ -121,4 +120,15 @@ internal object SchemaUpgrade {
     }
 
     private enum class Change { Schema, Schemas, Properties, Reference, Discriminator, Type }
+
+    private companion object {
+        val changes: Map<String, Change> = buildMap {
+            listOf(Keys.ADDITIONAL_PROPERTIES, Keys.NOT, Keys.ITEMS).forEach { key -> put(key, Change.Schema) }
+            listOf(Keys.ALL_OF, Keys.ANY_OF, Keys.ONE_OF).forEach { key -> put(key, Change.Schemas) }
+            put(Keys.PROPERTIES, Change.Properties)
+            put(Keys.REFERENCE, Change.Reference)
+            put(Keys.DISCRIMINATOR, Change.Discriminator)
+            put(Keys.TYPE, Change.Type)
+        }
+    }
 }

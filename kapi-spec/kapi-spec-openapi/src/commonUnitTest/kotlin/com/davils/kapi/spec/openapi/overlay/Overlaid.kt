@@ -24,6 +24,7 @@ import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.load.LoadedDocument
 import com.davils.kapi.spec.core.policy.ReadLimits
 import com.davils.kapi.spec.core.policy.SeverityPolicy
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kapi.spec.core.source.SourceDocument
 import com.davils.kapi.spec.openapi.diagnostic.Findings
 import com.davils.kapi.spec.openapi.fixture.yamlOf
@@ -54,7 +55,7 @@ internal fun overlaid(
     val findings = Findings(SeverityPolicy.Default, MAXIMUM_DIAGNOSTICS)
     val loaded = loadedOf(overlay)
     val actions = OverlayReader(loaded, findings).actions()
-    val root = OverlayApplication(findings, limits).applied(nodeOfLines(document), actions)
+    val root = OverlayApplication(findings, limits, WorkBudget(limits)).applied(nodeOfLines(document), actions)
     return Overlaid(root, findings.sorted(mapOf(overlayUri to 0)))
 }
 

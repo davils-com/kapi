@@ -35,9 +35,29 @@ internal class UpgradeNotes(
     private val document: LoadedDocument,
     private val findings: Findings,
 ) {
+    var isExceeded: Boolean = false
+        private set
+
     fun upgraded(root: YamlNode.Mapping) {
         val version = root[Keys.SWAGGER] ?: root
         report(DiagnosticCodes.VERSION_UPGRADED, UPGRADED, Located(version, JsonPointer.of(Keys.SWAGGER)))
+    }
+
+    fun exceeded(root: YamlNode.Mapping, allowed: Long) {
+        isExceeded = true
+        val message = "The upgrade of the document to OpenAPI ${SwaggerKeys.UPGRADED_VERSION} would need more than " +
+            "$allowed nodes, because it repeats bodies for every media type and operation"
+        report(DiagnosticCodes.LIMIT_NODES, message, Located(root[Keys.SWAGGER] ?: root, JsonPointer.of(Keys.SWAGGER)))
+    }
+
+    fun failed(root: YamlNode.Mapping) {
+        val message = "The document cannot be rewritten to OpenAPI ${SwaggerKeys.UPGRADED_VERSION}"
+        val version = root[Keys.SWAGGER] ?: root
+        report(DiagnosticCodes.UPGRADE_FAILED, message, Located(version, JsonPointer.of(Keys.SWAGGER)))
+    }
+
+    fun wrong(code: ViolationCode, message: String, place: Located) {
+        report(code, message, place)
     }
 
     fun lost(place: Located, message: String) {

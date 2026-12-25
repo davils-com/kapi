@@ -18,8 +18,9 @@
 
 package com.davils.kapi.spec.openapi.read.security
 
-import com.davils.kaml.core.node.YamlNode
+import com.davils.kapi.spec.core.model.Reference
 import com.davils.kapi.spec.openapi.DiagnosticCodes
+import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.model.security.OAuthFlow
 import com.davils.kapi.spec.openapi.model.security.OAuthFlowBuilder
 import com.davils.kapi.spec.openapi.model.security.OAuthFlows
@@ -27,11 +28,16 @@ import com.davils.kapi.spec.openapi.model.security.OAuthFlowsBuilder
 import com.davils.kapi.spec.openapi.model.security.SecurityRequirement
 import com.davils.kapi.spec.openapi.model.security.SecurityRequirementBuilder
 import com.davils.kapi.spec.openapi.read.Cursor
+import com.davils.kapi.spec.openapi.read.Entry
 import com.davils.kapi.spec.openapi.read.read
+import com.davils.kapi.spec.openapi.read.reference.ReferenceKind
+import com.davils.kapi.spec.openapi.read.reference.References
 import com.davils.kapi.spec.openapi.read.shape.Fields
 import com.davils.kapi.spec.openapi.read.shape.Keys
 import com.davils.kapi.spec.openapi.read.shape.Shapes
 import com.davils.kore.core.annotation.DavilsInternal
+
+private const val SCOPES: String = "scopes of a security requirement"
 
 internal object SecurityReader {
     fun requirement(cursor: Cursor): SecurityRequirement {
@@ -40,8 +46,19 @@ internal object SecurityReader {
         if (!cursor.isMapping) {
             cursor.report(DiagnosticCodes.FIELD_TYPE, "A security requirement must be an object")
         }
-        cursor.entries().forEach { entry -> builder.schemes[entry.key] = scopes(entry.value) }
+        cursor.named().forEach { entry ->
+            builder.schemes[entry.key] = entry.value.texts(SCOPES)
+            referenceOf(entry)?.let { reference -> builder.references[entry.key] = reference }
+        }
         return builder.build()
+    }
+
+    private fun referenceOf(entry: Entry): Reference? {
+        val scope = entry.value.scope
+        val isCurrent = scope.family.isAtLeast(VersionFamily.V32)
+        val isUri = entry.key !in scope.securitySchemes && SecurityNames.isUri(entry.key)
+        if (!isCurrent || !isUri) return null
+        return References.named(entry.value, entry.key, ReferenceKind.SecurityScheme)
     }
 
     fun flows(cursor: Cursor): OAuthFlows = cursor.read(Shapes.oauthFlows, OAuthFlowsBuilder()) { fields ->
@@ -73,13 +90,5 @@ internal object SecurityReader {
         tokenUrl = fields.text(Keys.TOKEN_URL)
         refreshUrl = fields.text(Keys.REFRESH_URL)
         scopes.putAll(fields.textsByName(Keys.SCOPES))
-    }
-
-    private fun scopes(cursor: Cursor): List<String> {
-        val items = cursor.items()
-        if (cursor.node !is YamlNode.Sequence) {
-            cursor.report(DiagnosticCodes.FIELD_TYPE, "The scopes of a security requirement must be an array")
-        }
-        return items.mapNotNull(Cursor::text)
     }
 }

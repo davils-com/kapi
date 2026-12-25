@@ -19,6 +19,7 @@ package com.davils.kapi.spec.openapi
 import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.model.Reference
+import com.davils.kapi.spec.openapi.model.path.PathItem
 
 /**
  * Returns the element [reference] leads to.
@@ -41,3 +42,19 @@ public inline fun <reified T : Element> Document.resolve(referable: Referable<T>
     is Referable.Inline -> referable.value
     is Referable.Referenced -> resolve(referable.reference) as? T
 }
+
+/**
+ * Returns what [item] describes once its `$ref` is followed: the operations, parameters, servers and extensions of the
+ * path items the reference leads to, together with those written beside the reference.
+ *
+ * What stands beside a reference applies before the same field of its target, which OpenAPI leaves open and a reading
+ * reports as [DiagnosticCodes.PATH_REFERENCE_CONFLICT]. A parameter is the same field if its name and its location are.
+ * The returned path item has the location of [item] and no reference; its operations and parameters keep their own
+ * locations. A reference that could not be resolved, or that leads back to itself, ends the chain.
+ *
+ * @param item a path item of this document, in its paths, its webhooks, a callback or its components.
+ * @return the path item as it applies, which is [item] itself when it has no reference.
+ * @since 2.1.0
+ */
+public fun Document.resolve(item: PathItem): PathItem =
+    PathItems.effective(document = this, chain = PathItems.chain(this, item))

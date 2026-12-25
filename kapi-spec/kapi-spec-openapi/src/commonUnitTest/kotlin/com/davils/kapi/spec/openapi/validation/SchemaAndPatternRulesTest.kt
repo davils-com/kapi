@@ -38,6 +38,10 @@ private val constraint = DiagnosticCodes.SCHEMA_CONSTRAINT
 
 private suspend fun codesOf(vararg lines: String) = reading31(schemas + lines).codes()
 
+private const val CAT: String = "    Cat: {type: object}"
+
+private const val DEAD: Int = 3
+
 class SchemaAndPatternRulesTest : FunSpec({
     context("the constraints of a schema") {
         test("leave room for at least one value") {
@@ -66,9 +70,15 @@ class SchemaAndPatternRulesTest : FunSpec({
         test("names schemas of the components, by name or by pointer") {
             val known = "{cat: Cat, dog: '#/components/schemas/Cat', bird: 'other.yaml#/Bird'}"
             val pet = "    Pet: {discriminator: {propertyName: kind, mapping: $known}}"
-            val lines = listOf("    Cat: {type: object}", pet)
+            val lines = listOf(CAT, pet)
 
             reading31(schemas + lines).diagnostics.shouldBeEmpty()
+        }
+
+        test("may name a schema by its anchor, which this rule does not judge") {
+            val pet = "    Pet: {discriminator: {propertyName: kind, mapping: {cat: '#cat'}}}"
+
+            reading31(schemas + listOf($$"    Cat: {$anchor: cat}", pet)).diagnostics.shouldBeEmpty()
         }
 
         test("is an error when it names a schema that does not exist") {
@@ -80,13 +90,33 @@ class SchemaAndPatternRulesTest : FunSpec({
             reading.diagnostics.last().message shouldContain "maps dog to #/components/schemas/Dog"
         }
 
+        test("is an error when a pointer leads to nothing in the document") {
+            val dead = "{cat: '#/nowhere/Cat', dog: 'petstore.yaml#/nowhere/Dog', bird: '#/components/schemas/Cat/not'}"
+            val pet = "    Pet: {discriminator: {propertyName: kind, mapping: $dead}}"
+            val reading = reading31(schemas + listOf(CAT, pet))
+
+            reading.codes() shouldBe List(DEAD) { DiagnosticCodes.SCHEMA_DISCRIMINATOR_MAPPING }
+            reading.diagnostics.joinToString() shouldContain "maps cat to #/nowhere/Cat, which leads to no schema"
+        }
+
+        test("is checked in a document without components, by name and by pointer") {
+            val schema = "{discriminator: {propertyName: kind, mapping: {cat: Cat, dog: '#/x-dog'}}}"
+            val content = "content: {application/json: {schema: $schema}}"
+            val path = "  /pets: {get: {responses: {'200': {description: Pets, $content}}}}"
+
+            val reading = reading31("x-dog: {type: object}", "paths:", path)
+
+            reading.codes() shouldBe listOf(DiagnosticCodes.SCHEMA_DISCRIMINATOR_MAPPING)
+            reading.diagnostics.single().message shouldContain "maps cat to Cat"
+        }
+
         test("names a schema of the components by default, by name or by pointer") {
             val defaults = listOf("Cat", "'#/components/schemas/Cat'", "'other.yaml#/Bird'")
             defaults.forEach { target ->
                 val pet = "    Pet: {discriminator: {propertyName: kind, defaultMapping: $target}}"
                 val lines = buildList {
                     addAll(schemas)
-                    add("    Cat: {type: object}")
+                    add(CAT)
                     add(pet)
                 }
                 val reading = reading32(lines)
@@ -96,7 +126,7 @@ class SchemaAndPatternRulesTest : FunSpec({
         }
 
         test("is an error when it names a schema by default that does not exist") {
-            listOf("Dog", "'#/components/schemas/Dog'").forEach { target ->
+            listOf("Dog", "'#/components/schemas/Dog'", "'#/nowhere/Dog'").forEach { target ->
                 val pet = "    Pet: {discriminator: {propertyName: kind, defaultMapping: $target}}"
                 val reading = reading32(schemas + pet)
 

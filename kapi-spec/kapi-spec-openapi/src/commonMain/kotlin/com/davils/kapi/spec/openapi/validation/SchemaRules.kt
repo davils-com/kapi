@@ -22,7 +22,7 @@ import com.davils.kapi.spec.openapi.model.schema.Bound
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.resolve
 
-private const val SCHEMA_POINTER: String = "#/components/schemas/"
+private const val URI_MARKS: String = "#/"
 
 internal object SchemaRules {
     private val nothing: NumberValue = NumberValue.of(0L)
@@ -61,24 +61,24 @@ internal object SchemaRules {
     }
 
     private fun mapping(scope: RuleScope, schema: SchemaDefinition) {
-        val components = scope.document.components
-        val known = components?.schemas.orEmpty().keys
-        val values = schema.discriminator?.mapping.orEmpty()
-        val unknown = values.entries.filter { [_, target] -> isUnknown(target.removePrefix(SCHEMA_POINTER), known) }
-        unknown.forEach { [value, target] ->
-            val message = "The discriminator maps $value to $target, which is no schema of the components"
+        val discriminator = schema.discriminator ?: return
+        val dead = discriminator.mapping.entries.filter { [_, target] -> isDead(scope, schema, target) }
+        dead.forEach { [value, target] ->
+            val message = "The discriminator maps $value to $target, which leads to no schema"
             scope.report(DiagnosticCodes.SCHEMA_DISCRIMINATOR_MAPPING, message, schema)
         }
-        val fallback = schema.discriminator?.defaultMapping ?: return
-        val name = fallback.removePrefix(SCHEMA_POINTER)
-        if (!isLocal(name) || name in known) return
-        val message = "The discriminator maps by default to $fallback, which is no schema of the components"
+        val fallback = discriminator.defaultMapping?.takeIf { target -> isDead(scope, schema, target) } ?: return
+        val message = "The discriminator maps by default to $fallback, which leads to no schema"
         scope.report(DiagnosticCodes.SCHEMA_DISCRIMINATOR_MAPPING, message, schema)
     }
 
-    private fun isUnknown(name: String, known: Set<String>): Boolean = isLocal(name) && name !in known
-
-    private fun isLocal(name: String): Boolean = name.isNotEmpty() && name.none { character -> character in "#/" }
+    private fun isDead(scope: RuleScope, schema: SchemaDefinition, target: String): Boolean {
+        val components = scope.document.components
+        if (target in components?.schemas.orEmpty()) return false
+        val isName = target.isNotEmpty() && target.none { character -> character in URI_MARKS }
+        val place = schema.location?.document
+        return isName || place?.let { document -> scope.isDeadWithin(document, target) } == true
+    }
 
     private fun cycle(scope: RuleScope, schema: SchemaDefinition) {
         val limit = scope.limits.maximumReferenceHops

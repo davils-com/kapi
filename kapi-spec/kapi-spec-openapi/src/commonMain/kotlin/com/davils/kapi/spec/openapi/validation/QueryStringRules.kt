@@ -18,22 +18,22 @@
 
 package com.davils.kapi.spec.openapi.validation
 
-import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.model.parameter.Parameter
 import com.davils.kapi.spec.openapi.model.parameter.ParameterPlacement
 import com.davils.kapi.spec.openapi.model.path.Operation
 import com.davils.kapi.spec.openapi.model.path.PathItem
-import com.davils.kapi.spec.openapi.resolve
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedSet
 
 internal object QueryStringRules {
+    private val relevant: Set<ParameterPlacement> = setOf(ParameterPlacement.Query, ParameterPlacement.QueryString)
+
     fun check(scope: RuleScope) {
         val parameters = scope.all<Parameter>()
         val whole = parameters.filter { parameter -> parameter.placement == ParameterPlacement.QueryString }
         whole.forEach { parameter -> shape(scope, parameter) }
-        scope.all<PathItem>().forEach { item -> pathItem(scope, item) }
+        scope.all<PathItem>().forEach { item -> pathItem(scope, scope.resolve(item)) }
     }
 
     private fun shape(scope: RuleScope, parameter: Parameter) {
@@ -46,10 +46,12 @@ internal object QueryStringRules {
     }
 
     private fun pathItem(scope: RuleScope, item: PathItem) {
-        val shared = resolved(scope, item.parameters)
+        val inherited = scope.parametersOf(item.parameters).filter { parameter -> parameter.placement in relevant }
+        val shared = inherited.map { parameter -> keyOf(parameter) to parameter }
         val operations = item.operations.values + item.additionalOperations.values
         operations.forEach { operation ->
-            val own = resolved(scope, operation.parameters)
+            scope.budget.spend(1L + shared.size)
+            val own = scope.parametersOf(operation.parameters)
             conflicts(scope, operation, effective(shared, own))
         }
     }
@@ -67,12 +69,9 @@ internal object QueryStringRules {
         scope.report(DiagnosticCodes.PARAMETER_QUERYSTRING_WITH_QUERY, message, operation)
     }
 
-    private fun resolved(scope: RuleScope, parameters: List<Referable<Parameter>>): List<Parameter> =
-        parameters.mapNotNull { parameter -> scope.document.resolve(parameter) }
-
-    private fun effective(shared: List<Parameter>, own: List<Parameter>): List<Parameter> {
+    private fun effective(shared: List<Pair<String, Parameter>>, own: List<Parameter>): List<Parameter> {
         val overridden = OrderedSet(own.map(::keyOf))
-        val inherited = shared.filterNot { parameter -> keyOf(parameter) in overridden }
-        return inherited + own
+        val inherited = shared.filterNot { [key, _] -> key in overridden }
+        return inherited.map(Pair<String, Parameter>::second) + own
     }
 }

@@ -16,16 +16,30 @@
 
 package com.davils.kapi.spec.openapi.read.reference
 
-internal enum class ReferenceKind(val label: String) {
-    Schema("a schema"),
-    Response("a response"),
-    Parameter("a parameter"),
-    Example("an example"),
-    RequestBody("a request body"),
-    Header("a header"),
-    SecurityScheme("a security scheme"),
-    Link("a link"),
-    Callback("a callback"),
-    PathItem("a path item"),
-    MediaType("a media type"),
+import com.davils.kapi.spec.core.model.Element
+import kotlin.reflect.KClass
+import com.davils.kapi.spec.openapi.model.content.Example as ExampleModel
+import com.davils.kapi.spec.openapi.model.content.Link as LinkModel
+import com.davils.kapi.spec.openapi.model.content.MediaType as MediaTypeModel
+import com.davils.kapi.spec.openapi.model.content.RequestBody as RequestBodyModel
+import com.davils.kapi.spec.openapi.model.content.Response as ResponseModel
+import com.davils.kapi.spec.openapi.model.parameter.Header as HeaderModel
+import com.davils.kapi.spec.openapi.model.parameter.Parameter as ParameterModel
+import com.davils.kapi.spec.openapi.model.path.Callback as CallbackModel
+import com.davils.kapi.spec.openapi.model.path.PathItem as PathItemModel
+import com.davils.kapi.spec.openapi.model.schema.Schema as SchemaModel
+import com.davils.kapi.spec.openapi.model.security.SecurityScheme as SecuritySchemeModel
+
+internal enum class ReferenceKind(val label: String, val type: KClass<out Element>) {
+    Schema("a schema", SchemaModel::class),
+    Response("a response", ResponseModel::class),
+    Parameter("a parameter", ParameterModel::class),
+    Example("an example", ExampleModel::class),
+    RequestBody("a request body", RequestBodyModel::class),
+    Header("a header", HeaderModel::class),
+    SecurityScheme("a security scheme", SecuritySchemeModel::class),
+    Link("a link", LinkModel::class),
+    Callback("a callback", CallbackModel::class),
+    PathItem("a path item", PathItemModel::class),
+    MediaType("a media type", MediaTypeModel::class),
 }

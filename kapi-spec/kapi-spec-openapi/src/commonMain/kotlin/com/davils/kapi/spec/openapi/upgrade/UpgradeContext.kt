@@ -21,13 +21,24 @@ package com.davils.kapi.spec.openapi.upgrade
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.get
 import com.davils.kaml.core.node.string
+import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kaml.document.pointer.at
+import com.davils.kapi.spec.core.collection.KeyedMap
 import com.davils.kapi.spec.core.collection.toKeyedMap
+import com.davils.kapi.spec.core.model.UriResolution
+import com.davils.kapi.spec.core.policy.WorkBudget
 import com.davils.kapi.spec.openapi.read.shape.Keys
 import com.davils.kore.core.annotation.DavilsInternal
 
+private const val LOCAL_PATHS: String = "#/${Keys.PATHS}/"
 private val bodyPlacements: Set<String> = setOf(SwaggerKeys.BODY, SwaggerKeys.FORM_DATA)
 
-internal class UpgradeContext(root: YamlNode.Mapping, notes: UpgradeNotes) {
+internal class UpgradeContext(
+    private val root: YamlNode,
+    val notes: UpgradeNotes,
+    val budget: WorkBudget,
+    private val moved: (JsonPointer, List<Int?>) -> Unit,
+) {
     val consumes: List<String> = Trees.texts(root[SwaggerKeys.CONSUMES]) ?: listOf(SwaggerKeys.JSON)
 
     val produces: List<String> = Trees.texts(root[SwaggerKeys.PRODUCES]) ?: listOf(SwaggerKeys.JSON)
@@ -35,24 +46,62 @@ internal class UpgradeContext(root: YamlNode.Mapping, notes: UpgradeNotes) {
     val servers: Servers = Servers(
         host = root[SwaggerKeys.HOST].string(),
         basePath = root[SwaggerKeys.BASE_PATH].string(),
+        budget = budget,
     )
+
+    val schemas: SchemaUpgrade = SchemaUpgrade(budget)
 
     private val styles: CollectionStyles = CollectionStyles(notes)
 
-    private val schemas: SimpleSchemaUpgrade = SimpleSchemaUpgrade(styles)
+    private val simple: SimpleSchemaUpgrade = SimpleSchemaUpgrade(styles, schemas)
 
-    val parameters: ParameterUpgrade = ParameterUpgrade(schemas, styles)
+    val parameters: ParameterUpgrade = ParameterUpgrade(simple, styles)
 
-    val bodies: BodyUpgrade = BodyUpgrade(schemas, styles)
+    val bodies: BodyUpgrade = BodyUpgrade(
+        schemas = schemas,
+        simple = simple,
+        styles = styles,
+        budget = budget,
+    )
 
-    val responses: ResponseUpgrade = ResponseUpgrade(schemas, styles)
+    val responses: ResponseUpgrade = ResponseUpgrade(
+        schemas = schemas,
+        simple = simple,
+        styles = styles,
+        budget = budget,
+    )
 
     private val shared: Map<String, YamlNode> = sharedOf(root[Keys.PARAMETERS])
 
+    private val sharedResponses: Map<String, YamlNode> = sharedOf(root[Keys.RESPONSES])
+
     fun resolved(parameter: YamlNode): YamlNode {
-        val reference = ReferenceUpgrade.referenceOf(parameter)
-        val name = reference?.let { found -> ReferenceUpgrade.localName(reference = found, section = Keys.PARAMETERS) }
-        return name?.let(shared::get) ?: parameter
+        val reference = ReferenceUpgrade.referenceOf(parameter) ?: return parameter
+        val name = ReferenceUpgrade.localName(reference = reference, section = Keys.PARAMETERS)
+        return name?.let(shared::get) ?: positioned(reference) ?: parameter
+    }
+
+    private fun positioned(reference: String): YamlNode? {
+        val local = reference.takeIf { text -> text.startsWith(LOCAL_PATHS) }?.let(UriResolution::parse)
+        val pointer = local?.let(UriResolution::pointerOf)?.takeIf { place -> Relocations.listEnd(place) != null }
+        return pointer?.let(root::at)
+    }
+
+    fun responseOf(reference: String): Located? {
+        val name = ReferenceUpgrade.localName(reference = reference, section = Keys.RESPONSES)
+        val response = name?.let(sharedResponses::get)
+        return response?.let { node -> Located(node, JsonPointer.of(Keys.RESPONSES, name)) }
+    }
+
+    fun parametersOf(node: YamlNode, place: JsonPointer, kept: List<Located>): YamlNode {
+        val sequence = node as? YamlNode.Sequence ?: return node
+        val declared = Located.items(sequence, place)
+        if (kept.size < declared.size) {
+            val positions = KeyedMap<String, Int>()
+            kept.forEachIndexed { index, parameter -> positions[parameter.pointer.text] = index }
+            moved(place, declared.map { parameter -> positions[parameter.pointer.text] })
+        }
+        return Trees.sequenceOf(kept.map(parameters::upgraded))
     }
 
     fun isBody(parameter: YamlNode): Boolean = resolved(parameter)[Keys.IN].string() in bodyPlacements

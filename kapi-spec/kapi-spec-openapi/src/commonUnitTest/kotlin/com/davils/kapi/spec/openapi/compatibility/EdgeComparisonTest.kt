@@ -20,6 +20,10 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 
+private const val INCOMPLETE: String = "incomplete"
+
+private const val REFERENCES: Int = 4
+
 private const val MISSING: String = "'#/components/schemas/Missing'"
 
 private fun get(text: String): String = """
@@ -54,17 +58,17 @@ class EdgeComparisonTest : FunSpec({
             (components to get("      responses: {'200': {description: OK}}")).rules() shouldBe listOf("path-added")
         }
 
-        test("that refer to what they do not hold leave it out, and report a schema they cannot follow") {
-            (dangling to dangling).rules() shouldBe listOf("incomplete")
+        test("that refer to what they do not hold report every reference they cannot follow") {
+            (dangling to dangling).rules() shouldBe List(REFERENCES) { INCOMPLETE }
         }
 
-        test("with a path item they cannot follow compares nothing behind it") {
+        test("with a path item they cannot follow is reported") {
             val reference = $$"paths:\n  /pets: {$ref: '#/components/pathItems/Missing'}"
 
-            (reference to reference).rules().shouldBeEmpty()
+            (reference to reference).rules() shouldBe listOf(INCOMPLETE)
         }
 
-        test("leave out a header whose schema becomes a content and an operation id that is dropped") {
+        test("report a header whose schema becomes a content and leave out an operation id that is dropped") {
             val before = get(
                 """
                     |      operationId: listPets
@@ -85,7 +89,7 @@ class EdgeComparisonTest : FunSpec({
                 """.trimMargin(),
             )
 
-            (before to after).rules().shouldBeEmpty()
+            (before to after).rules() shouldBe listOf("response-header-serialization", "accepts")
         }
 
         test("leave out a deprecation that was there before and a security scheme that is removed") {

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.openapi.overlay
 
 import com.davils.kaml.core.node.YamlNode
@@ -23,32 +25,46 @@ import com.davils.kaml.document.patch.JsonPatchResult
 import com.davils.kaml.document.path.JsonPathMatch
 import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.policy.ReadLimits
+import com.davils.kapi.spec.core.policy.WorkBudget
+import com.davils.kapi.spec.core.policy.WorkExhaustedException
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.diagnostic.Findings
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.OrderedSet
 import com.davils.kore.core.failure.isolated
+
+private const val NODES_PER_STEP: Long = 8L
 
 private val deepestFirst: Comparator<JsonPathMatch> = compareBy<JsonPathMatch>(
     { match -> match.location.tokens.size },
     { match -> match.location.last?.toIntOrNull() ?: 0 },
 ).reversed()
 
-internal class OverlayApplication(private val findings: Findings, private val limits: ReadLimits) {
-    fun applied(root: YamlNode, actions: List<OverlayAction>): YamlNode =
-        actions.fold(root) { current, action -> bounded(current, action) }
+internal class OverlayApplication(
+    private val findings: Findings,
+    private val limits: ReadLimits,
+    private val budget: WorkBudget,
+) {
+    private var nodes: Long = 0L
+
+    fun applied(root: YamlNode, actions: List<OverlayAction>): YamlNode {
+        nodes = counted(root)
+        return actions.fold(root) { current, action -> bounded(current, action) }
+    }
 
     private fun bounded(root: YamlNode, action: OverlayAction): YamlNode {
+        val before = nodes
         val result = isolated { applied(root, action) }
+        (result.exceptionOrNull() as? WorkExhaustedException)?.let { exhausted -> throw exhausted }
         val changed = result.getOrNull()
         if (changed == null) {
             refuse(action, "The action of '${action.target}' goes past the limits of an overlay and is left out")
             return root
         }
-        val isBounded = NodeBudget.isWithin(
-            root = changed,
-            maximumNodes = limits.maximumNodes,
-            maximumDepth = limits.maximumDepth,
-        )
+        if (nodes > limits.maximumNodes) nodes = counted(changed)
+        val isBounded = nodes <= limits.maximumNodes && changed.depth < limits.maximumDepth
         if (!isBounded) {
+            nodes = before
             val message = "The action of '${action.target}' grows the document past ${limits.maximumNodes} nodes or " +
                 "a depth of ${limits.maximumDepth} and is left out"
             refuse(action, message)
@@ -57,10 +73,27 @@ internal class OverlayApplication(private val findings: Findings, private val li
     }
 
     private fun applied(root: YamlNode, action: OverlayAction): YamlNode {
-        val matches = action.matches(root)
+        val matches = distinct(action.matches(root, budget))
         if (!isAcceptable(action, matches)) return root
         val updates = action.update?.let { update -> updates(matches, update, action) }
-        return patched(root, updates ?: removals(matches, action), action)
+        return updates?.let { operations -> patched(root, operations, action) } ?: reduced(root, matches, action)
+    }
+
+    private fun distinct(matches: List<JsonPathMatch>): List<JsonPathMatch> {
+        val places = OrderedSet<String>()
+        return matches.filter { match -> places.add(match.location.text) }
+    }
+
+    private fun reduced(root: YamlNode, matches: List<JsonPathMatch>, action: OverlayAction): YamlNode {
+        val removals = removals(matches, action)
+        val result = patched(root, removals, action)
+        val opened = OpenedPlaces(before = root, after = result).of(removals.map(JsonPatchOperation::path))
+        opened.forEach { place ->
+            val message = "The action of '${action.target}' leaves $place without a requirement, so that it admits " +
+                "every caller"
+            action.report(findings, DiagnosticCodes.OVERLAY_SECURITY, message)
+        }
+        return result
     }
 
     private fun isAcceptable(action: OverlayAction, matches: List<JsonPathMatch>): Boolean {
@@ -71,6 +104,7 @@ internal class OverlayApplication(private val findings: Findings, private val li
         }
         val growth = action.update?.let { update -> NodeBudget.count(update, limits.maximumNodes) }
         val isTooLarge = growth != null && growth * matches.size > limits.maximumNodes
+        if (!isTooLarge) nodes += (growth ?: 0L) * matches.size
         if (isTooLarge) {
             refuse(action, "The update of '${action.target}' would add more than ${limits.maximumNodes} nodes")
         }
@@ -104,6 +138,12 @@ internal class OverlayApplication(private val findings: Findings, private val li
     private fun messageOf(operations: List<JsonPatchOperation>, failure: JsonPatchResult.Failed): String {
         val place = operations.getOrNull(failure.index)?.path ?: JsonPointer.ROOT
         return "The action cannot change $place: ${failure.reason}"
+    }
+
+    private fun counted(root: YamlNode): Long {
+        val counted = NodeBudget.count(root, limits.maximumNodes)
+        budget.spend(counted / NODES_PER_STEP)
+        return counted
     }
 
     private fun refuse(action: OverlayAction, message: String) {

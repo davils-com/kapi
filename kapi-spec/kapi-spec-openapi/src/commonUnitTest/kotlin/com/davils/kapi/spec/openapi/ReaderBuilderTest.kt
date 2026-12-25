@@ -49,6 +49,10 @@ class ReaderBuilderTest : FunSpec({
     }
 
     context("a configured reader") {
+        test("shows its configuration") {
+            OpenApi.reader { structure = StructureCheck.Reader }.toString() shouldContain "structure=Reader"
+        }
+
         test("takes every option it was given") {
             val resolver = MemoryResolver(emptyMap())
             val configuration = configuration {
@@ -84,8 +88,12 @@ class ReaderBuilderTest : FunSpec({
         test("keeps the policies it had when a block is invalid and refuses to build") {
             val builder = ReaderBuilder()
             builder.limits { maximumDocuments = 0 }
+            builder.severities { downgrade(DiagnosticCodes.FIELD_UNKNOWN, " ") }
+            builder.references { root = DocumentUri("file:///api/petstore.yaml") }
 
             builder.limits shouldBe ReadLimits.Default
+            builder.severities shouldBe SeverityPolicy.Default
+            builder.references shouldBe ReferencePolicy.Default
             shouldThrow<ValidationException> { builder.build() }
         }
     }

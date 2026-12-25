@@ -45,7 +45,11 @@ private fun frozenLists(source: Map<String, List<String>>): Map<String, List<Str
 public class SchemaDefinition internal constructor(builder: SchemaDefinitionBuilder) :
     Schema(builder) {
     /**
-     * The `$id` of the schema, the URI it is known by and that its references resolve against; from OpenAPI 3.1 on.
+     * The `$id` of the schema, the URI it is known by; from OpenAPI 3.1 on.
+     *
+     * A reference inside the schema that is only a fragment, such as `#/$defs/Item`, leads into the schema where it
+     * finds its target there. Every other relative reference is resolved against the document, and a reading reports
+     * it when the `$id` as base gives another target.
      *
      * @since 1.0.0
      */
@@ -87,8 +91,9 @@ public class SchemaDefinition internal constructor(builder: SchemaDefinitionBuil
     public val definitions: Map<String, Schema> = builder.definitions.frozen()
 
     /**
-     * The `$ref` of the schema. In OpenAPI 3.0 a schema with a reference holds nothing else; from 3.1 on the other
-     * keywords apply beside it.
+     * The `$ref` of the schema. In OpenAPI 3.0 a schema with a reference holds nothing else but `nullable`, `readOnly`,
+     * `writeOnly` and the extensions `x-kapi-sensitive` and `x-kapi-ignore`, which a reading reports and keeps; it
+     * reports every other field and leaves it out. From 3.1 on the other keywords apply beside the reference.
      *
      * A reading reports a schema that refers to nothing but references that lead back to it or never end.
      *

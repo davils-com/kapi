@@ -25,10 +25,7 @@ import com.davils.kapi.spec.core.compatibility.ComparisonSettings
 import com.davils.kapi.spec.core.compatibility.Impact
 import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.openapi.Document
-import com.davils.kapi.spec.openapi.model.path.Operation
-import com.davils.kapi.spec.openapi.model.path.PathItem
 import com.davils.kapi.spec.openapi.model.path.PathTemplate
-import com.davils.kapi.spec.openapi.resolve
 import com.davils.kore.core.annotation.DavilsInternal
 
 private const val PREFIX: String = "openapi"
@@ -39,43 +36,27 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
     private val context: Context =
         Context(baseline = baseline, candidate = candidate, log = ChangeLog(prefix = PREFIX, settings = settings))
 
-    private val operations: OperationComparison = OperationComparison(context)
+    private val calls: ArrayDeque<Call> = ArrayDeque()
 
-    fun compare(): Comparison {
-        servers()
+    private val operations: OperationComparison = OperationComparison(context = context, calls = calls, depth = 0)
+
+    private val servers: ServerComparison = ServerComparison(context)
+
+    fun compare(): Comparison = context.compared {
+        servers.document()
         paths()
+        calls += webhooks()
+        CallComparison(calls).compareAll()
         SecurityComparison.schemes(context)
-        return context.log.comparison()
     }
 
-    private fun servers() {
-        val old = context.baseline.servers.associateKeyed { server -> server.url to server }
-        val new = context.candidate.servers.associateKeyed { server -> server.url to server }
-        old.forEach { [url, server] ->
-            val message = "The server ${shown(url)} is removed"
-            if (url !in new) {
-                report(
-                    rule = "server-removed",
-                    impacts = clientBreaking,
-                    message = message,
-                    before = server,
-                    after = null,
-                )
-            }
-        }
-        new.forEach { [url, server] ->
-            val message = "The server ${shown(url)} is added"
-            if (url !in old) {
-                report(
-                    rule = "server-added",
-                    impacts = neitherBreaking,
-                    message = message,
-                    before = null,
-                    after = server,
-                )
-            }
-        }
-    }
+    private fun webhooks(): Call = Call(
+        context = context,
+        kind = Call.Kind.Webhook,
+        name = "",
+        items = Both(before = context.baseline.document.webhooks, after = context.candidate.document.webhooks),
+        depth = 0,
+    )
 
     private fun paths() {
         val old = shapesOf(context.baseline)
@@ -89,20 +70,19 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
     }
 
     private fun removed(path: Path) {
-        val message = "The path ${shown(path.template.value)} is removed"
+        val message = "The path ${shown(path.label)} is removed"
         report(rule = "path-removed", impacts = clientBreaking, message = message, before = path.item, after = null)
     }
 
     private fun added(path: Path) {
-        val message = "The path ${shown(path.template.value)} is added"
+        val message = "The path ${shown(path.label)} is added"
         report(rule = "path-added", impacts = providerBreaking, message = message, before = null, after = path.item)
     }
 
     private fun path(paths: Both<Path>) {
         val [before, after] = paths
-        if (before.template != after.template) {
-            val message = "The path ${shown(before.template.value)} names its parameters differently as " +
-                shown(after.template.value)
+        if (before.label != after.label) {
+            val message = "The path ${shown(before.label)} names its parameters differently as ${shown(after.label)}"
             report(
                 rule = "path-parameter-renamed",
                 impacts = neitherBreaking,
@@ -111,31 +91,26 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
                 after = after.item,
             )
         }
-        val old = operationsOf(before.item)
-        val new = operationsOf(after.item)
+        val old = PathTargets.operationsOf(before.item)
+        val new = PathTargets.operationsOf(after.item)
         old.forEach { [method, operation] ->
-            val name = "$method ${shown(after.template.value)}"
+            val name = "$method ${shown(after.label)}"
             val found = new[method]
             if (found == null) operations.removed(name = name, operation = operation)
             found?.let { candidate -> operations.compare(name, paths, Both(before = operation, after = candidate)) }
         }
         new.forEach { [method, operation] ->
-            if (method !in old) operations.added(name = "$method ${shown(after.template.value)}", operation = operation)
+            if (method !in old) operations.added(name = "$method ${shown(after.label)}", operation = operation)
         }
     }
 
-    private fun shapesOf(document: Document): Map<String, Path> {
-        val items = document.paths?.items.orEmpty()
+    private fun shapesOf(side: Side): Map<String, Path> {
+        val paths = side.document.paths
+        val items = paths?.items.orEmpty()
         return items.entries.associateKeyed { [template, item] ->
-            val target = item.reference?.let { reference -> document.resolve(reference) as? PathItem }
-            shapeOf(template) to Path(template = template, item = target ?: item)
+            val found = PathTargets.resolved(item = item, side = side) ?: item
+            shapeOf(template) to Path(label = template.value, parameters = template.parameters, item = found)
         }
-    }
-
-    private fun operationsOf(item: PathItem): Map<String, Operation> {
-        val fixed = item.operations.entries.map { [method, operation] -> method.keyword.uppercase() to operation }
-        val additional = item.additionalOperations.entries.map { [method, operation] -> method to operation }
-        return (fixed + additional).associateKeyed { pair -> pair }
     }
 
     private fun shapeOf(template: PathTemplate): String {
@@ -160,6 +135,4 @@ internal class DocumentComparison(baseline: Document, candidate: Document, setti
     ) {
         context.report(rule = rule, impacts = impacts, message = message, before = before, after = after)
     }
-
-    data class Path(val template: PathTemplate, val item: PathItem)
 }

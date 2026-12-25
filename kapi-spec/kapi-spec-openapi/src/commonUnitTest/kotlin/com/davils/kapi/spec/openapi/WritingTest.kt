@@ -16,12 +16,19 @@
 
 package com.davils.kapi.spec.openapi
 
+import com.davils.kapi.spec.core.policy.ReadLimits
 import com.davils.kapi.spec.core.source.Source
+import com.davils.kapi.spec.openapi.fixture.EMPTY_PATHS
 import com.davils.kapi.spec.openapi.fixture.Resources
+import com.davils.kapi.spec.openapi.fixture.document
 import com.davils.kapi.spec.openapi.fixture.head31
+import com.davils.kapi.spec.openapi.fixture.nested
 import com.davils.kapi.spec.openapi.fixture.petstoreUri
+import com.davils.kapi.spec.openapi.fixture.readingAtHardDepth
 import com.davils.kapi.spec.openapi.fixture.yamlOf
 import com.davils.kapi.spec.testing.Corpus
+import com.davils.kore.core.validation.report.ValidationException
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -56,8 +63,29 @@ private suspend fun rewritten(source: Source.Text): Pair<Document, Document> {
     return first to second
 }
 
+private const val DEEP: Int = 300
+
 class WritingTest : FunSpec({
     context("a written document") {
+        test("may nest deeper than a YAML text does by default") {
+            val deep = nested(open = "[", leaf = "1", close = "]", levels = DEEP)
+            val document = readingAtHardDepth(listOf(EMPTY_PATHS, "x-deep: $deep")).document()
+
+            val source = Source.Text(OpenApi.write(document), petstoreUri)
+            val reader = OpenApi.reader { limits { maximumDepth = ReadLimits.HARD_DEPTH } }
+
+            reader.read(source).document() shouldBe document
+        }
+
+        test("is no longer than the limit, or nothing of it is returned") {
+            val document = readingAtHardDepth(listOf(EMPTY_PATHS)).document()
+            val text = OpenApi.write(document)
+
+            OpenApi.write(document, maximumOutputLength = text.length) shouldBe text
+            shouldThrow<IllegalStateException> { OpenApi.write(document, maximumOutputLength = text.length - 1) }
+            shouldThrow<ValidationException> { OpenApi.write(document, maximumOutputLength = 0) }
+        }
+
         test("starts with its version") {
             val document = documentOf(Corpus.openApi("petstore"))
 

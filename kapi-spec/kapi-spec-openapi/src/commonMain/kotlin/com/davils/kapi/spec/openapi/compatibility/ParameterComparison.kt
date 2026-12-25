@@ -21,21 +21,21 @@ package com.davils.kapi.spec.openapi.compatibility
 import com.davils.kapi.spec.core.collection.associateKeyed
 import com.davils.kapi.spec.core.compatibility.Direction
 import com.davils.kapi.spec.core.compatibility.Impact
-import com.davils.kapi.spec.openapi.Document
-import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.parameter.Parameter
 import com.davils.kapi.spec.openapi.model.parameter.ParameterPlacement
 import com.davils.kapi.spec.openapi.model.path.Operation
-import com.davils.kapi.spec.openapi.model.schema.Schema
-import com.davils.kapi.spec.openapi.resolve
 import com.davils.kore.core.annotation.DavilsInternal
 
 private const val SEPARATOR: String = "#"
 
+private const val UNPLACED: Int = -1
+
+private const val STEPS_PER_PARAMETER: Int = 4
+
 internal class ParameterComparison(private val context: Context) {
-    fun compare(name: String, paths: Both<DocumentComparison.Path>, operations: Both<Operation>) {
-        val old = effective(path = paths.before, operation = operations.before, document = context.baseline)
-        val new = effective(path = paths.after, operation = operations.after, document = context.candidate)
+    fun compare(name: String, paths: Both<Path>, operations: Both<Operation>) {
+        val old = effective(path = paths.before, operation = operations.before, side = context.baseline)
+        val new = effective(path = paths.after, operation = operations.after, side = context.candidate)
         old.forEach { [key, parameter] ->
             val found = new[key]
             if (found == null) removed(name, parameter)
@@ -47,7 +47,7 @@ internal class ParameterComparison(private val context: Context) {
     private fun removed(name: String, parameter: Parameter) {
         context.report(
             rule = "parameter-removed",
-            impacts = clientBreaking,
+            impacts = bothBreaking.takeIf { parameter.isRequired } ?: clientBreaking,
             message = "The parameter ${labelOf(parameter)} of $name is removed",
             before = parameter,
             after = null,
@@ -71,7 +71,7 @@ internal class ParameterComparison(private val context: Context) {
         val before = parameters.before
         val after = parameters.after
         val label = "The parameter ${labelOf(after)} of $name"
-        val isReshaped = before.style != after.style || before.isExploded != after.isExploded
+        val isReshaped = Serialization.of(before) != Serialization.of(after)
         if (after.isRequired && !before.isRequired) {
             val message = "$label is required"
             report(parameters = parameters, rule = "parameter-required", impacts = clientBreaking, message = message)
@@ -88,9 +88,20 @@ internal class ParameterComparison(private val context: Context) {
             val message = "$label is deprecated"
             report(parameters = parameters, rule = "parameter-deprecated", impacts = informing, message = message)
         }
-        val old = schemaOf(parameter = before, document = context.baseline)
-        val new = schemaOf(parameter = after, document = context.candidate)
-        context.schemas(before = old, after = new, direction = Direction.Request)
+        emptiness(label = label, parameters = parameters)
+        val old = context.baseline.contentOf(before)
+        val new = context.candidate.contentOf(after)
+        context.schemas(before = old.schema, after = new.schema, direction = Direction.Request)
+        context.schemas(before = old.itemSchema, after = new.itemSchema, direction = Direction.Request)
+    }
+
+    private fun emptiness(label: String, parameters: Both<Parameter>) {
+        val isAllowed = parameters.after.isEmptyValueAllowed
+        if (parameters.before.isEmptyValueAllowed == isAllowed) return
+        val impacts = providerBreaking.takeIf { isAllowed } ?: clientBreaking
+        val now = "now".takeIf { isAllowed } ?: "no longer"
+        val message = "$label $now allows an empty value"
+        report(parameters = parameters, rule = "parameter-empty-value", impacts = impacts, message = message)
     }
 
     private fun report(parameters: Both<Parameter>, rule: String, impacts: Pair<Impact, Impact>, message: String) {
@@ -103,28 +114,21 @@ internal class ParameterComparison(private val context: Context) {
         )
     }
 
-    private fun effective(
-        path: DocumentComparison.Path,
-        operation: Operation,
-        document: Document,
-    ): Map<String, Parameter> {
-        val shared = path.item.parameters.mapNotNull { parameter -> document.resolve(parameter) }
-        val own = operation.parameters.mapNotNull { parameter -> document.resolve(parameter) }
-        val names = path.template.parameters
-        return (shared + own).associateKeyed { parameter -> keyOf(names, parameter) to parameter }
+    private fun effective(path: Path, operation: Operation, side: Side): Map<String, Parameter> {
+        val count = path.item.parameters.size + operation.parameters.size
+        context.spend(STEPS_PER_PARAMETER * count)
+        val shared = path.item.parameters.mapNotNull { parameter -> side.resolve(parameter) }
+        val own = operation.parameters.mapNotNull { parameter -> side.resolve(parameter) }
+        return (shared + own).associateKeyed { parameter -> keyOf(path.positions, parameter) to parameter }
     }
 
-    private fun keyOf(names: List<String>, parameter: Parameter): String {
+    private fun keyOf(positions: Map<String, Int>, parameter: Parameter): String {
         val placement = parameter.placement
-        if (placement == ParameterPlacement.Path) return placement.keyword + SEPARATOR + names.indexOf(parameter.name)
+        if (placement == ParameterPlacement.Path) {
+            return placement.keyword + SEPARATOR + (positions[parameter.name] ?: UNPLACED)
+        }
         val name = parameter.name.lowercase().takeIf { placement == ParameterPlacement.Header } ?: parameter.name
         return placement.keyword + SEPARATOR + name
-    }
-
-    private fun schemaOf(parameter: Parameter, document: Document): Schema? {
-        val content = parameter.content.values.firstOrNull()
-        val media = content?.let { referable -> document.resolve<MediaType>(referable) }
-        return parameter.schema ?: media?.schema
     }
 
     private fun labelOf(parameter: Parameter): String = "${shown(parameter.name)} in ${parameter.placement.keyword}"

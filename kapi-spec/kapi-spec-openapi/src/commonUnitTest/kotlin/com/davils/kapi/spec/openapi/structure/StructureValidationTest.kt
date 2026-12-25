@@ -26,12 +26,18 @@ import com.davils.kapi.spec.core.policy.ReadLimitsBuilder
 import com.davils.kapi.spec.core.policy.SeverityPolicy
 import com.davils.kapi.spec.core.source.SourceDocument
 import com.davils.kapi.spec.openapi.DiagnosticCodes
+import com.davils.kapi.spec.openapi.ReaderBuilder
+import com.davils.kapi.spec.openapi.Reading
 import com.davils.kapi.spec.openapi.StructureCheck
 import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.diagnostic.Findings
 import com.davils.kapi.spec.openapi.fixture.EMPTY_PATHS
 import com.davils.kapi.spec.openapi.fixture.codes
 import com.davils.kapi.spec.openapi.fixture.document
+import com.davils.kapi.spec.openapi.fixture.errors
+import com.davils.kapi.spec.openapi.fixture.head30
+import com.davils.kapi.spec.openapi.fixture.head31
+import com.davils.kapi.spec.openapi.fixture.head32
 import com.davils.kapi.spec.openapi.fixture.petstoreUri
 import com.davils.kapi.spec.openapi.fixture.reading
 import com.davils.kapi.spec.openapi.fixture.reading30
@@ -40,14 +46,19 @@ import com.davils.kapi.spec.openapi.fixture.reading32
 import com.davils.kapi.spec.openapi.fixture.yamlOf
 import com.davils.kapi.spec.openapi.upgrade.nodeOfLines
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.io.bytestring.ByteString
+
+private const val PARAMETER: String = "name: a, in: query, vendor: 1, schema: {}"
 
 private const val ACCEPTED: String = "The vendor names both."
 
@@ -81,12 +92,17 @@ private fun loadedOf(lines: List<String>): LoadedDocument {
     return LoadedDocument(text, nodeOfLines(lines), SourceDocument(petstoreUri, text.length, ByteString()))
 }
 
-private suspend fun checked(lines: List<String>, limits: ReadLimits, reported: JsonPointer?): List<Diagnostic> {
+private suspend fun checked(
+    lines: List<String>,
+    limits: ReadLimits,
+    reported: JsonPointer?,
+    code: ViolationCode = DiagnosticCodes.FIELD_UNKNOWN,
+): List<Diagnostic> {
     val findings = Findings(SeverityPolicy.Default, MAXIMUM_DIAGNOSTICS)
     val document = loadedOf(lines)
     if (reported != null) {
         val location = document.locate(pointer = reported, range = null)
-        findings.report(code = DiagnosticCodes.FIELD_UNKNOWN, message = KNOWN, location = location)
+        findings.report(code = code, message = KNOWN, location = location)
     }
     StructureValidation(findings, document, VersionFamily.V31).check(OfficialSchemas(limits))
     return findings.sorted(mapOf(petstoreUri to 0))
@@ -96,6 +112,13 @@ private fun shallow(): ReadLimits {
     val builder = ReadLimitsBuilder()
     builder.maximumDepth = SHALLOW
     return builder.build()
+}
+
+private fun acceptUnknown(builder: ReaderBuilder) {
+    builder.severities {
+        downgrade(DiagnosticCodes.FIELD_UNKNOWN, ACCEPTED)
+        downgrade(DiagnosticCodes.COMPONENT_NAME, ACCEPTED)
+    }
 }
 
 class StructureValidationTest : FunSpec({
@@ -158,6 +181,62 @@ class StructureValidationTest : FunSpec({
             codes.toSet() shouldBe setOf(DiagnosticCodes.STRUCTURE_SCHEMA, DiagnosticCodes.FIELD_UNKNOWN)
         }
 
+        test("is not kept from an error by a warning around it") {
+            val invalid = "{type: apiKey, name: a, in: query, x: 1}"
+            val reading = reading31(
+                "paths: {/a: {delete: {tags: 5, security: [{oauth: ['a']}], externalDocs: {url: 'a b'}}}}",
+                "components: {securitySchemes: {oauth: $invalid}}",
+            )
+            val operation = reading31(
+                "paths: {/a: {delete: {parameters: [{name: a, in: query, schema: {}, example: 1, examples: {}}]}}}",
+            )
+
+            reading.shouldBeInstanceOf<Reading.Invalid>()
+            operation.shouldBeInstanceOf<Reading.Invalid>()
+            operation.codes().toSet() shouldBe
+                setOf(DiagnosticCodes.OPERATION_RESPONSES_EMPTY, DiagnosticCodes.STRUCTURE_SCHEMA)
+        }
+
+        test("lets pass what the reader only warns about") {
+            val lines = listOf(
+                "paths:",
+                "  /{a}:",
+                "    get: {parameters: [{name: a, in: path, schema: {}}]}",
+                "    put: {responses: {}, parameters: [{name: a, in: path, required: false, schema: {}}]}",
+            )
+            listOf(head30.filterNot { line -> line == EMPTY_PATHS }, head31, head32).forEach { head ->
+                val reading = reading(head + lines)
+                val mistaken = reading(head + lines + "    post: {operationId: a, tags: [{}]}")
+
+                reading.shouldBeInstanceOf<Reading.Read>()
+                reading.codes().toSet() shouldBe
+                    setOf(DiagnosticCodes.OPERATION_RESPONSES_EMPTY, DiagnosticCodes.PARAMETER_PATH_OPTIONAL)
+                mistaken.shouldBeInstanceOf<Reading.Invalid>()
+            }
+        }
+
+        test("finds the same in a document that starts with a directive") {
+            val reading = reading(listOf("%NOTE x", "---") + twoLicenses)
+
+            reading.shouldBeInstanceOf<Reading.Invalid>()
+            reading.errors() shouldBe listOf(DiagnosticCodes.STRUCTURE_SCHEMA)
+            reading.diagnostics.size shouldBe 2
+        }
+
+        test("does not refuse again what the policy of the reading accepted, and still checks what is beside it") {
+            val lines = listOf(
+                "paths: {/a: {get: {responses: {'200': {description: ok}}, parameters: [{$PARAMETER}]}}}",
+                "components: {schemas: {'a b': {type: object}}}",
+            )
+            listOf(head30.filterNot { line -> line == EMPTY_PATHS }, head31).forEach { head ->
+                val accepted = reading(head + lines, ::acceptUnknown)
+                val beside = reading(head + lines + "tags: [{name: a, externalDocs: {}}]", ::acceptUnknown)
+
+                accepted.shouldBeInstanceOf<Reading.Read>()
+                beside.shouldBeInstanceOf<Reading.Invalid>()
+            }
+        }
+
         test("can be switched off") {
             val reading = reading(twoLicenses) { structure = StructureCheck.Reader }
 
@@ -187,6 +266,20 @@ class StructureValidationTest : FunSpec({
             val diagnostics = checked(deep, shallow(), JsonPointer.parse("/x-deep/a/b"))
 
             diagnostics.map(Diagnostic::code) shouldBe listOf(DiagnosticCodes.FIELD_UNKNOWN)
+        }
+
+        test("is reported beside a warning") {
+            val place = JsonPointer.parse("/x-deep/a/b")
+            val diagnostics = checked(
+                lines = deep,
+                limits = shallow(),
+                reported = place,
+                code = DiagnosticCodes.REFERENCE_SIBLING,
+            )
+            val codes = diagnostics.map(Diagnostic::code)
+
+            codes shouldContainExactlyInAnyOrder
+                listOf(DiagnosticCodes.STRUCTURE_SCHEMA, DiagnosticCodes.REFERENCE_SIBLING)
         }
     }
 

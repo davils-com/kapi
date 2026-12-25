@@ -52,7 +52,12 @@ internal object ReferenceUpgrade {
         return entry.takeIf { upgraded == reference } ?: YamlEntry(key = entry.key, value = Trees.textOf(upgraded))
     }
 
-    fun upgradedNode(node: YamlNode): YamlNode {
+    fun untouched(node: YamlNode): YamlNode? {
+        val reference = node.takeIf { referenceOf(it) != null }?.let(::upgradedNode)
+        return reference ?: node.takeIf { it !is YamlNode.Mapping }
+    }
+
+    private fun upgradedNode(node: YamlNode): YamlNode {
         val entries = Trees.entriesOf(node)
         return Trees.mappingAt(node, entries.map(::upgradedSibling))
     }

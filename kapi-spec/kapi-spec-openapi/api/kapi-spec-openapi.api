@@ -5,7 +5,10 @@ public final class com/davils/kapi/spec/openapi/CompatibilityCodes {
 	public final fun getALL_OF-J_S2PC0 ()Ljava/lang/String;
 	public final fun getANY_OF-J_S2PC0 ()Ljava/lang/String;
 	public final fun getAll ()Ljava/util/List;
+	public final fun getCALLBACK_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getCALLBACK_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getCONST-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDEPENDENT_REQUIRED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDEPRECATED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDISCRIMINATOR-J_S2PC0 ()Ljava/lang/String;
 	public final fun getENUM-J_S2PC0 ()Ljava/lang/String;
@@ -34,6 +37,7 @@ public final class com/davils/kapi/spec/openapi/CompatibilityCodes {
 	public final fun getOPERATION_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPARAMETER_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPARAMETER_DEPRECATED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPARAMETER_EMPTY_VALUE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPARAMETER_OPTIONAL-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPARAMETER_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPARAMETER_REQUIRED-J_S2PC0 ()Ljava/lang/String;
@@ -54,7 +58,12 @@ public final class com/davils/kapi/spec/openapi/CompatibilityCodes {
 	public final fun getREQUEST_MEDIA_TYPE_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREQUEST_MEDIA_TYPE_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREQUIRED_PROPERTY_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getRESPONSE_HEADER_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getRESPONSE_HEADER_DEPRECATED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getRESPONSE_HEADER_OPTIONAL-J_S2PC0 ()Ljava/lang/String;
 	public final fun getRESPONSE_HEADER_REMOVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getRESPONSE_HEADER_REQUIRED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getRESPONSE_HEADER_SERIALIZATION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getRESPONSE_MEDIA_TYPE_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getRESPONSE_MEDIA_TYPE_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getRESPONSE_STATUS_ADDED-J_S2PC0 ()Ljava/lang/String;
@@ -68,20 +77,25 @@ public final class com/davils/kapi/spec/openapi/CompatibilityCodes {
 	public final fun getSECURITY_SCOPE_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_REMOVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSERVER_VARIABLE_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_NARROWED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_WIDENED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getUNIQUE_ITEMS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getWEBHOOK_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getWEBHOOK_REMOVED-J_S2PC0 ()Ljava/lang/String;
 }
 
 public final class com/davils/kapi/spec/openapi/DiagnosticCodes {
 	public static final field INSTANCE Lcom/davils/kapi/spec/openapi/DiagnosticCodes;
+	public final fun getAdjustable ()Ljava/util/Set;
 	public final fun getAll ()Ljava/util/List;
 	public final fun getCOMPONENT_NAME-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDOCUMENT_NOT_MAPPING-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDOCUMENT_SELF-J_S2PC0 ()Ljava/lang/String;
 	public final fun getEXAMPLE_SHAPE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getEXTENSION_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getFIELD_DUPLICATE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getFIELD_MISSING-J_S2PC0 ()Ljava/lang/String;
 	public final fun getFIELD_TYPE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getFIELD_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
@@ -102,6 +116,7 @@ public final class com/davils/kapi/spec/openapi/DiagnosticCodes {
 	public final fun getOPERATION_ID_DUPLICATE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOPERATION_RESPONSES_EMPTY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOVERLAY_ACTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getOVERLAY_SECURITY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOVERLAY_SHAPE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOVERLAY_TARGET-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOVERLAY_UNMATCHED-J_S2PC0 ()Ljava/lang/String;
@@ -116,12 +131,15 @@ public final class com/davils/kapi/spec/openapi/DiagnosticCodes {
 	public final fun getPARAMETER_SHAPE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPARAMETER_STYLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPATH_AMBIGUOUS-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPATH_CHARACTER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPATH_METHOD_FIXED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPATH_METHOD_TOKEN-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPATH_NOT_ROOTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPATH_PARAMETER_UNDECLARED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPATH_PARAMETER_UNUSED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPATH_REFERENCE_CONFLICT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPATH_TEMPLATE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getREFERENCE_BASE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREFERENCE_CHAIN_TOO_LONG-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREFERENCE_CYCLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREFERENCE_KIND-J_S2PC0 ()Ljava/lang/String;
@@ -149,6 +167,7 @@ public final class com/davils/kapi/spec/openapi/DiagnosticCodes {
 	public final fun getSERVER_VARIABLE_DEFAULT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_VARIABLE_UNDECLARED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSOURCE_ENCODING-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSOURCE_KEY_DUPLICATE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSOURCE_KEY_NOT_SCALAR-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSOURCE_MERGE_KEY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSOURCE_MULTIPLE_DOCUMENTS-J_S2PC0 ()Ljava/lang/String;
@@ -157,6 +176,7 @@ public final class com/davils/kapi/spec/openapi/DiagnosticCodes {
 	public final fun getTAG_DUPLICATE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTAG_PARENT_CYCLE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTAG_PARENT_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getUPGRADE_FAILED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getUPGRADE_LOSSY-J_S2PC0 ()Ljava/lang/String;
 	public final fun getVERSION_MISSING-J_S2PC0 ()Ljava/lang/String;
 	public final fun getVERSION_PATCH_MISSING-J_S2PC0 ()Ljava/lang/String;
@@ -200,6 +220,7 @@ public final class com/davils/kapi/spec/openapi/DocumentBuilder : com/davils/kap
 
 public final class com/davils/kapi/spec/openapi/DocumentsKt {
 	public static final fun resolve (Lcom/davils/kapi/spec/openapi/Document;Lcom/davils/kapi/spec/core/model/Reference;)Lcom/davils/kapi/spec/core/model/Element;
+	public static final fun resolve (Lcom/davils/kapi/spec/openapi/Document;Lcom/davils/kapi/spec/openapi/model/path/PathItem;)Lcom/davils/kapi/spec/openapi/model/path/PathItem;
 }
 
 public final class com/davils/kapi/spec/openapi/OpenApi {
@@ -209,6 +230,7 @@ public final class com/davils/kapi/spec/openapi/OpenApi {
 	public final fun reader (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/spec/openapi/Reader;
 	public static synthetic fun reader$default (Lcom/davils/kapi/spec/openapi/OpenApi;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/spec/openapi/Reader;
 	public final fun write (Lcom/davils/kapi/spec/openapi/Document;)Ljava/lang/String;
+	public final fun write (Lcom/davils/kapi/spec/openapi/Document;I)Ljava/lang/String;
 }
 
 public final class com/davils/kapi/spec/openapi/Reader {
@@ -1221,6 +1243,7 @@ public final class com/davils/kapi/spec/openapi/model/security/OpenIdConnectSche
 }
 
 public final class com/davils/kapi/spec/openapi/model/security/SecurityRequirement : com/davils/kapi/spec/core/model/Element {
+	public final fun getReferences ()Ljava/util/Map;
 	public final fun getSchemes ()Ljava/util/Map;
 }
 

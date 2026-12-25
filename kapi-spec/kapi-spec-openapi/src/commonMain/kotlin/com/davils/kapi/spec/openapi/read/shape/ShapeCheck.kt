@@ -29,8 +29,6 @@ import com.davils.kapi.spec.openapi.read.Entry
 import com.davils.kapi.spec.openapi.read.Values
 import com.davils.kore.core.annotation.DavilsInternal
 
-private const val MERGE_KEY: String = "<<"
-
 internal class ShapeCheck private constructor(
     private val family: VersionFamily,
     private val shape: ObjectShape,
@@ -83,10 +81,7 @@ internal class ShapeCheck private constructor(
     }
 
     private fun undeclared(entry: Entry) {
-        if (entry.key == MERGE_KEY) {
-            val message = "A merge key is only read when the reader was told to accept merge keys"
-            return entry.report(DiagnosticCodes.SOURCE_MERGE_KEY, message)
-        }
+        if (entry.isMergeKey) return entry.refuseMerge()
         if (shape.isOpen) {
             unknown[entry.key] = entry.value
             return

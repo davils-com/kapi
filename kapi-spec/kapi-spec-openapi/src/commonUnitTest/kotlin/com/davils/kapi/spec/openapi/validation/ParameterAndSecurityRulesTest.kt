@@ -56,6 +56,18 @@ class ParameterAndSecurityRulesTest : FunSpec({
             reading.codes() shouldBe listOf(shape, shape, shape)
         }
 
+        test("is described like a header, by a schema or a content with one media type") {
+            val headers = listOf(
+                "    None: {}",
+                "    Both: {schema: $TEXT, content: {text/plain: {}}}",
+                "    Several: {content: {text/plain: {}, text/html: {}}}",
+                "    Content: {content: {text/plain: {}}}",
+                "    Schema: {schema: $TEXT}",
+            )
+
+            reading31(listOf(COMPONENTS, "  headers:") + headers).codes() shouldBe listOf(shape, shape, shape)
+        }
+
         test("uses a style its place allows") {
             val odd = "    Odd: {name: a, in: query, style: matrix, schema: $TEXT}"
             val reading = reading31(COMPONENTS, PARAMETERS, odd)

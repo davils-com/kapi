@@ -18,6 +18,7 @@ package com.davils.kapi.spec.openapi.compatibility
 
 import com.davils.kapi.spec.core.compatibility.Change
 import com.davils.kapi.spec.core.compatibility.ComparisonBuilder
+import com.davils.kapi.spec.core.compatibility.Impact
 import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.openapi.OpenApi
 import com.davils.kapi.spec.openapi.fixture.readable
@@ -25,6 +26,14 @@ import com.davils.kapi.spec.openapi.fixture.reading31
 import com.davils.kapi.spec.openapi.fixture.reading32
 
 private const val PREFIX: String = "openapi.compatibility."
+
+internal val clientsBreak: Pair<Impact, Impact> = Impact.Breaking to Impact.NonBreaking
+
+internal val providersBreak: Pair<Impact, Impact> = Impact.NonBreaking to Impact.Breaking
+
+internal val bothBreak: Pair<Impact, Impact> = Impact.Breaking to Impact.Breaking
+
+internal val noneBreaks: Pair<Impact, Impact> = Impact.NonBreaking to Impact.NonBreaking
 
 internal fun ruleOf(change: Change): String = change.code.value.removePrefix(PREFIX)
 
@@ -39,6 +48,9 @@ internal suspend fun Pair<String, String>.changes(configure: ComparisonBuilder.(
 
 internal suspend fun Pair<String, String>.rules(configure: ComparisonBuilder.() -> Unit = {}): List<String> =
     changes(configure).map(::ruleOf)
+
+internal suspend fun Pair<String, String>.outcome(): List<Pair<String, Pair<Impact, Impact>>> =
+    changes().map { change -> ruleOf(change) to (change.client to change.provider) }
 
 internal suspend fun Pair<String, String>.rules32(): List<String> {
     val baseline = reading32(first.lines()).readable()

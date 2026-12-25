@@ -44,6 +44,13 @@ public object CompatibilityCodes {
     public val SERVER_ADDED: ViolationCode = code("server-added")
 
     /**
+     * A variable of a server allows other values; breaking for clients once one of its values is gone.
+     *
+     * @since 2.1.0
+     */
+    public val SERVER_VARIABLE_CHANGED: ViolationCode = code("server-variable-changed")
+
+    /**
      * A path is removed; breaking for clients.
      *
      * @since 1.0.0
@@ -101,6 +108,34 @@ public object CompatibilityCodes {
     public val OPERATION_CRITICALITY: ViolationCode = code("operation-criticality")
 
     /**
+     * A webhook or one of its operations is removed; breaking for clients that wait for it.
+     *
+     * @since 2.1.0
+     */
+    public val WEBHOOK_REMOVED: ViolationCode = code("webhook-removed")
+
+    /**
+     * A webhook or one of its operations is added; breaking for providers, which do not send it yet.
+     *
+     * @since 2.1.0
+     */
+    public val WEBHOOK_ADDED: ViolationCode = code("webhook-added")
+
+    /**
+     * A callback of an operation is removed; breaking for clients that wait for it.
+     *
+     * @since 2.1.0
+     */
+    public val CALLBACK_REMOVED: ViolationCode = code("callback-removed")
+
+    /**
+     * A callback is added to an operation; breaking for providers, which do not send it yet.
+     *
+     * @since 2.1.0
+     */
+    public val CALLBACK_ADDED: ViolationCode = code("callback-added")
+
+    /**
      * A parameter of an operation is removed; breaking for clients that still send it.
      *
      * @since 1.0.0
@@ -141,6 +176,13 @@ public object CompatibilityCodes {
      * @since 1.0.0
      */
     public val PARAMETER_SERIALIZATION: ViolationCode = code("parameter-serialization")
+
+    /**
+     * A parameter now allows an empty value, which breaks providers, or no longer does, which breaks clients.
+     *
+     * @since 2.1.0
+     */
+    public val PARAMETER_EMPTY_VALUE: ViolationCode = code("parameter-empty-value")
 
     /**
      * A parameter is now deprecated; information only.
@@ -225,6 +267,41 @@ public object CompatibilityCodes {
      * @since 1.0.0
      */
     public val RESPONSE_HEADER_REMOVED: ViolationCode = code("response-header-removed")
+
+    /**
+     * A header is added to a response; breaking for providers when it is required.
+     *
+     * @since 2.1.0
+     */
+    public val RESPONSE_HEADER_ADDED: ViolationCode = code("response-header-added")
+
+    /**
+     * An optional header of a response becomes required; breaking for providers.
+     *
+     * @since 2.1.0
+     */
+    public val RESPONSE_HEADER_REQUIRED: ViolationCode = code("response-header-required")
+
+    /**
+     * A required header of a response becomes optional; breaking for clients.
+     *
+     * @since 2.1.0
+     */
+    public val RESPONSE_HEADER_OPTIONAL: ViolationCode = code("response-header-optional")
+
+    /**
+     * A header of a response is serialized differently; breaking for both sides.
+     *
+     * @since 2.1.0
+     */
+    public val RESPONSE_HEADER_SERIALIZATION: ViolationCode = code("response-header-serialization")
+
+    /**
+     * A header of a response is now deprecated; information only.
+     *
+     * @since 2.1.0
+     */
+    public val RESPONSE_HEADER_DEPRECATED: ViolationCode = code("response-header-deprecated")
 
     /**
      * An operation that a request could reach without security now requires it; breaking for clients.
@@ -437,7 +514,7 @@ public object CompatibilityCodes {
     public val CONST: ViolationCode = code("const")
 
     /**
-     * The property of the `discriminator` of a schema changes.
+     * The property of the `discriminator` of a schema changes, or the values that name its subtypes.
      *
      * @since 1.0.0
      */
@@ -486,6 +563,13 @@ public object CompatibilityCodes {
     public val PROPERTY_OPTIONAL: ViolationCode = code("property-optional")
 
     /**
+     * A property of an object now needs or no longer needs other properties beside it.
+     *
+     * @since 2.1.0
+     */
+    public val DEPENDENT_REQUIRED: ViolationCode = code("dependent-required")
+
+    /**
      * An object no longer allows or now allows properties it does not name.
      *
      * @since 1.0.0
@@ -507,14 +591,14 @@ public object CompatibilityCodes {
     public val ALL_OF: ViolationCode = code("all-of")
 
     /**
-     * The number of the schemas of an `anyOf` changes.
+     * The number of the schemas of an `anyOf` changes, or a schema becomes one or stops being one.
      *
      * @since 1.0.0
      */
     public val ANY_OF: ViolationCode = code("any-of")
 
     /**
-     * The number of the schemas of a `oneOf` changes.
+     * The number of the schemas of a `oneOf` changes, or a schema becomes one or stops being one.
      *
      * @since 1.0.0
      */
@@ -536,6 +620,7 @@ public object CompatibilityCodes {
     public val all: List<ViolationCode> = listOf(
         SERVER_REMOVED,
         SERVER_ADDED,
+        SERVER_VARIABLE_CHANGED,
         PATH_REMOVED,
         PATH_ADDED,
         PATH_PARAMETER_RENAMED,
@@ -544,12 +629,17 @@ public object CompatibilityCodes {
         OPERATION_ID_CHANGED,
         OPERATION_DEPRECATED,
         OPERATION_CRITICALITY,
+        WEBHOOK_REMOVED,
+        WEBHOOK_ADDED,
+        CALLBACK_REMOVED,
+        CALLBACK_ADDED,
         PARAMETER_REMOVED,
         PARAMETER_ADDED,
         PARAMETER_REQUIRED_ADDED,
         PARAMETER_REQUIRED,
         PARAMETER_OPTIONAL,
         PARAMETER_SERIALIZATION,
+        PARAMETER_EMPTY_VALUE,
         PARAMETER_DEPRECATED,
         REQUEST_BODY_ADDED,
         REQUEST_BODY_REMOVED,
@@ -562,6 +652,11 @@ public object CompatibilityCodes {
         RESPONSE_MEDIA_TYPE_REMOVED,
         RESPONSE_MEDIA_TYPE_ADDED,
         RESPONSE_HEADER_REMOVED,
+        RESPONSE_HEADER_ADDED,
+        RESPONSE_HEADER_REQUIRED,
+        RESPONSE_HEADER_OPTIONAL,
+        RESPONSE_HEADER_SERIALIZATION,
+        RESPONSE_HEADER_DEPRECATED,
         SECURITY_ADDED,
         SECURITY_REMOVED,
         SECURITY_REQUIREMENT_REMOVED,
@@ -599,6 +694,7 @@ public object CompatibilityCodes {
         REQUIRED_PROPERTY_ADDED,
         PROPERTY_REQUIRED,
         PROPERTY_OPTIONAL,
+        DEPENDENT_REQUIRED,
         ADDITIONAL_PROPERTIES,
         ITEMS,
         ALL_OF,

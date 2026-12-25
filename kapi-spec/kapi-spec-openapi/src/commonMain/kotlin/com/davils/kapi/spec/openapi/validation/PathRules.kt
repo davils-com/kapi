@@ -23,11 +23,9 @@ import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.model.parameter.Parameter
 import com.davils.kapi.spec.openapi.model.parameter.ParameterPlacement
-import com.davils.kapi.spec.openapi.model.path.Operation
 import com.davils.kapi.spec.openapi.model.path.PathItem
 import com.davils.kapi.spec.openapi.model.path.PathTemplate
 import com.davils.kapi.spec.openapi.model.path.Placeholders
-import com.davils.kapi.spec.openapi.resolve
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedSet
 
@@ -36,10 +34,12 @@ private const val PLACEHOLDER: String = "{}"
 internal object PathRules {
     private val braces: CharArray = charArrayOf('{', '}')
 
+    private val delimiters: Set<Char> = setOf('?', '#')
+
     fun check(scope: RuleScope) {
         val paths = scope.document.paths
         val items = paths?.items.orEmpty()
-        items.forEach { [template, item] -> path(scope, template, item) }
+        items.forEach { [template, item] -> path(scope, template, scope.resolve(item)) }
         val alike = items.entries.groupByKeyed { [template, _] -> replaced(template, PLACEHOLDER) }
         val ambiguous = alike.values.flatMap { same -> same.drop(1) }
         ambiguous.forEach { [template, item] ->
@@ -56,31 +56,28 @@ internal object PathRules {
             val message = "The path $template must name every parameter once between a pair of braces"
             return scope.report(DiagnosticCodes.PATH_TEMPLATE, message, item)
         }
-        val shared = declared(scope, item.parameters)
+        val character = rest.firstOrNull(::isRefused)
+        if (character != null) {
+            val message = "The path $template holds ${shownCharacter(character)}, which must be percent-encoded"
+            scope.report(DiagnosticCodes.PATH_CHARACTER, message, item)
+        }
+        val parameters = PathParameters(scope, template, declared(scope, item.parameters))
         val operations = item.operations.values + item.additionalOperations.values
-        operations.forEach { operation ->
-            operation(scope = scope, template = template, operation = operation, shared = shared)
-        }
-    }
-
-    private fun operation(scope: RuleScope, template: PathTemplate, operation: Operation, shared: Set<String>) {
-        val declared = shared + declared(scope, operation.parameters)
-        val undeclared = template.parameters.filterNot { name -> name in declared }
-        undeclared.forEach { name ->
-            val message = "The path $template names the parameter $name, which the operation does not declare"
-            scope.report(DiagnosticCodes.PATH_PARAMETER_UNDECLARED, message, operation)
-        }
-        val unused = declared.filterNot { name -> name in template.parameters }
-        unused.forEach { name ->
-            val message = "The operation declares the path parameter $name, which the path $template does not name"
-            scope.report(DiagnosticCodes.PATH_PARAMETER_UNUSED, message, operation)
-        }
+        operations.forEach { operation -> parameters.check(operation, declared(scope, operation.parameters)) }
     }
 
     private fun declared(scope: RuleScope, parameters: List<Referable<Parameter>>): Set<String> {
-        val resolved = parameters.mapNotNull { parameter -> scope.document.resolve(parameter) }
+        val resolved = scope.parametersOf(parameters)
         val inPath = resolved.filter { parameter -> parameter.placement == ParameterPlacement.Path }
         return OrderedSet(inPath.map(Parameter::name))
+    }
+
+    private fun isRefused(character: Char): Boolean =
+        character in delimiters || character.isWhitespace() || character.isISOControl()
+
+    private fun shownCharacter(character: Char): String {
+        if (character in delimiters) return "the character $character"
+        return "white space or a control character"
     }
 
     private fun replaced(template: PathTemplate, replacement: String): String =

@@ -19,16 +19,23 @@ package com.davils.kapi.spec.openapi.overlay
 import com.davils.kaml.core.node.get
 import com.davils.kapi.spec.openapi.DiagnosticCodes
 import com.davils.kapi.spec.openapi.upgrade.nodeOf
+import com.davils.kapi.spec.openapi.upgrade.nodeOfLines
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldStartWith
 
 private const val TARGET_INFO: String = "  - target: $.info"
 
 private const val PATHS: String = "paths"
 
 private const val PETS: String = "/pets"
+
+private const val ADMIN: String = "/admin"
+
+private const val TITLE: String = "title"
 
 private const val REMOVE: String = "    remove: true"
 
@@ -40,6 +47,11 @@ private val document: List<String> = listOf(
     "    get: {operationId: list, summary: List, tags: [a]}",
     "    post: {operationId: create, summary: Create}",
 )
+
+private fun targeting(path: String): String = "  - target: \"$path\""
+
+private fun acting(document: List<String>, vararg actions: String): Overlaid =
+    overlaid(document = document, overlay = overlayHead + actions)
 
 private fun applied(vararg actions: String) = overlaid(document, overlayHead + actions)
 
@@ -93,6 +105,24 @@ class OverlayApplicationTest : FunSpec({
             applied(TARGET_INFO, "    update: {summary: Pets}").root["info"]["summary"]?.range.shouldBeNull()
         }
 
+        test("replaces an object by a scalar and a scalar by an object") {
+            val result = applied(TARGET_INFO, "    update: {contact: nobody, title: {text: Pets}}")
+
+            result.root["info"]["contact"] shouldBe nodeOf("nobody")
+            result.root["info"][TITLE] shouldBe nodeOf("text: Pets")
+        }
+
+        test("is left out as a whole when it takes away a place it also changes") {
+            val nested = listOf("a: {k: 1, b: {c: {k: 1}}}")
+            val update = listOf(targeting("$..[?@.k]"), "    update: {b: 1}")
+
+            val result = overlaid(document = nested, overlay = overlayHead + update)
+
+            result.codes shouldBe listOf(DiagnosticCodes.OVERLAY_UPDATE)
+            result.diagnostics.single().message shouldStartWith "The action cannot change /a/b/c: "
+            result.root shouldBe nodeOfLines(nested)
+        }
+
         test("is refused for a scalar target and for a value that is no object") {
             val result = applied(
                 "  - target: $.info.title",
@@ -102,7 +132,7 @@ class OverlayApplicationTest : FunSpec({
             )
 
             result.codes shouldBe List(2) { DiagnosticCodes.OVERLAY_UPDATE }
-            result.root["info"]["title"] shouldBe nodeOf("Petstore")
+            result.root["info"][TITLE] shouldBe nodeOf("Petstore")
         }
     }
 
@@ -126,16 +156,75 @@ class OverlayApplicationTest : FunSpec({
             result.diagnostics.shouldBeEmpty()
         }
 
-        test("is refused for the whole document and for a node it already removed") {
+        test("is refused for the whole document") {
+            val result = applied("  - target: $", REMOVE)
+
+            result.codes shouldBe listOf(DiagnosticCodes.OVERLAY_UPDATE)
+            result.root["info"][TITLE] shouldBe nodeOf("Petstore")
+        }
+
+        test("takes a node away once however often the target selects it") {
             val result = applied(
-                "  - target: $",
+                targeting("$.info['title','title']"),
                 REMOVE,
-                "  - target: \"$.info['title','title']\"",
+                "  - target: $.tags[0,0]",
                 REMOVE,
+                targeting("$.tags[?@.name == 'c', ?@.name]"),
+                "    update: {x-seen: true}",
             )
 
-            result.codes shouldBe List(2) { DiagnosticCodes.OVERLAY_UPDATE }
-            result.root["info"]["title"] shouldBe nodeOf("Petstore")
+            result.diagnostics.shouldBeEmpty()
+            result.root["info"][TITLE].shouldBeNull()
+            result.root["tags"] shouldBe nodeOf("[{name: b, x-seen: true}, {name: c, x-seen: true}]")
+        }
+    }
+
+    context("an action that removes a requirement of an operation") {
+        val alternatives = "[{key: [], legacy: []}, {oauth: [admin]}]"
+        val secured = listOf(
+            "security: [{key: []}]",
+            "paths:",
+            "  $ADMIN:",
+            "    delete: {security: $alternatives}",
+            "    get: {security: [{oauth: []}]}",
+            "    x-example: {security: [{key: []}]}",
+        )
+
+        test("removes the one alternative that two selectors name") {
+            listOf("?@.key || @.legacy", "?@.key, ?@.legacy").forEach { selector ->
+                val target = targeting("$.paths['$ADMIN'].delete.security[$selector]")
+                val result = overlaid(document = secured, overlay = overlayHead + listOf(target, REMOVE))
+
+                result.diagnostics.shouldBeEmpty()
+                result.root[PATHS][ADMIN]["delete"]["security"] shouldBe nodeOf("[{oauth: [admin]}]")
+            }
+        }
+
+        test("is not noted when everyone was admitted before") {
+            val open = listOf("paths: {/a: {get: {security: [{}, {key: []}]}, put: {security: [text, {key: []}]}}}")
+
+            acting(open, targeting("$.paths['/a'].get.security[*]"), REMOVE).codes.shouldBeEmpty()
+            acting(open, targeting("$.paths['/a'].put.security[1]"), REMOVE).codes.shouldBeEmpty()
+            acting(open, targeting("$.paths['/a']..*"), REMOVE).codes.shouldBeEmpty()
+        }
+
+        test("is noted when the operation or the document admits everyone afterwards") {
+            listOf(
+                "$.paths['$ADMIN'].get.security[*]" to 1,
+                "$.paths['$ADMIN'].get.security[*].oauth" to 1,
+                "$.paths['$ADMIN'].delete.security[*]" to 1,
+                "$.security" to 1,
+                "$.security[0]" to 1,
+                "$.paths['$ADMIN'].get.security" to 0,
+                "$.paths['$ADMIN'].get" to 0,
+                "$.paths['$ADMIN']['x-example'].security[*]" to 0,
+            ).forEach { [target, notes] ->
+                withClue(target) {
+                    val result = overlaid(document = secured, overlay = overlayHead + listOf(targeting(target), REMOVE))
+
+                    result.codes shouldBe List(notes) { DiagnosticCodes.OVERLAY_SECURITY }
+                }
+            }
         }
     }
 

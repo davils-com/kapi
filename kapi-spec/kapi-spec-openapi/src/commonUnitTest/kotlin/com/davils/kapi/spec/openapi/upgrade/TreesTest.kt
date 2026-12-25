@@ -60,7 +60,7 @@ class TreesTest : FunSpec({
             val mapping = yamlMapping(listOf(sequenceKey))
 
             Trees.replaced(listOf(sequenceKey), mapOf(KEY to value)).single() shouldBeSameInstanceAs sequenceKey
-            Trees.mapped(mapping) { _, node -> node }.entries.single() shouldBeSameInstanceAs sequenceKey
+            Trees.entriesOf(Trees.mapped(mapping) { _, node -> node }).single() shouldBeSameInstanceAs sequenceKey
         }
     }
 

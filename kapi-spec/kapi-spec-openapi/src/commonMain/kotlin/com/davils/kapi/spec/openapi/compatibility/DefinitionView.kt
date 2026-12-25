@@ -20,13 +20,11 @@ package com.davils.kapi.spec.openapi.compatibility
 
 import com.davils.kapi.spec.core.collection.associateKeyed
 import com.davils.kapi.spec.core.collection.frozenSet
-import com.davils.kapi.spec.core.compatibility.FixedSchemaView
 import com.davils.kapi.spec.core.compatibility.SchemaView
 import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.value.NumberValue
 import com.davils.kapi.spec.core.value.Value
-import com.davils.kapi.spec.openapi.Document
-import com.davils.kapi.spec.openapi.model.schema.FixedSchema
+import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.model.schema.Schema
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
@@ -35,15 +33,15 @@ import com.davils.kore.core.annotation.DavilsInternal
 
 internal class DefinitionView(
     private val definition: SchemaDefinition,
-    private val document: Document,
+    private val side: Side,
 ) : SchemaView() {
     private val resolved: Schema? by lazy {
-        definition.reference?.let { reference -> document.resolve(reference) as? Schema }
+        definition.reference?.let { reference -> side.document.resolve(reference) as? Schema }
     }
 
     override val location: Location? get() = definition.location
 
-    override val target: SchemaView? get() = resolved?.let { schema -> viewOf(schema, document) }
+    override val target: SchemaView? get() = resolved?.let { schema -> side.viewOf(schema) }
 
     override val isUnresolved: Boolean get() = definition.reference != null && resolved == null
 
@@ -52,7 +50,7 @@ internal class DefinitionView(
     override val opaque: Value? get() = null
 
     override val types: Set<String>?
-        get() = definition.types.takeIf { types -> types.isNotEmpty() }?.let(::keywordsOf)
+        get() = definition.types.takeUnless(::isWithoutType)?.let(::keywordsOf)
 
     override val format: String? get() = definition.format
 
@@ -87,7 +85,7 @@ internal class DefinitionView(
     override val maxProperties: NumberValue? get() = numberOf(definition.maxProperties)
 
     override val properties: Map<String, SchemaView> by lazy {
-        definition.properties.entries.associateKeyed { [name, property] -> name to viewOf(property, document) }
+        definition.properties.entries.associateKeyed { [name, property] -> name to side.viewOf(property) }
     }
 
     override val required: List<String> get() = definition.required
@@ -110,16 +108,58 @@ internal class DefinitionView(
 
     override val isWriteOnly: Boolean get() = definition.isWriteOnly
 
-    private fun nested(schema: Schema): SchemaView = viewOf(schema, document)
+    override val subtypes: Map<String, SchemaView> by lazy { side.subtypes.of(view = this, definition = definition) }
+
+    override val dependentRequired: Map<String, List<String>> get() = definition.dependentRequired
+
+    override val conditions: Map<String, SchemaView> by lazy { conditionsOf() }
+
+    override val details: Map<String, Any> by lazy { detailsOf() }
+
+    private fun conditionsOf(): Map<String, SchemaView> {
+        val single = listOf(
+            "not" to definition.not,
+            "if" to definition.condition,
+            "then" to definition.consequence,
+            "else" to definition.alternative,
+            "contains" to definition.contains,
+            "propertyNames" to definition.propertyNames,
+            "unevaluatedItems" to definition.unevaluatedItems,
+            "unevaluatedProperties" to definition.unevaluatedProperties,
+            "contentSchema" to definition.contentSchema,
+        )
+        val items = definition.prefixItems.mapIndexed { index, schema -> "prefixItems/$index" to schema }
+        val patterns = definition.patternProperties.map { [name, schema] -> "patternProperties/$name" to schema }
+        val dependents = definition.dependentSchemas.map { [name, schema] -> "dependentSchemas/$name" to schema }
+        val given = single.filter { [_, schema] -> schema != null }
+        return (given + items + patterns + dependents).associateKeyed { [keyword, schema] ->
+            keyword to side.viewOf(schema)
+        }
+    }
+
+    private fun detailsOf(): Map<String, Any> {
+        val values = listOf(
+            "minContains" to definition.minContains,
+            "maxContains" to definition.maxContains,
+            $$"$dynamicRef" to definition.dynamicReference,
+            $$"$dynamicAnchor" to definition.dynamicAnchor,
+            "xml" to definition.xml,
+            "defaultMapping" to definition.discriminator?.defaultMapping,
+        )
+        val given = values.mapNotNull { [keyword, value] -> value?.let { found -> keyword to found } }
+        val unknown = side.subtypes.unknown(definition)
+        val mapped = unknown.map { [value, target] -> "mapping/$value" to target }
+        return (given + mapped).associateKeyed { pair -> pair }
+    }
+
+    private fun isWithoutType(types: Set<SchemaType>): Boolean {
+        val isOnlyNull = types.singleOrNull() == SchemaType.Null
+        return types.isEmpty() || (isOnlyNull && side.document.version.family == VersionFamily.V30)
+    }
+
+    private fun nested(schema: Schema): SchemaView = side.viewOf(schema)
 
     private fun numberOf(value: Int?): NumberValue? = value?.let { number -> NumberValue.of(number.toLong()) }
 
     private fun keywordsOf(types: Set<SchemaType>): Set<String> = types.map(SchemaType::keyword).frozenSet()
-
-    companion object {
-        fun viewOf(schema: Schema, document: Document): SchemaView = when (schema) {
-            is FixedSchema -> FixedSchemaView(location = schema.location, isAccepting = schema.isAccepting)
-            is SchemaDefinition -> DefinitionView(definition = schema, document = document)
-        }
-    }
 }

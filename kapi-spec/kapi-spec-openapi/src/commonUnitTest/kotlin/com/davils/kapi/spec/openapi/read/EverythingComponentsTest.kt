@@ -201,7 +201,7 @@ class EverythingComponentsTest : FunSpec({
             pet.property(FIXED).constant shouldBe Value.Text("pet")
             pet.property(FIXED).enumeration shouldBe null
             pet.property("parent").dynamicReference shouldBe "#node"
-            friend.text shouldBe "#/components/schemas/Pet"
+            friend.text shouldBe "#"
             document.resolve(friend) shouldBe pet
         }
 
