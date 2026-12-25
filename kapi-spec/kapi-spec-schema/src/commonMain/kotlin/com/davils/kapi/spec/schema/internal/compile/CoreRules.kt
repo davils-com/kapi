@@ -16,7 +16,6 @@
 
 package com.davils.kapi.spec.schema.internal.compile
 
-import com.davils.kapi.spec.schema.internal.Uris
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 import com.davils.kapi.spec.schema.internal.keyword.DynamicRefKeyword
 import com.davils.kapi.spec.schema.internal.keyword.RecursiveRefKeyword
@@ -32,9 +31,8 @@ internal object CoreRules {
     }
 
     fun dynamicRef(context: KeywordContext, element: JsonElement): Keyword? {
-        val [node, absolute, target] = context.reference($$"$dynamicRef", element) ?: return null
-        val fragment = Uris.fragmentOf(absolute)
-        val declared = membersOf(context, target)?.get($$"$dynamicAnchor")
+        val [node, fragment, target] = context.reference($$"$dynamicRef", element) ?: return null
+        val declared = membersOf(target)?.get($$"$dynamicAnchor")
         val isDynamic = fragment.isNotEmpty() && (declared as? JsonPrimitive)?.content == fragment
         val dynamic = DynamicRefKeyword(node, fragment).takeIf { isDynamic }
         return dynamic ?: RefKeyword($$"$dynamicRef", node)
@@ -42,12 +40,11 @@ internal object CoreRules {
 
     fun recursiveRef(context: KeywordContext, element: JsonElement): Keyword? {
         val [node, _, target] = context.reference($$"$recursiveRef", element) ?: return null
-        val declared = membersOf(context, target)?.get($$"$recursiveAnchor")
+        val declared = membersOf(target)?.get($$"$recursiveAnchor")
         val isRecursive = (declared as? JsonPrimitive)?.content == "true"
         val recursive = RecursiveRefKeyword(node).takeIf { isRecursive }
         return recursive ?: RefKeyword($$"$recursiveRef", node)
     }
 
-    private fun membersOf(context: KeywordContext, target: Target): JsonObject? =
-        context.session.elementAt(target) as? JsonObject
+    private fun membersOf(target: Target): JsonObject? = target.element as? JsonObject
 }

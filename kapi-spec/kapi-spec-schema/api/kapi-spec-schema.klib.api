@@ -194,6 +194,7 @@ final class com.davils.kapi.spec.schema/CompilerBuilder : com.davils.kore.core.d
         final fun <set-loader>(com.davils.kapi.spec.schema/SchemaLoader?) // com.davils.kapi.spec.schema/CompilerBuilder.loader.<set-loader>|<set-loader>(com.davils.kapi.spec.schema.SchemaLoader?){}[0]
 
     final fun limits(kotlin/Function1<com.davils.kapi.spec.schema/SchemaLimitsBuilder, kotlin/Unit>) // com.davils.kapi.spec.schema/CompilerBuilder.limits|limits(kotlin.Function1<com.davils.kapi.spec.schema.SchemaLimitsBuilder,kotlin.Unit>){}[0]
+    final fun part(com.davils.kapi.spec.core.diagnostic/DocumentUri, kotlinx.serialization.json/JsonElement) // com.davils.kapi.spec.schema/CompilerBuilder.part|part(com.davils.kapi.spec.core.diagnostic.DocumentUri;kotlinx.serialization.json.JsonElement){}[0]
     final fun schema(com.davils.kapi.spec.core.diagnostic/DocumentUri, kotlinx.serialization.json/JsonElement) // com.davils.kapi.spec.schema/CompilerBuilder.schema|schema(com.davils.kapi.spec.core.diagnostic.DocumentUri;kotlinx.serialization.json.JsonElement){}[0]
 }
 
@@ -210,6 +211,13 @@ final class com.davils.kapi.spec.schema/OutputUnit { // com.davils.kapi.spec.sch
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.spec.schema/OutputUnit.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.kapi.spec.schema/OutputUnit.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.kapi.spec.schema/OutputUnit.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.spec.schema/PatternReview { // com.davils.kapi.spec.schema/PatternReview|null[0]
+    constructor <init>(kotlin/Int, com.davils.kapi.spec.core.policy/WorkBudget) // com.davils.kapi.spec.schema/PatternReview.<init>|<init>(kotlin.Int;com.davils.kapi.spec.core.policy.WorkBudget){}[0]
+
+    final fun isTooLong(kotlin/String): kotlin/Boolean // com.davils.kapi.spec.schema/PatternReview.isTooLong|isTooLong(kotlin.String){}[0]
+    final fun refusal(kotlin/String): com.davils.kapi.runtime.core.pattern/PatternCompilation.Refused? // com.davils.kapi.spec.schema/PatternReview.refusal|refusal(kotlin.String){}[0]
 }
 
 final class com.davils.kapi.spec.schema/SchemaLimits : com.davils.kore.core.validation/Validatable { // com.davils.kapi.spec.schema/SchemaLimits|null[0]
@@ -231,12 +239,16 @@ final class com.davils.kapi.spec.schema/SchemaLimits : com.davils.kore.core.vali
         final fun <get-maximumLiteralNodes>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.maximumLiteralNodes.<get-maximumLiteralNodes>|<get-maximumLiteralNodes>(){}[0]
     final val maximumPatternLength // com.davils.kapi.spec.schema/SchemaLimits.maximumPatternLength|{}maximumPatternLength[0]
         final fun <get-maximumPatternLength>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.maximumPatternLength.<get-maximumPatternLength>|<get-maximumPatternLength>(){}[0]
+    final val maximumPatternStates // com.davils.kapi.spec.schema/SchemaLimits.maximumPatternStates|{}maximumPatternStates[0]
+        final fun <get-maximumPatternStates>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.maximumPatternStates.<get-maximumPatternStates>|<get-maximumPatternStates>(){}[0]
     final val maximumSchemaDepth // com.davils.kapi.spec.schema/SchemaLimits.maximumSchemaDepth|{}maximumSchemaDepth[0]
         final fun <get-maximumSchemaDepth>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.maximumSchemaDepth.<get-maximumSchemaDepth>|<get-maximumSchemaDepth>(){}[0]
     final val maximumStringLength // com.davils.kapi.spec.schema/SchemaLimits.maximumStringLength|{}maximumStringLength[0]
         final fun <get-maximumStringLength>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.maximumStringLength.<get-maximumStringLength>|<get-maximumStringLength>(){}[0]
     final val maximumSubschemas // com.davils.kapi.spec.schema/SchemaLimits.maximumSubschemas|{}maximumSubschemas[0]
         final fun <get-maximumSubschemas>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.maximumSubschemas.<get-maximumSubschemas>|<get-maximumSubschemas>(){}[0]
+    final val maximumUriCharacters // com.davils.kapi.spec.schema/SchemaLimits.maximumUriCharacters|{}maximumUriCharacters[0]
+        final fun <get-maximumUriCharacters>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.maximumUriCharacters.<get-maximumUriCharacters>|<get-maximumUriCharacters>(){}[0]
 
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.spec.schema/SchemaLimits.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.spec.schema/SchemaLimits.equals|equals(kotlin.Any?){}[0]
@@ -262,12 +274,16 @@ final class com.davils.kapi.spec.schema/SchemaLimits : com.davils.kore.core.vali
             final fun <get-CEILING_LITERAL_NODES>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_LITERAL_NODES.<get-CEILING_LITERAL_NODES>|<get-CEILING_LITERAL_NODES>(){}[0]
         final const val CEILING_PATTERN_LENGTH // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_PATTERN_LENGTH|{}CEILING_PATTERN_LENGTH[0]
             final fun <get-CEILING_PATTERN_LENGTH>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_PATTERN_LENGTH.<get-CEILING_PATTERN_LENGTH>|<get-CEILING_PATTERN_LENGTH>(){}[0]
+        final const val CEILING_PATTERN_STATES // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_PATTERN_STATES|{}CEILING_PATTERN_STATES[0]
+            final fun <get-CEILING_PATTERN_STATES>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_PATTERN_STATES.<get-CEILING_PATTERN_STATES>|<get-CEILING_PATTERN_STATES>(){}[0]
         final const val CEILING_SCHEMA_DEPTH // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_SCHEMA_DEPTH|{}CEILING_SCHEMA_DEPTH[0]
             final fun <get-CEILING_SCHEMA_DEPTH>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_SCHEMA_DEPTH.<get-CEILING_SCHEMA_DEPTH>|<get-CEILING_SCHEMA_DEPTH>(){}[0]
         final const val CEILING_STRING_LENGTH // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_STRING_LENGTH|{}CEILING_STRING_LENGTH[0]
             final fun <get-CEILING_STRING_LENGTH>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_STRING_LENGTH.<get-CEILING_STRING_LENGTH>|<get-CEILING_STRING_LENGTH>(){}[0]
         final const val CEILING_SUBSCHEMAS // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_SUBSCHEMAS|{}CEILING_SUBSCHEMAS[0]
             final fun <get-CEILING_SUBSCHEMAS>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_SUBSCHEMAS.<get-CEILING_SUBSCHEMAS>|<get-CEILING_SUBSCHEMAS>(){}[0]
+        final const val CEILING_URI_CHARACTERS // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_URI_CHARACTERS|{}CEILING_URI_CHARACTERS[0]
+            final fun <get-CEILING_URI_CHARACTERS>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimits.Companion.CEILING_URI_CHARACTERS.<get-CEILING_URI_CHARACTERS>|<get-CEILING_URI_CHARACTERS>(){}[0]
 
         final val Default // com.davils.kapi.spec.schema/SchemaLimits.Companion.Default|{}Default[0]
             final fun <get-Default>(): com.davils.kapi.spec.schema/SchemaLimits // com.davils.kapi.spec.schema/SchemaLimits.Companion.Default.<get-Default>|<get-Default>(){}[0]
@@ -302,6 +318,9 @@ final class com.davils.kapi.spec.schema/SchemaLimitsBuilder : com.davils.kore.co
     final var maximumPatternLength // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumPatternLength|{}maximumPatternLength[0]
         final fun <get-maximumPatternLength>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumPatternLength.<get-maximumPatternLength>|<get-maximumPatternLength>(){}[0]
         final fun <set-maximumPatternLength>(kotlin/Int) // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumPatternLength.<set-maximumPatternLength>|<set-maximumPatternLength>(kotlin.Int){}[0]
+    final var maximumPatternStates // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumPatternStates|{}maximumPatternStates[0]
+        final fun <get-maximumPatternStates>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumPatternStates.<get-maximumPatternStates>|<get-maximumPatternStates>(){}[0]
+        final fun <set-maximumPatternStates>(kotlin/Int) // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumPatternStates.<set-maximumPatternStates>|<set-maximumPatternStates>(kotlin.Int){}[0]
     final var maximumSchemaDepth // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumSchemaDepth|{}maximumSchemaDepth[0]
         final fun <get-maximumSchemaDepth>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumSchemaDepth.<get-maximumSchemaDepth>|<get-maximumSchemaDepth>(){}[0]
         final fun <set-maximumSchemaDepth>(kotlin/Int) // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumSchemaDepth.<set-maximumSchemaDepth>|<set-maximumSchemaDepth>(kotlin.Int){}[0]
@@ -311,6 +330,9 @@ final class com.davils.kapi.spec.schema/SchemaLimitsBuilder : com.davils.kore.co
     final var maximumSubschemas // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumSubschemas|{}maximumSubschemas[0]
         final fun <get-maximumSubschemas>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumSubschemas.<get-maximumSubschemas>|<get-maximumSubschemas>(){}[0]
         final fun <set-maximumSubschemas>(kotlin/Int) // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumSubschemas.<set-maximumSubschemas>|<set-maximumSubschemas>(kotlin.Int){}[0]
+    final var maximumUriCharacters // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumUriCharacters|{}maximumUriCharacters[0]
+        final fun <get-maximumUriCharacters>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumUriCharacters.<get-maximumUriCharacters>|<get-maximumUriCharacters>(){}[0]
+        final fun <set-maximumUriCharacters>(kotlin/Int) // com.davils.kapi.spec.schema/SchemaLimitsBuilder.maximumUriCharacters.<set-maximumUriCharacters>|<set-maximumUriCharacters>(kotlin.Int){}[0]
 
     final object Companion { // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion|null[0]
         final const val DEFAULT_DOCUMENTS // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_DOCUMENTS|{}DEFAULT_DOCUMENTS[0]
@@ -331,12 +353,16 @@ final class com.davils.kapi.spec.schema/SchemaLimitsBuilder : com.davils.kore.co
             final fun <get-DEFAULT_LITERAL_NODES>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_LITERAL_NODES.<get-DEFAULT_LITERAL_NODES>|<get-DEFAULT_LITERAL_NODES>(){}[0]
         final const val DEFAULT_PATTERN_LENGTH // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_PATTERN_LENGTH|{}DEFAULT_PATTERN_LENGTH[0]
             final fun <get-DEFAULT_PATTERN_LENGTH>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_PATTERN_LENGTH.<get-DEFAULT_PATTERN_LENGTH>|<get-DEFAULT_PATTERN_LENGTH>(){}[0]
+        final const val DEFAULT_PATTERN_STATES // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_PATTERN_STATES|{}DEFAULT_PATTERN_STATES[0]
+            final fun <get-DEFAULT_PATTERN_STATES>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_PATTERN_STATES.<get-DEFAULT_PATTERN_STATES>|<get-DEFAULT_PATTERN_STATES>(){}[0]
         final const val DEFAULT_SCHEMA_DEPTH // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_SCHEMA_DEPTH|{}DEFAULT_SCHEMA_DEPTH[0]
             final fun <get-DEFAULT_SCHEMA_DEPTH>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_SCHEMA_DEPTH.<get-DEFAULT_SCHEMA_DEPTH>|<get-DEFAULT_SCHEMA_DEPTH>(){}[0]
         final const val DEFAULT_STRING_LENGTH // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_STRING_LENGTH|{}DEFAULT_STRING_LENGTH[0]
             final fun <get-DEFAULT_STRING_LENGTH>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_STRING_LENGTH.<get-DEFAULT_STRING_LENGTH>|<get-DEFAULT_STRING_LENGTH>(){}[0]
         final const val DEFAULT_SUBSCHEMAS // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_SUBSCHEMAS|{}DEFAULT_SUBSCHEMAS[0]
             final fun <get-DEFAULT_SUBSCHEMAS>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_SUBSCHEMAS.<get-DEFAULT_SUBSCHEMAS>|<get-DEFAULT_SUBSCHEMAS>(){}[0]
+        final const val DEFAULT_URI_CHARACTERS // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_URI_CHARACTERS|{}DEFAULT_URI_CHARACTERS[0]
+            final fun <get-DEFAULT_URI_CHARACTERS>(): kotlin/Int // com.davils.kapi.spec.schema/SchemaLimitsBuilder.Companion.DEFAULT_URI_CHARACTERS.<get-DEFAULT_URI_CHARACTERS>|<get-DEFAULT_URI_CHARACTERS>(){}[0]
     }
 }
 
@@ -355,6 +381,8 @@ final object com.davils.kapi.spec.schema/DiagnosticCodes { // com.davils.kapi.sp
         final fun <get-ANCHOR_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.schema/DiagnosticCodes.ANCHOR_INVALID.<get-ANCHOR_INVALID>|<get-ANCHOR_INVALID>(){}[0]
     final val DIALECT_UNKNOWN // com.davils.kapi.spec.schema/DiagnosticCodes.DIALECT_UNKNOWN|{}DIALECT_UNKNOWN[0]
         final fun <get-DIALECT_UNKNOWN>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.schema/DiagnosticCodes.DIALECT_UNKNOWN.<get-DIALECT_UNKNOWN>|<get-DIALECT_UNKNOWN>(){}[0]
+    final val FORMAT_UNKNOWN // com.davils.kapi.spec.schema/DiagnosticCodes.FORMAT_UNKNOWN|{}FORMAT_UNKNOWN[0]
+        final fun <get-FORMAT_UNKNOWN>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.schema/DiagnosticCodes.FORMAT_UNKNOWN.<get-FORMAT_UNKNOWN>|<get-FORMAT_UNKNOWN>(){}[0]
     final val ID_DUPLICATE // com.davils.kapi.spec.schema/DiagnosticCodes.ID_DUPLICATE|{}ID_DUPLICATE[0]
         final fun <get-ID_DUPLICATE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.schema/DiagnosticCodes.ID_DUPLICATE.<get-ID_DUPLICATE>|<get-ID_DUPLICATE>(){}[0]
     final val ID_INVALID // com.davils.kapi.spec.schema/DiagnosticCodes.ID_INVALID|{}ID_INVALID[0]

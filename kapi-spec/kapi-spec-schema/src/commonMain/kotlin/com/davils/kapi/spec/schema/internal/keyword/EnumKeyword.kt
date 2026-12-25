@@ -19,13 +19,24 @@ package com.davils.kapi.spec.schema.internal.keyword
 import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
-import com.davils.kapi.spec.schema.internal.value.Canonical
+import com.davils.kapi.spec.schema.internal.value.Instance
+import com.davils.kapi.spec.schema.internal.value.InstanceOrder
 
-internal class EnumKeyword(private val sorted: List<String>) : Keyword("enum") {
+internal class EnumKeyword private constructor(private val sorted: List<Instance>) : Keyword("enum") {
     override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
-        val canonical = Canonical.of(frame.instance, frame.run)
-        val isMatching = sorted.binarySearch(canonical) >= 0
+        val isMatching = sorted.binarySearch(frame.instance, InstanceOrder(frame.run)) >= 0
         if (!isMatching) failed(frame, "The value is none of the ${sorted.size} values of the enumeration")
         return isMatching
+    }
+
+    companion object {
+        fun of(values: List<Instance>): EnumKeyword {
+            val order = InstanceOrder { }
+            val sorted = values.sortedWith(order)
+            val distinct = sorted.filterIndexed { index, value ->
+                index == 0 || order.compare(a = sorted[index - 1], b = value) != 0
+            }
+            return EnumKeyword(distinct)
+        }
     }
 }

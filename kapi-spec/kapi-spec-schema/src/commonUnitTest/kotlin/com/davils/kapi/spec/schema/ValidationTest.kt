@@ -17,6 +17,8 @@
 package com.davils.kapi.spec.schema
 
 import com.davils.kaml.document.pointer.JsonPointer
+import com.davils.kapi.spec.core.diagnostic.DocumentUri
+import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -38,6 +40,32 @@ class ValidationTest : FunSpec({
         error.instanceLocation shouldBe JsonPointer.of("name")
         error.error shouldContain "string"
         error.toString() shouldContain "/name"
+    }
+
+    test("an absolute location is a URI that leads back to the keyword") {
+        val locations = mapOf(
+            "name" to "name",
+            "a b" to "a%20b",
+            "a%41" to "a%2541",
+            "{id}" to "%7Bid%7D",
+            "^x-" to "%5Ex-",
+            "a/b~c" to "a~1b~0c",
+            "a#b" to "a%23b",
+            "größe" to "gr%C3%B6%C3%9Fe",
+            $$"a$b?" to $$"a$b?",
+        )
+        locations.forEach { [name, encoded] ->
+            withClue(name) {
+                val schema = $$"""{"$id": "https://example.com/s", "properties": {"$$name": {"type": "string"}}}"""
+                val errors = schemaOf(schema).errorsOf("""{"$name": 1}""")
+                val location = errors.single().absoluteKeywordLocation
+                location shouldBe "https://example.com/s#/properties/$encoded/type"
+                val reference = $$"""{"$ref": "$${location.removeSuffix("/type")}"}"""
+                verify(schema = reference, valid = listOf("\"a\""), invalid = listOf("1")) {
+                    schema(DocumentUri("https://example.com/s"), json(schema))
+                }
+            }
+        }
     }
 
     test("the basic format lists every failing keyword") {

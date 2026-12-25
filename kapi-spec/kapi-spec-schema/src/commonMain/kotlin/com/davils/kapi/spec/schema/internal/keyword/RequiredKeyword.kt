@@ -26,9 +26,11 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
 internal class RequiredKeyword(private val names: List<String>) : Keyword("required") {
+    private val weight: Long = names.sumOf(Weights::of)
+
     override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
-        frame.run.charge(names.size.toLong())
+        frame.run.charge(weight)
         val missing = names.filter { property -> members.indexOf(property) == null }
         missing.forEach { property -> failed(frame, "The property ${SafeText.quoted(property)} is missing") }
         return missing.isEmpty()

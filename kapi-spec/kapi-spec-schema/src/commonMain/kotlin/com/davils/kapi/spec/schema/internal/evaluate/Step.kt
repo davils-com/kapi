@@ -16,4 +16,4 @@
 
 package com.davils.kapi.spec.schema.internal.evaluate
 
-internal data class Step(val index: Int, val visit: Visit, val sink: MutableList<Failure>?)
+internal data class Step(val index: Int, val visit: Visit, val sink: Failures?)

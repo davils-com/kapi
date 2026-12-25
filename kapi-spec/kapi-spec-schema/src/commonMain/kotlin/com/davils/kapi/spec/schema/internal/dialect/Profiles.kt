@@ -57,11 +57,13 @@ internal object Profiles {
         val declared = (meta as? JsonObject)?.get($$"$vocabulary") as? JsonObject
         val usable = declared.takeIf { metaProfile.draft.hasVocabularies } ?: return metaProfile
         val vocabularies = LinkedHashSet<Vocabulary>()
+        val needed = LinkedHashSet<Vocabulary>()
         usable.forEach { [uri, required] ->
             val vocabulary = Vocabulary.of(uri, metaProfile.draft)
             vocabulary?.let(vocabularies::add)
             val isRequired = (required as? JsonPrimitive)?.content == "true"
             if (vocabulary == null && isRequired) unknown(uri)
+            vocabulary?.takeIf { isRequired }?.let(needed::add)
         }
         val isAsserted = isFormatAsserted || Vocabulary.FormatAssertion in vocabularies
         return Profile(
@@ -69,6 +71,7 @@ internal object Profiles {
             vocabularies = vocabularies,
             isFormatAsserted = isAsserted,
             dialect = null,
+            isFormatRequired = Vocabulary.FormatAssertion in needed,
         )
     }
 

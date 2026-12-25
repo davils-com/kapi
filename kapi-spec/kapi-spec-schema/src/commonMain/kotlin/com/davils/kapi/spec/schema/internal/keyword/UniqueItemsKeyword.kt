@@ -19,17 +19,17 @@ package com.davils.kapi.spec.schema.internal.keyword
 import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
-import com.davils.kapi.spec.schema.internal.value.Canonical
 import com.davils.kapi.spec.schema.internal.value.Instance
+import com.davils.kapi.spec.schema.internal.value.InstanceOrder
 
 internal class UniqueItemsKeyword : Keyword("uniqueItems") {
     override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val items = (frame.instance as? Instance.ArrayValue ?: return true).items
-        val keys = items.map { item -> Canonical.of(item, frame.run) }
         frame.run.charge(items.size.toLong())
-        val order = keys.indices.sortedBy { index -> keys[index] }
+        val equality = InstanceOrder(frame.run)
+        val order = items.indices.sortedWith { left, right -> equality.compare(a = items[left], b = items[right]) }
         val duplicate = (1 until order.size).firstOrNull { position ->
-            keys[order[position]] == keys[order[position - 1]]
+            equality.compare(a = items[order[position]], b = items[order[position - 1]]) == 0
         }
         val positions = duplicate?.let { position -> listOf(order[position - 1], order[position]).sorted() }
         if (positions != null) failed(frame, "The items at ${positions.first()} and ${positions.last()} are equal")

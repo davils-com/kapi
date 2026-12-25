@@ -121,6 +121,24 @@ public class SchemaLimits internal constructor(builder: SchemaLimitsBuilder) : V
      */
     public val maximumLiteralNodes: Int = builder.maximumLiteralNodes
 
+    /**
+     * The most states all patterns of a schema may have together, at most [CEILING_PATTERN_STATES]. A pattern counts
+     * once however often the schema repeats it, and every Unicode property it names, such as `\p{L}`, counts as 512
+     * states more, because it stands for hundreds of ranges.
+     *
+     * @since 2.1.0
+     */
+    public val maximumPatternStates: Int = builder.maximumPatternStates
+
+    /**
+     * The most characters the identifiers and references of a schema may resolve to together, at most
+     * [CEILING_URI_CHARACTERS]. Every one of them counts with the length of its base URI, so that a long `$id` cannot
+     * be multiplied by the number of its subschemas.
+     *
+     * @since 2.1.0
+     */
+    public val maximumUriCharacters: Int = builder.maximumUriCharacters
+
     private val identity: List<Long>
         get() = listOf(
             maximumSchemaDepth.toLong(),
@@ -135,6 +153,8 @@ public class SchemaLimits internal constructor(builder: SchemaLimitsBuilder) : V
             maximumPatternLength.toLong(),
             maximumEnumValues.toLong(),
             maximumLiteralNodes.toLong(),
+            maximumPatternStates.toLong(),
+            maximumUriCharacters.toLong(),
         )
 
     override fun ValidationScope.validate() {
@@ -150,6 +170,8 @@ public class SchemaLimits internal constructor(builder: SchemaLimitsBuilder) : V
         bounded(::maximumPatternLength, CEILING_PATTERN_LENGTH)
         bounded(::maximumEnumValues, CEILING_ENUM_VALUES)
         bounded(::maximumLiteralNodes, CEILING_LITERAL_NODES)
+        bounded(::maximumPatternStates, CEILING_PATTERN_STATES)
+        bounded(::maximumUriCharacters, CEILING_URI_CHARACTERS)
     }
 
     private fun ValidationScope.bounded(property: KProperty0<Number>, ceiling: Number) {
@@ -168,7 +190,8 @@ public class SchemaLimits internal constructor(builder: SchemaLimitsBuilder) : V
             "evaluationSteps=$maximumEvaluationSteps, evaluationDepth=$maximumEvaluationDepth, " +
             "instanceDepth=$maximumInstanceDepth, instanceNodes=$maximumInstanceNodes, errors=$maximumErrors, " +
             "stringLength=$maximumStringLength, patternLength=$maximumPatternLength, " +
-            "enumValues=$maximumEnumValues, literalNodes=$maximumLiteralNodes)"
+            "enumValues=$maximumEnumValues, literalNodes=$maximumLiteralNodes, " +
+            "patternStates=$maximumPatternStates, uriCharacters=$maximumUriCharacters)"
 
     /**
      * The default limits and the ceiling of every limit.
@@ -259,6 +282,20 @@ public class SchemaLimits internal constructor(builder: SchemaLimitsBuilder) : V
          * @since 1.0.0
          */
         public const val CEILING_LITERAL_NODES: Int = 10_000_000
+
+        /**
+         * The ceiling of [maximumPatternStates].
+         *
+         * @since 2.1.0
+         */
+        public const val CEILING_PATTERN_STATES: Int = 100_000_000
+
+        /**
+         * The ceiling of [maximumUriCharacters].
+         *
+         * @since 2.1.0
+         */
+        public const val CEILING_URI_CHARACTERS: Int = 1_073_741_824
 
         /**
          * The default limits.

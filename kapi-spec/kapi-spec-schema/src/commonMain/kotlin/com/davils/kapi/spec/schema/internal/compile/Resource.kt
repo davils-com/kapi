@@ -18,15 +18,22 @@
 
 package com.davils.kapi.spec.schema.internal.compile
 
+import com.davils.kapi.spec.schema.internal.Uris
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedMap
 
-internal class Resource(val index: Int, var uri: String, val document: Int, val pointer: List<String>) {
+internal class Resource(val index: Int, var uri: String, val target: Target) {
     var hasRecursiveAnchor: Boolean = false
 
-    val dynamicAnchors: OrderedMap<String, List<String>> = OrderedMap()
+    val anchors: OrderedMap<String, Target> = OrderedMap()
 
-    fun isRootOf(target: List<String>): Boolean = pointer == target
+    val dynamicAnchors: OrderedMap<String, Target> = OrderedMap()
 
-    fun anchorKey(name: String): String = "$uri#$name"
+    fun targetOf(fragment: String): Target? {
+        if (fragment.isEmpty()) return target
+        val isPointer = fragment.startsWith("/")
+        val tokens = Uris.pointerOf(fragment).takeIf { isPointer }
+        val pointed = tokens?.fold<String, Target?>(target) { target, token -> target?.find(token) }
+        return pointed ?: anchors[fragment].takeIf { !isPointer }
+    }
 }

@@ -68,6 +68,35 @@ class ReferenceTest : FunSpec({
         )
     }
 
+    test("a loaded document without a dialect has the default one, whoever refers to it") {
+        val documents = mapOf(
+            "https://example.com/common" to """{"dependentRequired": {"a": ["b"]}}""",
+            "https://example.com/old" to
+                $$"""{"$schema": "http://json-schema.org/draft-07/schema#", "allOf": [{"$ref": "common"}]}""",
+            "https://example.com/new" to
+                $$"""{"$schema": "https://json-schema.org/draft/2020-12/schema", "allOf": [{"$ref": "common"}]}""",
+        )
+        val registered: CompilerBuilder.() -> Unit = {
+            documents.forEach { [uri, text] -> schema(DocumentUri(uri), json(text)) }
+        }
+        val loading: CompilerBuilder.() -> Unit = {
+            loader = SchemaLoader { uri -> documents[uri.value]?.let(::json) }
+        }
+        val incomplete = """{"a": 1}"""
+        val orders = listOf(listOf("old", "new"), listOf("new", "old"), listOf("old"))
+        orders.forEach { order ->
+            val references = order.joinToString { name -> $$"""{"$ref": "https://example.com/$$name"}""" }
+            val schema = """{"allOf": [$references]}"""
+            verify(schema = schema, valid = listOf("{}"), invalid = listOf(incomplete), block = registered)
+            verify(schema = schema, valid = listOf("{}"), invalid = listOf(incomplete), block = loading)
+        }
+        val legacy = $$"""{"$ref": "https://example.com/common"}"""
+        verify(schema = legacy, valid = listOf(incomplete), invalid = emptyList()) {
+            registered()
+            defaultDialect = Dialect.Draft07
+        }
+    }
+
     test("a root identifier equal to the retrieval URI names one resource") {
         val uri = DocumentUri("https://example.com/s")
         val compilation = JsonSchema.compiler().compile(json($$"""{"$id": "https://example.com/s"}"""), uri)
@@ -117,6 +146,29 @@ class ReferenceTest : FunSpec({
         verify(schema = unknown, valid = listOf(STRING_A), invalid = listOf("1"))
         val deep = $$"""{"$ref": "#/x", "x": {"not": {"not": {"not": {}}}}}"""
         codesOf(deep) { limits { maximumSchemaDepth = SCHEMA_DEPTH } } shouldBe listOf(DiagnosticCodes.LIMIT_EXCEEDED)
+    }
+
+    test("a reference in a value that was not scanned as a schema finds registered and loaded documents") {
+        val documents = mapOf(
+            "https://example.com/common.json" to $$"""{"$ref": "next.json#/parts/a"}""",
+            "https://example.com/next.json" to
+                $$"""{"parts": {"a": {"allOf": [{"$ref": "last.json"}]}}}""",
+            "https://example.com/last.json" to """{"type": "string"}""",
+        )
+        val schema = $$"""{"$id": "https://example.com/openapi.json", "$ref": "#/components/schemas/Pet", """ +
+            $$""""components": {"schemas": {"Pet": {"$ref": "common.json"}}}}"""
+        verify(schema = schema, valid = listOf(STRING_A), invalid = listOf("1")) {
+            documents.forEach { [uri, text] -> schema(DocumentUri(uri), json(text)) }
+        }
+        val asked = mutableListOf<String>()
+        verify(schema = schema, valid = listOf(STRING_A), invalid = listOf("1")) {
+            loader = SchemaLoader { uri ->
+                asked += uri.value
+                documents[uri.value]?.let(::json)
+            }
+        }
+        asked shouldBe documents.keys.toList()
+        codesOf(schema) shouldBe listOf(DiagnosticCodes.REFERENCE_UNRESOLVED)
     }
 
     test("a pointer that leads nowhere leaves the reference unresolved") {

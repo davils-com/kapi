@@ -23,8 +23,11 @@ import com.davils.kapi.spec.schema.internal.evaluate.descend
 import com.davils.kapi.spec.schema.internal.value.Instance
 
 internal class PropertiesKeyword(private val entries: List<Pair<String, Int>>) : Keyword("properties") {
+    private val weight: Long = Weights.of(entries.map { it.first })
+
     override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
+        frame.run.charge(weight)
         var isValid = true
         for ([property, child] in entries) {
             val isPassed = checked(frame = frame, members = members, property = property, child = child)

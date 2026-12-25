@@ -16,4 +16,6 @@
 
 package com.davils.kapi.spec.schema.internal.evaluate
 
-internal data class Node(val resource: Int, val absolute: String, val keywords: List<Keyword>)
+import com.davils.kapi.spec.schema.internal.Address
+
+internal data class Node(val resource: Int, val address: Address, val keywords: List<Keyword>)

@@ -20,6 +20,7 @@ package com.davils.kapi.spec.schema.internal.value
 
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedIndex
+import kotlin.concurrent.Volatile
 
 internal sealed interface Instance {
     val type: String
@@ -47,11 +48,22 @@ internal sealed interface Instance {
     class ObjectValue(val keys: List<String>, val values: List<Instance>) : Instance {
         private var index: OrderedIndex<String>? = null
 
+        @Volatile
+        private var sorted: List<Int>? = null
+
         override val type: String get() = "object"
+
+        val order: List<Int> get() = sorted ?: sortedOrder()
 
         fun indexOf(key: String): Int? {
             val existing = index ?: indexed()
             return existing.ordinalOf(key)
+        }
+
+        private fun sortedOrder(): List<Int> {
+            val created = keys.indices.sortedBy { position -> keys[position] }
+            sorted = created
+            return created
         }
 
         private fun indexed(): OrderedIndex<String> {

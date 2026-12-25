@@ -28,17 +28,12 @@ internal suspend fun Evaluation.evaluateKeywords(frame: Frame): Boolean {
     for (keyword in frame.node.keywords) {
         val isPassed = with(keyword) { evaluate(frame) }
         isValid = isValid && isPassed
-        if (!isValid && frame.sink == null) break
+        if (!isValid && !frame.isCollecting) break
     }
     return isValid
 }
 
-internal suspend fun Evaluation.inPlace(
-    frame: Frame,
-    index: Int,
-    keywordTrail: Trail?,
-    sink: MutableList<Failure>?,
-): Evaluated? {
+internal suspend fun Evaluation.inPlace(frame: Frame, index: Int, keywordTrail: Trail?, sink: Failures?): Evaluated? {
     val visit = frame.visit
     val inner = Visit(
         instance = visit.instance,
@@ -77,7 +72,7 @@ internal suspend fun Evaluation.descend(
     child: Instance,
     token: String,
     keywordTrail: Trail?,
-    sink: MutableList<Failure>?,
+    sink: Failures?,
 ): Boolean {
     val visit = frame.visit
     val inner = Visit(

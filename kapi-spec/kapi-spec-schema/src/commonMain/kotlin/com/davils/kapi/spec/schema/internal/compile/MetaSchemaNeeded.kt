@@ -16,5 +16,5 @@
 
 package com.davils.kapi.spec.schema.internal.compile
 
-internal class MetaSchemaNeeded(val uri: String, val pointer: List<String>) :
+internal class MetaSchemaNeeded(val uri: String, val target: Target) :
     IllegalStateException("The meta-schema of the dialect is not loaded yet")

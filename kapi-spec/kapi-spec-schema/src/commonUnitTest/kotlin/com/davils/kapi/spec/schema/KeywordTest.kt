@@ -18,6 +18,7 @@ package com.davils.kapi.spec.schema
 
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
 
 private const val OBJECT_A: String = """{"a": 1}"""
 
@@ -228,6 +229,37 @@ class KeywordTest : FunSpec({
                 invalid = emptyList(),
                 block = asserting,
             )
+        }
+
+        test("an asserted numeric format checks numbers and no strings") {
+            val asserting: CompilerBuilder.() -> Unit = { isFormatAsserted = true }
+            val accepted = listOf("\"abc\"", "null", "0", "-1", "2147483647", "2.147483647e9")
+            verify(
+                schema = """{"format": "int32"}""",
+                valid = accepted + "-2147483648",
+                invalid = listOf("2147483648", "-2147483649", "99999999999", "1.5"),
+                block = asserting,
+            )
+            verify(
+                schema = """{"format": "int64"}""",
+                valid = accepted + "9223372036854775807",
+                invalid = listOf("9223372036854775808", "-9223372036854775809", "1e19"),
+                block = asserting,
+            )
+            verify(
+                schema = """{"format": "float"}""",
+                valid = accepted + "1.5",
+                invalid = listOf("1e39", "-1e39"),
+                block = asserting,
+            )
+            verify(
+                schema = """{"format": "double"}""",
+                valid = accepted + "1e39",
+                invalid = listOf("1e400", "-1e400"),
+                block = asserting,
+            )
+            val number = schemaOf("""{"format": "int32"}""", asserting).errorsOf("2147483648")
+            number.single().error shouldBe """The number is no valid "int32""""
         }
 
         test("content and meta-data keywords are annotations") {

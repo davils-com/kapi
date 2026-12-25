@@ -18,22 +18,21 @@ package com.davils.kapi.spec.schema.internal.evaluate
 
 import com.davils.kapi.spec.schema.internal.Trail
 import com.davils.kapi.spec.schema.internal.value.Instance
-import com.davils.kapi.spec.schema.internal.value.Texts
 
 internal class Frame(
     val run: Run,
     val node: Node,
     val visit: Visit,
     val evaluated: Evaluated,
-    val sink: MutableList<Failure>?,
+    val sink: Failures?,
 ) {
     val instance: Instance get() = visit.instance
 
-    val isCollecting: Boolean get() = sink != null
+    val isCollecting: Boolean get() = sink?.isFull == false
 
     fun trail(vararg tokens: String): Trail? = tokens.fold(visit.keywordTrail) { trail, token -> Trail(trail, token) }
 
-    fun temporarySink(): MutableList<Failure>? = sink?.let { ArrayList() }
+    fun temporarySink(): Failures? = sink?.takeIf { isCollecting }?.let { Failures(run.limits.maximumErrors) }
 
     fun merge(result: Evaluated?) {
         evaluated.merge(result ?: Evaluated.UNTRACKED)
@@ -43,14 +42,20 @@ internal class Frame(
         val target = sink ?: return
         run.charge(1L)
         val trail = visit.keywordTrail.takeIf { keyword.isEmpty() } ?: Trail(visit.keywordTrail, keyword)
-        val absolute = node.absolute.takeIf { keyword.isEmpty() } ?: (node.absolute + "/" + Texts.escapedToken(keyword))
-        target += Failure(keyword = trail, absolute = absolute, instance = visit.instanceTrail, message = message)
+        val failure = Failure(
+            keyword = trail,
+            instance = visit.instanceTrail,
+            message = message,
+            address = node.address,
+            name = keyword,
+        )
+        target.add(failure)
         run.reportedTo(target)
     }
 
-    fun failAll(failures: List<Failure>?) {
+    fun failAll(failures: Failures?) {
         val target = sink ?: return
-        target.addAll(failures.orEmpty())
+        failures?.let(target::addAll)
         run.reportedTo(target)
     }
 }

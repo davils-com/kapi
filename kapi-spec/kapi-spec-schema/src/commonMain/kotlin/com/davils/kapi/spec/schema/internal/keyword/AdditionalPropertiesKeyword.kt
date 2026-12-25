@@ -30,6 +30,7 @@ internal class AdditionalPropertiesKeyword(
 ) : Keyword("additionalProperties") {
     override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
+        frame.run.charge(Weights.of(members.keys))
         var isValid = true
         for ([index, property] in members.keys.withIndex()) {
             val isPassed = isCovered(frame, property) ||

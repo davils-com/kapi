@@ -26,6 +26,10 @@ private const val HEX_RADIX: Int = 16
 
 private const val ESCAPE_LENGTH: Int = 3
 
+private const val BYTE_MASK: Int = 0xFF
+
+private const val FRAGMENT_SYMBOLS: String = "-._~!$&'()*+,;=:@/?"
+
 internal object Uris {
     fun resolve(reference: String, base: String): String? {
         val parsedBase = UriReference.parseOrNull(base) ?: return null
@@ -63,6 +67,23 @@ internal object Uris {
         }
         val decoded = bytes.toByteArray().decodeToString()
         return decoded.takeIf { isValid }
+    }
+
+    fun fragmentEncoded(text: String): String = buildString {
+        text.encodeToByteArray().forEach { byte ->
+            val character = (byte.toInt() and BYTE_MASK).toChar()
+            append(character.takeIf(::isFragmentCharacter) ?: escaped(byte))
+        }
+    }
+
+    private fun escaped(byte: Byte): String {
+        val digits = (byte.toInt() and BYTE_MASK).toString(HEX_RADIX)
+        return "%" + digits.padStart(length = 2, padChar = '0').uppercase()
+    }
+
+    private fun isFragmentCharacter(character: Char): Boolean {
+        val isLetter = character in 'a'..'z' || character in 'A'..'Z'
+        return isLetter || character in '0'..'9' || character in FRAGMENT_SYMBOLS
     }
 
     private fun hexAt(text: String, start: Int): Int? {

@@ -163,6 +163,28 @@ public class SchemaLimitsBuilder internal constructor() : ValidatingBuilder<Sche
             field = value
         }
 
+    /**
+     * The most states all patterns of a schema may have together; see [SchemaLimits.maximumPatternStates].
+     *
+     * @since 2.1.0
+     */
+    public var maximumPatternStates: Int = DEFAULT_PATTERN_STATES
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * The most characters the URIs of a schema may resolve to; see [SchemaLimits.maximumUriCharacters].
+     *
+     * @since 2.1.0
+     */
+    public var maximumUriCharacters: Int = DEFAULT_URI_CHARACTERS
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
     override fun assemble(): SchemaLimits = SchemaLimits(this)
 
     /**
@@ -254,5 +276,19 @@ public class SchemaLimitsBuilder internal constructor() : ValidatingBuilder<Sche
          * @since 1.0.0
          */
         public const val DEFAULT_LITERAL_NODES: Int = 100_000
+
+        /**
+         * The default of [maximumPatternStates].
+         *
+         * @since 2.1.0
+         */
+        public const val DEFAULT_PATTERN_STATES: Int = 1_000_000
+
+        /**
+         * The default of [maximumUriCharacters].
+         *
+         * @since 2.1.0
+         */
+        public const val DEFAULT_URI_CHARACTERS: Int = 67_108_864
     }
 }

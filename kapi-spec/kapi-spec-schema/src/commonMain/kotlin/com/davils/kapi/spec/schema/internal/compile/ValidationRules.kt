@@ -19,6 +19,7 @@
 package com.davils.kapi.spec.schema.internal.compile
 
 import com.davils.kapi.spec.schema.DiagnosticCodes
+import com.davils.kapi.spec.schema.format.Formats
 import com.davils.kapi.spec.schema.internal.dialect.Draft
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
 import com.davils.kapi.spec.schema.internal.keyword.BoundKeyword
@@ -62,7 +63,7 @@ internal object ValidationRules {
         val isNullable = isOpenApi && (context.members["nullable"] as? JsonPrimitive)?.content == "true"
         val all = names.plus("null").takeIf { isNullable } ?: names
         val mask = all.fold(0) { total, name -> total or (Types.bitOf(name) ?: 0) }
-        return TypeKeyword(mask, all, isIntegerStrict = context.draft == Draft.Draft04)
+        return TypeKeyword(mask, all.distinct(), isIntegerStrict = context.draft == Draft.Draft04)
     }
 
     fun enumeration(context: KeywordContext, element: JsonElement): Keyword? {
@@ -79,15 +80,15 @@ internal object ValidationRules {
                 code = DiagnosticCodes.LIMIT_EXCEEDED,
             )
         }
-        val canonical = values.takeIf { isBounded && checkNodes(context, ENUM, element) }?.mapNotNull { value ->
+        val literals = values.takeIf { isBounded && checkNodes(context, ENUM, element) }?.mapNotNull { value ->
             context.literal(ENUM, value)
         }
-        return canonical?.run { EnumKeyword(distinct().sorted()) }
+        return literals?.let(EnumKeyword::of)
     }
 
     fun constant(context: KeywordContext, element: JsonElement): Keyword? {
-        val isBounded = checkNodes(context, CONST, element)
-        val literal = context.literal(CONST, element).takeIf { isBounded }
+        val bounded = element.takeIf { checkNodes(context, CONST, element) }
+        val literal = bounded?.let { context.literal(CONST, it) }
         return literal?.let(::ConstKeyword)
     }
 
@@ -171,6 +172,11 @@ internal object ValidationRules {
 
     fun format(context: KeywordContext, element: JsonElement): Keyword? {
         val format = context.text("format", element) ?: return null
+        val isUnknown = context.profile.isFormatRequired && format !in Formats.names
+        if (isUnknown) {
+            val message = "The meta-schema requires a check of ${SafeText.quoted(format)}, which kapi does not know"
+            context.report("format", message, DiagnosticCodes.FORMAT_UNKNOWN)
+        }
         return FormatKeyword(format).takeIf { context.profile.isFormatAsserted }
     }
 

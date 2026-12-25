@@ -16,6 +16,19 @@
 
 package com.davils.kapi.spec.schema.internal.compile
 
-import com.davils.kapi.spec.schema.internal.dialect.Profile
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
-internal data class PendingReference(val uri: String, val profile: Profile)
+internal object Flags {
+    fun of(element: JsonElement?): Boolean? {
+        val content = (element as? JsonPrimitive)?.takeIf { !it.isString }?.content
+        val isFlag = content == "true" || content == "false"
+        return (content == "true").takeIf { isFlag }
+    }
+
+    fun isSchema(target: Target): Boolean {
+        val hasFlags = target.entry?.run { profile.draft.areBooleanSchemasAllowed } == true
+        return target.element is JsonObject || (hasFlags && of(target.element) != null)
+    }
+}

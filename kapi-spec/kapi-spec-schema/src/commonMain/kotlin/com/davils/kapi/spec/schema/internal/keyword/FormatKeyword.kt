@@ -26,15 +26,21 @@ import com.davils.kapi.spec.schema.internal.value.Instance
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
-private const val CHARACTERS_PER_STEP: Int = 16
-
 internal class FormatKeyword(private val format: String) : Keyword("format") {
     override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
-        val text = (frame.instance as? Instance.StringValue ?: return true).value
+        val isNumeric = FormatAssertions.isNumeric(format)
+        val text = textOf(frame.instance, isNumeric) ?: return true
         frame.run.refuseLongText(text)
-        frame.run.charge(text.length.toLong() / CHARACTERS_PER_STEP + 1L)
+        frame.run.charge(FormatWork.of(format, text))
         val isValid = FormatAssertions.check(format, text) != false
-        if (!isValid) failed(frame, "The string is no valid ${SafeText.quoted(format)}")
+        val kind = "number".takeIf { isNumeric } ?: "string"
+        if (!isValid) failed(frame, "The $kind is no valid ${SafeText.quoted(format)}")
         return isValid
+    }
+
+    private fun textOf(instance: Instance, isNumeric: Boolean): String? {
+        val number = (instance as? Instance.NumberValue)?.run { value.canonical }
+        val text = (instance as? Instance.StringValue)?.value
+        return number.takeIf { isNumeric } ?: text.takeUnless { isNumeric }
     }
 }

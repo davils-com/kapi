@@ -23,6 +23,7 @@ internal class Profile(
     val vocabularies: Set<Vocabulary>,
     val isFormatAsserted: Boolean,
     val dialect: Dialect?,
+    val isFormatRequired: Boolean = false,
 ) {
     fun enables(vocabulary: Vocabulary?): Boolean {
         if (vocabulary == null || !draft.hasVocabularies) return true

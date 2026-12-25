@@ -45,6 +45,10 @@ internal class Driver(private val compiler: Compiler) {
 
     private val resolving = OrderedSet<String>()
 
+    private var loaded: Int = 0
+
+    private var next: Int = 0
+
     suspend fun compile(schema: JsonElement, uri: DocumentUri?): Compilation {
         val built = try {
             build(schema, uri)
@@ -60,8 +64,8 @@ internal class Driver(private val compiler: Compiler) {
         val retrieval = uri?.let { Uris.normalized(it.value) } ?: DocumentUri.MEMORY.value
         val document = admit(retrieval, schema, session.defaultProfile)
         preload()
-        val factory = NodeFactory(session)
-        val root = factory.nodeAt(document.index, emptyList())
+        val factory = NodeFactory(session, ::preload)
+        val root = factory.nodeAt(document.root)
         factory.compileAll()
         val graph = factory.graph()
         val base = graph.resources[graph.nodes[root].resource].uri
@@ -69,10 +73,10 @@ internal class Driver(private val compiler: Compiler) {
     }
 
     private suspend fun admit(uri: String, json: JsonElement, profile: Profile): Document {
-        val document = session.documentOf(uri) ?: session.addDocument(uri, json)
+        val document = session.documentOf(uri) ?: session.addDocument(uri, json, isPart = uri in compiler.parts)
         var missing = scanned(document, profile)
         while (missing != null) {
-            resolveMeta(missing, document)
+            resolveMeta(missing)
             missing = scanned(document, profile)
         }
         return document
@@ -80,12 +84,9 @@ internal class Driver(private val compiler: Compiler) {
 
     private fun scanned(document: Document, profile: Profile): MetaSchemaNeeded? {
         val diagnostics = session.diagnostics.size
-        val references = session.references.size
-        val scanner = Scanner(session, document)
         val scan = runCatching {
-            scanner.scan(
-                element = document.root,
-                pointer = emptyList(),
+            Scanner(session).scan(
+                target = document.root,
                 resource = session.rootResourceOf(document),
                 profile = profile,
                 isRoot = true,
@@ -93,10 +94,7 @@ internal class Driver(private val compiler: Compiler) {
         }
         val missing = scan.exceptionOrNull()
         missing?.takeIf { it !is MetaSchemaNeeded }?.let { throw it }
-        if (missing != null) {
-            truncate(session.diagnostics, diagnostics)
-            truncate(session.references, references)
-        }
+        if (missing != null) truncate(session.diagnostics, diagnostics)
         return missing as? MetaSchemaNeeded
     }
 
@@ -104,35 +102,34 @@ internal class Driver(private val compiler: Compiler) {
         while (list.size > size) list.removeAt(list.size - 1)
     }
 
-    private suspend fun resolveMeta(missing: MetaSchemaNeeded, document: Document) {
+    private suspend fun resolveMeta(missing: MetaSchemaNeeded) {
         val key = Uris.normalized(missing.uri) ?: missing.uri
         val isCircular = key in resolving
         val json = fetch(key).takeIf { !isCircular }
         if (json == null) {
             val message = "The meta-schema ${SafeText.quoted(missing.uri)} is unknown and could not be loaded"
-            session.report(DiagnosticCodes.DIALECT_UNKNOWN, message, Target(document.index, missing.pointer))
+            session.report(DiagnosticCodes.DIALECT_UNKNOWN, message, missing.target)
             session.failedMetaSchemas.add(key)
             return
         }
         resolving.add(key)
         val meta = admit(key, json, session.defaultProfile)
         resolving.remove(key)
-        val metaProfile = session.locationOf(Target(meta.index, emptyList()))?.profile ?: session.defaultProfile
+        val metaProfile = meta.root.entry?.profile ?: session.defaultProfile
         session.metaProfiles[key] = Profiles.custom(json, metaProfile, compiler.isFormatAsserted) { vocabulary ->
             val message = "The meta-schema requires the unknown vocabulary ${SafeText.quoted(vocabulary)}"
-            session.report(DiagnosticCodes.VOCABULARY_UNKNOWN, message, Target(document.index, missing.pointer))
+            session.report(DiagnosticCodes.VOCABULARY_UNKNOWN, message, missing.target)
         }
     }
 
     private suspend fun preload() {
-        var next = 0
         while (next < session.references.size) {
-            val [uri, profile] = session.references[next]
+            val uri = session.references[next]
             next++
             val isKnown = session.resourceIndexOf(uri) != null || uri in requested
             requested.add(uri)
             val json = uri.takeIf { !isKnown }?.let { fetch(it) }
-            json?.let { admit(uri, it, profile) }
+            json?.let { admit(uri, it, session.defaultProfile) }
         }
     }
 
@@ -147,11 +144,21 @@ internal class Driver(private val compiler: Compiler) {
         val loader = compiler.loader
         val documentUri = DocumentUri.parseOrNull(uri)
         if (loader == null || documentUri == null) return null
+        countLoad()
         val result = attempted { loader.load(documentUri) }
         if (result.isFailure) {
             val message = "The loader failed to load ${SafeText.quoted(uri)}"
             session.report(DiagnosticCodes.LOADER_FAILED, message, null)
         }
         return result.getOrNull()
+    }
+
+    private fun countLoad() {
+        val maximum = compiler.limits.maximumDocuments
+        loaded++
+        if (loaded > maximum) {
+            val message = "The schema refers to more than $maximum documents that have to be loaded"
+            session.abort(DiagnosticCodes.LIMIT_EXCEEDED, message, null)
+        }
     }
 }

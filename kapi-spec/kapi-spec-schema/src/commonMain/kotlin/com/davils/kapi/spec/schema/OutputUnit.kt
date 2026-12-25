@@ -31,7 +31,8 @@ import com.davils.kore.core.text.SafeText
  * @property keywordLocation the path of the failing keyword through the schema, following every `$ref`, such as
  * `/properties/name/$ref/type`.
  * @property absoluteKeywordLocation the absolute URI of the failing keyword in the schema resource that holds it,
- * such as `https://example.com/pet#/$defs/name/type`.
+ * such as `https://example.com/pet#/$defs/name/type`; characters a fragment must not have are percent-encoded, so that
+ * a `$ref` to it finds the keyword.
  * @property instanceLocation the place in the value that failed, such as `/name`.
  * @property error what failed, in English; text from the value or the schema in it is escaped.
  * @since 1.0.0

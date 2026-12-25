@@ -81,6 +81,14 @@ public object DiagnosticCodes {
     public val VOCABULARY_UNKNOWN: ViolationCode = ViolationCode("schema.vocabulary.unknown")
 
     /**
+     * A schema names a `format` kapi does not know, and its meta-schema requires the format-assertion vocabulary, which
+     * asks for every format to be checked.
+     *
+     * @since 2.1.0
+     */
+    public val FORMAT_UNKNOWN: ViolationCode = ViolationCode("schema.format.unknown")
+
+    /**
      * The [SchemaLoader] failed.
      *
      * @since 1.0.0

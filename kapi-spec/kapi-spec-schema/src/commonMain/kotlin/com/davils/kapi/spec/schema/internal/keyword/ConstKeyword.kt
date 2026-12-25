@@ -19,11 +19,12 @@ package com.davils.kapi.spec.schema.internal.keyword
 import com.davils.kapi.spec.schema.internal.evaluate.Evaluation
 import com.davils.kapi.spec.schema.internal.evaluate.Frame
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
-import com.davils.kapi.spec.schema.internal.value.Canonical
+import com.davils.kapi.spec.schema.internal.value.Instance
+import com.davils.kapi.spec.schema.internal.value.InstanceOrder
 
-internal class ConstKeyword(private val canonical: String) : Keyword("const") {
+internal class ConstKeyword(private val constant: Instance) : Keyword("const") {
     override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
-        val isMatching = Canonical.of(frame.instance, frame.run) == canonical
+        val isMatching = InstanceOrder(frame.run).compare(a = frame.instance, b = constant) == 0
         if (!isMatching) failed(frame, "The value is not the constant of the schema")
         return isMatching
     }

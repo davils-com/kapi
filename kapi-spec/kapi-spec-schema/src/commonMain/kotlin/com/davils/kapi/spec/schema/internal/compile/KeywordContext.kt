@@ -19,14 +19,13 @@
 package com.davils.kapi.spec.schema.internal.compile
 
 import com.davils.kapi.spec.schema.DiagnosticCodes
-import com.davils.kapi.spec.schema.internal.Patterns
 import com.davils.kapi.spec.schema.internal.Refusal
 import com.davils.kapi.spec.schema.internal.SchemaPattern
 import com.davils.kapi.spec.schema.internal.Uris
 import com.davils.kapi.spec.schema.internal.dialect.Draft
 import com.davils.kapi.spec.schema.internal.dialect.Profile
-import com.davils.kapi.spec.schema.internal.value.Canonical
 import com.davils.kapi.spec.schema.internal.value.Decimal
+import com.davils.kapi.spec.schema.internal.value.Instance
 import com.davils.kapi.spec.schema.internal.value.InstanceReader
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
@@ -48,17 +47,16 @@ internal class KeywordContext(
 
     fun active(name: String): JsonElement? = members[name]?.takeIf { KeywordRules.ruleOf(name, profile) != null }
 
-    fun child(vararg tokens: String): Int = factory.nodeAt(target.document, target.pointer + tokens)
+    fun child(vararg tokens: String): Int = factory.nodeAt(targetOf(tokens))
 
     fun report(keyword: String, message: String, code: ViolationCode = DiagnosticCodes.KEYWORD_INVALID): Nothing? {
-        session.report(code, message, Target(target.document, target.pointer + keyword))
+        session.report(code, message, target.child(keyword))
         return null
     }
 
     fun schemaOrFlag(element: JsonElement, vararg tokens: String): Int {
-        val isTrue = flagOf(element)?.takeIf { !draft.areBooleanSchemasAllowed } ?: return child(*tokens)
-        val absolute = session.absoluteOf(resource, target.pointer + tokens)
-        return factory.constant(isTrue, resource, absolute)
+        val isTrue = Flags.of(element)?.takeIf { !draft.areBooleanSchemasAllowed } ?: return child(*tokens)
+        return factory.constant(isTrue, resource, session.addressOf(resource, targetOf(tokens)))
     }
 
     fun schemas(keyword: String, element: JsonElement): List<Int>? {
@@ -85,11 +83,11 @@ internal class KeywordContext(
     }
 
     fun flag(keyword: String, element: JsonElement): Boolean? =
-        flagOf(element) ?: report(keyword, "The keyword ${SafeText.quoted(keyword)} must be a boolean")
+        Flags.of(element) ?: report(keyword, "The keyword ${SafeText.quoted(keyword)} must be a boolean")
 
     fun number(keyword: String, element: JsonElement): Decimal? {
         val primitive = (element as? JsonPrimitive)?.takeIf { value ->
-            !value.isString && flagOf(value) == null && value.content != "null"
+            !value.isString && Flags.of(value) == null && value.content != "null"
         }
         val number = primitive?.let { Decimal.parse(it.content) }
         return number ?: report(keyword, "The keyword ${SafeText.quoted(keyword)} must be a number")
@@ -102,11 +100,11 @@ internal class KeywordContext(
         return value ?: report(keyword, "The keyword ${SafeText.quoted(keyword)} must be a non-negative integer")
     }
 
-    fun literal(keyword: String, element: JsonElement): String? {
+    fun literal(keyword: String, element: JsonElement): Instance? {
         val instance = runCatching { InstanceReader(session.limits.maximumSchemaDepth).read(element) }
         val failure = instance.exceptionOrNull() as? Refusal
         failure?.let { report(keyword, it.description) }
-        return instance.getOrNull()?.let { value -> Canonical.of(value) { } }
+        return instance.getOrNull()
     }
 
     fun pattern(keyword: String, source: String): SchemaPattern? {
@@ -114,12 +112,7 @@ internal class KeywordContext(
         if (source.length > maximum) {
             return report(keyword, "The pattern is longer than $maximum characters", DiagnosticCodes.LIMIT_EXCEEDED)
         }
-        val compiled = Patterns.compile(
-            source = source,
-            maximumSourceLength = maximum,
-            maximumInputLength = session.limits.maximumStringLength,
-        )
-        return compiled
+        return session.patternOf(source, target.child(keyword))
             ?: report(
                 keyword,
                 "The pattern ${SafeText.quoted(source)} is not supported",
@@ -133,10 +126,9 @@ internal class KeywordContext(
     }
 
     private fun resolved(keyword: String, text: String): Reference? {
-        val base = session.resources[resource].uri
-        val absolute = Uris.resolve(text, base)
+        val absolute = session.resolve(text, resource, target)
         val located = absolute?.let(session::locate)
-        val reference = located?.let { Reference(factory.nodeAt(it.document, it.pointer), absolute, it) }
+        val reference = located?.let { Reference(factory.nodeAt(it), Uris.fragmentOf(absolute), it) }
         return reference ?: report(
             keyword,
             "The reference ${SafeText.quoted(text)} leads to no schema that is known or could be loaded",
@@ -146,18 +138,16 @@ internal class KeywordContext(
 
     private fun textOf(element: JsonElement): String? = (element as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    private fun flagOf(element: JsonElement): Boolean? {
-        val primitive = (element as? JsonPrimitive)?.takeIf { !it.isString }
-        val content = primitive?.content
-        val isFlag = content == "true" || content == "false"
-        return (content == "true").takeIf { isFlag }
-    }
+    private fun targetOf(tokens: Array<out String>): Target = tokens.fold(target, Target::child)
 
     private fun longOf(number: Decimal): Long {
         val isSmall = number.digits.length + number.exponent <= MAXIMUM_LONG_DIGITS
-        val zeros = "0".repeat(number.exponent.toInt().coerceAtLeast(0))
-        val text = (number.digits.ifEmpty { "0" } + zeros).takeIf { isSmall }
-        return text?.toLong() ?: Long.MAX_VALUE
+        return Long.MAX_VALUE.takeUnless { isSmall } ?: smallOf(number)
+    }
+
+    private fun smallOf(number: Decimal): Long {
+        val text = number.digits + "0".repeat(number.exponent.toInt())
+        return text.ifEmpty { "0" }.toLong()
     }
 
     private companion object {

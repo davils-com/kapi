@@ -16,7 +16,6 @@
 
 package com.davils.kapi.spec.schema.internal.compile
 
-import com.davils.kapi.spec.schema.internal.Patterns
 import com.davils.kapi.spec.schema.internal.dialect.Draft
 import com.davils.kapi.spec.schema.internal.dialect.Vocabulary
 import com.davils.kapi.spec.schema.internal.evaluate.Keyword
@@ -96,13 +95,8 @@ internal object ApplicatorRules {
         val named = context.active("properties") as? JsonObject
         val patterned = context.active(PATTERN_PROPERTIES) as? JsonObject
         val names = named?.keys.orEmpty().sorted()
-        val limits = context.session.limits
         val patterns = patterned?.keys.orEmpty().mapNotNull { source ->
-            Patterns.compile(
-                source = source,
-                maximumSourceLength = limits.maximumPatternLength,
-                maximumInputLength = limits.maximumStringLength,
-            )
+            context.session.patternOf(source, context.target)
         }
         val child = context.schemaOrFlag(element, "additionalProperties")
         return AdditionalPropertiesKeyword(child, names, patterns)

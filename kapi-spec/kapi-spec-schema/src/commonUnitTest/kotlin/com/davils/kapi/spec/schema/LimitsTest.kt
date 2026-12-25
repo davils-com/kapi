@@ -78,6 +78,8 @@ class LimitsTest : FunSpec({
             { maximumPatternLength = it.toInt() },
             { maximumEnumValues = it.toInt() },
             { maximumLiteralNodes = it.toInt() },
+            { maximumPatternStates = it.toInt() },
+            { maximumUriCharacters = it.toInt() },
         )
         val ceilings = listOf(
             SchemaLimits.CEILING_SCHEMA_DEPTH.toLong(),
@@ -92,6 +94,8 @@ class LimitsTest : FunSpec({
             SchemaLimits.CEILING_PATTERN_LENGTH.toLong(),
             SchemaLimits.CEILING_ENUM_VALUES.toLong(),
             SchemaLimits.CEILING_LITERAL_NODES.toLong(),
+            SchemaLimits.CEILING_PATTERN_STATES.toLong(),
+            SchemaLimits.CEILING_URI_CHARACTERS.toLong(),
         )
         setters.zip(ceilings).forEach { [set, ceiling] ->
             JsonSchema.compiler(limited { set(ceiling) }).limits.toString() shouldContain "SchemaLimits"

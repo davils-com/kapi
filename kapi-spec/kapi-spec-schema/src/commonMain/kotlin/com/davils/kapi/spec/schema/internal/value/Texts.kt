@@ -27,9 +27,4 @@ internal object Texts {
         }
         return count
     }
-
-    fun escapedToken(token: String): String {
-        val tildes = token.replace(oldValue = "~", newValue = "~0")
-        return tildes.replace(oldValue = "/", newValue = "~1")
-    }
 }

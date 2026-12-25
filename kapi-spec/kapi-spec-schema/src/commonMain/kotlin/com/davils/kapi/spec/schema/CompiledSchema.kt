@@ -20,6 +20,7 @@ import com.davils.kaml.core.node.YamlNode
 import com.davils.kapi.spec.schema.internal.Refusal
 import com.davils.kapi.spec.schema.internal.Trail
 import com.davils.kapi.spec.schema.internal.evaluate.Failure
+import com.davils.kapi.spec.schema.internal.evaluate.Failures
 import com.davils.kapi.spec.schema.internal.evaluate.Graph
 import com.davils.kapi.spec.schema.internal.evaluate.Run
 import com.davils.kapi.spec.schema.internal.evaluate.Visit
@@ -84,20 +85,20 @@ public class CompiledSchema internal constructor(
     }
 
     private fun validated(instance: Instance, output: OutputFormat): Validation {
-        val sink = ArrayList<Failure>().takeIf { output == OutputFormat.Basic }
+        val sink = Failures(limits.maximumErrors).takeIf { output == OutputFormat.Basic }
         val visit = Visit(instance = instance, instanceTrail = null, keywordTrail = null, scope = null, chain = null)
         val result = Run(graph = graph, limits = limits, reported = sink).evaluate(root, visit, sink)
         if (result != null) return Validation.Valid
-        return invalid(sink.orEmpty())
+        return invalid(sink?.entries.orEmpty())
     }
 
     private fun invalid(failures: List<Failure>): Validation {
-        val units = failures.map { [keyword, absolute, instance, message] ->
+        val units = failures.map { failure ->
             OutputUnit(
-                keywordLocation = Trail.pointerOf(keyword),
-                absoluteKeywordLocation = absolute,
-                instanceLocation = Trail.pointerOf(instance),
-                error = message,
+                keywordLocation = Trail.pointerOf(failure.keyword),
+                absoluteKeywordLocation = failure.absolute(),
+                instanceLocation = Trail.pointerOf(failure.instance),
+                error = failure.message,
             )
         }
         return Validation.Invalid(units)

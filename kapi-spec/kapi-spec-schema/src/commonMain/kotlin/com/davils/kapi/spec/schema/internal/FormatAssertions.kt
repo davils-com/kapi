@@ -20,6 +20,10 @@ import com.davils.kapi.spec.schema.format.FormatCheck
 import com.davils.kapi.spec.schema.format.Formats
 
 internal object FormatAssertions {
+    private val numeric: Set<String> = setOf("int32", "int64", "float", "double")
+
+    fun isNumeric(format: String): Boolean = format in numeric
+
     fun check(format: String, value: String): Boolean? = when (Formats.check(format, value)) {
         is FormatCheck.Valid -> true
         is FormatCheck.Invalid -> false

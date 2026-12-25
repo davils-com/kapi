@@ -83,9 +83,8 @@ class DecimalTest : FunSpec({
         }
     }
 
-    test("counts code points and escapes pointer tokens") {
+    test("counts code points") {
         Texts.codePoints("a💩b") shouldBe "a💩b".length - 1
         Texts.codePoints("\uD83D") shouldBe 1
-        Texts.escapedToken("a/b~c") shouldBe "a~1b~0c"
     }
 })

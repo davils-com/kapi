@@ -16,6 +16,15 @@
 
 package com.davils.kapi.spec.schema.internal.evaluate
 
+import com.davils.kapi.spec.schema.internal.Address
 import com.davils.kapi.spec.schema.internal.Trail
 
-internal data class Failure(val keyword: Trail?, val absolute: String, val instance: Trail?, val message: String)
+internal class Failure(
+    val keyword: Trail?,
+    val instance: Trail?,
+    val message: String,
+    private val address: Address,
+    private val name: String,
+) {
+    fun absolute(): String = address.textOf(name)
+}

@@ -20,6 +20,7 @@ import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 
 private val DRAFT_04: CompilerBuilder.() -> Unit = { defaultDialect = Dialect.Draft04 }
 
@@ -284,15 +285,42 @@ class DialectTest : FunSpec({
             }
             diagnostics.map { it.code } shouldContain DiagnosticCodes.VOCABULARY_UNKNOWN
         }
+    }
 
-        test("the format-assertion vocabulary asserts formats") {
+    context("a meta-schema with the format-assertion vocabulary") {
+        fun metaOf(isRequired: Boolean): CompilerBuilder.() -> Unit = {
             val meta = META_HEAD +
                 $$""""$vocabulary": {"https://json-schema.org/draft/2020-12/vocab/core": true, """ +
-                """"https://json-schema.org/draft/2020-12/vocab/format-assertion": true}}"""
+                """"https://json-schema.org/draft/2020-12/vocab/format-assertion": $isRequired}}"""
+            schema(DocumentUri(META), json(meta))
+        }
+
+        test("asserts formats") {
             val schema = $$"""{"$schema": "https://example.com/meta", "format": "ipv4"}"""
-            verify(schema = schema, valid = listOf("\"1.2.3.4\""), invalid = listOf("\"1.2.3\"")) {
-                schema(DocumentUri(META), json(meta))
-            }
+            verify(
+                schema = schema,
+                valid = listOf("\"1.2.3.4\""),
+                invalid = listOf("\"1.2.3\""),
+                block = metaOf(isRequired = true),
+            )
+        }
+
+        test("refuses a format kapi does not know if it requires the vocabulary") {
+            val schema = $$"""{"$schema": "https://example.com/meta", "$defs": {"a": {"format": "ipv5"}}}"""
+            val diagnostic = diagnosticsOf(schema, metaOf(isRequired = true)).single()
+            diagnostic.code shouldBe DiagnosticCodes.FORMAT_UNKNOWN
+            diagnostic.message shouldContain "ipv5"
+            diagnostic.pointerText() shouldBe $$"/$defs/a/format"
+        }
+
+        test("accepts one if the vocabulary is optional") {
+            val schema = $$"""{"$schema": "https://example.com/meta", "format": "ipv5"}"""
+            verify(
+                schema = schema,
+                valid = listOf("\"1.2.3\""),
+                invalid = emptyList(),
+                block = metaOf(isRequired = false),
+            )
         }
     }
 

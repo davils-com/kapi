@@ -18,6 +18,7 @@ package com.davils.kapi.spec.schema
 
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kore.core.annotation.DavilsDsl
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlinx.serialization.json.JsonElement
 
@@ -34,6 +35,8 @@ public class CompilerBuilder internal constructor() : ValidatingBuilder<Compiler
 
     private val schemas = ArrayList<Pair<DocumentUri, JsonElement>>()
 
+    private val parts = HashSet<String>()
+
     override val subject: String get() = "json schema compiler"
 
     /**
@@ -49,8 +52,13 @@ public class CompilerBuilder internal constructor() : ValidatingBuilder<Compiler
 
     /**
      * Whether `format` asserts, so that a string that is no valid date, for instance, is not valid; `false` by
-     * default, which keeps `format` an annotation as JSON Schema 2020-12 asks. A meta-schema with the format-assertion
-     * vocabulary turns it on for the schemas that use it.
+     * default, which keeps `format` an annotation as JSON Schema 2020-12 asks.
+     *
+     * The formats `int32`, `int64`, `float` and `double` are checked for numbers and every other format for strings; a
+     * value of another type is valid, and so is every value of a format that
+     * [com.davils.kapi.spec.schema.format.Formats] does not know. A meta-schema with the format-assertion vocabulary
+     * turns the check on for the schemas that use it; one that requires the vocabulary makes an unknown format an error
+     * of the compilation with [DiagnosticCodes.FORMAT_UNKNOWN].
      *
      * @since 1.0.0
      */
@@ -99,11 +107,27 @@ public class CompilerBuilder internal constructor() : ValidatingBuilder<Compiler
         schemas += uri to json
     }
 
+    /**
+     * Registers [json] under [uri] as [schema] does, as one part of a document that was read and bounded before, so
+     * that it does not count against [SchemaLimits.maximumDocuments]; its subschemas count as ever.
+     *
+     * @param uri the URI of the part.
+     * @param json the part.
+     * @throws IllegalStateException if the compiler was built already.
+     * @since 2.1.0
+     */
+    @DavilsInternal
+    public fun part(uri: DocumentUri, json: JsonElement) {
+        schema(uri, json)
+        parts += uri.value
+    }
+
     override fun assemble(): Compiler = Compiler(
         defaultDialect = defaultDialect,
         isFormatAsserted = isFormatAsserted,
         limits = limits ?: SchemaLimits.Default,
         schemas = schemas.toList(),
         loader = loader,
+        parts = parts.toSet(),
     )
 }

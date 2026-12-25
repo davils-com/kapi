@@ -30,7 +30,7 @@ private const val CELL_COPIES: Long = 2
 internal class Run(
     private val graph: Graph,
     val limits: SchemaLimits,
-    private val reported: List<Failure>? = null,
+    private val reported: Failures? = null,
 ) : Meter {
     private var steps: Long = 0L
 
@@ -55,14 +55,14 @@ internal class Run(
 
     fun resource(index: Int): ResourceInfo = graph.resources[index]
 
-    fun reportedTo(target: List<Failure>) {
-        val isReported = target === reported
-        if (isReported && target.size > limits.maximumErrors) {
+    fun reportedTo(target: Failures) {
+        val isRefused = target === reported && target.isFull
+        if (isRefused) {
             throw Refusal(RefusalReason.ReportedErrors, "The value has more than ${limits.maximumErrors} errors", null)
         }
     }
 
-    fun evaluate(index: Int, visit: Visit, sink: MutableList<Failure>?): Evaluated? =
+    fun evaluate(index: Int, visit: Visit, sink: Failures?): Evaluated? =
         evaluation(Step(index = index, visit = visit, sink = sink))
 
     private suspend fun Evaluation.entered(step: Step): Evaluated? {

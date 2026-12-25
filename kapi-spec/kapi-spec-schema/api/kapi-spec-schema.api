@@ -43,6 +43,7 @@ public final class com/davils/kapi/spec/schema/CompilerBuilder : com/davils/kore
 	public final fun getLoader ()Lcom/davils/kapi/spec/schema/SchemaLoader;
 	public final fun isFormatAsserted ()Z
 	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun part-ABZ1FNU (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
 	public final fun schema-ABZ1FNU (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
 	public final fun setDefaultDialect (Lcom/davils/kapi/spec/schema/Dialect;)V
 	public final fun setFormatAsserted (Z)V
@@ -53,6 +54,7 @@ public final class com/davils/kapi/spec/schema/DiagnosticCodes {
 	public static final field INSTANCE Lcom/davils/kapi/spec/schema/DiagnosticCodes;
 	public final fun getANCHOR_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getDIALECT_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getFORMAT_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
 	public final fun getID_DUPLICATE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getID_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getKEYWORD_INVALID-J_S2PC0 ()Ljava/lang/String;
@@ -107,6 +109,12 @@ public final class com/davils/kapi/spec/schema/OutputUnit {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/spec/schema/PatternReview {
+	public fun <init> (ILcom/davils/kapi/spec/core/policy/WorkBudget;)V
+	public final fun isTooLong (Ljava/lang/String;)Z
+	public final fun refusal (Ljava/lang/String;)Lcom/davils/kapi/runtime/core/pattern/PatternCompilation$Refused;
+}
+
 public final class com/davils/kapi/spec/schema/RefusalReason : java/lang/Enum {
 	public static final field EvaluationDepth Lcom/davils/kapi/spec/schema/RefusalReason;
 	public static final field EvaluationSteps Lcom/davils/kapi/spec/schema/RefusalReason;
@@ -131,9 +139,11 @@ public final class com/davils/kapi/spec/schema/SchemaLimits : com/davils/kore/co
 	public static final field CEILING_INSTANCE_NODES I
 	public static final field CEILING_LITERAL_NODES I
 	public static final field CEILING_PATTERN_LENGTH I
+	public static final field CEILING_PATTERN_STATES I
 	public static final field CEILING_SCHEMA_DEPTH I
 	public static final field CEILING_STRING_LENGTH I
 	public static final field CEILING_SUBSCHEMAS I
+	public static final field CEILING_URI_CHARACTERS I
 	public static final field Companion Lcom/davils/kapi/spec/schema/SchemaLimits$Companion;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getMaximumDocuments ()I
@@ -145,9 +155,11 @@ public final class com/davils/kapi/spec/schema/SchemaLimits : com/davils/kore/co
 	public final fun getMaximumInstanceNodes ()I
 	public final fun getMaximumLiteralNodes ()I
 	public final fun getMaximumPatternLength ()I
+	public final fun getMaximumPatternStates ()I
 	public final fun getMaximumSchemaDepth ()I
 	public final fun getMaximumStringLength ()I
 	public final fun getMaximumSubschemas ()I
+	public final fun getMaximumUriCharacters ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
@@ -168,9 +180,11 @@ public final class com/davils/kapi/spec/schema/SchemaLimitsBuilder : com/davils/
 	public static final field DEFAULT_INSTANCE_NODES I
 	public static final field DEFAULT_LITERAL_NODES I
 	public static final field DEFAULT_PATTERN_LENGTH I
+	public static final field DEFAULT_PATTERN_STATES I
 	public static final field DEFAULT_SCHEMA_DEPTH I
 	public static final field DEFAULT_STRING_LENGTH I
 	public static final field DEFAULT_SUBSCHEMAS I
+	public static final field DEFAULT_URI_CHARACTERS I
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun getMaximumDocuments ()I
 	public final fun getMaximumEnumValues ()I
@@ -181,9 +195,11 @@ public final class com/davils/kapi/spec/schema/SchemaLimitsBuilder : com/davils/
 	public final fun getMaximumInstanceNodes ()I
 	public final fun getMaximumLiteralNodes ()I
 	public final fun getMaximumPatternLength ()I
+	public final fun getMaximumPatternStates ()I
 	public final fun getMaximumSchemaDepth ()I
 	public final fun getMaximumStringLength ()I
 	public final fun getMaximumSubschemas ()I
+	public final fun getMaximumUriCharacters ()I
 	public final fun setMaximumDocuments (I)V
 	public final fun setMaximumEnumValues (I)V
 	public final fun setMaximumErrors (I)V
@@ -193,9 +209,11 @@ public final class com/davils/kapi/spec/schema/SchemaLimitsBuilder : com/davils/
 	public final fun setMaximumInstanceNodes (I)V
 	public final fun setMaximumLiteralNodes (I)V
 	public final fun setMaximumPatternLength (I)V
+	public final fun setMaximumPatternStates (I)V
 	public final fun setMaximumSchemaDepth (I)V
 	public final fun setMaximumStringLength (I)V
 	public final fun setMaximumSubschemas (I)V
+	public final fun setMaximumUriCharacters (I)V
 }
 
 public final class com/davils/kapi/spec/schema/SchemaLimitsBuilder$Companion {

@@ -54,6 +54,7 @@ import kotlinx.serialization.json.JsonElement
  * @property limits the limits of compilation and of validation.
  * @param schemas the documents registered by URI.
  * @param loader the loader of unknown documents.
+ * @param parts the URIs of the registered documents that do not count as documents of their own.
  * @since 1.0.0
  */
 public class Compiler internal constructor(
@@ -62,8 +63,11 @@ public class Compiler internal constructor(
     public val limits: SchemaLimits,
     schemas: List<Pair<DocumentUri, JsonElement>>,
     internal val loader: SchemaLoader?,
+    parts: Set<String> = emptySet(),
 ) : Validatable {
     private val uris: List<String> = schemas.map { [uri, _] -> Uris.normalized(uri.value) ?: uri.value }
+
+    internal val parts: Set<String> = parts.mapTo(HashSet()) { uri -> Uris.normalized(uri) ?: uri }
 
     internal val registry: OrderedMap<String, JsonElement> = OrderedMap<String, JsonElement>().also { registry ->
         schemas.forEachIndexed { index, [_, json] -> registry[uris[index]] = json }

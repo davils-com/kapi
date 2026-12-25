@@ -18,12 +18,14 @@
 
 package com.davils.kapi.spec.schema.internal.compile
 
-import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.diagnostic.Diagnostic
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.schema.DiagnosticCodes
 import com.davils.kapi.spec.schema.SchemaLimits
+import com.davils.kapi.spec.schema.internal.Address
+import com.davils.kapi.spec.schema.internal.SchemaPattern
+import com.davils.kapi.spec.schema.internal.Trail
 import com.davils.kapi.spec.schema.internal.Uris
 import com.davils.kapi.spec.schema.internal.dialect.Profile
 import com.davils.kapi.spec.schema.internal.dialect.Profiles
@@ -33,9 +35,7 @@ import com.davils.kore.core.collection.OrderedSet
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.core.validation.violation.Severity
 import com.davils.kore.core.validation.violation.ViolationCode
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 
 internal class Session(
     val limits: SchemaLimits,
@@ -48,9 +48,9 @@ internal class Session(
 
     val diagnostics: MutableList<Diagnostic> = ArrayList()
 
-    val references: MutableList<PendingReference> = ArrayList()
+    val references: MutableList<String> = ArrayList()
 
-    val locations: OrderedMap<String, LocationEntry> = OrderedMap()
+    val located: MutableList<Target> = ArrayList()
 
     val metaProfiles: OrderedMap<String, Profile> = OrderedMap()
 
@@ -58,20 +58,27 @@ internal class Session(
 
     private val resourcesByUri = OrderedMap<String, Int>()
 
-    private val resourcesByLocation = OrderedMap<String, Int>()
-
     private val documentsByUri = OrderedMap<String, Int>()
 
-    private val anchors = OrderedMap<String, Target>()
+    private val referenced = OrderedSet<String>()
+
+    private val patterns = PatternStore(limits)
 
     private val documentResources = ArrayList<Int>()
+
+    private var subschemas: Int = 0
+
+    private var counted: Int = 0
+
+    private var uriLength: Long = 0L
 
     var isStrict: Boolean = true
 
     fun documentOf(uri: String): Document? = documentsByUri[uri]?.let(documents::get)
 
-    fun addDocument(uri: String, root: JsonElement): Document {
-        if (documents.size >= limits.maximumDocuments) {
+    fun addDocument(uri: String, root: JsonElement, isPart: Boolean): Document {
+        if (!isPart) counted++
+        if (counted > limits.maximumDocuments) {
             abort(
                 DiagnosticCodes.LIMIT_EXCEEDED,
                 "The schema needs more than ${limits.maximumDocuments} documents",
@@ -79,32 +86,34 @@ internal class Session(
             )
         }
         val location = DocumentUri.parseOrNull(uri) ?: DocumentUri.MEMORY
-        val document = Document(index = documents.size, uri = uri, root = root, location = location)
+        val target = Target(documents.size, root)
+        val document = Document(index = documents.size, uri = uri, root = target, location = location)
         documents += document
         documentsByUri[uri] = document.index
-        documentResources += resourceFor(uri, Target(document.index, emptyList()))
+        documentResources += resourceFor(uri, target)
         return document
     }
 
     fun resourceFor(uri: String, target: Target): Int {
-        val locationKey = keyOf(target)
         val byUri = resourcesByUri[uri]
-        val byLocation = resourcesByLocation[locationKey]
-        val isConflict = byUri != null && byUri != byLocation
+        val isConflict = byUri != null && byUri != target.resource
         if (isConflict && isStrict) {
             report(DiagnosticCodes.ID_DUPLICATE, "The identifier ${SafeText.quoted(uri)} names two schemas", target)
         }
-        return byUri ?: aliasOrCreate(uri, target, byLocation)
+        return byUri ?: aliasOrCreate(uri, target)
     }
 
-    private fun aliasOrCreate(uri: String, target: Target, existing: Int?): Int {
-        val index = existing ?: resources.size
-        val resource = resources.getOrNull(index)
-            ?: Resource(index = index, uri = uri, document = target.document, pointer = target.pointer)
-        if (existing == null) resources += resource
-        resource.uri = uri
+    private fun aliasOrCreate(uri: String, target: Target): Int {
+        val index = target.resource ?: created(uri, target)
+        resources[index].uri = uri
         resourcesByUri[uri] = index
-        resourcesByLocation[keyOf(target)] = index
+        target.resource = index
+        return index
+    }
+
+    private fun created(uri: String, target: Target): Int {
+        val index = resources.size
+        resources += Resource(index = index, uri = uri, target = target)
         return index
     }
 
@@ -113,20 +122,52 @@ internal class Session(
     fun rootResourceOf(document: Document): Int = documentResources[document.index]
 
     fun addAnchor(resource: Int, name: String, target: Target) {
-        val key = resources[resource].anchorKey(name)
-        val existing = anchors[key]
-        val isConflict = existing != null && keyOf(existing) != keyOf(target)
+        val anchors = resources[resource].anchors
+        val existing = anchors[name]
+        val isConflict = existing != null && existing !== target
         if (isConflict && isStrict) {
             report(DiagnosticCodes.ID_DUPLICATE, "The anchor ${SafeText.quoted(name)} names two schemas", target)
         }
-        if (existing == null) anchors[key] = target
+        if (existing == null) anchors[name] = target
+    }
+
+    fun addReference(uri: String) {
+        if (uri in referenced) return
+        referenced.add(uri)
+        references += uri
     }
 
     fun record(target: Target, resource: Int, profile: Profile) {
-        locations[keyOf(target)] = LocationEntry(target, resource, profile)
+        val isKnown = target.entry != null
+        target.entry = LocationEntry(resource, profile)
+        if (isKnown) return
+        located += target
+        if (Flags.isSchema(target)) subschemas++
+        if (subschemas > limits.maximumSubschemas) {
+            val message = "The schema has more than ${limits.maximumSubschemas} subschemas"
+            abort(DiagnosticCodes.LIMIT_EXCEEDED, message, target)
+        }
     }
 
-    fun locationOf(target: Target): LocationEntry? = locations[keyOf(target)]
+    fun resolve(reference: String, resource: Int, target: Target): String? {
+        val base = resources[resource].uri
+        uriLength += reference.length + base.length
+        if (uriLength > limits.maximumUriCharacters) {
+            val message = "The identifiers and references of the schema resolve to more than " +
+                "${limits.maximumUriCharacters} characters"
+            abort(DiagnosticCodes.LIMIT_EXCEEDED, message, target)
+        }
+        return Uris.resolve(reference, base)
+    }
+
+    fun patternOf(source: String, target: Target): SchemaPattern? {
+        val pattern = patterns.find(source)
+        if (patterns.isExhausted) {
+            val message = "The patterns of the schema need more than ${limits.maximumPatternStates} states"
+            abort(DiagnosticCodes.LIMIT_EXCEEDED, message, target)
+        }
+        return pattern
+    }
 
     fun profileFor(uri: String): Profile? {
         val dialect = Profiles.dialectOf(uri)
@@ -139,40 +180,13 @@ internal class Session(
         val uri = Uris.withoutFragment(absolute)
         val index = resourcesByUri[uri] ?: return null
         val resource = resources[index]
-        return targetIn(resource, Uris.fragmentOf(absolute))
+        return resource.targetOf(Uris.fragmentOf(absolute))
     }
 
-    private fun targetIn(resource: Resource, fragment: String): Target? {
-        if (fragment.isEmpty()) return Target(resource.document, resource.pointer)
-        val isPointer = fragment.startsWith("/")
-        val tokens = Uris.pointerOf(fragment).takeIf { isPointer }
-        val pointed = tokens?.let { Target(resource.document, resource.pointer + it) }
-        val existing = pointed?.takeIf { elementAt(it) != null }
-        return existing ?: anchors[resource.anchorKey(fragment)].takeIf { !isPointer }
-    }
-
-    fun elementAt(target: Target): JsonElement? {
-        val root = documents[target.document].root
-        return target.pointer.fold<String, JsonElement?>(root) { element, token -> childOf(element, token) }
-    }
-
-    private fun childOf(element: JsonElement?, token: String): JsonElement? {
-        val member = (element as? JsonObject)?.get(token)
-        val array = element as? JsonArray
-        val index = indexOf(token)
-        return member ?: index?.let { array?.getOrNull(it) }
-    }
-
-    private fun indexOf(token: String): Int? {
-        val isCanonical = token.isNotEmpty() && token.all { it in '0'..'9' } && (token == "0" || !token.startsWith('0'))
-        return token.takeIf { isCanonical }?.toIntOrNull()
-    }
-
-    fun absoluteOf(resource: Int, pointer: List<String>): String {
+    fun addressOf(resource: Int, target: Target): Address {
         val owner = resources[resource]
-        val isInside = pointer.size >= owner.pointer.size && owner.isRootOf(pointer.take(owner.pointer.size))
-        val relative = pointer.drop(owner.pointer.size).takeIf { isInside } ?: pointer
-        return owner.uri + "#" + JsonPointer.of(relative).text
+        val skipped = owner.target.depth.takeIf { target.isWithin(owner.target) }
+        return Address(uri = owner.uri, trail = target.trail, skipped = skipped ?: 0)
     }
 
     fun report(code: ViolationCode, message: String, target: Target?) {
@@ -180,7 +194,7 @@ internal class Session(
             throw CompileAbort()
         }
         val document = target?.let { documents[it.document].location } ?: DocumentUri.MEMORY
-        val pointer = JsonPointer.of(target?.pointer.orEmpty())
+        val pointer = Trail.pointerOf(target?.trail)
         diagnostics += Diagnostic(
             code = code,
             severity = Severity.Error,
@@ -192,9 +206,5 @@ internal class Session(
     fun abort(code: ViolationCode, message: String, target: Target?): Nothing {
         report(code, message, target)
         throw CompileAbort()
-    }
-
-    companion object {
-        fun keyOf(target: Target): String = target.document.toString() + ":" + JsonPointer.of(target.pointer).text
     }
 }

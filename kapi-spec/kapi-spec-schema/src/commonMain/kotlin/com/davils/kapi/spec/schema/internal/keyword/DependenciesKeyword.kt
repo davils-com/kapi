@@ -27,8 +27,11 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
 internal class DependenciesKeyword(name: String, private val entries: List<Dependency>) : Keyword(name) {
+    private val weight: Long = Weights.of(entries.map { it.property })
+
     override suspend fun Evaluation.evaluate(frame: Frame): Boolean {
         val members = frame.instance as? Instance.ObjectValue ?: return true
+        frame.run.charge(weight)
         var isValid = true
         for (entry in entries) {
             val isPresent = members.indexOf(entry.property) != null
@@ -40,6 +43,7 @@ internal class DependenciesKeyword(name: String, private val entries: List<Depen
     }
 
     private suspend fun Evaluation.satisfies(frame: Frame, members: Instance.ObjectValue, entry: Dependency): Boolean {
+        frame.run.charge(entry.weight)
         val required = entry.required.orEmpty()
         val missing = required.filter { property -> members.indexOf(property) == null }
         missing.forEach { property ->
