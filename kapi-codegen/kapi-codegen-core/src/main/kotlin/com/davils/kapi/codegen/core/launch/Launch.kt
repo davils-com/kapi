@@ -60,13 +60,15 @@ private val sides: Map<String, List<(Change) -> Impact>> = mapOf(
 internal class Launch(private val request: LaunchRequest, private val mode: LaunchMode) {
     private val root: Path = request.root.toAbsolutePath().normalize()
 
-    private val readers: LaunchReaders = LaunchReaders(root)
+    private val version: String = GeneratorVersion.of(request.generatorVersion)
+
+    private val readers: LaunchReaders = LaunchReaders(root, request.acknowledgements)
 
     suspend fun run(): LaunchVerdict {
         val report = checked()
         val verdict = LaunchVerdict.of(report, request.acknowledgements)
         write(request.report, ReportFiles.json(report, verdict))
-        write(request.sarif, ReportFiles.sarif(report, request.generatorVersion))
+        write(request.sarif, ReportFiles.sarif(report = report, version = version, folder = folderOfRoot()))
         return verdict
     }
 
@@ -130,7 +132,7 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
                 typePrefix = request.typePrefix
                 artifacts = request.artifacts.map(Artifact::valueOf).toSet()
                 visibility = Visibility.valueOf(request.visibility)
-                generatorVersion = request.generatorVersion
+                generatorVersion = version
             }
         } catch (failure: ValidationException) {
             return failed(failure.message)
@@ -156,7 +158,7 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
                 typePrefix = request.typePrefix
                 artifacts = request.artifacts.map(Artifact::valueOf).toSet()
                 visibility = Visibility.valueOf(request.visibility)
-                generatorVersion = request.generatorVersion
+                generatorVersion = version
             }
         } catch (failure: ValidationException) {
             return failed(failure.message)
@@ -222,7 +224,10 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
         val earlier = baseline as? Reading.Read
         val later = candidate as? Reading.Read
         if (earlier == null || later == null) return refused(baseline.diagnostics + candidate.diagnostics)
-        return changed(OpenApi.compare(baseline = earlier.document, candidate = later.document))
+        return changed(
+            comparison = OpenApi.compare(baseline = earlier.document, candidate = later.document),
+            read = earlier.diagnostics + later.diagnostics,
+        )
     }
 
     private suspend fun comparedAsyncApi(earliest: Source): LaunchReport {
@@ -232,15 +237,21 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
         val earlier = baseline as? ChannelReading.Read
         val later = candidate as? ChannelReading.Read
         if (earlier == null || later == null) return refused(baseline.diagnostics + candidate.diagnostics)
-        return changed(AsyncApi.compare(baseline = earlier.document, candidate = later.document))
+        return changed(
+            comparison = AsyncApi.compare(baseline = earlier.document, candidate = later.document),
+            read = earlier.diagnostics + later.diagnostics,
+        )
     }
 
-    private fun changed(comparison: Comparison): LaunchReport = LaunchReport(
-        outcome = LaunchOutcome.Compared,
-        reason = null,
-        diagnostics = comparison.changes.map(::changeOf),
-        files = emptyList(),
-    )
+    private fun changed(comparison: Comparison, read: List<Diagnostic>): LaunchReport {
+        val accepted = read.filter { diagnostic -> diagnostic.code.value in request.acknowledgements }
+        return LaunchReport(
+            outcome = LaunchOutcome.Compared,
+            reason = null,
+            diagnostics = accepted.map(::diagnosticOf) + comparison.changes.map(::changeOf),
+            files = emptyList(),
+        )
+    }
 
     private fun changeOf(change: Change): LaunchDiagnostic {
         val impacts = sides.getValue(request.breaking).map { side -> side(change) }
@@ -278,6 +289,13 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
             column = position?.run { column + 1 },
             isNote = isNote,
         )
+    }
+
+    private fun folderOfRoot(): List<String> {
+        val project = request.project?.toAbsolutePath()?.normalize()
+        val shared = project?.takeIf { folder -> folder.root == root.root } ?: return emptyList()
+        val names = shared.relativize(root).map(Path::toString)
+        return names.filter(String::isNotEmpty)
     }
 
     private fun relative(uri: String): String {

@@ -58,6 +58,10 @@ private const val ASK: String = "ask: {action: send, channel: {$REF: '#/channels
     "messages: [{$REF: '#/channels/room/messages/a'}], reply: {channel: {$REF: '#/channels/room'}, " +
     "messages: [{$REF: '#/channels/room/messages/b'}]}}"
 
+private const val BACK: String = "{address: /back, messages: {b: {payload: {type: string}}}}"
+
+private const val LISTEN: String = "listen: {action: receive, channel: {$REF: '#/channels/back'}}"
+
 private const val PREFIX: String = "codegen.asyncapi."
 
 private const val ROOM: String = "@/channels/room"
@@ -78,7 +82,12 @@ private fun room(channel: String): String = "{room: {address: /room, $channel}}"
 private fun secured(scheme: String): String =
     "{local: {host: localhost, protocol: ws, security: [{$REF: '#/components/securitySchemes/$scheme'}]}}"
 
+private fun scheme(name: String): String = "{$REF: '#/components/securitySchemes/$name'}"
+
 private fun schemes(declared: String): String = "{securitySchemes: $declared}"
+
+private val asked: String =
+    "{room: {address: /room, messages: {a: {payload: ${identified("a")}, correlationId: $CORRELATION}, "
 
 private val cases: Map<String, Pair<String, List<String>>> = mapOf(
     "a security scheme written inline, which has no name to configure" to (
@@ -107,6 +116,19 @@ private val cases: Map<String, Pair<String, List<String>>> = mapOf(
                     "openIdConnectUrl: 'https://a/.well-known/openid-configuration'}}",
             ),
         ) to emptyList()
+        ),
+    "security schemes that no handshake can carry" to (
+        doc(
+            PLAIN,
+            components = schemes(
+                "{k: {type: apiKey, in: user}, h: {type: http, scheme: digest}, s: {type: scramSha256}}",
+            ),
+            operations = SEND_ON_ROOM + "security: [${listOf("k", "h", "s").joinToString(transform = ::scheme)}]}}",
+        ) to listOf("k", "h", "s").map { name -> "${PREFIX}security.unsupported@/components/securitySchemes/$name" }
+        ),
+    "a security scheme that is no component" to (
+        doc(PLAIN, operations = SEND_ON_ROOM + "security: [{$REF: '#/components/x'}]}}") to
+            listOf(PREFIX + "security.unsupported@/operations/send/security/0")
         ),
     "a handshake query that is no object" to (
         doc(room("messages: $TEXT, bindings: {ws: {query: {type: string}}}")) to
@@ -178,7 +200,7 @@ private val cases: Map<String, Pair<String, List<String>>> = mapOf(
         ),
     "a request and its reply with correlation ids among other messages" to (
         doc(
-            "{room: {address: /room, messages: {a: {payload: ${identified("a")}, correlationId: $CORRELATION}, " +
+            asked +
                 "b: {payload: ${identified("b")}, correlationId: $CORRELATION}, " +
                 "c: {payload: {type: object, required: [kind], properties: {kind: {const: c}}}}}}}",
             operations = "{ask: {action: receive, channel: {$REF: '#/channels/room'}, " +
@@ -254,12 +276,22 @@ private val cases: Map<String, Pair<String, List<String>>> = mapOf(
         ),
     "a request whose sealed side has correlated and plain messages" to (
         doc(
-            "{room: {address: /room, messages: {a: {payload: ${identified("a")}, correlationId: $CORRELATION}, " +
+            asked +
                 "b: {payload: ${identified("b")}, correlationId: $CORRELATION}, " +
                 "c: {payload: {type: object, required: [kind], properties: {kind: {const: c}}}}}}}",
             operations = "{$ASK, tell: {action: send, " +
                 "channel: {$REF: '#/channels/room'}, messages: [{$REF: '#/channels/room/messages/c'}]}}",
         ) to emptyList()
+        ),
+    "a request whose reply names a message of another channel" to (
+        doc(
+            asked +
+                "b: {payload: ${identified("b")}, correlationId: $CORRELATION}}}, back: $BACK}",
+            operations = "{${ASK.replace(oldValue = "room/messages/b", newValue = "back/messages/b")}, $LISTEN}",
+        ) to listOf(
+            PREFIX + "reply.unpaired$ROOM/messages/a",
+            PREFIX + "message.foreign@/operations/ask/reply/messages/0",
+        )
         ),
     "a message of XML" to (
         doc(room("messages: {a: {contentType: application/xml, payload: {type: string}}}")) to

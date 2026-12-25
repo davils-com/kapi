@@ -16,10 +16,14 @@
 
 package com.davils.kapi.codegen.core.asyncapi.schema
 
+import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.ModelCatalog
 import com.davils.kapi.codegen.core.asyncapi.GenerationCodes
 import com.davils.kapi.codegen.core.asyncapi.plan.MessagePlan
 import com.davils.kapi.codegen.core.asyncapi.plan.PayloadSource
+import com.davils.kapi.codegen.core.emit.TypeNames
+import com.davils.kapi.codegen.core.model.plan.TypeShape
+import com.davils.kapi.codegen.core.model.plan.TypeUse
 import com.davils.kapi.codegen.core.pipeline.Findings
 import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.spec.core.value.Value
@@ -57,10 +61,25 @@ private val scalars: Map<String, TypeName> = mapOf(
 internal class PayloadTypes(
     private val hoist: SchemaHoist,
     hoisted: List<Hoisted>,
-    private val catalog: ModelCatalog,
+    private val models: Models,
     private val report: Findings,
 ) {
     private val byKey: Map<String, Hoisted> = hoisted.associateBy(Hoisted::key)
+
+    private val catalog: ModelCatalog = models.catalog
+
+    private val names: TypeNames = TypeNames(catalog.packageName)
+
+    fun audit(message: MessagePlan) {
+        val type = typeOf(message)
+        val use = declaredOf(message) ?: return
+        val isChecked = names.of(use) == type || !hasRules(use)
+        if (isChecked) return
+        val text = "The generated server does not check the rules of the payload of the message ${shown(message.key)}"
+        report.warn(CodegenCodes.SCHEMA_UNCHECKED, text, message.location)
+    }
+
+    fun useOf(message: MessagePlan): TypeUse? = declaredOf(message)?.takeIf { use -> names.of(use) == typeOf(message) }
 
     fun typeOf(message: MessagePlan): TypeName {
         val [target, schema] = message.payload as? PayloadSource.Declared ?: return element
@@ -92,6 +111,17 @@ internal class PayloadTypes(
         val listed = items?.let { found -> typeOfValue(found, depth + 1) }?.let { item -> LIST.parameterizedBy(item) }
         val named = referenced?.let { found -> typeOfKey(found, depth) }
         return element.takeIf { mapping.entries.isEmpty() } ?: named ?: scalar ?: listed
+    }
+
+    private fun declaredOf(message: MessagePlan): TypeUse? {
+        val declared = message.payload as? PayloadSource.Declared
+        val key = declared?.let { found -> hoist.keyOf(found.target) }
+        return models.uses[key]
+    }
+
+    private fun hasRules(use: TypeUse): Boolean {
+        val nested = (use.shape as? TypeShape.Items)?.item
+        return use.rules.isNotEmpty() || nested?.let(::hasRules) == true
     }
 
     private companion object {

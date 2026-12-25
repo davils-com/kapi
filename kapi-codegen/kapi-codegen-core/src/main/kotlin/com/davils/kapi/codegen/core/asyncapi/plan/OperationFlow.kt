@@ -17,10 +17,12 @@
 package com.davils.kapi.codegen.core.asyncapi.plan
 
 import com.davils.kapi.spec.asyncapi.model.operation.OperationAction
+import com.davils.kapi.spec.core.diagnostic.Location
 
 internal data class OperationFlow(
     val operation: String,
     val action: OperationAction,
     val messages: List<String>,
     val replies: List<String>?,
+    val location: Location,
 )

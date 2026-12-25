@@ -81,6 +81,22 @@ class SecurityPlannerTest : FunSpec({
             clientGenerationOf(lines).codes() shouldBe listOf(CodegenCodes.OPERATION_UNSUPPORTED)
         }
 
+        test("is reported when it is an API key with a role, which no server enforces") {
+            val lines = secured(schemes = KEY, security = "security: [{key: [admin]}]")
+            val generation = clientGenerationOf(lines)
+
+            generation.codes() shouldBe listOf(CodegenCodes.ROLE_UNENFORCED)
+            clientGenerationOf(secured(schemes = KEY, security = "security: [{key: []}]")).codes() shouldBe emptyList()
+        }
+
+        test("is not reported when it is a password or a certificate with a role, which the server enforces") {
+            listOf("{type: http, scheme: basic}", "{type: mutualTLS}").forEach { scheme ->
+                val lines = secured(schemes = "token: $scheme", security = "security: [{token: [admin]}]")
+
+                clientGenerationOf(lines).codes() shouldBe emptyList()
+            }
+        }
+
         test("adds nothing to the call when it is the certificate of the connection") {
             val kotlin = clientOf(secured(schemes = "token: {type: mutualTLS}", security = REQUIRED))
 

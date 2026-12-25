@@ -20,14 +20,17 @@ import com.davils.kapi.codegen.core.GeneratedFile
 import com.davils.kapi.codegen.core.GeneratedFileKind
 import com.davils.kapi.codegen.core.GeneratedPlatform
 import com.davils.kapi.codegen.core.emit.Annotations
+import com.davils.kapi.codegen.core.emit.ClosedCode
 import com.davils.kapi.codegen.core.emit.Docs
 import com.davils.kapi.codegen.core.emit.Kotlin
+import com.davils.kapi.codegen.core.emit.ParameterDocs
 import com.davils.kapi.codegen.core.emit.PatternTable
 import com.davils.kapi.codegen.core.emit.Sources
 import com.davils.kapi.codegen.core.emit.TypeNames
 import com.davils.kapi.codegen.core.emit.ValidationCode
 import com.davils.kapi.codegen.core.emit.client.SerializerCode
 import com.davils.kapi.codegen.core.operation.plan.BodyKind
+import com.davils.kapi.codegen.core.operation.plan.BodyPlan
 import com.davils.kapi.codegen.core.operation.plan.FieldPlan
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.RateLimitPlan
@@ -118,7 +121,7 @@ internal class ServerEmitter(
         operations.sortedBy(OperationPlan::name).forEach { operation ->
             val function = FunSpec.builder(operation.name)
             function.addModifiers(KModifier.ABSTRACT, KModifier.SUSPEND)
-            Docs.on(function, operation.summary, operation.description)
+            Docs.on(function, operation.summary, operation.description, ParameterDocs.of(operation))
             function.addParameters(signatures.parameters(operation))
             function.returns(responseOf(operation))
             builder.addFunction(function.build())
@@ -144,7 +147,7 @@ internal class ServerEmitter(
             val form = formOf(self, operation)
             builder.addFunction(handler(operation, form, inputs))
             val body = operation.body?.takeIf { plan -> plan.kind == BodyKind.Form }
-            if (body != null) builder.addType(form(form, body.fields))
+            if (body != null) builder.addType(form(form, body))
         }
         return builder.build()
     }
@@ -208,12 +211,14 @@ internal class ServerEmitter(
     private fun formOf(self: ClassName, operation: OperationPlan): ClassName =
         self.nestedClass(ServerNames.form(operation.name) + FORM_SUFFIX)
 
-    private fun form(name: ClassName, fields: List<FieldPlan>): TypeSpec {
+    private fun form(name: ClassName, body: BodyPlan): TypeSpec {
+        val fields = body.fields
+        val closed = body.known?.let { known -> ClosedCode(name, known, fields.map(FieldPlan::name).toSet()) }
         val constructor = FunSpec.constructorBuilder()
         fields.forEach { field -> constructor.addParameter(parameter(field)) }
         val builder = TypeSpec.classBuilder(name)
         builder.addModifiers(KModifier.PRIVATE)
-        builder.addAnnotation(Kotlin.serializable)
+        closed?.annotate(builder) ?: builder.addAnnotation(Kotlin.serializable)
         builder.primaryConstructor(constructor.build())
         fields.forEach { field ->
             val property = PropertySpec.builder(field.name, formType(field))
@@ -221,7 +226,18 @@ internal class ServerEmitter(
             property.addAnnotation(Annotations.serialName(field.wireName))
             builder.addProperty(property.build())
         }
+        closed?.let { code -> close(builder, code) }
         return builder.build()
+    }
+
+    private fun close(builder: TypeSpec.Builder, closed: ClosedCode) {
+        val validate = FunSpec.builder("validate")
+        validate.addModifiers(KModifier.OVERRIDE)
+        validate.receiver(Kotlin.validationScope)
+        validate.addCode(closed.check)
+        builder.addSuperinterface(Kotlin.validatable)
+        builder.addFunction(validate.build())
+        closed.complete(builder, visibility = null)
     }
 
     private fun formType(field: FieldPlan): TypeName {

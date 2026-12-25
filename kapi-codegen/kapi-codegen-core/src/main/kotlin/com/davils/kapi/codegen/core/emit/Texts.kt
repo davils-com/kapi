@@ -77,6 +77,11 @@ internal object Texts {
         return code.build()
     }
 
+    fun exact(text: String): CodeBlock {
+        val isLine = text.none { char -> char == '\r' || char == '\n' }
+        return CodeBlock.of("%S", text).takeIf { isLine } ?: literal(text)
+    }
+
     fun kdoc(text: String): String {
         val lines = text.take(MOST_KDOC_LENGTH).lines()
         val visible = lines.joinToString(separator = "\n").map { char -> shownInKdoc(char) }

@@ -32,7 +32,8 @@ private const val LINE: String = "\n"
 
 private const val BROKEN: String = "class Broken { val missing: Missing = TODO() }"
 
-private val documents: List<String> = listOf("models", "client", "server", "mocks", "hooks", "hostile", "xml")
+private val documents: List<String> =
+    listOf("models", "client", "server", "mocks", "hooks", "hostile", "xml", "events", "media", "patch", "details")
 
 class GoldenTest : FunSpec({
     context("the Kotlin of a document") {

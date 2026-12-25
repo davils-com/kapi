@@ -150,6 +150,14 @@ public object GenerationCodes {
     public val OPERATION_CHANNEL: ViolationCode = code("operation.channel")
 
     /**
+     * The operations of the document carry far more messages than the document declares, because many operations,
+     * channels and messages refer to each other, and the generated classes would grow with their product.
+     *
+     * @since 2.1.0
+     */
+    public val OPERATION_MESSAGES: ViolationCode = code("operation.messages")
+
+    /**
      * The reply of an operation goes to another channel or to a dynamic address, which one WebSocket cannot reach.
      *
      * @since 1.0.0
@@ -224,6 +232,7 @@ public object GenerationCodes {
         MESSAGE_FOREIGN,
         PAYLOAD_UNSUPPORTED,
         OPERATION_CHANNEL,
+        OPERATION_MESSAGES,
         REPLY_CHANNEL,
         REPLY_UNPAIRED,
         CORRELATION_UNSUPPORTED,

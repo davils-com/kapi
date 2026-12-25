@@ -22,14 +22,23 @@ import com.davils.kapi.codegen.core.model.plan.ScalarKind
 import com.davils.kapi.spec.openapi.model.schema.Bound
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 
+private const val ENCODED: String = "byte"
+
 internal object SchemaRules {
-    fun scalar(definition: SchemaDefinition, kind: ScalarKind): List<RulePlan> {
-        if (kind == ScalarKind.Text) return text(definition)
-        val rules = number(definition)
-        return rules.takeIf { kind.isNumeric }.orEmpty()
+    fun scalar(definition: SchemaDefinition, kind: ScalarKind): List<RulePlan> = when (kind) {
+        ScalarKind.Text -> text(definition)
+        ScalarKind.Bytes -> bytes(definition)
+        ScalarKind.Int, ScalarKind.Long, ScalarKind.UnsignedLong -> number(definition)
+        ScalarKind.Float, ScalarKind.Double -> number(definition)
+        ScalarKind.Flag, ScalarKind.Instant, ScalarKind.Json -> emptyList()
     }
 
-    private fun text(definition: SchemaDefinition): List<RulePlan> = listOfNotNull(
+    fun bytes(definition: SchemaDefinition): List<RulePlan> = listOfNotNull(
+        limit(LimitKind.MinBytes, definition.minLength),
+        limit(LimitKind.MaxBytes, definition.maxLength),
+    ).filter { definition.format != ENCODED }
+
+    fun text(definition: SchemaDefinition): List<RulePlan> = listOfNotNull(
         limit(LimitKind.MinLength, definition.minLength),
         limit(LimitKind.MaxLength, definition.maxLength),
         definition.pattern?.let(RulePlan::Pattern),

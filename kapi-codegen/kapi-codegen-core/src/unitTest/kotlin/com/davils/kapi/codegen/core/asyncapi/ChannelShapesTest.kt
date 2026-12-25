@@ -58,6 +58,8 @@ private const val DISCRIMINATED: String = "declared discriminator"
 
 private const val HANDSHAKE: String = "handshake from components"
 
+private const val TWICE: String = "one operation under two keys"
+
 private val shapes: Map<String, String> = mapOf(
     SERVER_REQUEST to document(
         channel = "{address: /room, messages: {c1: ${tagged("c1")}, c2: ${tagged("c2")}, ack: ${tagged("ack")}}}",
@@ -73,6 +75,12 @@ private val shapes: Map<String, String> = mapOf(
         channel = "{address: /room, messages: {q: ${tagged("q")}, r: ${tagged("r")}}}",
         operations = "{ask: {action: receive, channel: $ROOM, messages: [${message("q")}], " +
             "reply: {messages: [${message("r")}]}}}",
+    ),
+    TWICE to document(
+        channel = "{address: /room, messages: {q: ${tagged("q")}, r: ${tagged("r")}}}",
+        operations = "{one: {$REF: '#/components/operations/ask'}, two: {$REF: '#/components/operations/ask'}}",
+        components = "{operations: {ask: {action: receive, channel: $ROOM, messages: [${message("q")}], " +
+            "reply: {messages: [${message("r")}]}}}}",
     ),
     DISCRIMINATED to document(
         channel = "{address: /room, messages: {x: {payload: {$REF: '#/components/schemas/X'}}, " +
@@ -118,7 +126,8 @@ class ChannelShapesTest : FunSpec({
 
             kotlin shouldContain "public suspend fun requestAsk(message: TRoomServerMessage, timeout: Duration): " +
                 "ChannelReply<TRoomAckPayload> = session.request(message, timeout)"
-            kotlin shouldContain """    fun clientId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+            kotlin shouldContain
+                """    fun clientReplyId(element: JsonElement): String? = idAt(element, listOf("id"))"""
         }
 
         test("is sent by the client as any of its messages and paired by the id of the one reply") {
@@ -126,7 +135,17 @@ class ChannelShapesTest : FunSpec({
 
             kotlin shouldContain "public suspend fun requestAsk(message: TRoomClientMessage, timeout: Duration): " +
                 "ChannelReply<TRoomRPayload> = session.request(message, timeout)"
-            kotlin shouldContain """    fun serverId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+            kotlin shouldContain
+                """    fun serverReplyId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+        }
+    }
+
+    context("one operation under two keys") {
+        test("is a request function for each of them") {
+            val kotlin = kotlinOf(TWICE)
+
+            kotlin shouldContain "fun requestOne("
+            kotlin shouldContain "fun requestTwo("
         }
     }
 
@@ -134,8 +153,10 @@ class ChannelShapesTest : FunSpec({
         test("are paired by the ids at one place, without telling messages apart") {
             val kotlin = kotlinOf(SINGLE_REQUEST)
 
-            kotlin shouldContain """    fun clientId(element: JsonElement): String? = idAt(element, listOf("id"))"""
-            kotlin shouldContain """    fun serverId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+            kotlin shouldContain
+                """    fun clientRequestId(element: JsonElement): String? = idAt(element, listOf("id"))"""
+            kotlin shouldContain
+                """    fun serverReplyId(element: JsonElement): String? = idAt(element, listOf("id"))"""
             kotlin shouldNotContain "tagOf"
         }
     }

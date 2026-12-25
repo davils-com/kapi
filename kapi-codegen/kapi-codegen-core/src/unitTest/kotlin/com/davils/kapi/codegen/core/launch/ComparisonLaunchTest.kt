@@ -20,6 +20,7 @@ package com.davils.kapi.codegen.core.launch
 
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.nio.file.Files
@@ -126,6 +127,15 @@ class ComparisonLaunchTest : FunSpec({
             )
 
             compared(versions).second.isAccepted shouldBe true
+        }
+
+        test("accepts an error of the reader that may be downgraded and is acknowledged with a reason") {
+            val document = asyncApi("room") + "extra: 1\n"
+            val versions = Versions(baseline = document, candidate = document, kind = LaunchKind.AsyncApi)
+            val known = versions.copy(acknowledgements = mapOf("asyncapi.field.unknown" to REASON))
+
+            compared(versions).second.isAccepted shouldBe false
+            compared(known).second.failures.shouldBeEmpty()
         }
 
         test("notes a change that breaks nobody and passes") {

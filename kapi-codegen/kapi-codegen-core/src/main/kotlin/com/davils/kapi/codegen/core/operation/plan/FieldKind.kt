@@ -22,4 +22,5 @@ internal enum class FieldKind {
     File,
     Files,
     Json,
+    Items,
 }

@@ -65,6 +65,7 @@ internal object SampleScalars {
 
     private fun texts(rules: List<RulePlan>): List<SampleValue> {
         val [least, most] = SampleSpan.of(rules = rules, least = LimitKind.MinLength, most = LimitKind.MaxLength)
+        if (least > SampleLimits.MAX_LENGTH) return emptyList()
         val fitted = texts.map { text -> text.padEnd(least, text.last()).take(most) }
         return fitted.distinct().map(SampleValue::Text)
     }

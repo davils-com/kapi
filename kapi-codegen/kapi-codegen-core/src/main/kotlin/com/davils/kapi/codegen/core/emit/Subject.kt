@@ -18,17 +18,41 @@ package com.davils.kapi.codegen.core.emit
 
 import com.squareup.kotlinpoet.CodeBlock
 
-internal class Subject(val value: CodeBlock, val property: String, val depth: Int) {
+internal class Subject(
+    val value: CodeBlock,
+    val property: String,
+    val depth: Int,
+    private val isLocated: Boolean = false,
+) {
     val isProperty: Boolean get() = depth == 0
 
     val target: CodeBlock get() = CodeBlock.of("::%N, ", property).takeIf { isProperty } ?: CodeBlock.of("")
 
     val itemName: String get() = "item" + depthMark("")
 
-    fun item(): Subject = Subject(CodeBlock.of("%N", itemName), property, depth + 1)
+    fun item(): Subject = of(CodeBlock.of("%N", itemName), depth + 1)
+
+    fun content(): Subject = of(CodeBlock.of("%L.content", value), depth)
+
+    fun items(): CodeBlock {
+        val plain = CodeBlock.of("%L.forEach", value)
+        val located = CodeBlock.of("%M(%L)", Kotlin.eachItem, value).takeIf { isLocated }
+        return each().takeIf { isProperty } ?: located ?: plain
+    }
+
+    fun entries(): CodeBlock {
+        val plain = CodeBlock.of("%L.values.forEach", value)
+        val located = CodeBlock.of("%M(%L)", Kotlin.eachEntry, value).takeIf { isLocated }
+        return each().takeIf { isProperty } ?: located ?: plain
+    }
 
     fun depthMark(prefix: String): String {
         if (isProperty) return ""
         return prefix + depth
     }
+
+    private fun each(): CodeBlock = CodeBlock.of("each(::%N, %L)", property, value)
+
+    private fun of(value: CodeBlock, depth: Int): Subject =
+        Subject(value = value, property = property, depth = depth, isLocated = isLocated)
 }

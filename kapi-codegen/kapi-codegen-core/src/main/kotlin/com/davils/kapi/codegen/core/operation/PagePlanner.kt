@@ -131,8 +131,8 @@ internal class PagePlanner(private val scope: PlanScope) {
 
     private fun propertiesOf(shape: TypeShape?): List<PropertyPlan> {
         val named = shape as? TypeShape.Named
-        val objects = scope.plans.filterIsInstance<ModelPlan.ObjectPlan>()
-        return objects.filter { plan -> plan.name == named?.name }.flatMap(ModelPlan.ObjectPlan::properties)
+        val plan = named?.let { found -> scope.planOf(found.name) } as? ModelPlan.ObjectPlan
+        return plan?.properties.orEmpty()
     }
 
     private fun refuse(site: PageSite, what: String) {

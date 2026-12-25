@@ -28,6 +28,7 @@ import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ParameterPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
 import com.davils.kapi.codegen.core.operation.plan.StreamKind
+import com.davils.kapi.codegen.core.options.Artifact
 import com.davils.kapi.codegen.core.options.GeneratorOptions
 import com.davils.kapi.codegen.core.pipeline.isTrue
 import com.davils.kapi.codegen.core.pipeline.valueOrNull
@@ -36,12 +37,15 @@ import com.davils.kapi.spec.core.value.ExtensionName
 import com.davils.kapi.spec.openapi.model.path.Operation
 import com.davils.kapi.spec.openapi.model.path.PathItem
 import com.davils.kapi.spec.openapi.model.path.PathTemplate
+import com.davils.kapi.spec.openapi.resolve
 
 private const val DEFAULT_GROUP: String = "Default"
 
 private const val PAGES: String = "Pages"
 
 private const val STREAM: String = "Stream"
+
+private val inherited: Set<String> = setOf("toString", "hashCode")
 
 internal class OperationPlanner(
     private val scope: PlanScope,
@@ -64,6 +68,12 @@ internal class OperationPlanner(
 
     private val prefix: String = options.typePrefix + options.apiName
 
+    private val isServed: Boolean = Artifact.Server in options.artifacts
+
+    private val groups: GroupNames = GroupNames(scope.findings, prefix)
+
+    private val servers: ServerAudit? = ServerAudit(scope).takeIf { Artifact.Client in options.artifacts }
+
     private val isCriticalityDeclared: Boolean = scope.document.walk().any { element ->
         element is Operation && CriticalityPlanner.isDeclared(element)
     }
@@ -72,7 +82,7 @@ internal class OperationPlanner(
         val paths = scope.document.paths
         val items = paths?.items.orEmpty()
         val sorted = items.entries.sortedBy { [template, _] -> template.value }
-        return sorted.flatMap { [template, item] -> operations(template, item) }
+        return sorted.flatMap { [template, item] -> operations(template, scope.document.resolve(item)) }
     }
 
     fun nameOf(method: String, path: String, operation: Operation): String {
@@ -105,6 +115,8 @@ internal class OperationPlanner(
         val isStreamed = answers.any { answer -> answer.stream != null }
         if (isStreamed) claimStream(group = site.group, name = site.name, operation = operation)
         claim(operation, planned, body)
+        if (planned.isEmpty() && body == null && site.name in inherited) auditInherited(site)
+        if (!site.isDelivery) servers?.audit(site)
         val upgrade = text(operation, Keywords.UPGRADE)
         if (upgrade != null) auditUpgrade(operation, planned, answers)
         val isStreaming = isStreamed || upgrade != null
@@ -130,6 +142,15 @@ internal class OperationPlanner(
             isStreaming = isStreaming,
             summary = operation.summary,
             description = operation.description,
+        )
+    }
+
+    private fun auditInherited(site: OperationSite) {
+        scope.findings.error(
+            CodegenCodes.NAME_COLLISION,
+            "The operation ${site.name} has the name of a function every Kotlin class inherits; " +
+                "name it with ${Keywords.NAME}",
+            site.operation.location,
         )
     }
 
@@ -162,11 +183,13 @@ internal class OperationPlanner(
         }
     }
 
-    private fun operations(template: PathTemplate, item: PathItem): List<OperationPlan> =
-        methodsOf(item).map { [method, operation] ->
+    private fun operations(template: PathTemplate, item: PathItem): List<OperationPlan> {
+        val methods = methodsOf(item)
+        if (isServed) methods.forEach { [_, operation] -> auditPath(template, operation) }
+        return methods.map { [method, operation] ->
             val site = OperationSite(
                 name = nameOf(method, template.value, operation),
-                group = groupOf(item, operation),
+                group = groups.of(item, operation, fallback = operation.tags.firstOrNull() ?: DEFAULT_GROUP),
                 path = template.value,
                 method = method,
                 item = item,
@@ -174,11 +197,16 @@ internal class OperationPlanner(
             )
             planned(site)
         }
+    }
 
-    private fun groupOf(item: PathItem, operation: Operation): String {
-        val declared = text(operation, Keywords.GROUP) ?: text(item, Keywords.GROUP)
-        val group = declared ?: operation.tags.firstOrNull() ?: DEFAULT_GROUP
-        return prefix + Identifiers.type(group)
+    private fun auditPath(template: PathTemplate, operation: Operation) {
+        if (PathTemplates.isRoutable(template.value)) return
+        scope.findings.error(
+            CodegenCodes.OPERATION_UNSUPPORTED,
+            "The path ${template.value} cannot be served: two parameters without a text between them cannot be told " +
+                "apart, and an empty segment in the middle is never matched",
+            operation.location,
+        )
     }
 
     private fun claim(group: String, name: String, operation: Operation) {
@@ -204,6 +232,11 @@ internal class OperationPlanner(
         parameters.forEach { [name, wireName] ->
             val origin = "The parameter $wireName"
             names.claim(NameClaim(name = name, origin = origin, location = operation.location))
+        }
+        val named = listOfNotNull(body?.range).map { BodyPlan.MEDIA_TYPE }
+        named.forEach { name ->
+            val claim = NameClaim(name = name, origin = "The media type of the body", location = operation.location)
+            names.claim(claim)
         }
         body?.fields.orEmpty().forEach { [name, wireName] ->
             val origin = "The field $wireName"

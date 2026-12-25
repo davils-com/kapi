@@ -16,8 +16,10 @@
 
 package com.davils.kapi.codegen.core.emit.server
 
+import com.davils.kapi.codegen.core.MediaTypes
 import com.davils.kapi.codegen.core.emit.Conditionals
 import com.davils.kapi.codegen.core.emit.client.SerializerCode
+import com.davils.kapi.codegen.core.operation.plan.BodyPlan
 import com.davils.kapi.codegen.core.operation.plan.HeaderPlan
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
@@ -28,6 +30,8 @@ import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.joinToCode
 
 private const val RESPONSE: String = "response"
+
+private const val MEMBER: String = "%N.%N"
 
 private const val OCTETS: String = "application/octet-stream"
 
@@ -65,14 +69,14 @@ internal class ReplyCode(private val serializers: SerializerCode) {
     }
 
     private fun validator(header: HeaderPlan, type: ClassName): CodeBlock {
-        val value = CodeBlock.of("%N.%N", RESPONSE, header.name)
+        val value = CodeBlock.of(MEMBER, RESPONSE, header.name)
         if (!header.type.isNullable) return CodeBlock.of("%T.parseOrNull(%L)", type, value)
         return CodeBlock.of("%L?.let { text -> %T.parseOrNull(text) }", value, type)
     }
 
     private fun reply(plan: ResponsePlan): CodeBlock {
         val status = statusOf(plan)
-        val parts = plan.headers.map(::header) + content(plan)
+        val parts = plan.served.map(::header) + content(plan)
         if (parts.isEmpty()) return CodeBlock.of("%M(%L)", ServerTypes.replying, status)
         val code = CodeBlock.builder()
         code.add("%M(%L) {\n", ServerTypes.replying, status)
@@ -104,15 +108,15 @@ internal class ReplyCode(private val serializers: SerializerCode) {
     private fun content(plan: ResponsePlan): List<CodeBlock> {
         val stream = plan.stream
         if (stream != null) return listOf(streamed(plan, stream))
-        val types = plan.accept.take(1)
-        return types.map { type -> body(plan, type) }
+        val types = listOfNotNull(plan.written)
+        return types.map { type -> body(plan, mediaOf(plan, type)) }
     }
 
     private fun streamed(plan: ResponsePlan, stream: StreamPlan): CodeBlock {
-        val items = CodeBlock.of("%N.%N", RESPONSE, ResponseEmitter.ITEMS)
+        val items = CodeBlock.of(MEMBER, RESPONSE, ResponseEmitter.ITEMS)
         return when (stream.kind) {
             StreamKind.Bytes -> {
-                CodeBlock.of("stream(%L, %L)", mediaOf(plan, OCTETS), items)
+                CodeBlock.of("stream(%L, %L)", mediaOf(plan, streamedAs(plan, OCTETS)), items)
             }
 
             StreamKind.Records -> {
@@ -120,7 +124,7 @@ internal class ReplyCode(private val serializers: SerializerCode) {
                     "lines(%L, %L, %L)",
                     serializers.of(stream.item),
                     items,
-                    mediaOf(plan, NDJSON),
+                    mediaOf(plan, streamedAs(plan, NDJSON)),
                 )
             }
 
@@ -130,16 +134,21 @@ internal class ReplyCode(private val serializers: SerializerCode) {
         }
     }
 
-    private fun events(stream: StreamPlan, items: CodeBlock): CodeBlock =
-        CodeBlock.of("events(%L, %L)", serializers.of(stream.item), items)
+    private fun events(stream: StreamPlan, items: CodeBlock): CodeBlock {
+        val function = "itemEvents".takeIf { stream.isWhole } ?: "events"
+        return CodeBlock.of("%L(%L, %L)", function, serializers.of(stream.item), items)
+    }
 
-    private fun mediaOf(plan: ResponsePlan, fallback: String): CodeBlock {
-        val type = plan.accept.firstOrNull { found -> found != EVENTS } ?: fallback
+    private fun streamedAs(plan: ResponsePlan, fallback: String): String =
+        plan.written?.takeIf { type -> MediaTypes.essenceOf(type) != EVENTS } ?: fallback
+
+    private fun mediaOf(plan: ResponsePlan, type: String): CodeBlock {
+        if (plan.isRanged) return CodeBlock.of(MEMBER, RESPONSE, BodyPlan.MEDIA_TYPE)
         return ServerTypes.mediaType(type)
     }
 
-    private fun body(plan: ResponsePlan, type: String): CodeBlock {
-        val body = plan.body ?: return CodeBlock.of("bytes(%L, %N.content)", ServerTypes.mediaType(type), RESPONSE)
-        return CodeBlock.of("body(%L, %L, %N.body)", ServerTypes.mediaType(type), serializers.of(body), RESPONSE)
+    private fun body(plan: ResponsePlan, type: CodeBlock): CodeBlock {
+        val body = plan.body ?: return CodeBlock.of("bytes(%L, %N.content)", type, RESPONSE)
+        return CodeBlock.of("body(%L, %L, %N.body)", type, serializers.of(body), RESPONSE)
     }
 }

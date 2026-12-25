@@ -39,6 +39,10 @@ import com.davils.kapi.spec.core.model.Referable
 
 private val httpKinds: Map<String, SchemeKind> = mapOf("bearer" to SchemeKind.Bearer, "basic" to SchemeKind.Basic)
 
+private const val SCHEME_DEPTH: Int = 3
+
+private val schemes: List<String> = listOf("components", "securitySchemes")
+
 internal class SecurityPlanner(private val document: Document, private val report: Findings) {
     fun plan(
         channel: String,
@@ -48,14 +52,30 @@ internal class SecurityPlanner(private val document: Document, private val repor
     ): List<List<SchemeUsePlan>> {
         val declared = operations.map { operation -> alternatives(operation.security) }.distinct()
         val served = servers.map { server -> alternatives(server.security) }.distinct()
-        val isOwn = declared.any { alternatives -> alternatives.isNotEmpty() }
-        val chosen = declared.takeIf { isOwn } ?: served
-        if (chosen.size > 1) {
+        if (declared.size > 1 || served.size > 1) {
             val text = "The operations or servers of the channel ${shown(channel)} demand different security, but " +
                 "one WebSocket handshake authorizes them all"
             report.error(GenerationCodes.SECURITY_MIXED, text, location)
         }
-        return chosen.firstOrNull().orEmpty()
+        return combined(served = served.firstOrNull().orEmpty(), declared = declared.firstOrNull().orEmpty())
+    }
+
+    private fun combined(
+        served: List<List<SchemeUsePlan>>,
+        declared: List<List<SchemeUsePlan>>,
+    ): List<List<SchemeUsePlan>> {
+        if (served.isEmpty() || declared.isEmpty()) return served + declared
+        val pairs = served.flatMap { server -> declared.map { operation -> joined(server + operation) } }
+        return pairs.distinct()
+    }
+
+    private fun joined(uses: List<SchemeUsePlan>): List<SchemeUsePlan> {
+        val scopes = uses.groupBy(SchemeUsePlan::scheme, SchemeUsePlan::scopes)
+        val schemes = uses.distinctBy(SchemeUsePlan::scheme)
+        return schemes.map { use ->
+            val demanded = scopes.getValue(use.scheme).flatten()
+            use.copy(scopes = demanded.distinct())
+        }
     }
 
     private fun alternatives(security: List<Referable<SecurityScheme>>): List<List<SchemeUsePlan>> =
@@ -63,19 +83,23 @@ internal class SecurityPlanner(private val document: Document, private val repor
 
     private fun use(referable: Referable<SecurityScheme>): SchemeUsePlan? {
         val reference = (referable as? Referable.Referenced)?.reference
-        val name = reference?.run { target.pointer.last }
+        val name = reference?.run { componentOf(target.pointer.tokens) }
         val resolved = document.resolve(referable)
         val placed = resolved?.let(::placedOf)
         if (name == null || placed == null) {
-            val shownName = name?.let(::shown) ?: "written inline"
+            val shownName = reference?.run { shown(name ?: text) } ?: "written inline"
             val text = "The security scheme $shownName cannot authorize a WebSocket handshake: a scheme must be a " +
-                "named component of the type httpApiKey, http with bearer or basic, oauth2, openIdConnect or X509"
+                "component of components/securitySchemes and of the type httpApiKey, http with bearer or basic, " +
+                "oauth2, openIdConnect or X509"
             report.error(GenerationCodes.SECURITY_UNSUPPORTED, text, resolved?.location ?: reference?.location)
             return null
         }
         val [scheme, place] = placed
         return SchemeUsePlan(scheme = name, kind = place.first, field = place.second, scopes = scopesOf(scheme))
     }
+
+    private fun componentOf(tokens: List<String>): String? =
+        tokens.last().takeIf { tokens.size == SCHEME_DEPTH && tokens.dropLast(1) == schemes }
 
     private fun placedOf(scheme: SecurityScheme): Pair<SecurityScheme, Pair<SchemeKind, String>>? =
         placeOf(scheme)?.let { place -> scheme to place }

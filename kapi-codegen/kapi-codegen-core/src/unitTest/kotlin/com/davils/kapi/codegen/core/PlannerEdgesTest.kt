@@ -45,6 +45,23 @@ private const val GET_AT: String = "@/paths/~1pets/get"
 private const val UPLOAD_STREAM: String = "codegen.extension.value@/paths/~1pets/post/requestBody/" +
     "content/application~1octet-stream/x-kapi-stream"
 
+private const val FORM: String = "multipart/form-data"
+
+private const val FORM_AT: String = "@/paths/~1pets/post/requestBody/content/multipart~1form-data"
+
+private const val DEPENDENT: String = "{type: object, properties: {a: {type: string}, b: {type: string}, " +
+    "id: {type: string, readOnly: true}}, dependentRequired: {a: [b, id], id: [b]}}"
+
+private const val BYTES: String = "application/octet-stream"
+
+private const val BYTES_AT: String = "@/paths/~1pets/post/requestBody/content/application~1octet-stream"
+
+private const val UNCHECKED_BYTES: String = "codegen.schema.unchecked$BYTES_AT/schema"
+
+private const val UNPAGED: String = "codegen.pagination.invalid$GET_AT"
+
+private const val INNER: String = "#/components/schemas/Pet/properties/name"
+
 private const val PAGINATION: String = "codegen.extension.value$GET_AT/x-kapi-pagination"
 
 private val cases: Map<String, Pair<List<String>, List<String>>> = mapOf(
@@ -58,7 +75,7 @@ private val cases: Map<String, Pair<List<String>, List<String>>> = mapOf(
         ),
     "a pagination of an operation that answers no page" to (
         paths("$GET, x-kapi-pagination: {style: cursor}, $NONE}}") to
-            listOf("codegen.pagination.invalid$GET_AT", "codegen.pagination.invalid$GET_AT")
+            listOf(UNPAGED, UNPAGED)
         ),
     "a cursor pagination with its parameter, items and next" to (
         paths(
@@ -119,7 +136,7 @@ private val cases: Map<String, Pair<List<String>, List<String>>> = mapOf(
         paths(
             "$GET, responses: {'200': {description: ok, content: {application/json: {schema: $TEXT}, " +
                 "application/octet-stream: {x-kapi-stream: bytes, schema: {type: string, format: binary}}}}}}}",
-        ) to emptyList()
+        ) to listOf("codegen.media-type.omitted@/paths/~1pets/get/responses/200/content/application~1json")
         ),
     "a nullable query string that is required" to (
         paths(
@@ -141,7 +158,7 @@ private val cases: Map<String, Pair<List<String>, List<String>>> = mapOf(
         ),
     "a response of server-sent events only" to (
         paths(
-            "$GET, responses: {'200': {description: ok, content: {text/event-stream: {itemSchema: $TEXT}}}}}}",
+            "$GET, responses: {'200': {description: ok, content: {text/event-stream: {schema: $TEXT}}}}}}",
         ) to emptyList()
         ),
     "a property that refers into another schema" to (
@@ -158,6 +175,62 @@ private val cases: Map<String, Pair<List<String>, List<String>>> = mapOf(
     "a composition with a member that refers into another schema" to (
         models($$"Named: {allOf: [{$ref: '#/components/schemas/Pet/properties/name'}]}") to
             listOf("codegen.schema.unsupported@/components/schemas/Named/allOf/0")
+        ),
+    "a page whose first success has no body and whose key names no property" to (
+        paths(
+            "$GET, x-kapi-pagination: {style: cursor, parameter: c, next: missing}, " +
+                "parameters: [{name: c, in: query, schema: $TEXT}], " +
+                "responses: {'200': {description: ok}, '201': {description: ok, $PAGE}}}}",
+        ) to listOf(UNPAGED)
+        ),
+    "a page that a later success carries" to (
+        paths(
+            "$GET, x-kapi-pagination: {style: cursor, parameter: c, next: next}, " +
+                "parameters: [{name: c, in: query, schema: $TEXT}], " +
+                "responses: {'200': {description: ok}, '201': {description: ok, $PAGE}}}}",
+        ) to emptyList()
+        ),
+    "a form whose dependentRequired names a property that is only read" to (
+        paths("$POST, requestBody: {required: true, content: {$FORM: {schema: $DEPENDENT}}}, $NONE}}") to
+            listOf("codegen.schema.unchecked$FORM_AT/schema")
+        ),
+    "a form of anything" to (
+        paths("$POST, requestBody: {required: true, content: {$FORM: {schema: true}}}, $NONE}}") to
+            listOf("codegen.operation.unsupported$FORM_AT")
+        ),
+    "a body of bytes that is a number" to (
+        paths("$POST, requestBody: {content: {$BYTES: {schema: {type: integer}}}}, $NONE}}") to
+            listOf(UNCHECKED_BYTES)
+        ),
+    "a body of bytes without a type" to (
+        paths("$POST, requestBody: {content: {$BYTES: {schema: {maxLength: 3}}}}, $NONE}}") to emptyList()
+        ),
+    "a body of bytes that refers to anything" to (
+        paths($$"$$POST, requestBody: {content: {$$BYTES: {schema: {$ref: '#/components/schemas/Any'}}}}, $$NONE}}") +
+            schemas(listOf("Any: true")) to listOf(UNCHECKED_BYTES)
+        ),
+    "a body of bytes that refers into another schema" to (
+        paths($$"$$POST, requestBody: {content: {$$BYTES: {schema: {$ref: '$$INNER'}}}}, $$NONE}}") +
+            schemas(listOf("Pet: {type: object, properties: {name: {type: string}}}")) to
+            listOf(UNCHECKED_BYTES)
+        ),
+    "a dependentRequired whose trigger is no property" to (
+        models("Owner: {type: object, properties: {a: $TEXT}, dependentRequired: {b: [a]}}") to
+            listOf("codegen.schema.unsupported@/components/schemas/Owner")
+        ),
+    "additional properties with a schema beside a member of a composition" to (
+        models(
+            $$"Owner: {allOf: [{$ref: '#/components/schemas/Pet'}, " +
+                "{type: object, required: [name], additionalProperties: $TEXT}]}",
+        ) to listOf("codegen.schema.unsupported@/components/schemas/Owner/allOf/1")
+        ),
+    "an enumeration of the format int32 with a number that is too large" to (
+        models("Size: {type: integer, format: int32, enum: [1, 3000000000]}") to
+            listOf("codegen.schema.unsupported@/components/schemas/Size")
+        ),
+    "an enumeration of the format int32 with a number that is too small" to (
+        models("Size: {type: integer, format: int32, enum: [-3000000000, 1]}") to
+            listOf("codegen.schema.unsupported@/components/schemas/Size")
         ),
     "a body that is a map" to (
         paths(

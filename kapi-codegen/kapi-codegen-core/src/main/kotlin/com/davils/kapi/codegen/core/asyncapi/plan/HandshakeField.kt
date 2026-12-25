@@ -16,6 +16,9 @@
 
 package com.davils.kapi.codegen.core.asyncapi.plan
 
+import com.davils.kapi.codegen.core.model.plan.RulePlan
+import com.davils.kapi.spec.core.value.Value
+
 internal data class HandshakeField(
     val name: String,
     val member: String,
@@ -23,4 +26,6 @@ internal data class HandshakeField(
     val type: ScalarType,
     val isRequired: Boolean,
     val choices: List<String>,
+    val accepted: List<Value> = emptyList(),
+    val rules: List<RulePlan> = emptyList(),
 )

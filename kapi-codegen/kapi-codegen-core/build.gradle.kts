@@ -44,6 +44,7 @@ dependencies {
 }
 
 configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
+    dependencies.add(project.dependencies.project(":kapi-spec:kapi-spec-schema"))
     dependencies.add(project.dependencies.project(":kapi-spec:kapi-spec-testing"))
     dependencies.add(project.dependencies.project(":kapi-runtime:kapi-runtime-client"))
     dependencies.add(project.dependencies.project(":kapi-runtime:kapi-runtime-server"))

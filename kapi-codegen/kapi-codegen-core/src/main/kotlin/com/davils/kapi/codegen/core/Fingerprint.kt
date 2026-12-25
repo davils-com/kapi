@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
  * The SHA-256 digest of a file a generation read or wrote.
  *
  * @property name the name or path of the file.
- * @property digest the digest of the content, written as `sha-256:` followed by its hexadecimal digits.
+ * @property digest the digest of the content, written as `sha256:` followed by its hexadecimal digits.
  * @since 1.0.0
  */
 @Serializable

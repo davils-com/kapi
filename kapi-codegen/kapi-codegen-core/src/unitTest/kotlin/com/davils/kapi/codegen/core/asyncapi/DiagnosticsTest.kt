@@ -76,6 +76,14 @@ private suspend fun codesOf(text: String): List<Pair<ViolationCode, Severity>> {
     return generation.diagnostics.map { diagnostic -> diagnostic.code to diagnostic.severity }
 }
 
+private val misplacedScheme: String = listOf(
+    document(
+        channel = messages(TEXT),
+        operations = operation(action = "send", extra = "security: [{$REF: '#/x-up'}]"),
+    ),
+    "x-up: {type: http, scheme: bearer}",
+).joinToString("\n")
+
 private val refused: Map<String, Pair<String, ViolationCode>> = mapOf(
     "a payload in Avro" to (
         document(messages("a: {payload: {schemaFormat: 'application/vnd.apache.avro;version=1.9.0', schema: {}}}")) to
@@ -109,6 +117,7 @@ private val refused: Map<String, Pair<String, ViolationCode>> = mapOf(
             components = "{securitySchemes: {up: {type: userPassword}}}",
         ) to GenerationCodes.SECURITY_UNSUPPORTED
         ),
+    "a scheme that is no component" to (misplacedScheme to GenerationCodes.SECURITY_UNSUPPORTED),
     "an API key in the user and password of a server" to (
         document(
             channel = messages(TEXT),

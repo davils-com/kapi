@@ -23,6 +23,7 @@ import com.davils.kapi.codegen.core.asyncapi.plan.HandshakeField
 import com.davils.kapi.codegen.core.asyncapi.plan.HandshakePlace
 import com.davils.kapi.codegen.core.asyncapi.plan.PathPart
 import com.davils.kapi.codegen.core.asyncapi.plan.RequestPlan
+import com.davils.kapi.codegen.core.asyncapi.plan.Role
 import com.davils.kapi.codegen.core.asyncapi.plan.ScalarType
 import com.davils.kapi.codegen.core.asyncapi.plan.SchemeKind
 import com.davils.kapi.codegen.core.asyncapi.plan.SchemeUsePlan
@@ -127,8 +128,8 @@ internal class ClientEmitter(private val emission: Emission, private val correla
             code.add(
                 "correlation = %T.json(sent = %L, received = %L),\n",
                 Runtime.correlation,
-                correlations.idOf(plan, Side.Client),
-                correlations.idOf(plan, Side.Server),
+                correlations.idOf(plan, Role.ClientRequest),
+                correlations.idOf(plan, Role.ServerReply),
             )
         }
         code.add("⇤)⇥⇥")

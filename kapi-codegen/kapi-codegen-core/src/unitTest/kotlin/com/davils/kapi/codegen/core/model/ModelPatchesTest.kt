@@ -43,6 +43,21 @@ private const val PROPERTIES: String =
 
 private const val PET: String = "Pet: {type: object, required: [name], properties: {$PROPERTIES}}"
 
+private const val TEXT: String = "{type: string}"
+
+private const val LINK: String = $$"{$ref: '#/components/schemas/Owner'}"
+
+private const val CAT: String = $$"{$ref: '#/components/schemas/Cat'}"
+
+private const val ROOMS: String = "{type: array, items: $LINK}"
+
+private const val REQUEST: String = "PetstoreListPetsRequestPatch"
+
+private const val PLACED: String =
+    $$"application/json: {schema: {type: object, properties: {place: {$ref: '#/components/schemas/Place'}}}}"
+
+private fun content(place: String): String = "application/json: {schema: {type: object, properties: {place: $place}}}"
+
 private fun patching(content: String, vararg keywords: String): List<String> {
     val body = "requestBody: {required: true, content: {$content}}"
     return get(LIST_PETS, body, *keywords) + schemas(listOf(PET, OWNER))
@@ -74,7 +89,7 @@ class ModelPatchesTest : FunSpec({
             kotlin shouldContain "public val name: Patch<String> = Patch.Absent,"
             kotlin shouldContain "public val nick: Patch<String> = Patch.Absent,"
             kotlin shouldContain "public val tags: Patch<List<String>> = Patch.Absent,"
-            kotlin shouldContain "public val owner: Patch<PetstoreOwner> = Patch.Absent,"
+            kotlin shouldContain "public val owner: Patch<PetstoreOwnerPatch> = Patch.Absent,"
             kotlin shouldNotContain "val id"
         }
 
@@ -109,6 +124,53 @@ class ModelPatchesTest : FunSpec({
             files shouldContain "model/$PATCH.kt"
             files shouldContain "model/PetstorePet.kt"
             files shouldContain "model/PetstorePetWrite.kt"
+        }
+
+        test("reaches the objects nested in it, and leaves a list as it is") {
+            val properties = "city: $TEXT, rooms: $ROOMS, owner: $LINK"
+            val nested = "Place: {type: object, required: [city], properties: {$properties}}"
+            val lines = patching(PLACED, TRI_STATE) + listOf("    $nested")
+            val place = clientOf(lines, "PetstorePlacePatch")
+
+            place shouldContain "public val city: Patch<String> = Patch.Absent,"
+            place shouldContain "public val rooms: Patch<List<PetstoreOwner>> = Patch.Absent,"
+            place shouldContain "public val owner: Patch<PetstoreOwnerPatch> = Patch.Absent,"
+            place shouldContain "if (city is Patch.Null) fail("
+            clientOf(lines, "PetstoreOwnerPatch") shouldContain "public val name: Patch<String> = Patch.Absent,"
+        }
+
+        test("takes null for an entry of additionalProperties, which removes it") {
+            val lines = patching(content("{type: object, additionalProperties: $LINK}"), TRI_STATE)
+
+            clientOf(lines, REQUEST) shouldContain
+                "Patch<@Serializable(with = OrderedMapSerializer::class) Map<String, PetstoreOwnerPatch?>>"
+        }
+
+        test("ends for a model that holds itself") {
+            val node = $$"Place: {type: object, properties: {next: {$ref: '#/components/schemas/Place'}}}"
+            val lines = patching(PLACED, TRI_STATE) + listOf("    $node")
+
+            clientOf(lines, "PetstorePlacePatch") shouldContain
+                "public val next: Patch<PetstorePlacePatch> = Patch.Absent,"
+        }
+
+        test("reports dependentRequired, which a patch cannot be checked for") {
+            val place = "Place: {type: object, properties: {a: $TEXT, b: $TEXT}, dependentRequired: {a: [b]}}"
+            val lines = patching(PLACED, TRI_STATE) + listOf("    $place")
+
+            clientGenerationOf(lines).codes() shouldBe listOf(CodegenCodes.SCHEMA_UNCHECKED)
+        }
+
+        test("is refused for a nested choice between several schemas, which has none") {
+            val union = "Place: {oneOf: [$LINK, $CAT], discriminator: {propertyName: name}}"
+            val cat = "Cat: {type: object, required: [name], properties: {name: $TEXT}}"
+            val owner = "Owner: {type: object, required: [name], properties: {name: $TEXT}}"
+            val body = "requestBody: {required: true, content: {$PLACED}}"
+            val models = schemas(listOf(union, cat, owner))
+
+            clientGenerationOf(get(LIST_PETS, body) + models).codes() shouldBe emptyList()
+            clientGenerationOf(get(LIST_PETS, body, TRI_STATE) + models).codes() shouldBe
+                listOf(CodegenCodes.OPERATION_UNSUPPORTED)
         }
 
         test("is refused under the name of another model") {

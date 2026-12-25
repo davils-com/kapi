@@ -16,11 +16,27 @@
 
 package com.davils.kapi.codegen.core.model
 
+import com.davils.kapi.codegen.core.CodegenCodes
+import com.davils.kapi.codegen.core.Generation
+import com.davils.kapi.codegen.core.fixture.codes
+import com.davils.kapi.codegen.core.fixture.generationOf
+import com.davils.kapi.codegen.core.fixture.generator
 import com.davils.kapi.codegen.core.fixture.kotlinOf
+import com.davils.kapi.codegen.core.fixture.kotlinTextOf
+import com.davils.kapi.codegen.core.fixture.partialOf
+import com.davils.kapi.codegen.core.fixture.readWith
 import com.davils.kapi.codegen.core.fixture.refusedOf
 import com.davils.kapi.codegen.core.fixture.schemas
+import com.davils.kapi.codegen.core.fixture.textOf
+import com.davils.kapi.spec.core.diagnostic.DocumentUri
+import com.davils.kapi.spec.core.source.Source
+import com.davils.kapi.spec.openapi.OpenApi
+import com.davils.kapi.spec.openapi.Reading
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 
 private const val CAT: String = "Cat: {type: object, required: [kind], properties: {kind: {type: string}}}"
 
@@ -42,6 +58,27 @@ private const val UNION: String = "PetstoreAnimal"
 
 private const val SERIALIZER: String = "PetstoreAnimalSerializer"
 
+private const val CAT_ENTRY: String = """"cat" to PetstoreCat.serializer(),"""
+
+private const val EXTENDING: String = $$"Child: {allOf: [{$ref: '#/components/schemas/Base'}]}"
+
+private val uri: DocumentUri = DocumentUri("file:///specs/petstore.yaml")
+
+private fun tagged(tag: String): String = "Base: {type: object, required: [kind], properties: {$tag}, $TAG}"
+
+private const val KIND: String = $$"kind: {$ref: '#/components/schemas/Kind'}"
+
+private val named: Map<String, List<String>> = mapOf(
+    "" to emptyList(),
+    "kind: true" to emptyList(),
+    KIND to listOf("Kind: {type: string, enum: [Base, Child]}"),
+)
+
+private val unnamed: Map<String, List<String>> = mapOf(
+    "kind: {type: integer, enum: [1, 2]}" to emptyList(),
+    KIND to listOf("Kind: {type: string, enum: [Child]}"),
+)
+
 private suspend fun message(lines: List<String>): String = refusedOf(schemas(lines)).diagnostics.first().message
 
 class UnionPlannerTest : FunSpec({
@@ -59,7 +96,7 @@ class UnionPlannerTest : FunSpec({
         test("reads the member the discriminator names, by the name of its schema when nothing maps it") {
             val kotlin = kotlinOf(listOf(ANIMAL, CAT, DOG), SERIALIZER)
 
-            kotlin shouldContain "internal object PetstoreAnimalSerializer : JsonContentPolymorphicSerializer"
+            kotlin shouldContain "internal object PetstoreAnimalSerializer : UnionSerializer"
             kotlin shouldContain """"Cat" to PetstoreCat.serializer(),"""
             kotlin shouldContain """"Dog" to PetstoreDog.serializer(),"""
             kotlin shouldContain """val tag = fields?.get("kind") as? JsonPrimitive"""
@@ -71,9 +108,64 @@ class UnionPlannerTest : FunSpec({
             val animal = "Animal: {anyOf: $MEMBERS, discriminator: {propertyName: kind, $mapping}}"
             val kotlin = kotlinOf(listOf(animal, CAT, DOG), SERIALIZER)
 
-            kotlin shouldContain """"cat" to PetstoreCat.serializer(),"""
+            kotlin shouldContain CAT_ENTRY
             kotlin shouldContain """"kitten" to PetstoreCat.serializer(),"""
             kotlin shouldContain """"Dog" to PetstoreDog.serializer(),"""
+        }
+
+        test("is refused when the mapping leads elsewhere, whatever its last segment says") {
+            val foreign = mapOf(DocumentUri("file:/work/specs/other.yaml") to "{Cat: {type: object}}\n")
+            val discriminator = "discriminator: {propertyName: kind, mapping: {cat: 'other.yaml#/Cat'}}"
+            val lines = schemas(listOf("Animal: {anyOf: $MEMBERS, $discriminator}", CAT, DOG))
+            val dead = lines.map { line -> line.replace(oldValue = "other.yaml#/Cat", newValue = "#/nowhere/Dog") }
+
+            val documents = listOf(readWith(foreign, lines).document, partialOf(dead))
+
+            documents.forEach { document ->
+                val generation = generator().generate(document, emptyList())
+                val refused = generation.shouldBeInstanceOf<Generation.Refused>()
+
+                refused.diagnostics.first().message shouldContain """a discriminator that maps "cat" to no member"""
+            }
+        }
+
+        test("reads the member a mapping leads to by the name of the file") {
+            val mapping = "mapping: {cat: 'petstore.yaml#/components/schemas/Cat'}"
+            val animal = "Animal: {anyOf: $MEMBERS, discriminator: {propertyName: kind, $mapping}}"
+
+            kotlinOf(listOf(animal, CAT, DOG), SERIALIZER) shouldContain CAT_ENTRY
+        }
+
+        test("reads the member a mapping leads to from the address the document gives itself") {
+            val own = "cat: 'pets.yaml#/components/schemas/Cat', dog: '#/components/schemas/Dog'"
+            val animal = "Animal: {oneOf: $MEMBERS, discriminator: {propertyName: kind, mapping: {$own}}}"
+            val text = textOf(schemas(listOf(animal, CAT, DOG)))
+            val addressed = text.replace(
+                oldValue = "openapi: 3.1.0",
+                newValue = $$"openapi: 3.2.0\n$self: https://example.com/api/pets.yaml",
+            )
+            val reading = OpenApi.reader().read(Source.Text(addressed, uri))
+            val read = reading.shouldBeInstanceOf<Reading.Read>()
+            val outcome = generator().generate(read.document)
+            val generation = outcome.shouldBeInstanceOf<Generation.Generated>()
+            val kotlin = kotlinTextOf(generation)
+
+            generation.diagnostics.shouldBeEmpty()
+            kotlin shouldContain CAT_ENTRY
+            kotlin shouldContain """"dog" to PetstoreDog.serializer(),"""
+        }
+
+        listOf("other.yaml#/components/schemas/Cat", "#", "#/components/schemas/Bird", "http://[").forEach { target ->
+            test("is refused when the mapping leads to no schema of the document: $target") {
+                val mapping = "mapping: {cat: '$target'}"
+                val animal = "Animal: {oneOf: $MEMBERS, discriminator: {propertyName: kind, $mapping}}"
+                val reading = OpenApi.reader().read(Source.Text(textOf(schemas(listOf(animal, CAT, DOG))), uri))
+                val read = reading as? Reading.Read
+                val document = read?.document ?: reading.shouldBeInstanceOf<Reading.Invalid>().partial
+                val found = generator().generate(document).diagnostics
+
+                found.single().message shouldContain """a discriminator that maps "cat" to no member"""
+            }
         }
 
         test("is validated as the member it is where a property holds it") {
@@ -106,6 +198,56 @@ class UnionPlannerTest : FunSpec({
                 """"Circle" to PetstoreCircle.serializer(),"""
             kotlinOf(lines, "PetstoreCircle") shouldContain "public val kind: String,"
             kotlinOf(lines, "PetstoreCircle") shouldContain "    PetstoreShape {"
+        }
+    }
+
+    context("a union of the schemas that extend another") {
+        val base = "Base: {type: object, required: [kind], properties: {kind: {type: string}}, $TAG}"
+
+        test("has the schemas that extend it through others, and reports the base it leaves out") {
+            val child = EXTENDING
+            val grandchild = $$"Grandchild: {allOf: [{$ref: '#/components/schemas/Child'}]}"
+            val lines = listOf(base, child, grandchild)
+            val generation = generationOf(schemas(lines))
+
+            kotlinOf(lines, "PetstoreBaseSerializer") shouldContain
+                """"Grandchild" to PetstoreGrandchild.serializer(),"""
+            generation.codes() shouldBe listOf(CodegenCodes.SCHEMA_OMITTED)
+            generation.diagnostics.single().message shouldContain "the schema \"Base\" itself"
+        }
+
+        test("reports no base that the values of the discriminator leave out") {
+            val closed = base.replace(oldValue = "{type: string}", newValue = "{type: string, enum: [Child]}")
+            val child = EXTENDING
+
+            generationOf(schemas(listOf(closed, child))).codes() shouldBe emptyList()
+        }
+    }
+
+    context("the tag of a schema that others extend") {
+        val child = EXTENDING
+
+        named.forEach { [tag, declared] ->
+            test("may name the schema itself, which is then reported as left out: $tag") {
+                val generation = generationOf(schemas(listOf(tagged(tag), child) + declared))
+
+                generation.codes().first() shouldBe CodegenCodes.SCHEMA_OMITTED
+            }
+        }
+
+        unnamed.forEach { [tag, declared] ->
+            test("never names the schema itself, which nothing is reported for: $tag") {
+                val generation = generationOf(schemas(listOf(tagged(tag), child) + declared))
+
+                generation.codes().shouldBeEmpty()
+            }
+        }
+
+        test("is refused on a schema written inline, which nothing can extend") {
+            val inline = "{type: object, required: [kind], properties: {kind: {type: string}}, $TAG}"
+
+            message(listOf("Owner: {type: object, properties: {pet: $inline}}")) shouldContain
+                "a discriminator on a schema that nothing extends or chooses from"
         }
     }
 

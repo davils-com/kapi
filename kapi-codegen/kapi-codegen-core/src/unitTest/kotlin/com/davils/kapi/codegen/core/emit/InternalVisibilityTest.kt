@@ -65,7 +65,7 @@ private val document: String = listOf(
     "    get:",
     "      operationId: watchPets",
     "      responses:",
-    "        '200': {description: The events, content: {text/event-stream: {itemSchema: {$REF/Pet'}}}}",
+    "        '200': {description: The events, content: {text/event-stream: {schema: {$REF/Pet'}}}}",
     "        '503': {description: Busy}",
     "components:",
     "  schemas:",

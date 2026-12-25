@@ -17,6 +17,7 @@
 package com.davils.kapi.codegen.core.launch
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.text.SafeText
 
 /**
  * A diagnostic of a run, with its place in the file it was found in, relative to the root of the request.
@@ -42,13 +43,15 @@ public class LaunchDiagnostic(
     public val isNote: Boolean = false,
 ) {
     /**
-     * Renders the diagnostic as one line, such as `api/petstore.yaml:3:5: error: [code] message`.
+     * Renders the diagnostic as one line, such as `api/petstore.yaml:3:5: error: [code] message`. The path is escaped
+     * for display as the message is, so no name of a file adds a line of its own.
      *
      * @return the line.
      * @since 1.0.0
      */
     public fun render(): String {
-        val place = listOfNotNull(file, line, column).joinToString(":")
+        val shown = file?.let { path -> SafeText.text(path, MAXIMUM_PATH_LENGTH) }
+        val place = listOfNotNull(shown, line, column).joinToString(":")
         val severity = ERROR.takeIf { isError } ?: NOTE.takeIf { isNote } ?: WARNING
         val head = "$severity: [$code] $message"
         return "$place: $head".takeIf { place.isNotEmpty() } ?: head
@@ -61,6 +64,8 @@ public class LaunchDiagnostic(
     override fun toString(): String = render()
 
     private companion object {
+        const val MAXIMUM_PATH_LENGTH: Int = 1024
+
         const val ERROR: String = "error"
 
         const val WARNING: String = "warning"

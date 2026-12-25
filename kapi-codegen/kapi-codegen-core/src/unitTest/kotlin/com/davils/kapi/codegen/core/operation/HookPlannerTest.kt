@@ -64,6 +64,14 @@ class HookPlannerTest : FunSpec({
             receivers.none { path -> "Sender" in path } shouldBe true
         }
 
+        test("have the group that x-kapi-group names, and so has a callback") {
+            val lines = webhook(ADOPTED, NAMED, "x-kapi-group: Billing") + callback("x-kapi-group: Shipping")
+            val files = hookFilesOf(lines, models + Artifact.Receivers)
+
+            files.filter { path -> path.endsWith("Receiver.kt") } shouldBe
+                listOf("webhook/PetstoreBillingReceiver.kt", "webhook/PetstoreShippingReceiver.kt")
+        }
+
         test("are left out of an api that asks for neither side, and of its clients and servers") {
             val artifacts = buildSet {
                 addAll(models)

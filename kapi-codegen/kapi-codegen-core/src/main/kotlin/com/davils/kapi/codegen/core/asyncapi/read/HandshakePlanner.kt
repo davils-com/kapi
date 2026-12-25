@@ -65,6 +65,10 @@ private val reservedHeaders: Set<String> = setOf(
 internal class HandshakePlanner(private val document: Document, private val report: Findings) {
     private val targets: Targets = Targets(document)
 
+    private val rules: HandshakeRules = HandshakeRules(report)
+
+    private val keywords: KeywordAudit = KeywordAudit(report)
+
     private val HandshakePlace.label: String
         get() = when (this) {
             HandshakePlace.Query -> "query parameter"
@@ -104,6 +108,7 @@ internal class HandshakePlanner(private val document: Document, private val repo
         val schema = document.resolve(referable)
         val definition = targets.resolved(schema?.definition)
         val type = Fields.text(definition, TYPE)
+        schema?.let { found -> keywords.schema(found.definition) }
         val properties = Fields.mapping(definition, PROPERTIES)?.takeIf { type == OBJECT }
         if (properties == null) {
             val text = "The ${place.label} of the ws binding of the channel ${shown(channel)} is no object with " +
@@ -125,8 +130,11 @@ internal class HandshakePlanner(private val document: Document, private val repo
         isRequired: Boolean,
     ): HandshakeField? {
         val resolved = targets.resolved(value)
+        keywords.schema(value)
         val scalar = scalarOf(resolved)
-        val choices = choicesOf(resolved)
+        val type = scalar ?: ScalarType.Text
+        val accepted = rules.accepted(resolved, type)
+        val choices = Fields.texts(accepted)
         val isHeader = place == HandshakePlace.Header
         val isProtocol = isHeader && name.lowercase() == PROTOCOL
         val isReserved = isHeader && name.lowercase() in reservedHeaders
@@ -148,9 +156,11 @@ internal class HandshakePlanner(private val document: Document, private val repo
             name = name,
             member = Names.member(name),
             place = place,
-            type = scalar ?: ScalarType.Text,
+            type = type,
             isRequired = isRequired,
             choices = choices,
+            accepted = accepted.takeIf { choices.isEmpty() }.orEmpty(),
+            rules = rules.of(resolved, type),
         )
         return field.takeIf { !isReserved }
     }
@@ -185,20 +195,11 @@ internal class HandshakePlanner(private val document: Document, private val repo
         return integer.takeIf { type == INTEGER } ?: scalar
     }
 
-    private fun choicesOf(schema: Value?): List<String> {
-        val listed = Fields.items(schema, ENUM)
-        val texts = Fields.texts(listed)
-        val isComplete = texts.size == listed.size
-        return listOfNotNull(Fields.text(schema, CONST)).ifEmpty { texts.takeIf { isComplete }.orEmpty() }
-    }
-
     private companion object {
         const val TYPE: String = "type"
         const val FORMAT: String = "format"
         const val OBJECT: String = "object"
         const val PROPERTIES: String = "properties"
         const val REQUIRED: String = "required"
-        const val CONST: String = "const"
-        const val ENUM: String = "enum"
     }
 }

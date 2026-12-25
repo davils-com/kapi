@@ -69,5 +69,10 @@ internal object ExtensionCatalogue {
 
     fun keyword(name: ExtensionName): ExtensionKeyword? = byName[name]
 
+    fun refusal(name: ExtensionName): String {
+        val reason = unsupported[name.value] ?: "x-kapi- is reserved for the keywords of kide"
+        return "$name is no keyword of the generator: $reason"
+    }
+
     fun isReserved(name: ExtensionName): Boolean = name.value.startsWith(NAMESPACE) && name.value !in foreign
 }

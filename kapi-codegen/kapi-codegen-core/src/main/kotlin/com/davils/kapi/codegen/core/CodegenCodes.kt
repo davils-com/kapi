@@ -147,6 +147,45 @@ public object CodegenCodes {
     public val CRITICALITY_MISSING: ViolationCode = code("criticality.missing")
 
     /**
+     * A role demanded of a scheme of type `apiKey`; a warning, since an API key carries no roles and the generated
+     * server authorizes every known key, so the operation has to check the role of the caller itself.
+     *
+     * @since 2.1.0
+     */
+    public val ROLE_UNENFORCED: ViolationCode = code("security.role-unenforced")
+
+    /**
+     * Something a schema allows that the generated classes leave out, such as additional properties next to declared
+     * ones, or a schema with a discriminator itself among the schemas that extend it; a warning.
+     *
+     * @since 2.1.0
+     */
+    public val SCHEMA_OMITTED: ViolationCode = code("schema.omitted")
+
+    /**
+     * A media type of a body or a response that the generated code leaves out, because it implements one; a warning.
+     *
+     * @since 2.1.0
+     */
+    public val MEDIA_TYPE_OMITTED: ViolationCode = code("media-type.omitted")
+
+    /**
+     * A query parameter that may be empty by `allowEmptyValue`, which the generated server refuses, because an empty
+     * text is no value of its type; a warning.
+     *
+     * @since 2.1.0
+     */
+    public val PARAMETER_EMPTY_VALUE: ViolationCode = code("parameter.empty-value")
+
+    /**
+     * An operation or a path with `servers` of its own, which the generated client calls at the one address it is given
+     * as every other operation; a warning.
+     *
+     * @since 2.1.0
+     */
+    public val OPERATION_SERVER: ViolationCode = code("operation.server")
+
+    /**
      * Every code of the generator; codes are stable API.
      *
      * @since 1.0.0
@@ -169,6 +208,11 @@ public object CodegenCodes {
         MOCK_UNANSWERED,
         XML_UNSUPPORTED,
         CRITICALITY_MISSING,
+        ROLE_UNENFORCED,
+        SCHEMA_OMITTED,
+        MEDIA_TYPE_OMITTED,
+        PARAMETER_EMPTY_VALUE,
+        OPERATION_SERVER,
     )
 
     private fun code(name: String): ViolationCode = ViolationCode("codegen.$name")

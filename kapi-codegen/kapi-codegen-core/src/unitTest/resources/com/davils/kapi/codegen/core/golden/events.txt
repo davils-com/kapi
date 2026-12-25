@@ -1,0 +1,817 @@
+===== com/example/petstore/model/PetstoreAdded.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml#/components/schemas/Added",
+)
+public class PetstoreAdded(
+    @SerialName("event")
+    public val event: String,
+    @SerialName("data")
+    public val `data`: String,
+) : Validatable,
+    PetstoreWatchChangesOkItem {
+    override fun ValidationScope.validate() {
+        if (event != "added") fail(::event, "must be added", ConstraintViolationCodes.CONST)
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(event: String = this.event, `data`: String = this.`data`): PetstoreAdded = PetstoreAdded(event = event, `data` = `data`)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreAdded && listOf(this.event, this.`data`) == listOf(other.event, other.`data`)
+
+    override fun hashCode(): Int = listOf(this.event, this.`data`).hashCode()
+
+    override fun toString(): String = "PetstoreAdded(" + "event=" + ShownText.of(this.event) + ", data=" + ShownText.of(this.`data`) + ")"
+}
+===== com/example/petstore/model/PetstoreEvent.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml#/components/schemas/Event",
+)
+public class PetstoreEvent(
+    @SerialName("event")
+    public val event: String,
+    @SerialName("data")
+    public val `data`: String,
+    @SerialName("id")
+    @NeverNull
+    public val id: String? = null,
+    @SerialName("retry")
+    @NeverNull
+    public val retry: Long? = null,
+) : Validatable {
+    override fun ValidationScope.validate() {
+        if (retry != null) {
+            if (retry < 0L) fail(::retry, "must be at least 0", ConstraintViolationCodes.MINIMUM)
+        }
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(
+        event: String = this.event,
+        `data`: String = this.`data`,
+        id: String? = this.id,
+        retry: Long? = this.retry,
+    ): PetstoreEvent = PetstoreEvent(event = event, `data` = `data`, id = id, retry = retry)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreEvent && listOf(this.event, this.`data`, this.id, this.retry) == listOf(other.event, other.`data`, other.id, other.retry)
+
+    override fun hashCode(): Int = listOf(this.event, this.`data`, this.id, this.retry).hashCode()
+
+    override fun toString(): String = "PetstoreEvent(" + "event=" + ShownText.of(this.event) + ", data=" + ShownText.of(this.`data`) + ", id=" + ShownText.of(this.id) + ", retry=" + this.retry + ")"
+}
+===== com/example/petstore/model/PetstoreRemoved.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml#/components/schemas/Removed",
+)
+public class PetstoreRemoved(
+    @SerialName("event")
+    public val event: String,
+    @SerialName("data")
+    @NeverNull
+    public val `data`: String? = null,
+) : Validatable,
+    PetstoreWatchChangesOkItem {
+    override fun ValidationScope.validate() {
+        if (event != "removed") fail(::event, "must be removed", ConstraintViolationCodes.CONST)
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(event: String = this.event, `data`: String? = this.`data`): PetstoreRemoved = PetstoreRemoved(event = event, `data` = `data`)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreRemoved && listOf(this.event, this.`data`) == listOf(other.event, other.`data`)
+
+    override fun hashCode(): Int = listOf(this.event, this.`data`).hashCode()
+
+    override fun toString(): String = "PetstoreRemoved(" + "event=" + ShownText.of(this.event) + ", data=" + ShownText.of(this.`data`) + ")"
+}
+===== com/example/petstore/model/PetstoreWatchChangesOkItem.kt
+package com.example.petstore.model
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import kotlinx.serialization.Serializable
+
+@Serializable(with = PetstoreWatchChangesOkItemSerializer::class)
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml#/paths/~1changes/get/responses/200/content/text~1event-stream/itemSchema",
+)
+public sealed interface PetstoreWatchChangesOkItem : Validatable
+===== com/example/petstore/model/PetstoreWatchChangesOkItemSerializer.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.UnionSerializer
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.String
+import kotlin.collections.Map
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml#/paths/~1changes/get/responses/200/content/text~1event-stream/itemSchema",
+)
+internal object PetstoreWatchChangesOkItemSerializer : UnionSerializer<PetstoreWatchChangesOkItem>(PetstoreWatchChangesOkItem::class) {
+    private val members: Map<String, KSerializer<out PetstoreWatchChangesOkItem>> = mapOf(
+        "added" to PetstoreAdded.serializer(),
+        "Added" to PetstoreAdded.serializer(),
+        "removed" to PetstoreRemoved.serializer(),
+        "Removed" to PetstoreRemoved.serializer(),
+    )
+
+    override fun select(element: JsonElement): DeserializationStrategy<PetstoreWatchChangesOkItem> {
+        val fields = element as? JsonObject
+        val tag = fields?.get("event") as? JsonPrimitive
+        val value = tag?.takeIf { primitive -> primitive.isString }?.content.orEmpty()
+        return members[value] ?: throw SerializationException("The property event names none of added, Added, removed, Removed")
+    }
+}
+===== com/example/petstore/client/PetstoreDefaultClient.kt
+package com.example.petstore.client
+
+import com.davils.kapi.runtime.client.ApiClient
+import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.client.call.apiCall
+import com.davils.kapi.runtime.client.stream.Reconnection
+import com.davils.kapi.runtime.client.stream.StreamEvent
+import com.davils.kapi.runtime.client.stream.events
+import com.davils.kapi.runtime.client.stream.itemEvents
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreEvent
+import com.example.petstore.model.PetstoreWatchChangesOkItem
+import com.example.petstore.operation.PetstoreWatchChangesResult
+import com.example.petstore.operation.PetstoreWatchContentsResult
+import com.example.petstore.operation.PetstoreWatchEventsResult
+import kotlin.Int
+import kotlin.collections.Map
+import kotlinx.coroutines.flow.Flow
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public class PetstoreDefaultClient(
+    private val client: ApiClient,
+) {
+    private val watchChangesReaders: Map<Int, (Exchange.Answered) -> PetstoreWatchChangesResult> =
+            mapOf(
+        200 to { exchange -> PetstoreWatchChangesResult.Ok(exchange.content, exchange.headers) },
+    )
+
+    private val watchContentsReaders: Map<Int, (Exchange.Answered) -> PetstoreWatchContentsResult> =
+            mapOf(
+        200 to { exchange -> PetstoreWatchContentsResult.Ok(exchange.content, exchange.headers) },
+    )
+
+    private val watchEventsReaders: Map<Int, (Exchange.Answered) -> PetstoreWatchEventsResult> =
+            mapOf(
+        200 to { exchange -> PetstoreWatchEventsResult.Ok(exchange.content, exchange.headers) },
+    )
+
+    public suspend fun watchChanges(): PetstoreWatchChangesResult {
+        val call = apiCall("watchChanges", "GET") {
+            path("/changes")
+            idempotent()
+            accept(MediaRange.of("text/event-stream"))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreWatchChangesResult.Failed(exchange.failure)
+            is Exchange.Answered -> watchChangesResult(exchange)
+        }
+    }
+
+    private fun watchChangesResult(exchange: Exchange.Answered): PetstoreWatchChangesResult {
+        val read = watchChangesReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreWatchChangesResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public fun watchChangesStream(reconnection: Reconnection? = null): Flow<StreamEvent<PetstoreWatchChangesOkItem>> {
+        val call = apiCall("watchChanges", "GET") {
+            path("/changes")
+            idempotent()
+            accept(MediaRange.of("text/event-stream"))
+        }
+        return client.itemEvents(PetstoreWatchChangesOkItem.serializer(), call, reconnection)
+    }
+
+    public suspend fun watchContents(): PetstoreWatchContentsResult {
+        val call = apiCall("watchContents", "GET") {
+            path("/contents")
+            idempotent()
+            accept(MediaRange.of("text/event-stream"))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreWatchContentsResult.Failed(exchange.failure)
+            is Exchange.Answered -> watchContentsResult(exchange)
+        }
+    }
+
+    private fun watchContentsResult(exchange: Exchange.Answered): PetstoreWatchContentsResult {
+        val read = watchContentsReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreWatchContentsResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public fun watchContentsStream(reconnection: Reconnection? = null): Flow<StreamEvent<PetstoreEvent>> {
+        val call = apiCall("watchContents", "GET") {
+            path("/contents")
+            idempotent()
+            accept(MediaRange.of("text/event-stream"))
+        }
+        return client.events(PetstoreEvent.serializer(), call, reconnection)
+    }
+
+    public suspend fun watchEvents(): PetstoreWatchEventsResult {
+        val call = apiCall("watchEvents", "GET") {
+            path("/events")
+            idempotent()
+            accept(MediaRange.of("text/event-stream"))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreWatchEventsResult.Failed(exchange.failure)
+            is Exchange.Answered -> watchEventsResult(exchange)
+        }
+    }
+
+    private fun watchEventsResult(exchange: Exchange.Answered): PetstoreWatchEventsResult {
+        val read = watchEventsReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreWatchEventsResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public fun watchEventsStream(reconnection: Reconnection? = null): Flow<StreamEvent<PetstoreEvent>> {
+        val call = apiCall("watchEvents", "GET") {
+            path("/events")
+            idempotent()
+            accept(MediaRange.of("text/event-stream"))
+        }
+        return client.itemEvents(PetstoreEvent.serializer(), call, reconnection)
+    }
+}
+===== com/example/petstore/client/PetstoreForeignClient.kt
+package com.example.petstore.client
+
+import com.davils.kapi.runtime.client.ApiClient
+import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.client.call.apiCall
+import com.davils.kapi.runtime.client.stream.Reconnection
+import com.davils.kapi.runtime.client.stream.StreamEvent
+import com.davils.kapi.runtime.client.stream.itemEvents
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreEvent
+import com.example.petstore.operation.PetstoreWatchForeignResult
+import kotlin.Int
+import kotlin.collections.Map
+import kotlinx.coroutines.flow.Flow
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public class PetstoreForeignClient(
+    private val client: ApiClient,
+) {
+    private val watchForeignReaders: Map<Int, (Exchange.Answered) -> PetstoreWatchForeignResult> =
+            mapOf(
+        200 to { exchange -> PetstoreWatchForeignResult.Ok(exchange.content, exchange.headers) },
+    )
+
+    public suspend fun watchForeign(): PetstoreWatchForeignResult {
+        val call = apiCall("watchForeign", "GET") {
+            path("/foreign")
+            idempotent()
+            accept(MediaRange.of("text/event-stream"))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreWatchForeignResult.Failed(exchange.failure)
+            is Exchange.Answered -> watchForeignResult(exchange)
+        }
+    }
+
+    private fun watchForeignResult(exchange: Exchange.Answered): PetstoreWatchForeignResult {
+        val read = watchForeignReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreWatchForeignResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public fun watchForeignStream(reconnection: Reconnection? = null): Flow<StreamEvent<PetstoreEvent>> {
+        val call = apiCall("watchForeign", "GET") {
+            path("/foreign")
+            idempotent()
+            accept(MediaRange.of("text/event-stream"))
+        }
+        return client.itemEvents(PetstoreEvent.serializer(), call, reconnection)
+    }
+}
+===== com/example/petstore/operation/PetstoreWatchChangesResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public sealed interface PetstoreWatchChangesResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreWatchChangesResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreWatchChangesResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreWatchChangesResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreWatchChangesResult
+}
+===== com/example/petstore/operation/PetstoreWatchContentsResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public sealed interface PetstoreWatchContentsResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreWatchContentsResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreWatchContentsResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreWatchContentsResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreWatchContentsResult
+}
+===== com/example/petstore/operation/PetstoreWatchEventsResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public sealed interface PetstoreWatchEventsResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreWatchEventsResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreWatchEventsResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreWatchEventsResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreWatchEventsResult
+}
+===== com/example/petstore/operation/PetstoreWatchForeignResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public sealed interface PetstoreWatchForeignResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreWatchForeignResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreWatchForeignResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreWatchForeignResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreWatchForeignResult
+}
+===== com/example/petstore/server/PetstoreDefaultRoutes.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.server.operation.Operation
+import com.davils.kapi.runtime.server.operation.Routes
+import com.davils.kapi.runtime.server.reply.Reply
+import com.davils.kapi.runtime.server.reply.reply
+import com.davils.kapi.runtime.server.request.Request
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreEvent
+import com.example.petstore.model.PetstoreWatchChangesOkItem
+import com.example.petstore.operation.PetstoreWatchChangesResponse
+import com.example.petstore.operation.PetstoreWatchContentsResponse
+import com.example.petstore.operation.PetstoreWatchEventsResponse
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public class PetstoreDefaultRoutes(
+    private val service: PetstoreDefaultService,
+) : Routes {
+    override val operations: List<Operation> = listOf(
+        Operation(
+            name = "watchChanges",
+            method = "GET",
+            path = "/changes",
+            security = listOf(),
+            isStreaming = true,
+            handler = ::watchChanges,
+        ),
+        Operation(
+            name = "watchContents",
+            method = "GET",
+            path = "/contents",
+            security = listOf(),
+            isStreaming = true,
+            handler = ::watchContents,
+        ),
+        Operation(
+            name = "watchEvents",
+            method = "GET",
+            path = "/events",
+            security = listOf(),
+            isStreaming = true,
+            handler = ::watchEvents,
+        ),
+    )
+
+    private suspend fun watchChanges(request: Request): Reply {
+        val input = request.input()
+        if (!input.isValid) return input.refused()
+        return when (val response = service.watchChanges()) {
+            is PetstoreWatchChangesResponse.Ok -> reply(200) {
+                itemEvents(PetstoreWatchChangesOkItem.serializer(), response.items)
+            }
+        }
+    }
+
+    private suspend fun watchContents(request: Request): Reply {
+        val input = request.input()
+        if (!input.isValid) return input.refused()
+        return when (val response = service.watchContents()) {
+            is PetstoreWatchContentsResponse.Ok -> reply(200) {
+                events(PetstoreEvent.serializer(), response.items)
+            }
+        }
+    }
+
+    private suspend fun watchEvents(request: Request): Reply {
+        val input = request.input()
+        if (!input.isValid) return input.refused()
+        return when (val response = service.watchEvents()) {
+            is PetstoreWatchEventsResponse.Ok -> reply(200) {
+                itemEvents(PetstoreEvent.serializer(), response.items)
+            }
+        }
+    }
+}
+===== com/example/petstore/server/PetstoreDefaultService.kt
+package com.example.petstore.server
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.operation.PetstoreWatchChangesResponse
+import com.example.petstore.operation.PetstoreWatchContentsResponse
+import com.example.petstore.operation.PetstoreWatchEventsResponse
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public interface PetstoreDefaultService {
+    public suspend fun watchChanges(): PetstoreWatchChangesResponse
+
+    public suspend fun watchContents(): PetstoreWatchContentsResponse
+
+    public suspend fun watchEvents(): PetstoreWatchEventsResponse
+}
+===== com/example/petstore/server/PetstoreForeignRoutes.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.server.operation.Operation
+import com.davils.kapi.runtime.server.operation.Routes
+import com.davils.kapi.runtime.server.reply.Reply
+import com.davils.kapi.runtime.server.reply.reply
+import com.davils.kapi.runtime.server.request.Request
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreEvent
+import com.example.petstore.operation.PetstoreWatchForeignResponse
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public class PetstoreForeignRoutes(
+    private val service: PetstoreForeignService,
+) : Routes {
+    override val operations: List<Operation> = listOf(
+        Operation(
+            name = "watchForeign",
+            method = "GET",
+            path = "/foreign",
+            security = listOf(),
+            isStreaming = true,
+            handler = ::watchForeign,
+        ),
+    )
+
+    private suspend fun watchForeign(request: Request): Reply {
+        val input = request.input()
+        if (!input.isValid) return input.refused()
+        return when (val response = service.watchForeign()) {
+            is PetstoreWatchForeignResponse.Ok -> reply(200) {
+                itemEvents(PetstoreEvent.serializer(), response.items)
+            }
+        }
+    }
+}
+===== com/example/petstore/server/PetstoreForeignService.kt
+package com.example.petstore.server
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.operation.PetstoreWatchForeignResponse
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public interface PetstoreForeignService {
+    public suspend fun watchForeign(): PetstoreWatchForeignResponse
+}
+===== com/example/petstore/operation/PetstoreWatchChangesResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreWatchChangesOkItem
+import kotlinx.coroutines.flow.Flow
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public sealed interface PetstoreWatchChangesResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Ok(
+        public val items: Flow<PetstoreWatchChangesOkItem>,
+    ) : PetstoreWatchChangesResponse
+}
+===== com/example/petstore/operation/PetstoreWatchContentsResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreEvent
+import kotlinx.coroutines.flow.Flow
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public sealed interface PetstoreWatchContentsResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Ok(
+        public val items: Flow<PetstoreEvent>,
+    ) : PetstoreWatchContentsResponse
+}
+===== com/example/petstore/operation/PetstoreWatchEventsResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreEvent
+import kotlinx.coroutines.flow.Flow
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public sealed interface PetstoreWatchEventsResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Ok(
+        public val items: Flow<PetstoreEvent>,
+    ) : PetstoreWatchEventsResponse
+}
+===== com/example/petstore/operation/PetstoreWatchForeignResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreEvent
+import kotlinx.coroutines.flow.Flow
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "events.yaml",
+)
+public sealed interface PetstoreWatchForeignResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "events.yaml",
+    )
+    public data class Ok(
+        public val items: Flow<PetstoreEvent>,
+    ) : PetstoreWatchForeignResponse
+}

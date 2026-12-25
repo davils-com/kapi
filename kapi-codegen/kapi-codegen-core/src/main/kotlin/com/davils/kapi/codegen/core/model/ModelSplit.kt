@@ -32,7 +32,7 @@ internal class ModelSplit(private val scope: PlanScope) {
     fun split(plans: List<ModelPlan>): List<ModelPlan> {
         val objects = plans.filterIsInstance<ModelPlan.ObjectPlan>()
         val direct = objects.filter { plan -> hasOneWay(plan) || uses(plan).any(TypeShape.Named::hasForeignWrite) }
-        val split = grown(plans, direct.map(ModelPlan::name).toSet())
+        val split = grown(plans, direct.map(ModelPlan::name))
         split.forEach { name -> scope.claimName(name = name + WRITE, origin = "The write shape of $name") }
         writes = split
         val all = plans.flatMap { plan -> shapes(plan, split) }
@@ -44,11 +44,18 @@ internal class ModelSplit(private val scope: PlanScope) {
     private fun hasOneWay(plan: ModelPlan.ObjectPlan): Boolean =
         plan.properties.any { property -> property.access != PropertyAccess.Both }
 
-    private tailrec fun grown(plans: List<ModelPlan>, split: Set<String>): Set<String> {
-        val reaching = plans.filter { plan -> uses(plan).any { named -> isSplit(named, split) } }
-        val next = split + reaching.map(ModelPlan::name)
-        if (next.size == split.size) return split
-        return grown(plans, next)
+    private fun grown(plans: List<ModelPlan>, direct: List<String>): Set<String> {
+        val pairs = plans.flatMap { plan ->
+            val local = uses(plan).filter { named -> named.packageName == null }
+            local.map { named -> named.name to plan.name }
+        }
+        val users = pairs.groupBy(keySelector = { [used, _] -> used }, valueTransform = { [_, user] -> user })
+        val split = direct.toMutableSet()
+        val pending = ArrayDeque(direct)
+        while (pending.isNotEmpty()) {
+            pending += users[pending.removeFirst()].orEmpty().filter(split::add)
+        }
+        return split
     }
 
     private fun isSplit(named: TypeShape.Named, split: Set<String>): Boolean {
@@ -104,7 +111,8 @@ internal class ModelSplit(private val scope: PlanScope) {
 
     private fun writeUnion(plan: ModelPlan.UnionPlan, split: Set<String>): ModelPlan.UnionPlan {
         val members = plan.members.map { member -> member.copy(type = renamed(member.type, split)) }
-        return plan.copy(name = plan.name + WRITE, members = members)
+        val fallback = plan.fallback?.let { type -> renamed(type, split) }
+        return plan.copy(name = plan.name + WRITE, members = members, fallback = fallback)
     }
 
     private fun kept(dependencies: List<DependencyPlan>, properties: List<PropertyPlan>): List<DependencyPlan> =

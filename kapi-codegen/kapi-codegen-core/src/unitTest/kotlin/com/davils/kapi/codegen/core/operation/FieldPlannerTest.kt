@@ -50,6 +50,8 @@ private const val META: String = "{type: object, properties: {title: {type: stri
 
 private const val META_JSON: String = "client.json(PetstoreListPetsRequestMeta.serializer(), meta)"
 
+private const val PHOTO_META: String = "photo: $META"
+
 private val fields: Map<String, String> = mapOf(
     "user: $TEXT" to """if (user != null) field("user", user)""",
     "age: $NUMBER" to """if (age != null) field("age", age.toString())""",
@@ -75,7 +77,21 @@ private val parts: Map<String, String> = mapOf(
 private val encodings: Map<String, String> = mapOf(
     PHOTO to """file("photo", photo, MediaType.parse("image/png"))""",
     "photo: {type: array, items: $FILE}" to """files("photo", photo, MediaType.parse("image/png"))""",
-    "photo: $META" to """part("photo", MediaType.parse("image/png"), client.json(""",
+    PHOTO_META to """part("photo", MediaType.parse("image/png"), client.json(""",
+)
+
+private val listed: List<Pair<Pair<String, String>, String>> = listOf(
+    (PHOTO to "'image/png, image/jpeg'") to """file("photo", photo, MediaType.parse("image/png"))""",
+    (PHOTO to "'image/*, image/jpeg'") to """file("photo", photo, MediaType.parse("image/jpeg"))""",
+    (PHOTO to "'image/*'") to """file("photo", photo)""",
+    (PHOTO_META to "'application/*'") to """part("photo", MediaType.parse("application/json"), """,
+    (PHOTO_META to "'text/plain, application/a+json'") to """part("photo", MediaType.parse("application/a+json"), """,
+)
+
+private val refusedTypes: List<Pair<String, String>> = listOf(
+    PHOTO_META to "'image/*'",
+    PHOTO to "'image/png,, image/jpeg'",
+    PHOTO to "'no type'",
 )
 
 private val refusedEncodings: List<String> = listOf(
@@ -126,6 +142,29 @@ class FieldPlannerTest : FunSpec({
         encodings.forEach { [property, code] ->
             test("takes the content type the document gives it: $property") {
                 clientOf(encoded(property, "contentType: image/png")) shouldContain code
+            }
+        }
+
+        listed.forEach { [declared, code] ->
+            val [property, types] = declared
+            test("takes one of the content types the document lists: $property as $types") {
+                clientOf(encoded(property, "contentType: $types")) shouldContain code
+            }
+        }
+
+        test("takes the content type the document gives every item of a list") {
+            val metas = "photo: {type: array, items: $META}"
+
+            clientOf(encoded(property = metas, encoding = "contentType: application/a+json")) shouldContain
+                """photo?.forEach { part("photo", MediaType.parse("application/a+json"), """
+            clientOf(body(type = PARTS, properties = metas)) shouldContain
+                """photo?.forEach { part("photo", MediaType.parse("application/json"), """
+        }
+
+        refusedTypes.forEach { [property, types] ->
+            test("is refused when no content type can be taken from the list: $property as $types") {
+                clientGenerationOf(encoded(property, "contentType: $types")).codes() shouldBe
+                    listOf(CodegenCodes.OPERATION_UNSUPPORTED)
             }
         }
 

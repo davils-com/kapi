@@ -25,4 +25,5 @@ internal data class PropertyPlan(
     val access: PropertyAccess = PropertyAccess.Both,
     val isPatch: Boolean = false,
     val description: String? = null,
+    val isNullRefused: Boolean = false,
 )

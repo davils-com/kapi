@@ -47,7 +47,7 @@ internal class SerializerCode(private val types: TypeNames) {
     }
 
     private fun entries(shape: TypeShape.Entries): CodeBlock =
-        CodeBlock.of("%M(%T.%M(), %L)", ClientTypes.mapSerializer, STRING, ClientTypes.serializer, of(shape.value))
+        CodeBlock.of("%T(%T.%M(), %L)", Kotlin.orderedMap, STRING, ClientTypes.serializer, of(shape.value))
 
     private fun scalar(kind: ScalarKind): CodeBlock =
         opaque[kind] ?: CodeBlock.of("%T.%M()", types.of(TypeUse(TypeShape.Scalar(kind))), ClientTypes.serializer)

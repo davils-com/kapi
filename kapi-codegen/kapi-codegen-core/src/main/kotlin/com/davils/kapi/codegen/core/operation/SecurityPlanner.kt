@@ -19,6 +19,7 @@ package com.davils.kapi.codegen.core.operation
 import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.model.PlanScope
 import com.davils.kapi.codegen.core.operation.plan.SecurityPlan
+import com.davils.kapi.codegen.core.pipeline.place
 import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.spec.openapi.model.path.Operation
 import com.davils.kapi.spec.openapi.model.security.ApiKeyScheme
@@ -34,6 +35,10 @@ private const val BEARER: String = "Bearer"
 
 private const val BASIC: String = "Basic"
 
+private const val COMPONENT_DEPTH: Int = 3
+
+private val componentPath: List<String> = listOf("components", "securitySchemes")
+
 internal class SecurityPlanner(private val scope: PlanScope) {
     private val components = scope.document.components
 
@@ -48,12 +53,45 @@ internal class SecurityPlanner(private val scope: PlanScope) {
     }
 
     private fun alternative(operation: Operation, requirement: SecurityRequirement): List<SecurityPlan> =
-        requirement.schemes.entries.flatMap { [name, scopes] ->
-            val declared = listOfNotNull(schemes[name])
-            val resolved = declared.mapNotNull { referable -> scope.document.resolve(referable) }
-            val uses = resolved.mapNotNull { scheme -> use(operation, name, scheme) }
-            uses.map { use -> use.copy(scopes = scopes) }
+        requirement.schemes.entries.mapNotNull { [key, scopes] ->
+            val name = nameOf(requirement, key)
+            val scheme = schemeOf(requirement, key)
+            if (scheme == null) refuse(operation, key)
+            if (scopes.isNotEmpty() && scheme is ApiKeyScheme) unenforced(operation, name)
+            scheme?.let { found -> use(operation, name, found) }?.copy(scopes = scopes)
         }
+
+    private fun schemeOf(requirement: SecurityRequirement, key: String): SecurityScheme? {
+        val declared = schemes[key]?.let { referable -> scope.document.resolve(referable) }
+        val referred = requirement.references[key]?.let { reference -> scope.document.resolve(reference) }
+        return declared ?: referred as? SecurityScheme
+    }
+
+    private fun nameOf(requirement: SecurityRequirement, key: String): String {
+        val target = requirement.references[key]?.target
+        val tokens = target?.run { pointer.tokens }.orEmpty()
+        val isLocal = target?.document == scope.document.place.document
+        val isComponent = tokens.size == COMPONENT_DEPTH && tokens.take(2) == componentPath
+        val name = tokens.lastOrNull().takeIf { isLocal && isComponent }
+        return name?.takeIf { found -> found in schemes } ?: key
+    }
+
+    private fun unenforced(operation: Operation, name: String) {
+        scope.findings.warn(
+            CodegenCodes.ROLE_UNENFORCED,
+            "The generated server does not enforce the roles demanded of the API key ${shown(name)}: the operation " +
+                "has to check the caller",
+            operation.location,
+        )
+    }
+
+    private fun refuse(operation: Operation, name: String) {
+        scope.findings.error(
+            CodegenCodes.OPERATION_UNSUPPORTED,
+            "The operation requires ${shown(name)}, which leads to no security scheme, so nothing could enforce it",
+            operation.location,
+        )
+    }
 
     private fun use(operation: Operation, name: String, scheme: SecurityScheme): SecurityPlan? = when (scheme) {
         is HttpScheme -> http(operation, name, scheme)

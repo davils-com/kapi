@@ -32,17 +32,27 @@ internal class SampleRanks(
         SampleValue.Model(model).takeIf { isHard && model in ranked }
     }
 
+    private val users: Map<String, List<String>> = usersOf(models)
+
     fun settle(): Map<String, Int> {
-        settle(models.sortedBy(ModelPlan::name))
+        val pending = models.sortedBy(ModelPlan::name).associateByTo(linkedMapOf(), ModelPlan::name)
+        settle(pending, pending.values.toList())
         return ranked.withIndex().associate { [index, name] -> name to index }
     }
 
     fun memberOf(union: String): String? = chosen[union]
 
-    private tailrec fun settle(pending: List<ModelPlan>) {
-        val progressed = pending.filter(::rank)
+    private tailrec fun settle(pending: MutableMap<String, ModelPlan>, candidates: List<ModelPlan>) {
+        val progressed = candidates.filter(::rank).map(ModelPlan::name)
         if (progressed.isEmpty()) return
-        settle(pending - progressed.toSet())
+        pending -= progressed.toSet()
+        val waiting = progressed.flatMap { name -> users[name].orEmpty() }.toSortedSet()
+        settle(pending, waiting.mapNotNull(pending::get))
+    }
+
+    private fun usersOf(models: List<ModelPlan>): Map<String, List<String>> {
+        val pairs = SampleGraph.of(models).flatMap { [user, used] -> used.map { name -> name to user } }
+        return pairs.groupBy(keySelector = { [used, _] -> used }, valueTransform = { [_, user] -> user })
     }
 
     private fun rank(plan: ModelPlan): Boolean {

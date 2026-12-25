@@ -17,6 +17,8 @@
 package com.davils.kapi.codegen.core.emit.client
 
 import com.davils.kapi.codegen.core.emit.Conditionals
+import com.davils.kapi.codegen.core.emit.ValidationCode
+import com.davils.kapi.codegen.core.model.plan.TypeUse
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
 import com.squareup.kotlinpoet.ClassName
@@ -40,7 +42,11 @@ private const val RANGE_SIZE: Int = 100
 
 private const val NOT_MODIFIED: Int = 304
 
-internal class AnswerCode(private val serializers: SerializerCode, private val results: (OperationPlan) -> ClassName) {
+internal class AnswerCode(
+    private val serializers: SerializerCode,
+    private val validation: ValidationCode,
+    private val results: (OperationPlan) -> ClassName,
+) {
     fun properties(operation: OperationPlan): List<PropertySpec> {
         val exact = operation.responses.mapNotNull { response -> response.status?.let { status -> status to response } }
         val ranges = operation.responses.mapNotNull { response -> response.range?.let { range -> range to response } }
@@ -141,10 +147,19 @@ internal class AnswerCode(private val serializers: SerializerCode, private val r
         val body = response.body ?: return CodeBlock.of("%L%N.content, %L", variant, EXCHANGE, tail)
         val malformed = CodeBlock.of("%T.%L(%N.status, decoding.reason)", result, ResultEmitter.MALFORMED, EXCHANGE)
         val code = CodeBlock.builder()
-        code.add("when (val decoding = client.decode(%L, %N)) {\n", serializers.of(body), EXCHANGE)
+        val ranges = response.mediaTypes.map { type -> CodeBlock.of("%T.of(%S)", ClientTypes.mediaRange, type) }
+        val declared = CodeBlock.of("listOf(%L)", ranges.joinToCode(", "))
+        val arguments = listOf(serializers.of(body), CodeBlock.of("%N", EXCHANGE), declared).joinToCode(", ")
+        code.add("when (val decoding = client.decode(%L)%L) {\n", arguments, rule(body))
         code.add("⇥is %T.Decoded -> %Ldecoding.value, %L\n", ClientTypes.decoding, variant, tail)
         code.add("is %T.Failed -> %L\n⇤}", ClientTypes.decoding, malformed)
         return code.build()
+    }
+
+    private fun rule(body: TypeUse): CodeBlock {
+        val checks = validation.whole(body, ResultEmitter.BODY)
+        if (checks.isEmpty()) return CodeBlock.of("")
+        return CodeBlock.of(" {\n⇥%L⇤}", checks)
     }
 
     companion object {

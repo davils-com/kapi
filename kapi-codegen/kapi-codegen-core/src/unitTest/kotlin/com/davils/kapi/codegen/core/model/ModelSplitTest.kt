@@ -93,7 +93,9 @@ class ModelSplitTest : FunSpec({
 
             write shouldContain "public val owner: PetstoreAccountWrite? = null"
             write shouldContain "public val members: List<PetstoreAccountWrite>? = null"
-            write shouldContain "public val byName: Map<String, PetstoreAccountWrite>? = null"
+            write shouldContain "public val byName:"
+            write shouldContain
+                "@Serializable(with = OrderedMapSerializer::class) Map<String, PetstoreAccountWrite>? = null"
             write shouldContain "public val level: PetstoreTeamLevel? = null"
             read shouldContain "public val owner: PetstoreAccount? = null"
         }

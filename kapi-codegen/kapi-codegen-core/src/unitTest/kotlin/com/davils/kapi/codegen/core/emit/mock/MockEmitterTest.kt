@@ -48,6 +48,28 @@ private const val PICTURE: String = "content: {image/png: {schema: {type: string
 private const val UNSAMPLED: String = "content: {application/json: {schema: $UNMATCHED}}"
 private const val COUNT: String = "X-Total: {required: true, schema: {type: integer, format: int32}}"
 private const val NEXT: String = "X-Next: {schema: {type: string}}"
+private const val INTEGERS: String = "{type: array, items: {type: integer}}"
+
+private val sampled: Map<String, String> = mapOf(
+    "{type: string, format: date-time}" to "2026-01-01T00:00:00Z",
+    INTEGERS to "0",
+    "{type: array, minItems: 2, items: {type: boolean}}" to "false,false",
+    "{type: array, items: {type: string, enum: [open, closed]}, maxItems: 0}" to "",
+    "{type: string, enum: [open, closed]}" to "open",
+)
+
+private val wordless: Map<String, String> = mapOf(
+    "an object" to "{type: object, properties: {a: {type: string}}}",
+    "a map" to "{type: object, additionalProperties: {type: integer}}",
+    "bytes" to "{type: string, format: byte}",
+    "any JSON" to "{}",
+    "a type of the application" to "{type: string, x-kapi-type: kotlin.time.Duration}",
+    "a list of items without a sample" to "{type: array, minItems: 1, items: $UNMATCHED}",
+    "a list of nulls" to "{type: array, minItems: 1, items: {type: [string, 'null'], pattern: '^[0-9]{4}$'}}",
+)
+
+private fun state(schema: String): List<String> =
+    responses("'200': {$PLAIN, headers: {X-State: {required: true, schema: $schema}}}")
 
 class MockEmitterTest : FunSpec({
     context("the mock of a group") {
@@ -127,9 +149,21 @@ class MockEmitterTest : FunSpec({
             mock shouldContain "xNext = null,"
             mock shouldContain "xTotal = 0,"
         }
+
+        sampled.forEach { [schema, text] ->
+            test("carries the text a sample of a header has on the wire: $schema") {
+                mockFileOf(state(schema)) shouldContain "xState = \"$text\","
+            }
+        }
     }
 
     context("an operation without a sample for its answer") {
+        wordless.forEach { [what, schema] ->
+            test("is left to a subclass when a required header holds $what, which has no text") {
+                mockGenerationOf(state(schema)).codes() shouldBe listOf(CodegenCodes.MOCK_UNANSWERED)
+            }
+        }
+
         test("is left to a subclass when it declares no response at all") {
             val generation = mockGenerationOf(paths("/pets: {get: {$LIST_PETS, responses: {}}}"))
 

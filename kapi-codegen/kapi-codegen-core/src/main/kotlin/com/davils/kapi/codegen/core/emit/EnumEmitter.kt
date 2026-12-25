@@ -34,8 +34,6 @@ import com.squareup.kotlinpoet.TypeSpec
 
 private const val VALUE: String = "value"
 
-private const val ENTRIES: String = "entries"
-
 private const val TEXT: String = "%S"
 
 private val literals: Map<ScalarKind, String> =
@@ -93,9 +91,14 @@ internal class EnumEmitter(private val types: TypeNames, private val visibility:
     }
 
     private fun constant(entry: EnumEntryPlan, self: ClassName, format: String): PropertySpec {
-        val literal = entry.literal.toLongOrNull().takeUnless { format == TEXT } ?: entry.literal
+        val number = entry.literal.toLongOrNull().takeUnless { format == TEXT }
+        val literal = number?.let { value -> CodeBlock.of(format, value) } ?: Texts.exact(entry.literal)
         val property = PropertySpec.builder(entry.name, self, visibility)
-        property.initializer("%T($format)", self, literal)
+        property.initializer("%T(%L)", self, literal)
         return property.build()
+    }
+
+    companion object {
+        const val ENTRIES: String = "entries"
     }
 }

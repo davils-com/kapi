@@ -20,8 +20,9 @@ import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.Keywords
 import com.davils.kapi.codegen.core.pipeline.Findings
 import com.davils.kapi.spec.core.diagnostic.Location
+import com.davils.kapi.spec.core.value.ExtensionName
 
-internal class NameTable(private val findings: Findings) {
+internal class NameTable(private val findings: Findings, private val keyword: ExtensionName = Keywords.NAME) {
     private val claims: MutableMap<String, NameClaim> = linkedMapOf()
 
     fun claim(claim: NameClaim) {
@@ -34,7 +35,7 @@ internal class NameTable(private val findings: Findings) {
         findings.error(
             CodegenCodes.NAME_COLLISION,
             "${claim.origin} becomes ${claim.name}, which ${first.origin}${placeOf(first.location)} already is as " +
-                "${first.name}; name one of them with ${Keywords.NAME}",
+                "${first.name}; name one of them with $keyword",
             claim.location,
         )
     }

@@ -22,4 +22,5 @@ internal data class ObjectShape(
     val properties: Map<String, Schema>,
     val required: Set<String>,
     val dependencies: Map<String, List<String>> = emptyMap(),
+    val known: Set<String>? = null,
 )

@@ -2,6 +2,7 @@
 package com.example.quotes.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -43,12 +44,13 @@ public class QuotesAck(
 
     override fun hashCode(): Int = listOf(this.type, this.request, this.accepted).hashCode()
 
-    override fun toString(): String = "QuotesAck(" + "type=" + this.type + ", request=" + this.request + ", accepted=" + this.accepted + ")"
+    override fun toString(): String = "QuotesAck(" + "type=" + ShownText.of(this.type) + ", request=" + this.request + ", accepted=" + this.accepted + ")"
 }
 ===== com/example/quotes/model/QuotesConfirm.kt
 package com.example.quotes.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -84,12 +86,13 @@ public class QuotesConfirm(
 
     override fun hashCode(): Int = listOf(this.type, this.request).hashCode()
 
-    override fun toString(): String = "QuotesConfirm(" + "type=" + this.type + ", request=" + this.request + ")"
+    override fun toString(): String = "QuotesConfirm(" + "type=" + ShownText.of(this.type) + ", request=" + this.request + ")"
 }
 ===== com/example/quotes/model/QuotesPrice.kt
 package com.example.quotes.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -132,12 +135,13 @@ public class QuotesPrice(
 
     override fun hashCode(): Int = listOf(this.type, this.request, this.cents).hashCode()
 
-    override fun toString(): String = "QuotesPrice(" + "type=" + this.type + ", request=" + this.request + ", cents=" + this.cents + ")"
+    override fun toString(): String = "QuotesPrice(" + "type=" + ShownText.of(this.type) + ", request=" + this.request + ", cents=" + this.cents + ")"
 }
 ===== com/example/quotes/model/QuotesQuote.kt
 package com.example.quotes.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -179,11 +183,12 @@ public class QuotesQuote(
 
     override fun hashCode(): Int = listOf(this.type, this.request, this.symbol).hashCode()
 
-    override fun toString(): String = "QuotesQuote(" + "type=" + this.type + ", request=" + this.request + ", symbol=" + this.symbol + ")"
+    override fun toString(): String = "QuotesQuote(" + "type=" + ShownText.of(this.type) + ", request=" + this.request + ", symbol=" + ShownText.of(this.symbol) + ")"
 }
 ===== com/example/quotes/model/QuotesRequest.kt
 package com.example.quotes.model
 
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -215,12 +220,13 @@ public class QuotesRequest(
 
     override fun hashCode(): Int = listOf(this.id).hashCode()
 
-    override fun toString(): String = "QuotesRequest(" + "id=" + this.id + ")"
+    override fun toString(): String = "QuotesRequest(" + "id=" + ShownText.of(this.id) + ")"
 }
 ===== com/example/quotes/model/QuotesTick.kt
 package com.example.quotes.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -262,12 +268,14 @@ public class QuotesTick(
 
     override fun hashCode(): Int = listOf(this.type, this.symbol, this.cents).hashCode()
 
-    override fun toString(): String = "QuotesTick(" + "type=" + this.type + ", symbol=" + this.symbol + ", cents=" + this.cents + ")"
+    override fun toString(): String = "QuotesTick(" + "type=" + ShownText.of(this.type) + ", symbol=" + ShownText.of(this.symbol) + ", cents=" + this.cents + ")"
 }
 ===== com/example/quotes/channel/QuotesQuotesClientMessage.kt
 package com.example.quotes.channel
 
 import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
 import com.example.quotes.model.QuotesAck
 import com.example.quotes.model.QuotesQuote
 import kotlin.Any
@@ -288,7 +296,7 @@ import kotlinx.serialization.Serializable
     by = "kapi-codegen-asyncapi",
     from = "quotes.yaml#/channels/quotes",
 )
-public sealed interface QuotesQuotesClientMessage {
+public sealed interface QuotesQuotesClientMessage : Validatable {
     /**
      * The message `quote`.
      *
@@ -304,6 +312,10 @@ public sealed interface QuotesQuotesClientMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Quote(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 
     /**
@@ -321,6 +333,10 @@ public sealed interface QuotesQuotesClientMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Ack(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 }
 ===== com/example/quotes/channel/QuotesQuotesClientMessageSerializer.kt
@@ -381,6 +397,8 @@ internal object QuotesQuotesClientMessageSerializer : KSerializer<QuotesQuotesCl
 package com.example.quotes.channel
 
 import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
 import com.example.quotes.model.QuotesConfirm
 import com.example.quotes.model.QuotesPrice
 import com.example.quotes.model.QuotesTick
@@ -402,7 +420,7 @@ import kotlinx.serialization.Serializable
     by = "kapi-codegen-asyncapi",
     from = "quotes.yaml#/channels/quotes",
 )
-public sealed interface QuotesQuotesServerMessage {
+public sealed interface QuotesQuotesServerMessage : Validatable {
     /**
      * The message `price`.
      *
@@ -418,6 +436,10 @@ public sealed interface QuotesQuotesServerMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Price(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 
     /**
@@ -435,6 +457,10 @@ public sealed interface QuotesQuotesServerMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Tick(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 
     /**
@@ -452,6 +478,10 @@ public sealed interface QuotesQuotesServerMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Confirm(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 }
 ===== com/example/quotes/channel/QuotesQuotesServerMessageSerializer.kt
@@ -534,19 +564,29 @@ import kotlinx.serialization.json.contentOrNull
 internal object QuotesQuotesCorrelation {
     private val json: Json = Json { encodeDefaults = true }
 
-    private val clientPaths: Map<String, List<String>> =
-            mapOf("quote" to listOf("request", "id"), "ack" to listOf("request", "id"))
+    private val clientRequestPaths: Map<String, List<String>> =
+            mapOf("quote" to listOf("request", "id"))
 
-    private val serverPaths: Map<String, List<String>> =
-            mapOf("price" to listOf("request", "id"), "confirm" to listOf("request", "id"))
+    private val serverReplyPaths: Map<String, List<String>> =
+            mapOf("price" to listOf("request", "id"))
 
-    fun clientId(element: JsonElement): String? = clientPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
+    private val serverRequestPaths: Map<String, List<String>> =
+            mapOf("confirm" to listOf("request", "id"))
 
-    fun clientMessageId(message: QuotesQuotesClientMessage): String? = clientId(json.encodeToJsonElement(QuotesQuotesClientMessageSerializer, message))
+    private val clientReplyPaths: Map<String, List<String>> =
+            mapOf("ack" to listOf("request", "id"))
 
-    fun serverId(element: JsonElement): String? = serverPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
+    fun clientRequestId(element: JsonElement): String? = clientRequestPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
 
-    fun serverMessageId(message: QuotesQuotesServerMessage): String? = serverId(json.encodeToJsonElement(QuotesQuotesServerMessageSerializer, message))
+    fun serverReplyId(element: JsonElement): String? = serverReplyPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
+
+    fun serverRequestId(element: JsonElement): String? = serverRequestPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
+
+    fun serverRequestMessageId(message: QuotesQuotesServerMessage): String? = serverRequestId(json.encodeToJsonElement(QuotesQuotesServerMessageSerializer, message))
+
+    fun clientReplyId(element: JsonElement): String? = clientReplyPaths[tagOf(element, "type")]?.let { tokens -> idAt(element, tokens) }
+
+    fun clientReplyMessageId(message: QuotesQuotesClientMessage): String? = clientReplyId(json.encodeToJsonElement(QuotesQuotesClientMessageSerializer, message))
 
     private fun tagOf(element: JsonElement, `property`: String): String? {
         val fields = element as? JsonObject
@@ -609,7 +649,7 @@ public class QuotesQuotesChannel(
         sendSerializer = QuotesQuotesClientMessageSerializer,
         receiveDeserializer = QuotesQuotesServerMessageSerializer,
         settings = channelSettings(configure),
-        correlation = Correlation.json(sent = { element -> QuotesQuotesCorrelation.clientId(element) }, received = { element -> QuotesQuotesCorrelation.serverId(element) }),
+        correlation = Correlation.json(sent = { element -> QuotesQuotesCorrelation.clientRequestId(element) }, received = { element -> QuotesQuotesCorrelation.serverReplyId(element) }),
     )
 
     /**
@@ -880,7 +920,7 @@ public class QuotesRoutes(
             protocols = listOf(),
             security = listOf(listOf(SchemeUse("key", CredentialSource.Header("X-Key"), setOf()))),
             limits = limits,
-            correlation = Correlation(sent = QuotesQuotesCorrelation::serverMessageId, received = QuotesQuotesCorrelation::clientMessageId),
+            correlation = Correlation(sent = QuotesQuotesCorrelation::serverRequestMessageId, received = QuotesQuotesCorrelation::clientReplyMessageId),
             handler = { serveQuotesQuotes(this) },
         ),
     )
@@ -905,31 +945,31 @@ public class QuotesRoutes(
   "files": [
     {
       "name": "com/example/quotes/model/QuotesAck.kt",
-      "digest": "sha256:b2de2d060237e725d3bc84041bb2fd842243865162e456060be924cf34a1cc4d"
+      "digest": "sha256:cc3ec2d20ab678031efd8b97b9bacf3b72694e46519af822ffd5c41fbf8c209d"
     },
     {
       "name": "com/example/quotes/model/QuotesConfirm.kt",
-      "digest": "sha256:1064e4a6bc9de78436c9102c0818172dcc25a213510d6cc0c7a9f3e239bdf371"
+      "digest": "sha256:c1af7af4c02fd16d9fd2d44034b8833a3c4ab07b64b1a26692e78bf457783222"
     },
     {
       "name": "com/example/quotes/model/QuotesPrice.kt",
-      "digest": "sha256:3984aa28213022adf7bd90f6f79c02813b7ac55fce0804c9da1f3519c29b7b65"
+      "digest": "sha256:324617aafb22e775045e1dc4b47f902a4d10415ec6f65a9cae9d77dd1b70efdb"
     },
     {
       "name": "com/example/quotes/model/QuotesQuote.kt",
-      "digest": "sha256:8a1fbfc242ccd4d164e3b5f85bf73201c0e1b10c6a9fccdb286491ab6ba881ef"
+      "digest": "sha256:a1cdf3306079d400a246738200bbed96358e35aace7a1e61fd536cb48ac2e51b"
     },
     {
       "name": "com/example/quotes/model/QuotesRequest.kt",
-      "digest": "sha256:f44fa198e43fa9547d2ef58e980902c230c58451c37c3033b4489059710bac84"
+      "digest": "sha256:98d39156c8f28e18415dfea3a44c8961fca51527a42165c5f38f866e571e8cf6"
     },
     {
       "name": "com/example/quotes/model/QuotesTick.kt",
-      "digest": "sha256:125faeb0bfda784ec090fcb819f757f5ac972c9f79fb983a49a746b1c1d94cd5"
+      "digest": "sha256:98ca688e522bb82b068d24073fec77206c0be4e9f2d764e4beb052f086972ce0"
     },
     {
       "name": "com/example/quotes/channel/QuotesQuotesClientMessage.kt",
-      "digest": "sha256:2b83e341897e5361512828f81d536c0ab5e59d4f79695dad147d9d8008787917"
+      "digest": "sha256:3531e1f1aa80e365e11a4de3fd2adea230282568b0c468e62105a55189dc77ff"
     },
     {
       "name": "com/example/quotes/channel/QuotesQuotesClientMessageSerializer.kt",
@@ -937,7 +977,7 @@ public class QuotesRoutes(
     },
     {
       "name": "com/example/quotes/channel/QuotesQuotesServerMessage.kt",
-      "digest": "sha256:b7c675e7d1c3846d4e7d3a63ab6e396b9b2efd05f7be4d2875b169d19ce76526"
+      "digest": "sha256:069b7f2b82f828b997cca5689bf6e36a6a90ee5e781498961b3781ad6c737c6b"
     },
     {
       "name": "com/example/quotes/channel/QuotesQuotesServerMessageSerializer.kt",
@@ -945,11 +985,11 @@ public class QuotesRoutes(
     },
     {
       "name": "com/example/quotes/channel/QuotesQuotesCorrelation.kt",
-      "digest": "sha256:fe5f137777f098dd7313ab3d1618f7200c4b00615ae383175264844e96905f4b"
+      "digest": "sha256:2c52b274868dbadc0389163efde6d953c5b82620da9b44e6b784fb94ebb4ff8a"
     },
     {
       "name": "com/example/quotes/client/QuotesQuotesChannel.kt",
-      "digest": "sha256:4e1afc02614cd492db466d449199ed4bbd17a7a592ed25bca3b97ebee91fff96"
+      "digest": "sha256:94a60a25ceb4dff79bd8a6fbb51a6961a85414b38d79604cce86cb50d7bbdbff"
     },
     {
       "name": "com/example/quotes/client/QuotesQuotesClientSession.kt",
@@ -965,7 +1005,7 @@ public class QuotesRoutes(
     },
     {
       "name": "com/example/quotes/server/QuotesRoutes.kt",
-      "digest": "sha256:0a8c2245e458aff6fc3e675ec80e6a7c2ea3ac49d2efa995b82c0e495c341fc3"
+      "digest": "sha256:dfde5e6493d38648847b5b5f6a7eb09fcc4d4f858b5b9bf60a8304631099c166"
     }
   ]
 }

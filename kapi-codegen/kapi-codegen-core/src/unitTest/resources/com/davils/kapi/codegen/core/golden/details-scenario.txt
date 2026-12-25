@@ -1,0 +1,119 @@
+package com.example.petstore
+
+import com.davils.kapi.runtime.client.ApiClient
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kapi.runtime.server.mount
+import com.example.petstore.client.PetstoreDefaultClient
+import com.example.petstore.model.PetstoreAnimal
+import com.example.petstore.model.PetstoreCat
+import com.example.petstore.model.PetstoreDog
+import com.example.petstore.model.PetstoreMember
+import com.example.petstore.model.PetstoreOtherShape
+import com.example.petstore.model.PetstoreRound
+import com.example.petstore.model.PetstoreShape
+import com.example.petstore.model.PetstoreTanker
+import com.example.petstore.model.PetstoreTruck
+import com.example.petstore.model.PetstoreVehicle
+import com.example.petstore.operation.PetstoreAbsentResponse
+import com.example.petstore.operation.PetstoreAnimalResponse
+import com.example.petstore.operation.PetstoreLimitsResponse
+import com.example.petstore.operation.PetstoreLimitsResult
+import com.example.petstore.operation.PetstoreNeededResponse
+import com.example.petstore.operation.PetstoreShapeResponse
+import com.example.petstore.operation.PetstoreTeamResponse
+import com.example.petstore.operation.PetstoreVehicleResponse
+import com.example.petstore.server.PetstoreDefaultRoutes
+import com.example.petstore.server.PetstoreDefaultService
+import io.ktor.server.routing.Route
+
+public class Scenario(client: ApiClient, base: String) {
+    private val details: PetstoreDefaultClient = PetstoreDefaultClient(client)
+
+    public suspend fun run(): List<String> = listOf(
+        shown(details.vehicle(PetstoreTruck(type = "Truck", load = 1))),
+        shown(details.vehicle(PetstoreTanker(type = "Tanker", load = 1, litres = 5))),
+        shown(details.vehicle(PetstoreTruck(type = "Vehicle"))),
+        shown(details.animal(PetstoreCat("Cat"))),
+        shown(details.animal(PetstoreDog("hound"))),
+        shown(details.animal(PetstoreDog("Dog"))),
+        shown(details.shape(PetstoreRound("Round"))),
+        shown(details.shape(PetstoreOtherShape(form = "Hexagon", note = "x"))),
+        shown(details.shape(PetstoreOtherShape(note = "y"))),
+        shown(details.absent()),
+        shown(details.absent(name = "a", age = 1)),
+        shown(details.needed()),
+        shown(details.team(members = listOf(PetstoreMember("a"), PetstoreMember("b")))),
+        shown(
+            details.team(
+                members = listOf(PetstoreMember("a")),
+                guests = listOf(PetstoreMember("c")),
+                labels = listOf("x", "y"),
+                photos = listOf(FilePart(kotlinx.io.bytestring.ByteString(1))),
+            ),
+        ),
+        shown(details.team(members = emptyList())),
+        shown(details.team(members = listOf(PetstoreMember("")))),
+        shown(details.limits()),
+    )
+
+    private fun shown(result: Any): String {
+        if (result is PetstoreLimitsResult.NoContent) {
+            return listOf("X-Id", "X-Tier", "X-Expires", "X-Tags", "X-Token").joinToString { name -> "${result.headers[name]}" }
+        }
+        val text = result.toString()
+        if ("Unexpected" in text) return text.substringAfter("Unexpected(").substringBefore(',')
+        return DetailsService.seen.last()
+    }
+}
+
+public object Wiring {
+    public fun install(route: Route) {
+        route.mount(PetstoreDefaultRoutes(DetailsService))
+    }
+}
+
+private object DetailsService : PetstoreDefaultService {
+    val seen: MutableList<String> = mutableListOf()
+
+    override suspend fun vehicle(body: PetstoreVehicle): PetstoreVehicleResponse {
+        seen += "$body"
+        return PetstoreVehicleResponse.NoContent
+    }
+
+    override suspend fun animal(body: PetstoreAnimal): PetstoreAnimalResponse {
+        seen += "$body"
+        return PetstoreAnimalResponse.NoContent
+    }
+
+    override suspend fun shape(body: PetstoreShape): PetstoreShapeResponse {
+        seen += "$body"
+        return PetstoreShapeResponse.NoContent
+    }
+
+    override suspend fun absent(name: String?, age: Long?): PetstoreAbsentResponse {
+        seen += "absent $name $age"
+        return PetstoreAbsentResponse.NoContent
+    }
+
+    override suspend fun needed(name: String?, age: Long?): PetstoreNeededResponse {
+        seen += "needed $name $age"
+        return PetstoreNeededResponse.NoContent
+    }
+
+    override suspend fun team(
+        members: List<PetstoreMember>,
+        guests: List<PetstoreMember>?,
+        labels: List<String>?,
+        photos: List<FilePart>?,
+    ): PetstoreTeamResponse {
+        seen += "${members.map(PetstoreMember::name)} ${guests?.map(PetstoreMember::name)} $labels ${photos?.size}"
+        return PetstoreTeamResponse.NoContent
+    }
+
+    override suspend fun limits(page: Long?): PetstoreLimitsResponse = PetstoreLimitsResponse.NoContent(
+        xId = 7,
+        xExpires = "2027-01-01T00:00:00Z",
+        xTier = "gold",
+        xToken = "secret",
+    )
+}

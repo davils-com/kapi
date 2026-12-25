@@ -33,7 +33,7 @@ class UnsignedTypesTest : FunSpec({
         }
 
         test("is checked against its bounds as a number") {
-            kotlinOf(pet("index: {type: integer, format: uint64, minimum: 1}")) shouldContain "index.toDouble() < 1.0"
+            kotlinOf(pet("index: {type: integer, format: uint64, minimum: 1}")) shouldContain "index < 1UL"
         }
 
         test("has samples written as unsigned literals") {

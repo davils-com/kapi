@@ -1,0 +1,89 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+openapi: 3.1.0
+info:
+  title: Media
+  version: 1.0.0
+paths:
+  /avatar:
+    get:
+      operationId: avatar
+      responses:
+        '200': {description: An image, content: {'image/*': {schema: {type: string, format: binary}}}}
+  /export:
+    get:
+      operationId: export
+      responses:
+        '200': {description: Anything, content: {'*/*': {schema: {type: string, format: binary}}}}
+  /download:
+    get:
+      operationId: download
+      responses:
+        '200': {description: Anything in pieces, content: {'*/*': {x-kapi-stream: bytes}}}
+  /upload:
+    post:
+      operationId: upload
+      requestBody: {required: true, content: {'image/*': {schema: {type: string, format: binary}}}}
+      responses:
+        '204': {description: OK}
+  /import:
+    post:
+      operationId: import
+      requestBody: {content: {'*/*': {schema: {type: string, format: binary}}}}
+      responses:
+        '204': {description: OK}
+  /changes:
+    post:
+      operationId: change
+      requestBody:
+        required: true
+        content:
+          application/*+json: {schema: {$ref: '#/components/schemas/Change'}}
+      responses:
+        '200':
+          description: The change
+          content:
+            application/*+json: {schema: {$ref: '#/components/schemas/Change'}}
+  /albums:
+    post:
+      operationId: album
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [meta, cover, more]
+              properties:
+                meta: {$ref: '#/components/schemas/Change'}
+                note: {$ref: '#/components/schemas/Change'}
+                cover: {type: string, format: binary}
+                more: {type: array, items: {type: string, format: binary}}
+            encoding:
+              meta: {contentType: 'text/json, application/json'}
+              note: {contentType: 'application/*'}
+              cover: {contentType: 'image/png, image/jpeg'}
+              more: {contentType: 'image/*'}
+      responses:
+        '204': {description: OK}
+components:
+  schemas:
+    Change:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}

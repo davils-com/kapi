@@ -69,6 +69,8 @@ components:
 
 private const val UNKNOWN_FIELD: String = "openapi.field.unknown"
 
+private const val MISSING_FIELD: String = "openapi.field.missing"
+
 private const val CHAT: String = $$"""asyncapi: 3.0.0
 info:
   title: Chat
@@ -109,6 +111,7 @@ private fun chatIn(
     document: String = CHAT,
     overlays: List<Path> = emptyList(),
     artifacts: Set<String> = setOf(MODELS, "Client", "Server"),
+    acknowledgements: Map<String, String> = emptyMap(),
 ): LaunchRequest {
     val request = requestIn(base, document = document)
     return LaunchRequest(
@@ -126,7 +129,7 @@ private fun chatIn(
         artifacts = artifacts,
         visibility = "Public",
         generatorVersion = "test",
-        acknowledgements = emptyMap(),
+        acknowledgements = acknowledgements,
         kind = LaunchKind.AsyncApi,
     )
 }
@@ -255,6 +258,28 @@ class LauncherTest : FunSpec({
             request.sarif.exists() shouldBe true
         }
 
+        test("accepts an error of the reader that may be downgraded and is acknowledged with a reason") {
+            val base = createTempDirectory(LAUNCH)
+            val document = PETSTORE + "extra: 1\n"
+            val accepted = requestIn(base, document = document, acknowledgements = mapOf(UNKNOWN_FIELD to "a vendor"))
+            val blank = requestIn(base, document = document, acknowledgements = mapOf(UNKNOWN_FIELD to " "))
+            val fixed = requestIn(base, document = "openapi: 3.1.0\n", acknowledgements = mapOf(MISSING_FIELD to "x"))
+
+            Launcher.lint(requestIn(base, document = document)).isAccepted shouldBe false
+            Launcher.lint(accepted).failures.shouldBeEmpty()
+            Launcher.lint(blank).isAccepted shouldBe false
+            Launcher.lint(fixed).isAccepted shouldBe false
+        }
+
+        test("reads a channel by its address and a binding the official schema of AsyncAPI forgot") {
+            val document = CHAT.replace(oldValue = "  room:", newValue = "  user/room:\n    bindings: {mercure: {}}")
+            val named = document.replace(oldValue = "channels/room", newValue = "channels/user~1room")
+            val naming = mapOf("asyncapi.key.naming" to "The key is the address")
+            val request = chatIn(createTempDirectory(LAUNCH), document = named, acknowledgements = naming)
+
+            Launcher.run(request).failures.shouldBeEmpty()
+        }
+
         test("audits an AsyncAPI document and refuses an unused acknowledgement") {
             val base = createTempDirectory(LAUNCH)
             val request = chatIn(base)
@@ -359,6 +384,31 @@ class LauncherTest : FunSpec({
             verdict.equals("a") shouldBe false
             verdict.isAccepted shouldBe false
             verdict.toString() shouldBe "LaunchVerdict(1 lines, 1 failures)"
+        }
+    }
+
+    context("a run in the folder of a project") {
+        test("reports every place from that folder") {
+            val base = createTempDirectory(LAUNCH)
+            val lines = listOf("openapi: 3.1.0", "info: {title: A, version: '1'}", "paths: {}", "inof: x")
+            val document = lines.joinToString("\n")
+            val request = requestIn(base, document = document)
+
+            Launcher.lint(request).isAccepted shouldBe false
+            request.sarif.readText() shouldContain """"uri": "petstore.yaml""""
+
+            Launcher.lint(request.within(base)).isAccepted shouldBe false
+            request.sarif.readText() shouldContain """"uri": "api/petstore.yaml""""
+        }
+
+        test("is the same run in everything else") {
+            val base = createTempDirectory(LAUNCH)
+            val request = chatIn(base)
+            val placed = request.within(base)
+
+            Launcher.run(placed).failures.shouldBeEmpty()
+            Files.walk(base.resolve(COMMON)).anyMatch { path -> path.toString().endsWith("Say.kt") } shouldBe true
+            placed.toString() shouldBe request.toString()
         }
     }
 })

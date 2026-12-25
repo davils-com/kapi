@@ -18,6 +18,7 @@ package com.davils.kapi.codegen.core.naming
 
 import com.davils.kapi.codegen.core.Keywords
 import com.davils.kapi.codegen.core.options.GeneratorOptions
+import com.davils.kapi.codegen.core.pipeline.isTrue
 import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.codegen.core.pipeline.valueOrNull
 import com.davils.kapi.spec.openapi.Document
@@ -27,8 +28,10 @@ internal class SchemaNames(private val options: GeneratorOptions, private val ta
     fun name(document: Document): Map<String, String> {
         val schemas = document.components?.schemas.orEmpty()
         val names = schemas.toSortedMap().mapValues { [key, schema] -> nameOf(key, schema) }
-        names.forEach { [key, name] ->
-            table.claim(NameClaim(name, "The schema ${shown(key)}", schemas.getValue(key).location))
+        val kept = schemas.filterValues { schema -> !schema.extensions.flag(Keywords.IGNORE).isTrue() }
+        kept.toSortedMap().forEach { [key, schema] ->
+            val origin = "The schema ${shown(key)}"
+            table.claim(NameClaim(name = names.getValue(key), origin = origin, location = schema.location))
         }
         return names
     }

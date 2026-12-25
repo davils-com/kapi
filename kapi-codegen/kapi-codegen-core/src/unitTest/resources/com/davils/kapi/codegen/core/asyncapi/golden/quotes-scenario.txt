@@ -30,9 +30,11 @@ import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.routing.routing
+import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import io.ktor.client.engine.cio.CIO as ClientEngine
@@ -47,8 +49,9 @@ private class Desk : QuotesQuotesService {
         while (true) {
             val message = session.receive() ?: return
             val quote = (message as? QuotesQuotesClientMessage.Quote)?.payload ?: continue
-            if (quote.symbol == "CONFIRM") {
-                val asked = QuotesConfirm(type = "confirm", request = QuotesRequest(id = "c-" + quote.request.id))
+            if (quote.symbol in setOf("CONFIRM", "CROSS")) {
+                val id = quote.request.id.takeIf { quote.symbol == "CROSS" } ?: ("c-" + quote.request.id)
+                val asked = QuotesConfirm(type = "confirm", request = QuotesRequest(id = id))
                 val answer = session.requestConfirmQuote(asked, 5.seconds)
                 val ack = ((answer as? ServerReply.Received<QuotesQuotesClientMessage>)?.message as? QuotesQuotesClientMessage.Ack)?.payload
                 val cents = if (ack?.accepted == true) 1L else 0L
@@ -67,7 +70,13 @@ public object Scenario {
     public fun run(): List<String> = runBlocking {
         val keys = ApiKeyAuthorizer { key -> principal("desk").takeIf { key.reveal() == "k1" } }
         val server = embeddedServer(CIO, port = 0, host = HOST) {
-            install(ServerWebSockets) { maxFrameSize = ChannelLimits.Default.maxFrameBytes.toLong() }
+            install(ServerWebSockets) {
+                maxFrameSize = ChannelLimits.Default.maxFrameBytes.toLong()
+                channels {
+                    incoming = bounded(16)
+                    outgoing = bounded(16)
+                }
+            }
             install(Kapi) { authorizer("key", keys) }
             routing { mount(QuotesRoutes(Desk())) }
         }
@@ -76,7 +85,13 @@ public object Scenario {
             val port = server.engine.resolvedConnectors().first().port
             HttpClient(ClientEngine) {
                 followRedirects = false
-                install(ClientWebSockets) { maxFrameSize = ChannelSettings.Default.maxFrameBytes }
+                install(ClientWebSockets) {
+                    maxFrameSize = ChannelSettings.Default.maxFrameBytes
+                    channels {
+                        incoming = bounded(16)
+                        outgoing = bounded(16)
+                    }
+                }
             }.use { http -> listOf(talk(clientOf(http, port, "k1")), talk(clientOf(http, port, "k2"))) }
         } finally {
             server.stop(gracePeriodMillis = 0, timeoutMillis = 0)
@@ -90,12 +105,20 @@ public object Scenario {
                 val silent = requestAskQuote(QuotesQuote(type = "quote", request = QuotesRequest(id = "r2"), symbol = "SILENT"), 300.milliseconds)
                 sendQuote(QuotesQuote(type = "quote", request = QuotesRequest(id = "r3"), symbol = "CONFIRM"))
                 val seen = mutableListOf<String>()
-                incoming.take(4).collect { message ->
-                    seen += shown(message)
-                    val confirm = (message as? QuotesQuotesServerMessage.Confirm)?.payload
-                    if (confirm != null) sendAck(QuotesAck(type = "ack", request = confirm.request, accepted = true))
+                val crossed = async {
+                    requestAskQuote(QuotesQuote(type = "quote", request = QuotesRequest(id = "r4"), symbol = "CROSS"), 5.seconds)
                 }
-                (listOf(reply(price), reply(silent)) + seen).joinToString(", ")
+                withTimeoutOrNull(10.seconds) {
+                    incoming.take(6).collect { message ->
+                        seen += shown(message)
+                        val confirm = (message as? QuotesQuotesServerMessage.Confirm)?.payload
+                        if (confirm?.request?.id == "r4") {
+                            sendQuote(QuotesQuote(type = "quote", request = QuotesRequest(id = "r4"), symbol = "SILENT"))
+                        }
+                        if (confirm != null) sendAck(QuotesAck(type = "ack", request = confirm.request, accepted = true))
+                    }
+                }
+                (listOf(reply(price), reply(silent), reply(crossed.await())) + seen).joinToString(", ")
             }
         }
         return when (outcome) {

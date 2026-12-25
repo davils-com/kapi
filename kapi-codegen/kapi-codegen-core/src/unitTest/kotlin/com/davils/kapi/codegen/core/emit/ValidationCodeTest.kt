@@ -52,9 +52,24 @@ private val rules: Map<String, String> = mapOf(
     "a: {type: integer, maximum: 9.5}" to
         """if (a.toDouble() > 9.5) fail(::a, "must be at most 9.5", ConstraintViolationCodes.MAXIMUM)""",
     "a: {type: number, exclusiveMaximum: 10}" to
-        """if (a >= 10.0) fail(::a, "must be less than 10", ConstraintViolationCodes.MAXIMUM)""",
+        """if (!(a < 10.0)) fail(::a, "must be less than 10", ConstraintViolationCodes.MAXIMUM)""",
     "a: {type: number, format: float, minimum: 1}" to
-        """if (a.toDouble() < 1.0) fail(::a, "must be at least 1", ConstraintViolationCodes.MINIMUM)""",
+        """if (!(a >= 1.0f)) fail(::a, "must be at least 1", ConstraintViolationCodes.MINIMUM)""",
+    "a: {type: number, format: float, maximum: 0.1}" to "if (!(a <= 0.1f)) fail(",
+    "a: {type: number, format: float, maximum: 1.0e+39}" to "if (!(a.toDouble() <= ",
+    "a: {type: number, format: float, multipleOf: 0.1}" to "if (!Constraints.isMultipleOf(a, 0.1)) fail(",
+    "a: {type: number, format: float, const: 1.1}" to "if (a != 1.1f) fail(",
+    "a: {type: number, minimum: 0}" to "if (!(a >= 0.0)) fail(",
+    "a: {type: number, exclusiveMinimum: 0}" to "if (!(a > 0.0)) fail(",
+    "a: {type: number, maximum: 100}" to "if (!(a <= 100.0)) fail(",
+    "a: {type: array, items: {type: number, maximum: 5}}" to "if (!(item <= 5.0)) fail(",
+    "a: {type: integer, format: uint64, maximum: 18446744073709551614}" to
+        "if (a > 18_446_744_073_709_551_614UL) fail(",
+    "a: {type: integer, format: uint64, multipleOf: 3}" to "if (!Constraints.isMultipleOf(a, 3UL)) fail(",
+    "a: {type: integer, format: uint64, minimum: 1.5}" to "if (a.toDouble() < 1.5) fail(",
+    "a: {type: integer, format: uint64, minimum: -1}" to "if (a.toDouble() < -1.0) fail(",
+    "a: {type: integer, format: uint64, maximum: 18446744073709551616}" to "if (a.toDouble() > ",
+    "a: {type: integer, format: uint64, const: 5}" to "if (a != 5UL) fail(",
     "a: {type: integer, multipleOf: 3}" to
         """if (!Constraints.isMultipleOf(a, 3L)) fail(::a, "must be a multiple of 3"""",
     "a: {type: integer, format: int32, multipleOf: 3}" to "if (!Constraints.isMultipleOf(a.toLong(), 3L))",
@@ -197,7 +212,7 @@ class ValidationCodeTest : FunSpec({
         test("is masked when the object is rendered") {
             val kotlin = kotlinOf(pet("a: {type: string, x-kapi-sensitive: true}", "b: {type: string}"))
 
-            kotlin shouldContain """= "PetstorePet(" + "a=" + "****" + ", b=" + this.b + ")""""
+            kotlin shouldContain """= "PetstorePet(" + "a=" + "****" + ", b=" + ShownText.of(this.b) + ")""""
         }
     }
 })

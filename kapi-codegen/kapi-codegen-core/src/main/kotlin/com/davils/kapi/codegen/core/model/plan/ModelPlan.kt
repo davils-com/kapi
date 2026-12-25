@@ -31,6 +31,7 @@ internal sealed interface ModelPlan {
         val unions: List<String> = emptyList(),
         override val description: String? = null,
         val root: String? = null,
+        val known: Set<String>? = null,
     ) : ModelPlan
 
     data class EnumPlan(
@@ -48,5 +49,6 @@ internal sealed interface ModelPlan {
         val members: List<UnionMemberPlan>,
         val isExclusive: Boolean,
         override val description: String? = null,
+        val fallback: String? = null,
     ) : ModelPlan
 }

@@ -31,6 +31,11 @@ private val ranges: Map<ScalarKind, ClosedRange<BigDecimal>> = mapOf(
     ScalarKind.UnsignedLong to BigDecimal.ZERO..BigDecimal(ULong.MAX_VALUE.toString()),
 )
 
+private val decimals: Map<ScalarKind, BigDecimal> = mapOf(
+    ScalarKind.Float to BigDecimal(Float.MAX_VALUE.toString()),
+    ScalarKind.Double to BigDecimal(Double.MAX_VALUE.toString()),
+)
+
 private val seen: Map<ScalarKind, (BigDecimal) -> BigDecimal> = mapOf(
     ScalarKind.Float to { value -> decimal(value.toFloat().toDouble()) },
     ScalarKind.Double to { value -> decimal(value.toDouble()) },
@@ -41,9 +46,11 @@ private fun decimal(value: Double): BigDecimal = BigDecimal(value.toString())
 internal object SampleNumbers {
     fun number(value: BigDecimal, kind: ScalarKind): SampleValue.Number? {
         val plain = value.stripTrailingZeros()
-        val range = ranges[kind] ?: return SampleValue.Number(plain, kind)
-        val isWhole = plain.scale() <= 0 && plain in range
-        return SampleValue.Number(plain, kind).takeIf { isWhole }
+        val most = decimals[kind]
+        val range = ranges[kind]
+        val isDecimal = most != null && plain.abs() <= most
+        val isWhole = range != null && plain.scale() <= 0 && plain in range
+        return SampleValue.Number(plain, kind).takeIf { isDecimal || isWhole }
     }
 
     fun seen(value: BigDecimal, kind: ScalarKind): BigDecimal {

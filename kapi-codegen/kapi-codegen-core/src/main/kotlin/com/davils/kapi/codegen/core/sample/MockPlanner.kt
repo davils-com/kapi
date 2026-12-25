@@ -18,6 +18,7 @@ package com.davils.kapi.codegen.core.sample
 
 import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.model.plan.ScalarKind
+import com.davils.kapi.codegen.core.operation.plan.BodyPlan
 import com.davils.kapi.codegen.core.operation.plan.HeaderPlan
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
@@ -44,6 +45,7 @@ internal class MockPlanner(private val samples: Samples, private val findings: F
             addAll(status(response))
             addAll(body(response))
             addAll(content(response))
+            addAll(media(response))
             addAll(items(response))
             addAll(headers(response))
         }
@@ -78,6 +80,11 @@ internal class MockPlanner(private val samples: Samples, private val findings: F
         return listOf(CONTENT to SampleValue.Bytes).filter { isRaw }
     }
 
+    private fun media(response: ResponsePlan): List<Pair<String, SampleValue?>> {
+        val range = response.written.orEmpty().takeIf { response.isRanged }
+        return listOfNotNull(range).map { declared -> BodyPlan.MEDIA_TYPE to SampleMedia.of(declared) }
+    }
+
     private fun items(response: ResponsePlan): List<Pair<String, SampleValue?>> {
         val stream = response.stream ?: return emptyList()
         val item = samples.of(stream.item)
@@ -85,12 +92,16 @@ internal class MockPlanner(private val samples: Samples, private val findings: F
     }
 
     private fun headers(response: ResponsePlan): List<Pair<String, SampleValue?>> =
-        response.headers.map { header -> header.name to headerOf(header) }
+        response.served.map { header -> header.name to headerOf(header) }
 
     private fun headerOf(header: HeaderPlan): SampleValue? {
-        if (header.type.isNullable) return SampleValue.Null
-        return samples.of(header.type)
+        val declared = header.declared?.takeIf { header.type.hints.isEmpty() }
+        val written = declared?.let(samples::of)?.let(::textOf)
+        val sample = written.takeIf { declared != null } ?: samples.of(header.type).takeIf { declared == null }
+        return SampleValue.Null.takeIf { header.type.isNullable } ?: sample
     }
+
+    private fun textOf(sample: SampleValue): SampleValue? = sample.wire?.let(SampleValue::Text)
 
     private fun unanswered(operation: OperationPlan, response: ResponsePlan?) {
         val unsampled = response?.let { chosen -> "its response ${chosen.name} has no sample" }

@@ -48,17 +48,15 @@ internal class ParameterTypes(private val scope: PlanScope) {
         val items = shape as? TypeShape.Items
         val inner = listOfNotNull(items).map { list -> list.item.shape }
         val single = inner.firstOrNull() ?: shape
-        val enums = scope.plans.filterIsInstance<ModelPlan.EnumPlan>()
-        val named = enums.filter { plan -> plan.name == (single as? TypeShape.Named)?.name }
-        val kinds = named.map(ModelPlan.EnumPlan::base) + listOfNotNull((single as? TypeShape.Scalar)?.kind)
+        val named = (single as? TypeShape.Named)?.let { found -> scope.planOf(found.name) } as? ModelPlan.EnumPlan
+        val kinds = listOfNotNull(named?.base, (single as? TypeShape.Scalar)?.kind)
         return kinds.none { kind -> kind in raw }
     }
 
     fun isFields(shape: TypeShape): Boolean {
         val entries = shape as? TypeShape.Entries
         val named = shape as? TypeShape.Named
-        val objects = scope.plans.filterIsInstance<ModelPlan.ObjectPlan>()
-        val plan = objects.firstOrNull { candidate -> candidate.name == named?.name }
+        val plan = named?.let { found -> scope.planOf(found.name) } as? ModelPlan.ObjectPlan
         val isFlat = plan != null && plan.properties.all { property -> isText(property.type.shape) }
         val isMap = entries != null && isText(entries.value.shape)
         return isFlat || isMap

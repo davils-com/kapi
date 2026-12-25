@@ -57,6 +57,7 @@ internal class SampleValues(
     private fun items(shape: TypeShape.Items, rules: List<RulePlan>, isHard: Boolean): SampleValue? {
         val span = SampleSpan.of(rules = rules, least = LimitKind.MinItems, most = LimitKind.MaxItems)
         val item = listOfNotNull(of(shape.item, isHard && span.least > 0))
+        if (!isShort(span, item)) return null
         val sample = SampleValue.Items(item.flatMap { value -> List(amount(span)) { value } })
         return sample.takeIf { items -> items.meets(rules) }
     }
@@ -64,10 +65,16 @@ internal class SampleValues(
     private fun entries(shape: TypeShape.Entries, rules: List<RulePlan>, isHard: Boolean): SampleValue? {
         val span = SampleSpan.of(rules = rules, least = LimitKind.MinProperties, most = LimitKind.MaxProperties)
         val value = listOfNotNull(of(shape.value, isHard && span.least > 0))
+        if (!isShort(span, value)) return null
         val names = (1..amount(span)).map { index -> KEY + index }
         val keys = value.flatMap { entry -> names.map { name -> name to entry } }
         val sample = SampleValue.Entries(keys.toMap())
         return sample.takeIf { entries -> entries.meets(rules) }
+    }
+
+    private fun isShort(span: SampleSpan, sample: List<SampleValue>): Boolean {
+        val size = sample.sumOf(SampleValue::size).toLong()
+        return size * amount(span) <= SampleLimits.MAX_VALUES
     }
 
     private fun amount(span: SampleSpan): Int = maxOf(a = span.least, b = 1).coerceAtMost(span.most)

@@ -27,27 +27,19 @@ private val checks: Map<String, (SchemaDefinition) -> Boolean> = linkedMapOf(
         schema.properties.isNotEmpty() && schema.additionalProperties is SchemaDefinition
     },
     "a reference next to properties" to { schema -> schema.reference != null && schema.properties.isNotEmpty() },
+    "anyOf next to oneOf" to { schema -> schema.anyOf.isNotEmpty() && schema.oneOf.isNotEmpty() },
     "more than one type" to { schema -> SchemaSupport.typesOf(schema).size > 1 },
-)
-
-private val unchecked: Map<String, (SchemaDefinition) -> Boolean> = linkedMapOf(
-    "not" to { schema -> schema.not != null },
-    "if" to { schema -> schema.condition != null },
-    "then" to { schema -> schema.consequence != null },
-    "else" to { schema -> schema.alternative != null },
-    "contains" to { schema -> schema.contains != null },
-    "propertyNames" to { schema -> schema.propertyNames != null },
-    "dependentSchemas" to { schema -> schema.dependentSchemas.isNotEmpty() },
-    "unevaluatedItems" to { schema -> schema.unevaluatedItems != null },
-    "unevaluatedProperties" to { schema -> schema.unevaluatedProperties != null },
 )
 
 internal object SchemaSupport {
     fun audit(scope: PlanScope, definition: SchemaDefinition) {
         val found = checks.filterValues { isPresent -> isPresent(definition) }
         found.keys.forEach { keyword -> scope.unsupported(definition, keyword) }
-        val loose = unchecked.filterValues { isPresent -> isPresent(definition) }
-        loose.keys.forEach { keyword -> scope.unchecked(definition, keyword) }
+    }
+
+    fun report(scope: PlanScope, definition: SchemaDefinition, checked: Set<String>) {
+        val rest = SchemaKeywords.of(definition) - checked - SchemaKeywords.refused
+        rest.forEach { keyword -> scope.unchecked(definition, keyword) }
     }
 
     fun typesOf(definition: SchemaDefinition): Set<SchemaType> = definition.types - SchemaType.Null

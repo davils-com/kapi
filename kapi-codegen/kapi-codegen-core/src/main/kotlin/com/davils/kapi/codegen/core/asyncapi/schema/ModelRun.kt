@@ -41,6 +41,8 @@ private const val QUOTE: String = "\""
 
 private const val NEWLINE: String = "\n"
 
+private const val SLASH: String = "/"
+
 private const val PROVENANCE: String = "from = \""
 
 private val componentPath: List<String> = listOf("components", "schemas")
@@ -54,10 +56,17 @@ internal class ModelRun(private val options: GeneratorOptions, private val repor
         val reading = OpenApi.reader().read(Source.Text(text, uri))
         reading.diagnostics.forEach { diagnostic -> remapped(diagnostic, byKey, root) }
         val read = reading as? Reading.Read
-        val generation = read?.let { found -> generator().generate(found.document) }
+        val generator = generator()
+        val generation = read?.let { found -> generator.generate(found.document) }
         generation?.run { diagnostics.forEach { diagnostic -> remapped(diagnostic, byKey, root) } }
         val generated = generation as? Generation.Generated
-        return generated?.let { found -> Models(rewritten(found.files, uri, hoisted), found.catalog) }
+        return generated?.let { found ->
+            Models(
+                files = rewritten(found.files, uri, hoisted),
+                catalog = found.catalog,
+                uses = PayloadUses.of(generator.options, read.document),
+            )
+        }
     }
 
     private fun generator() = Codegen.openApi {
@@ -95,8 +104,8 @@ internal class ModelRun(private val options: GeneratorOptions, private val repor
     }
 
     private fun rewritten(files: List<GeneratedFile>, uri: DocumentUri, hoisted: List<Hoisted>): List<GeneratedFile> {
-        val name = uri.value.substringAfterLast('/')
-        val moves = hoisted.flatMap { found -> movesOf(name, uri, found) }
+        val name = uri.value.substringAfterLast(SLASH)
+        val moves = hoisted.mapNotNull { found -> moveOf(name, uri, found) }.toMap()
         val kotlin = files.filter { file -> file.kind == GeneratedFileKind.Kotlin }
         return kotlin.map { file ->
             val lines = file.content.split(NEWLINE).map { line -> provenanceOf(line, moves) }
@@ -105,21 +114,23 @@ internal class ModelRun(private val options: GeneratorOptions, private val repor
         }
     }
 
-    private fun provenanceOf(line: String, moves: List<Pair<String, String>>): String {
+    private fun provenanceOf(line: String, moves: Map<String, String>): String {
         val isProvenance = line.trimStart().startsWith(PROVENANCE)
-        if (!isProvenance) return line
-        return moves.fold(line) { text, [from, to] -> text.replace(oldValue = from, newValue = to) }
+        val named = line.substringAfter(PROVENANCE, missingDelimiterValue = "").substringBeforeLast(QUOTE)
+        val tokens = named.split(SLASH).take(COMPONENT_DEPTH + 1)
+        val from = QUOTE + tokens.joinToString(SLASH)
+        val to = moves[from]?.takeIf { isProvenance } ?: return line
+        return line.replaceFirst(oldValue = from, newValue = to)
     }
 
-    private fun movesOf(name: String, uri: DocumentUri, hoisted: Hoisted): List<Pair<String, String>> {
+    private fun moveOf(name: String, uri: DocumentUri, hoisted: Hoisted): Pair<String, String>? {
         val synthetic = JsonPointer.of(componentPath + hoisted.key)
         val isMoved = hoisted.origin.document != uri || hoisted.origin.pointer != synthetic
         val document = hoisted.origin.document.value
-        val origin = document.substringAfterLast('/')
+        val origin = document.substringAfterLast(SLASH)
         val from = literal(name + "#" + synthetic.text)
         val to = literal(origin + "#" + hoisted.origin.pointer.text)
-        val ends = listOf(QUOTE, "/").filter { isMoved }
-        return ends.map { end -> from + end to to + end }
+        return (from to to).takeIf { isMoved }
     }
 
     private fun literal(text: String): String {

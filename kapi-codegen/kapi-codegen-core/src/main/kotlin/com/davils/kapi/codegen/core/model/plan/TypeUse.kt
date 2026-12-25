@@ -23,4 +23,5 @@ internal data class TypeUse(
     val isNullable: Boolean = false,
     val rules: List<RulePlan> = emptyList(),
     val hints: List<Value> = emptyList(),
+    val isSensitive: Boolean = false,
 )

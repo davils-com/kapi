@@ -18,9 +18,11 @@ package com.davils.kapi.codegen.core.asyncapi
 
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.asyncapi.fixture.generationOf
+import com.davils.kapi.codegen.core.asyncapi.fixture.rendered
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 
 private const val REF: String = $$"$ref"
@@ -39,8 +41,10 @@ private fun document(payload: String, schemas: String): String = listOf(
     "components: {schemas: $schemas}",
 ).joinToString(separator = "\n")
 
+private const val DOCUMENT: String = "t.yaml"
+
 private suspend fun findingsOf(payload: String, schemas: String = "{}"): List<String> {
-    val generation = generationOf(name = "t.yaml", text = document(payload, schemas))
+    val generation = generationOf(name = DOCUMENT, text = document(payload, schemas))
     return generation.diagnostics.map { diagnostic ->
         val pointer = diagnostic.location?.run { pointer.text }
         "${diagnostic.code.value} ${diagnostic.severity} " + pointer.orEmpty()
@@ -65,13 +69,25 @@ private val injecting: String = listOf(
 class ModelRunTest : FunSpec({
     context("the origin of a payload model") {
         test("is written only where the model names its origin, so no pointer can close a comment and inject code") {
-            val generated = generationOf(name = "t.yaml", text = injecting).shouldBeInstanceOf<Generation.Generated>()
+            val generated = generationOf(name = DOCUMENT, text = injecting).shouldBeInstanceOf<Generation.Generated>()
             val lines = generated.files.flatMap { file -> file.content.lines() }
 
             val origins = lines.filter { line -> "x-defs/a*/public fun pwned" in line }
 
             origins.shouldNotBeEmpty()
             origins.filterNot { line -> line.trimStart().startsWith("from = ") }.shouldBe(emptyList())
+        }
+    }
+
+    context("a description that reads like an origin") {
+        test("is kept word for word, while the origin of the model is where the payload is") {
+            val name = "from = \"t.yaml#/components/schemas/RoomA\""
+            val payload = "{type: object, description: 'Copied $name once', properties: {b: {type: string}}}"
+            val generation = generationOf(name = DOCUMENT, text = document(payload, schemas = "{}"))
+            val kotlin = rendered(generation.shouldBeInstanceOf<Generation.Generated>().files)
+
+            kotlin shouldContain " * Copied $name once"
+            kotlin shouldContain "    from = \"t.yaml#/channels/room/messages/a/payload\","
         }
     }
 

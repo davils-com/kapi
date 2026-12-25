@@ -24,4 +24,5 @@ internal data class FieldPlan(
     val type: TypeUse,
     val kind: FieldKind,
     val contentType: String?,
+    val accepted: List<String> = emptyList(),
 )

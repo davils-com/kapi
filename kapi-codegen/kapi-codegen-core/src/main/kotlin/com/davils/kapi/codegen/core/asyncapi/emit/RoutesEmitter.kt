@@ -21,10 +21,14 @@ import com.davils.kapi.codegen.core.GeneratedPlatform
 import com.davils.kapi.codegen.core.asyncapi.plan.ChannelPlan
 import com.davils.kapi.codegen.core.asyncapi.plan.HandshakeField
 import com.davils.kapi.codegen.core.asyncapi.plan.HandshakePlace
+import com.davils.kapi.codegen.core.asyncapi.plan.Role
 import com.davils.kapi.codegen.core.asyncapi.plan.SchemeKind
 import com.davils.kapi.codegen.core.asyncapi.plan.SchemeUsePlan
 import com.davils.kapi.codegen.core.asyncapi.plan.Side
+import com.davils.kapi.codegen.core.emit.PatternTable
 import com.davils.kapi.codegen.core.emit.Texts
+import com.davils.kapi.codegen.core.emit.ValidationCode
+import com.davils.kapi.codegen.core.emit.server.ServerTypes
 import com.davils.kapi.codegen.core.naming.Identifiers
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
@@ -43,7 +47,7 @@ private const val LIMITS: String = "limits"
 
 private const val REQUEST: String = "request"
 
-private const val TEXT_SUFFIX: String = "Text"
+private const val MESSAGE: String = "message"
 
 private const val QUERY: String = "%N.query.firstOrNull { entry -> entry.first == %L }?.second"
 
@@ -56,12 +60,31 @@ internal class RoutesEmitter(
 ) {
     fun emit(name: String, plans: List<ChannelPlan>): List<GeneratedFile> {
         if (plans.isEmpty()) return emptyList()
-        return listOf(emission.file(emission.serverPackage, routes(name, plans), GeneratedPlatform.JvmAndNative))
+        val patterns = PatternTable()
+        val type = routes(
+            name = name,
+            plans = plans,
+            validation = ValidationCode(patterns),
+            handshakes = HandshakeCode(patterns),
+        )
+        val file = emission.file(
+            packageName = emission.serverPackage,
+            type = type,
+            platform = GeneratedPlatform.JvmAndNative,
+            patterns = patterns,
+        )
+        return listOf(file)
     }
 
     private fun serviceName(plan: ChannelPlan): String = Identifiers.member(plan.base) + "Service"
 
-    private fun routes(name: String, plans: List<ChannelPlan>): TypeSpec {
+    private fun routes(
+        name: String,
+        plans: List<ChannelPlan>,
+        validation: ValidationCode,
+        handshakes: HandshakeCode,
+    ): TypeSpec {
+        val refused = plans.filter { plan -> handshakes.refusals(plan).isNotEmpty() }
         val type = TypeSpec.classBuilder(ClassName(emission.serverPackage, name))
         type.addModifiers(emission.modifier)
         type.addSuperinterface(Runtime.routes)
@@ -83,12 +106,12 @@ internal class RoutesEmitter(
         val channels = PropertySpec.builder("channels", endpoints, KModifier.OVERRIDE)
         val code = CodeBlock.builder()
         code.add("listOf(\n⇤")
-        plans.forEach { plan -> code.add("%L,\n", endpoint(plan)) }
+        plans.forEach { plan -> code.add("%L,\n", endpoint(plan, validation, isAdmitting = plan in refused)) }
         code.add("⇤)⇥⇥")
         channels.initializer(code.build())
         type.addProperty(channels.build())
-        plans.forEach { plan -> type.addFunction(handler(plan)) }
-        plans.filter { plan -> refusals(plan).isNotEmpty() }.forEach { plan -> type.addFunction(admission(plan)) }
+        plans.forEach { plan -> type.addFunction(handler(plan, handshakes)) }
+        refused.forEach { plan -> type.addFunction(admission(plan, handshakes)) }
         return type.build()
     }
 
@@ -113,12 +136,30 @@ internal class RoutesEmitter(
         return lines.joinToString(separator = "\n")
     }
 
-    private fun endpoint(plan: ChannelPlan): CodeBlock {
+    private fun received(plan: ChannelPlan, validation: ValidationCode): CodeBlock {
+        val serializer = emission.serializer(plan, Side.Client)
+        val single = Side.Client
+            .of(plan)
+            .messages
+            .singleOrNull()
+        val use = single?.let(emission::payloadUse)
+        val checks = use?.let { found -> validation.located(found, MESSAGE) } ?: CodeBlock.of("")
+        if (checks.isEmpty()) return CodeBlock.of("%T(%L)", Runtime.messageCodec, serializer)
+        return CodeBlock.of(
+            "%T(%L, %T.Json) {\n⇥%L⇤}",
+            Runtime.messageCodec,
+            serializer,
+            ServerTypes.mediaType,
+            checks,
+        )
+    }
+
+    private fun endpoint(plan: ChannelPlan, validation: ValidationCode, isAdmitting: Boolean): CodeBlock {
         val code = CodeBlock.builder()
         code.add("%T(\n", Runtime.channelEndpoint).indent()
         code.add("name = %L,\n", Texts.literal(plan.key))
         code.add("path = %L,\n", Texts.literal(plan.template))
-        code.add("receive = %T(%L),\n", Runtime.messageCodec, emission.serializer(plan, Side.Client))
+        code.add("receive = %L,\n", received(plan, validation))
         code.add("send = %T(%L),\n", Runtime.messageCodec, emission.serializer(plan, Side.Server))
         code.add("protocols = listOf(%L),\n", plan.subprotocols.map(Texts::literal).joinToCode(", "))
         val alternatives = plan.security.map { alternative ->
@@ -130,11 +171,11 @@ internal class RoutesEmitter(
             code.add(
                 "correlation = %T(sent = %L, received = %L),\n",
                 Runtime.serverCorrelation,
-                correlations.messageIdOf(plan, Side.Server),
-                correlations.messageIdOf(plan, Side.Client),
+                correlations.messageIdOf(plan, Role.ServerRequest),
+                correlations.messageIdOf(plan, Role.ClientReply),
             )
         }
-        if (refusals(plan).isNotEmpty()) code.add("admission = { %N -> %N(%N) },\n", REQUEST, admitName(plan), REQUEST)
+        if (isAdmitting) code.add("admission = { %N -> %N(%N) },\n", REQUEST, admitName(plan), REQUEST)
         code.add("handler = { %N(this) },\n", handlerName(plan))
         code.unindent().add(")")
         return code.build()
@@ -158,7 +199,7 @@ internal class RoutesEmitter(
 
     private fun admitName(plan: ChannelPlan): String = "admit" + plan.base
 
-    private fun admission(plan: ChannelPlan): FunSpec {
+    private fun admission(plan: ChannelPlan, handshakes: HandshakeCode): FunSpec {
         val function = FunSpec.builder(admitName(plan)).addModifiers(KModifier.PRIVATE)
         function.addParameter(REQUEST, Runtime.request)
         function.returns(Runtime.reply.copy(nullable = true))
@@ -170,14 +211,15 @@ internal class RoutesEmitter(
                 Texts.literal(name),
             )
         }
-        val checked = plan.handshake.filter { field -> refusals(field).isNotEmpty() }
+        val checked = plan.handshake.filter { field -> handshakes.refusals(field).isNotEmpty() }
         checked.forEach { field -> function.addCode(read(field)) }
-        function.addStatement("if (%L) return %N.input().refused()", refusals(plan).joinToCode(" || "), REQUEST)
+        val refusals = handshakes.refusals(plan)
+        function.addStatement("if (%L) return %N.input().refused()", refusals.joinToCode(" || "), REQUEST)
         function.addStatement("return null")
         return function.build()
     }
 
-    private fun handler(plan: ChannelPlan): FunSpec {
+    private fun handler(plan: ChannelPlan, handshakes: HandshakeCode): FunSpec {
         val function = FunSpec.builder(handlerName(plan)).addModifiers(KModifier.PRIVATE, KModifier.SUSPEND)
         function.addParameter(SESSION, servers.runtimeSession(plan))
         val isRead = plan.parameters.isNotEmpty() || plan.handshake.isNotEmpty()
@@ -191,7 +233,7 @@ internal class RoutesEmitter(
             )
         }
         plan.handshake.forEach { field -> function.addCode(read(field)) }
-        val refusals = refusals(plan)
+        val refusals = handshakes.refusals(plan)
         if (refusals.isNotEmpty()) {
             function.addStatement(
                 "if (%L) return %N.close(%T.POLICY_VIOLATION, %S)",
@@ -215,7 +257,7 @@ internal class RoutesEmitter(
 
     private fun read(field: HandshakeField): CodeBlock {
         val parser = Scalars.parser(field.type)
-        val raw = field.member.takeIf { parser == null } ?: (field.member + TEXT_SUFFIX)
+        val raw = field.member.takeIf { parser == null } ?: (field.member + HandshakeCode.TEXT_SUFFIX)
         val name = Texts.literal(field.name)
         val source = when (field.place) {
             HandshakePlace.Query -> CodeBlock.of(QUERY, REQUEST, name)
@@ -226,24 +268,4 @@ internal class RoutesEmitter(
         parser?.let { found -> code.addStatement("val %N = %N?.%N()", field.member, raw, found) }
         return code.build()
     }
-
-    private fun refusals(plan: ChannelPlan): List<CodeBlock> {
-        val chosen = plan.parameters.filter { parameter -> parameter.choices.isNotEmpty() }
-        val paths = chosen.map { [_, member, _, values] -> CodeBlock.of("%N !in setOf(%L)", member, choices(values)) }
-        val fields = plan.handshake.flatMap { field -> refusals(field) }
-        return paths + fields
-    }
-
-    private fun refusals(field: HandshakeField): List<CodeBlock> {
-        val isParsed = Scalars.parser(field.type) != null
-        val missing = CodeBlock.of("%N == null", field.member).takeIf { field.isRequired }
-        val invalid = CodeBlock.of("%N != null && %N == null", field.member + TEXT_SUFFIX, field.member)
-        val present = CodeBlock.of("%N != null && ", field.member).takeIf { !field.isRequired } ?: CodeBlock.of("")
-        val chosen = CodeBlock.of("%L%N !in setOf(%L)", present, field.member, choices(field.choices))
-        val isChosen = !isParsed && field.choices.isNotEmpty()
-        val isUnchecked = isParsed && !field.isRequired
-        return listOfNotNull(missing, invalid.takeIf { isUnchecked }, chosen.takeIf { isChosen })
-    }
-
-    private fun choices(values: List<String>): CodeBlock = values.map(Texts::literal).joinToCode(", ")
 }

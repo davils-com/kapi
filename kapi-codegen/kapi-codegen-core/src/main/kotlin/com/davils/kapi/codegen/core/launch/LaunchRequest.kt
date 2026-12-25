@@ -37,16 +37,19 @@ import java.nio.file.Path
  * @property typePrefix the prefix of every generated type; empty by default.
  * @property artifacts the names of the artifacts to generate, such as `Models` and `Client`.
  * @property visibility the name of the visibility of the generated code, `Public` or `Internal`.
- * @property generatorVersion the version of kapi that generates.
- * @property acknowledgements the codes of warnings the build accepts, each with its reason.
+ * @property generatorVersion the version of kapi that generates, for a generator that does not name its own.
+ * @property acknowledgements the codes of warnings the build accepts, each with its reason. A code of the reader that
+ * a severity policy may downgrade turns its errors into warnings here, so the build may accept those as well.
  * @property kind the specification the document follows; OpenAPI by default. An AsyncAPI document takes no overlays.
  * @property baseline the earlier version of the document that a comparison checks [specification] against, inside
  * [root], or `null` for a generation or a lint.
  * @property breaking for whom a change must not break, `Clients`, `Providers` or `Both`; `Clients` by default.
+ * @property project the folder of the root project, or `null` when the locations of the SARIF log are relative to
+ * [root].
  * @since 1.0.0
  */
 @DavilsInternal
-public class LaunchRequest(
+public class LaunchRequest private constructor(
     public val specification: Path,
     public val root: Path,
     public val overlays: List<Path>,
@@ -62,9 +65,85 @@ public class LaunchRequest(
     public val visibility: String,
     public val generatorVersion: String,
     public val acknowledgements: Map<String, String>,
-    public val kind: LaunchKind = LaunchKind.OpenApi,
-    public val baseline: Path? = null,
-    public val breaking: String = "Clients",
+    public val kind: LaunchKind,
+    public val baseline: Path?,
+    public val breaking: String,
+    public val project: Path?,
 ) {
+    /**
+     * Creates a request whose locations are relative to [root].
+     *
+     * @since 1.0.0
+     */
+    public constructor(
+        specification: Path,
+        root: Path,
+        overlays: List<Path>,
+        commonKotlin: Path,
+        jvmAndNativeKotlin: Path,
+        resources: Path,
+        report: Path,
+        sarif: Path,
+        packageName: String,
+        apiName: String,
+        typePrefix: String,
+        artifacts: Set<String>,
+        visibility: String,
+        generatorVersion: String,
+        acknowledgements: Map<String, String>,
+        kind: LaunchKind = LaunchKind.OpenApi,
+        baseline: Path? = null,
+        breaking: String = "Clients",
+    ) : this(
+        specification = specification,
+        root = root,
+        overlays = overlays,
+        commonKotlin = commonKotlin,
+        jvmAndNativeKotlin = jvmAndNativeKotlin,
+        resources = resources,
+        report = report,
+        sarif = sarif,
+        packageName = packageName,
+        apiName = apiName,
+        typePrefix = typePrefix,
+        artifacts = artifacts,
+        visibility = visibility,
+        generatorVersion = generatorVersion,
+        acknowledgements = acknowledgements,
+        kind = kind,
+        baseline = baseline,
+        breaking = breaking,
+        project = null,
+    )
+
+    /**
+     * Places the request in the folder of the root project, which the locations of the SARIF log then start from.
+     *
+     * @param project the folder of the root project.
+     * @return a copy of this request with [project].
+     * @since 2.1.0
+     */
+    public fun within(project: Path): LaunchRequest = LaunchRequest(
+        specification = specification,
+        root = root,
+        overlays = overlays,
+        commonKotlin = commonKotlin,
+        jvmAndNativeKotlin = jvmAndNativeKotlin,
+        resources = resources,
+        report = report,
+        sarif = sarif,
+        packageName = packageName,
+        apiName = apiName,
+        typePrefix = typePrefix,
+        artifacts = artifacts,
+        visibility = visibility,
+        generatorVersion = generatorVersion,
+        acknowledgements = acknowledgements,
+        kind = kind,
+        baseline = baseline,
+        breaking = breaking,
+        project = project,
+    )
+
     override fun toString(): String = "LaunchRequest($kind, $specification, $packageName, $apiName, $artifacts)"
 }

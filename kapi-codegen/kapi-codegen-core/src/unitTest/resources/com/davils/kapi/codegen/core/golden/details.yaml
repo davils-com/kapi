@@ -1,0 +1,119 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+openapi: 3.2.0
+info:
+  title: Details
+  version: 1.0.0
+paths:
+  /vehicles:
+    post:
+      operationId: vehicle
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Vehicle'}}}
+      responses:
+        '204': {description: OK}
+  /animals:
+    post:
+      operationId: animal
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Animal'}}}
+      responses:
+        '204': {description: OK}
+  /shapes:
+    post:
+      operationId: shape
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Shape'}}}
+      responses:
+        '204': {description: OK}
+  /absent:
+    post:
+      operationId: absent
+      requestBody:
+        content: {application/x-www-form-urlencoded: {schema: {$ref: '#/components/schemas/Filter'}}}
+      responses:
+        '204': {description: OK}
+  /needed:
+    post:
+      operationId: needed
+      requestBody:
+        required: true
+        content: {application/x-www-form-urlencoded: {schema: {$ref: '#/components/schemas/Filter'}}}
+      responses:
+        '204': {description: OK}
+  /teams:
+    post:
+      operationId: team
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [members]
+              properties:
+                members: {type: array, minItems: 1, items: {$ref: '#/components/schemas/Member'}}
+                guests: {type: array, minItems: 1, items: {$ref: '#/components/schemas/Member'}}
+                labels: {type: array, minItems: 1, items: {type: string}}
+                photos: {type: array, minItems: 1, items: {type: string, format: binary}}
+      responses:
+        '204': {description: OK}
+  /limits:
+    get:
+      operationId: limits
+      parameters:
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+      responses:
+        '204':
+          description: OK
+          headers:
+            X-Id: {required: true, schema: {type: integer}}
+            X-Tier: {required: true, schema: {type: string, enum: [gold, silver]}}
+            X-Expires: {required: true, schema: {type: string, format: date-time}}
+            X-Tags: {schema: {type: array, items: {type: string}}}
+            X-Token: {x-kapi-sensitive: true, schema: {type: string}}
+components:
+  schemas:
+    Vehicle:
+      type: object
+      required: [type]
+      properties:
+        type: {type: string}
+      discriminator: {propertyName: type}
+    Truck:
+      allOf: [{$ref: '#/components/schemas/Vehicle'}]
+      properties:
+        load: {type: integer}
+    Tanker:
+      allOf: [{$ref: '#/components/schemas/Truck'}]
+      properties:
+        litres: {type: integer}
+    Animal:
+      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]
+      discriminator: {propertyName: kind, mapping: {hound: '#/components/schemas/Dog'}}
+    Cat: {type: object, required: [kind], properties: {kind: {type: string}}}
+    Dog: {type: object, required: [kind], properties: {kind: {type: string}}}
+    Shape:
+      oneOf: [{$ref: '#/components/schemas/Round'}, {$ref: '#/components/schemas/OtherShape'}]
+      discriminator: {propertyName: form, defaultMapping: OtherShape}
+    Round: {type: object, required: [form], properties: {form: {type: string}}}
+    OtherShape: {type: object, properties: {form: {type: string}, note: {type: string}}}
+    Filter: {type: object, properties: {name: {type: string}, age: {type: integer}}}
+    Member: {type: object, required: [name], properties: {name: {type: string, minLength: 1}}}

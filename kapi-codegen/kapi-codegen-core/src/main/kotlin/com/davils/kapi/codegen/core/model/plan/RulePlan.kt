@@ -16,19 +16,46 @@
 
 package com.davils.kapi.codegen.core.model.plan
 
+import com.davils.kapi.runtime.core.pattern.PatternCompilation
 import com.davils.kapi.spec.core.value.NumberValue
 import com.davils.kapi.spec.core.value.Value
+import com.davils.kapi.runtime.core.pattern.Pattern as CompiledPattern
+
+private val bounds: Map<Pair<Boolean, Boolean>, String> = mapOf(
+    true to true to "exclusiveMinimum",
+    true to false to "minimum",
+    false to true to "exclusiveMaximum",
+    false to false to "maximum",
+)
 
 internal sealed interface RulePlan {
-    data class Limit(val kind: LimitKind, val value: Int) : RulePlan
+    val keyword: String
 
-    data class Bound(val isMinimum: Boolean, val value: NumberValue, val isExclusive: Boolean) : RulePlan
+    data class Limit(val kind: LimitKind, val value: Int) : RulePlan {
+        override val keyword: String get() = kind.keyword
+    }
 
-    data class MultipleOf(val factor: NumberValue) : RulePlan
+    data class Bound(val isMinimum: Boolean, val value: NumberValue, val isExclusive: Boolean) : RulePlan {
+        override val keyword: String get() = bounds.getValue(isMinimum to isExclusive)
+    }
 
-    data class Pattern(val pattern: String) : RulePlan
+    data class MultipleOf(val factor: NumberValue) : RulePlan {
+        override val keyword: String get() = "multipleOf"
+    }
 
-    data class Constant(val value: Value) : RulePlan
+    data class Pattern(val pattern: String) : RulePlan {
+        val compilation: PatternCompilation by lazy(LazyThreadSafetyMode.NONE) {
+            CompiledPattern.compile(pattern)
+        }
 
-    data object Unique : RulePlan
+        override val keyword: String get() = "pattern"
+    }
+
+    data class Constant(val value: Value) : RulePlan {
+        override val keyword: String get() = "const"
+    }
+
+    data object Unique : RulePlan {
+        override val keyword: String get() = "uniqueItems"
+    }
 }

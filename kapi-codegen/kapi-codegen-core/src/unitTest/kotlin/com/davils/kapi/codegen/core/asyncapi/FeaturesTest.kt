@@ -22,8 +22,10 @@ import com.davils.kapi.codegen.core.asyncapi.fixture.Compiler
 import com.davils.kapi.codegen.core.asyncapi.fixture.filesOf
 import com.davils.kapi.codegen.core.asyncapi.fixture.generationOf
 import com.davils.kapi.codegen.core.asyncapi.fixture.resource
+import com.davils.kapi.codegen.core.asyncapi.fixture.routesOf
 import com.davils.kapi.codegen.core.options.Artifact
 import com.davils.kapi.codegen.core.options.Visibility
+import com.davils.kapi.runtime.server.operation.SchemeUse
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
@@ -75,6 +77,17 @@ class FeaturesTest : FunSpec({
 
         expected.forEach { text -> kotlin shouldContain text }
         kotlin shouldNotContain "authorization:"
+    }
+
+    test("the channel for uploads demands the certificate of its server beside each credential of its operations") {
+        val compilation = Compiler.compile(filesOf(FEATURES))
+
+        compilation.loaded("com.example.features.server.FeaturesRoutes") { type ->
+            val upload = routesOf(type).channels.first { channel -> channel.path == "/upload" }
+            val schemes = upload.security.map { alternative -> alternative.map(SchemeUse::scheme) }
+
+            schemes shouldBe listOf("keyQuery", "keyCookie", "basic").map { scheme -> listOf("cert", scheme) }
+        }
     }
 
     test("the handshake fields the WebSocket writes itself are reported and skipped") {

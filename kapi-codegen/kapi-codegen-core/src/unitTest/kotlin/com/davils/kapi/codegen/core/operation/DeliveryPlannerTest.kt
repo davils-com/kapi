@@ -32,6 +32,7 @@ private val timeouts: Map<String, String> = mapOf(
     "x-kapi-timeout: {request: PT5S, connect: PT1S, socket: PT0.5S}" to
         "timeout(request = 5_000.milliseconds, connect = 1_000.milliseconds, socket = 500.milliseconds)\n",
     "x-kapi-timeout: {connect: PT1S}" to "            timeout(connect = 1_000.milliseconds)\n",
+    "x-kapi-timeout: PT0.0005S" to "            timeout(request = 1.milliseconds)\n",
     "x-kapi-timeout: {socket: PT1M}" to "            timeout(socket = 60_000.milliseconds)\n",
 )
 
@@ -66,6 +67,13 @@ class DeliveryPlannerTest : FunSpec({
             kotlin shouldNotContain "2_000"
         }
 
+        test("keeps the parts of its path that it does not replace") {
+            val path = "x-kapi-timeout: {request: PT5S, connect: PT1S}"
+            val lines = paths("/pets: {$path, get: {$LIST_PETS, x-kapi-timeout: {connect: PT2S}, $OK}}")
+
+            clientOf(lines) shouldContain "timeout(request = 5_000.milliseconds, connect = 2_000.milliseconds)"
+        }
+
         test("is left to the client when the document names none") {
             clientOf(get(LIST_PETS)) shouldNotContain "timeout("
         }
@@ -86,7 +94,12 @@ class DeliveryPlannerTest : FunSpec({
 
         test("is whatever x-kapi-idempotent says, before its method") {
             clientOf(operation("post", "x-kapi-idempotent: true")) shouldContain IDEMPOTENT
-            clientOf(operation("get", "x-kapi-idempotent: false")) shouldNotContain IDEMPOTENT
+            (repeatable + single).forEach { method ->
+                val kotlin = clientOf(operation(method, "x-kapi-idempotent: false"))
+
+                kotlin shouldNotContain IDEMPOTENT
+                kotlin shouldContain "            isIdempotent = false\n"
+            }
         }
     }
 })

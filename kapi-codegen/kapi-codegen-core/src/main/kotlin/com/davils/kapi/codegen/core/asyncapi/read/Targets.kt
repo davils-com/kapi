@@ -58,7 +58,7 @@ internal class Targets(private val document: Document) {
         return declared ?: document.targets[target] as? Schema
     }
 
-    fun targetOf(referable: Referable<Schema>): Target? = when (referable) {
+    fun targetOf(referable: Referable<Schema>): Target = when (referable) {
         is Referable.Referenced -> referable.reference.target
         is Referable.Inline -> referable.value.place.run { Target(document, pointer) }
     }

@@ -17,6 +17,7 @@
 package com.davils.kapi.codegen.core.model
 
 import com.davils.kapi.codegen.core.ModelKind
+import com.davils.kapi.spec.core.value.Value
 import com.davils.kapi.spec.openapi.model.schema.Schema
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
@@ -24,6 +25,12 @@ import com.davils.kapi.spec.openapi.model.schema.SchemaType
 private val onlyNull: Set<SchemaType> = setOf(SchemaType.Null)
 
 private val objectOnly: Set<SchemaType> = setOf(SchemaType.Object)
+
+private val referring: Set<String> = setOf($$"$ref", "allOf", "anyOf", "oneOf")
+
+private val wrapping: Set<String> = setOf("allOf")
+
+private val narrowing: Set<String> = setOf("required", "additionalProperties", "dependentRequired")
 
 internal object SchemaKinds {
     fun kindOf(schema: Schema): ModelKind? {
@@ -33,25 +40,45 @@ internal object SchemaKinds {
 
     fun isNull(schema: Schema): Boolean {
         val definition = schema as? SchemaDefinition
-        return definition?.types == onlyNull
+        return definition?.types == onlyNull && SchemaKeywords.of(definition).none(referring::contains)
+    }
+
+    fun isNarrowed(definition: SchemaDefinition): Boolean =
+        definition.reference != null && SchemaKeywords.of(definition).any(narrowing::contains)
+
+    fun isNullable(definition: SchemaDefinition): Boolean {
+        val hasNull = definition.enumeration.orEmpty().any { value -> value is Value.Null }
+        return hasNull || SchemaType.Null in definition.types
     }
 
     fun isComposable(definition: SchemaDefinition): Boolean =
-        definition.properties.isNotEmpty() || definition.allOf.isNotEmpty()
+        definition.properties.isNotEmpty() || definition.allOf.isNotEmpty() || isNarrowed(definition)
+
+    fun isObject(definition: SchemaDefinition): Boolean {
+        val keywords = SchemaKeywords.of(definition) - SchemaKeywords.limits - SchemaKeywords.conditions
+        val structure = keywords - SchemaKeywords.refused
+        val isStructured = keywords.isNotEmpty() && SchemaKeywords.objects.containsAll(structure)
+        return isStructured && objectOnly.containsAll(definition.types - SchemaType.Null)
+    }
 
     fun isUnconstrained(schema: Schema): Boolean {
         val definition = schema as? SchemaDefinition ?: return false
-        val isPlain = definition.reference == null && definition.enumeration == null && definition.items == null
-        val isFlat = definition.allOf.isEmpty() && alternativesOf(definition).isEmpty()
-        val isOpen = definition.properties.isEmpty() && definition.additionalProperties == null
-        return isPlain && isFlat && isOpen && objectOnly.containsAll(definition.types)
+        val keywords = SchemaKeywords.of(definition) - SchemaKeywords.conditions
+        return keywords.isEmpty() && objectOnly.containsAll(definition.types)
+    }
+
+    fun isLimit(schema: Schema): Boolean {
+        val definition = schema as? SchemaDefinition ?: return false
+        val keywords = SchemaKeywords.of(definition) - SchemaKeywords.conditions
+        val isLimiting = keywords.isNotEmpty() && SchemaKeywords.limits.containsAll(keywords)
+        return isLimiting && definition.types.isEmpty()
     }
 
     fun aliasOf(definition: SchemaDefinition): Schema? {
-        val members = definition.allOf.filterNot(::isUnconstrained)
-        val isWrapper = definition.properties.isEmpty() && alternativesOf(definition).isEmpty()
-        val isPlain = definition.enumeration == null && definition.types.isEmpty()
-        return members.singleOrNull().takeIf { isWrapper && isPlain }
+        val bases = definition.allOf.filterNot { member -> isUnconstrained(member) || isLimit(member) }
+        val beside = SchemaKeywords.of(definition) - SchemaKeywords.limits - SchemaKeywords.conditions
+        val isWrapper = beside == wrapping && onlyNull.containsAll(definition.types)
+        return bases.singleOrNull().takeIf { isWrapper }
     }
 
     fun describe(definition: SchemaDefinition): String? {
@@ -60,6 +87,8 @@ internal object SchemaKinds {
     }
 
     fun alternativesOf(definition: SchemaDefinition): List<Schema> = definition.oneOf.ifEmpty { definition.anyOf }
+
+    fun choiceOf(definition: SchemaDefinition): String = "oneOf".takeIf { definition.oneOf.isNotEmpty() } ?: "anyOf"
 
     fun optionalOf(definition: SchemaDefinition): Schema? {
         val alternatives = alternativesOf(definition)

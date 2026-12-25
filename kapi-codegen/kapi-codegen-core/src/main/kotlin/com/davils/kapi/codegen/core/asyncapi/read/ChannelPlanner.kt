@@ -45,6 +45,8 @@ import com.davils.kapi.spec.core.model.Target
 
 private const val MESSAGES: String = "messages"
 
+private const val MOST_MESSAGES: Long = 100_000L
+
 private const val REQUEST: String = "request"
 
 private val webSockets: Set<String> = setOf("ws", "wss")
@@ -55,6 +57,8 @@ internal class ChannelPlanner(
     private val prefix: String,
 ) {
     private val targets: Targets = Targets(document)
+
+    private val keys: Map<Target, Set<String>> = channelKeys(document.channels)
 
     private val messages: MessagePlanner = MessagePlanner(document, report)
 
@@ -69,32 +73,52 @@ internal class ChannelPlanner(
             document.resolve(referable)?.let { operation -> key to document.effective(operation) }
         }
         operations.forEach { [key, operation] -> auditChannel(key, operation) }
-        val plans = document.channels.mapNotNull { [key, referable] -> channel(key, referable, operations) }
+        val byChannel = operationsOf(operations)
+        if (!isBounded(byChannel)) return emptyList()
+        val plans = document.channels.mapNotNull { [key, referable] ->
+            channel(key, referable, byChannel[key].orEmpty())
+        }
         ChannelNames(report).audit(plans)
         return plans
     }
 
+    private fun operationsOf(operations: List<Pair<String, Operation>>): Map<String, List<Pair<String, Operation>>> {
+        val pairs = operations.asSequence().flatMap { named ->
+            val [_, operation] = named
+            keysAt(operation.channel?.target).map { key -> key to named }
+        }
+        val bounded = pairs.take(MOST_MESSAGES.toInt() + 1)
+        return bounded.groupBy(keySelector = { [key, _] -> key }, valueTransform = { [_, named] -> named })
+    }
+
+    private fun isBounded(operations: Map<String, List<Pair<String, Operation>>>): Boolean {
+        val total = operations.entries.sumOf { [key, own] ->
+            val declared = document.channels[key]?.let { found -> document.resolve(found) }
+            val all = declared?.messages.orEmpty().size
+            own.sumOf { [_, operation] -> 1L + (operation.messages.size.takeIf { size -> size > 0 } ?: all) }
+        }
+        if (total > MOST_MESSAGES) {
+            val text = "The operations of the document carry more than $MOST_MESSAGES messages between them, " +
+                "counting a message once for every operation and channel that names it"
+            report.error(GenerationCodes.OPERATION_MESSAGES, text, document.location)
+        }
+        return total <= MOST_MESSAGES
+    }
+
+    private fun keysAt(target: Target?): Set<String> = target?.let(keys::get).orEmpty()
+
     private fun auditChannel(key: String, operation: Operation) {
-        val target = operation.channel?.target
-        val isKnown = document.channels.keys.any { channel -> isChannel(target, channel) }
+        val isKnown = keysAt(operation.channel?.target).isNotEmpty()
         if (!isKnown) {
             val text = "The operation ${shown(key)} names no channel of the document"
             report.error(GenerationCodes.OPERATION_CHANNEL, text, operation.location)
         }
     }
 
-    private fun isChannel(target: Target?, key: String): Boolean {
-        val referenced = (document.channels[key] as? Referable.Referenced)?.run { reference.target }
-        return target != null && (target == targets.channel(key) || target == referenced)
-    }
+    private fun isChannel(target: Target?, key: String): Boolean = key in keysAt(target)
 
-    private fun channel(
-        key: String,
-        referable: Referable<Channel>,
-        operations: List<Pair<String, Operation>>,
-    ): ChannelPlan? {
+    private fun channel(key: String, referable: Referable<Channel>, own: List<Pair<String, Operation>>): ChannelPlan? {
         val channel = document.resolve(referable) ?: return null
-        val own = operations.filter { [_, operation] -> isChannel(operation.channel?.target, key) }
         val isServed = served(key, channel, own)
         return channel.takeIf { isServed }?.let { found -> planned(key, found, own) }
     }
@@ -216,6 +240,7 @@ internal class ChannelPlanner(
             action = operation.action,
             messages = keysOf(channelKey, channel, operation.messages),
             replies = replies,
+            location = operation.place,
         )
     }
 
@@ -229,6 +254,15 @@ internal class ChannelPlanner(
             report.error(GenerationCodes.REPLY_CHANNEL, text, reply.location)
         }
         return keysOf(channelKey, channel, reply.messages).takeIf { isValid }
+    }
+
+    private fun channelKeys(channels: Map<String, Referable<Channel>>): Map<Target, Set<String>> {
+        val pairs = channels.flatMap { [key, referable] ->
+            val referenced = (referable as? Referable.Referenced)?.run { reference.target }
+            listOfNotNull(targets.channel(key), referenced).map { target -> target to key }
+        }
+        val grouped = pairs.groupBy(keySelector = { [target, _] -> target }, valueTransform = { [_, key] -> key })
+        return grouped.mapValues { [_, found] -> found.toSet() }
     }
 
     private fun keysOf(channelKey: String, channel: Channel, references: List<Reference>): List<String> {
@@ -251,13 +285,14 @@ internal class ChannelPlanner(
 
     private fun requestOf(flow: OperationFlow, planned: List<MessagePlan>): RequestPlan? {
         val replies = flow.replies ?: return null
-        val involved = planned.filter { message -> message.key in flow.messages || message.key in replies }
+        val used = (flow.messages + replies).toSet()
+        val involved = planned.filter { message -> message.key in used }
         val isCorrelated = involved.all { message -> message.correlation != null }
         val isPaired = flow.messages.isNotEmpty() && replies.isNotEmpty() && isCorrelated
         if (!isPaired) {
             val text = "The messages of the operation ${shown(flow.operation)} and its reply need correlation ids to " +
                 "pair a reply with its request; the request is sent as any other message"
-            report.warn(GenerationCodes.REPLY_UNPAIRED, text, involved.firstOrNull()?.location)
+            report.warn(GenerationCodes.REPLY_UNPAIRED, text, involved.firstOrNull()?.location ?: flow.location)
         }
         val function = REQUEST + Identifiers.type(flow.operation)
         val request = RequestPlan(

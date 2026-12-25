@@ -36,13 +36,13 @@ private const val ELEMENT: String = "element"
 
 internal class UnionEmitter(private val types: TypeNames, private val visibility: KModifier) {
     fun types(plan: ModelPlan.UnionPlan): Map<String, TypeSpec> =
-        mapOf(plan.name to union(plan), plan.name + SUFFIX to serializer(plan))
+        mapOf(plan.name to union(plan), serializerOf(plan.name) to serializer(plan))
 
     private fun union(plan: ModelPlan.UnionPlan): TypeSpec {
         val builder = TypeSpec.interfaceBuilder(plan.name)
         builder.addModifiers(visibility, KModifier.SEALED)
         Docs.on(builder, plan.description)
-        builder.addAnnotation(Annotations.serializedWith(types.model(plan.name + SUFFIX)))
+        builder.addAnnotation(Annotations.serializedWith(types.model(serializerOf(plan.name))))
         builder.addAnnotation(Annotations.generated(plan.origin))
         builder.addSuperinterface(Kotlin.validatable)
         return builder.build()
@@ -50,10 +50,10 @@ internal class UnionEmitter(private val types: TypeNames, private val visibility
 
     private fun serializer(plan: ModelPlan.UnionPlan): TypeSpec {
         val self = types.model(plan.name)
-        val builder = TypeSpec.objectBuilder(plan.name + SUFFIX)
+        val builder = TypeSpec.objectBuilder(serializerOf(plan.name))
         builder.addModifiers(KModifier.INTERNAL)
         builder.addAnnotation(Annotations.generated(plan.origin))
-        builder.superclass(Kotlin.contentPolymorphic.parameterizedBy(self))
+        builder.superclass(Kotlin.unionSerializer.parameterizedBy(self))
         builder.addSuperclassConstructorParameter("%T::class", self)
         builder.addProperty(members(plan, self))
         builder.addFunction(select(plan, self))
@@ -64,7 +64,7 @@ internal class UnionEmitter(private val types: TypeNames, private val visibility
         val serializer = Kotlin.serializer.parameterizedBy(WildcardTypeName.producerOf(self))
         val entries = CodeBlock.builder()
         plan.members.forEach { [value, type] ->
-            entries.add("%S to %T.serializer(),\n", value, types.model(type))
+            entries.add("%L to %T.serializer(),\n", Texts.exact(value), types.model(type))
         }
         val property = PropertySpec.builder(MEMBERS, MAP.parameterizedBy(STRING, serializer), KModifier.PRIVATE)
         property.initializer("mapOf(\n⇤%L⇤)⇥⇥", entries.build())
@@ -72,7 +72,7 @@ internal class UnionEmitter(private val types: TypeNames, private val visibility
     }
 
     private fun select(plan: ModelPlan.UnionPlan, self: ClassName): FunSpec {
-        val function = FunSpec.builder("selectDeserializer")
+        val function = FunSpec.builder("select")
         function.addModifiers(KModifier.OVERRIDE)
         function.addParameter(ELEMENT, Kotlin.jsonElement)
         function.returns(Kotlin.deserializationStrategy.parameterizedBy(self))
@@ -88,9 +88,14 @@ internal class UnionEmitter(private val types: TypeNames, private val visibility
 
     private fun tagged(plan: ModelPlan.UnionPlan, property: String): CodeBlock {
         val code = CodeBlock.builder()
-        code.addStatement("val tag = fields?.get(%S) as? %T", property, Kotlin.jsonPrimitive)
+        val name = Texts.exact(property)
+        code.addStatement("val tag = fields?.get(%L) as? %T", name, Kotlin.jsonPrimitive)
         code.addStatement("val value = tag?.takeIf { primitive -> primitive.isString }?.content.orEmpty()")
-        code.add(chosen(key = "value", message = "The property $property names none of ${valuesOf(plan)}"))
+        val fallback = plan.fallback?.let { type ->
+            CodeBlock.of("return %N[value] ?: %T.serializer()\n", MEMBERS, types.model(type))
+        }
+        val named = chosen(key = "value", message = "The property $property names none of ${valuesOf(plan)}")
+        code.add(fallback ?: named)
         return code.build()
     }
 
@@ -106,9 +111,14 @@ internal class UnionEmitter(private val types: TypeNames, private val visibility
 
     private fun chosen(key: String, message: String): CodeBlock {
         val code = CodeBlock.builder()
-        code.addStatement("return %N[%L] ?: throw %T(%S)", MEMBERS, key, Kotlin.serializationException, message)
+        val reason = Texts.exact(message)
+        code.addStatement("return %N[%L] ?: throw %T(%L)", MEMBERS, key, Kotlin.serializationException, reason)
         return code.build()
     }
 
     private fun valuesOf(plan: ModelPlan.UnionPlan): String = plan.members.joinToString(", ") { member -> member.value }
+
+    companion object {
+        fun serializerOf(union: String): String = union + SUFFIX
+    }
 }

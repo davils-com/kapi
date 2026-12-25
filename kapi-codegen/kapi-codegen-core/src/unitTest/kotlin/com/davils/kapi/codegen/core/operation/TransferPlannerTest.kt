@@ -81,6 +81,18 @@ class TransferPlannerTest : FunSpec({
                 "return client.events(PetstorePet.serializer(), call, reconnection)"
         }
 
+        test("is events under a range that holds them, and refused under one that does not") {
+            clientOf(answering("text/*: {schema: $PET, x-kapi-stream: events}")) shouldContain
+                "return client.events(PetstorePet.serializer(), call, reconnection)"
+            clientGenerationOf(answering("image/*: {schema: $PET, x-kapi-stream: events}")).codes() shouldBe
+                listOf(CodegenCodes.OPERATION_UNSUPPORTED)
+        }
+
+        test("is records of the media type the service names under a range") {
+            serverOf(answering("application/*: {schema: $PET, x-kapi-stream: records}")) shouldContain
+                "PetstorePet.serializer(), response.items, response.mediaType"
+        }
+
         test("is read as bytes whatever its schema") {
             val kotlin = clientOf(
                 answering("application/x-tar: {schema: {type: string, format: binary}, x-kapi-stream: bytes}"),

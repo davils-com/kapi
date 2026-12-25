@@ -116,4 +116,7 @@ internal suspend fun kotlinOf(lines: List<String>, name: String = "PetstorePet")
     return file.content
 }
 
+internal fun kotlinTextOf(generation: Generation): String =
+    Golden.rendered(generation.shouldBeInstanceOf<Generation.Generated>().files)
+
 internal fun Generation.codes(): List<ViolationCode> = diagnostics.map(Diagnostic::code)

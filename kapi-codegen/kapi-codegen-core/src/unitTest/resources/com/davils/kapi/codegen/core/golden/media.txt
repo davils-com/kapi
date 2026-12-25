@@ -1,0 +1,1021 @@
+===== com/example/petstore/model/PetstoreChange.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml#/components/schemas/Change",
+)
+public class PetstoreChange(
+    @SerialName("name")
+    public val name: String,
+) : Validatable {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(name: String = this.name): PetstoreChange = PetstoreChange(name = name)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreChange && listOf(this.name) == listOf(other.name)
+
+    override fun hashCode(): Int = listOf(this.name).hashCode()
+
+    override fun toString(): String = "PetstoreChange(" + "name=" + ShownText.of(this.name) + ")"
+}
+===== com/example/petstore/client/PetstoreDefaultClient.kt
+package com.example.petstore.client
+
+import com.davils.kapi.runtime.client.ApiClient
+import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.client.call.apiCall
+import com.davils.kapi.runtime.client.stream.StreamEvent
+import com.davils.kapi.runtime.client.stream.bytes
+import com.davils.kapi.runtime.core.codec.Decoding
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreChange
+import com.example.petstore.operation.PetstoreAlbumResult
+import com.example.petstore.operation.PetstoreAvatarResult
+import com.example.petstore.operation.PetstoreChangeResult
+import com.example.petstore.operation.PetstoreDownloadResult
+import com.example.petstore.operation.PetstoreExportResult
+import com.example.petstore.operation.PetstoreImportResult
+import com.example.petstore.operation.PetstoreUploadResult
+import kotlin.Int
+import kotlin.collections.List
+import kotlin.collections.Map
+import kotlinx.coroutines.flow.Flow
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public class PetstoreDefaultClient(
+    private val client: ApiClient,
+) {
+    private val albumReaders: Map<Int, (Exchange.Answered) -> PetstoreAlbumResult> = mapOf(
+        204 to { exchange -> PetstoreAlbumResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    private val avatarReaders: Map<Int, (Exchange.Answered) -> PetstoreAvatarResult> = mapOf(
+        200 to { exchange -> PetstoreAvatarResult.Ok(exchange.content, exchange.headers) },
+    )
+
+    private val changeReaders: Map<Int, (Exchange.Answered) -> PetstoreChangeResult> = mapOf(
+        200 to { exchange ->
+            when (val decoding = client.decode(PetstoreChange.serializer(), exchange, listOf(MediaRange.of("application/*+json"))) {
+                with(it) { validate() }
+            }) {
+                is Decoding.Decoded -> PetstoreChangeResult.Ok(decoding.value, exchange.headers)
+                is Decoding.Failed -> PetstoreChangeResult.Malformed(exchange.status, decoding.reason)
+            }
+        },
+    )
+
+    private val downloadReaders: Map<Int, (Exchange.Answered) -> PetstoreDownloadResult> = mapOf(
+        200 to { exchange -> PetstoreDownloadResult.Ok(exchange.content, exchange.headers) },
+    )
+
+    private val exportReaders: Map<Int, (Exchange.Answered) -> PetstoreExportResult> = mapOf(
+        200 to { exchange -> PetstoreExportResult.Ok(exchange.content, exchange.headers) },
+    )
+
+    private val importReaders: Map<Int, (Exchange.Answered) -> PetstoreImportResult> = mapOf(
+        204 to { exchange -> PetstoreImportResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    private val uploadReaders: Map<Int, (Exchange.Answered) -> PetstoreUploadResult> = mapOf(
+        204 to { exchange -> PetstoreUploadResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    public suspend fun album(
+        meta: PetstoreChange,
+        cover: FilePart,
+        more: List<FilePart>,
+        note: PetstoreChange? = null,
+    ): PetstoreAlbumResult {
+        val call = apiCall("album", "POST") {
+            path("/albums")
+            multipart {
+                part("meta", MediaType.parse("application/json"), client.json(PetstoreChange.serializer(), meta))
+                if (note != null) part("note", MediaType.parse("application/json"), client.json(PetstoreChange.serializer(), note))
+                file("cover", cover, MediaType.parse("image/png"))
+                files("more", more)
+            }
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreAlbumResult.Failed(exchange.failure)
+            is Exchange.Answered -> albumResult(exchange)
+        }
+    }
+
+    private fun albumResult(exchange: Exchange.Answered): PetstoreAlbumResult {
+        val read = albumReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreAlbumResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun avatar(): PetstoreAvatarResult {
+        val call = apiCall("avatar", "GET") {
+            path("/avatar")
+            idempotent()
+            accept(MediaRange.of("image/*"))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreAvatarResult.Failed(exchange.failure)
+            is Exchange.Answered -> avatarResult(exchange)
+        }
+    }
+
+    private fun avatarResult(exchange: Exchange.Answered): PetstoreAvatarResult {
+        val read = avatarReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreAvatarResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun change(body: PetstoreChange, mediaType: MediaType): PetstoreChangeResult {
+        val call = apiCall("change", "POST") {
+            path("/changes")
+            accept(MediaRange.of("application/*+json"))
+            body(mediaType, client.json(PetstoreChange.serializer(), body))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreChangeResult.Failed(exchange.failure)
+            is Exchange.Answered -> changeResult(exchange)
+        }
+    }
+
+    private fun changeResult(exchange: Exchange.Answered): PetstoreChangeResult {
+        val read = changeReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreChangeResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun download(): PetstoreDownloadResult {
+        val call = apiCall("download", "GET") {
+            path("/download")
+            idempotent()
+            accept(MediaRange.of("*/*"))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreDownloadResult.Failed(exchange.failure)
+            is Exchange.Answered -> downloadResult(exchange)
+        }
+    }
+
+    private fun downloadResult(exchange: Exchange.Answered): PetstoreDownloadResult {
+        val read = downloadReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreDownloadResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public fun downloadStream(): Flow<StreamEvent<ByteString>> {
+        val call = apiCall("download", "GET") {
+            path("/download")
+            idempotent()
+            accept(MediaRange.of("*/*"))
+        }
+        return client.bytes(call)
+    }
+
+    public suspend fun export(): PetstoreExportResult {
+        val call = apiCall("export", "GET") {
+            path("/export")
+            idempotent()
+            accept(MediaRange.of("*/*"))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreExportResult.Failed(exchange.failure)
+            is Exchange.Answered -> exportResult(exchange)
+        }
+    }
+
+    private fun exportResult(exchange: Exchange.Answered): PetstoreExportResult {
+        val read = exportReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreExportResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun `import`(body: ByteString? = null, mediaType: MediaType? = null): PetstoreImportResult {
+        val call = apiCall("import", "POST") {
+            path("/import")
+            if (body != null) body(mediaType ?: MediaType.parse("application/octet-stream"), body)
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreImportResult.Failed(exchange.failure)
+            is Exchange.Answered -> importResult(exchange)
+        }
+    }
+
+    private fun importResult(exchange: Exchange.Answered): PetstoreImportResult {
+        val read = importReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreImportResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun upload(body: ByteString, mediaType: MediaType): PetstoreUploadResult {
+        val call = apiCall("upload", "POST") {
+            path("/upload")
+            body(mediaType, body)
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreUploadResult.Failed(exchange.failure)
+            is Exchange.Answered -> uploadResult(exchange)
+        }
+    }
+
+    private fun uploadResult(exchange: Exchange.Answered): PetstoreUploadResult {
+        val read = uploadReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreUploadResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+}
+===== com/example/petstore/operation/PetstoreAlbumResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreAlbumResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreAlbumResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreAlbumResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreAlbumResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreAlbumResult
+}
+===== com/example/petstore/operation/PetstoreAvatarResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreAvatarResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreAvatarResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreAvatarResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreAvatarResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreAvatarResult
+}
+===== com/example/petstore/operation/PetstoreChangeResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreChange
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreChangeResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Ok(
+        public val body: PetstoreChange,
+        public val headers: Headers,
+    ) : PetstoreChangeResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreChangeResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreChangeResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreChangeResult
+}
+===== com/example/petstore/operation/PetstoreDownloadResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreDownloadResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreDownloadResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreDownloadResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreDownloadResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreDownloadResult
+}
+===== com/example/petstore/operation/PetstoreExportResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreExportResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreExportResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreExportResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreExportResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreExportResult
+}
+===== com/example/petstore/operation/PetstoreImportResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreImportResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreImportResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreImportResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreImportResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreImportResult
+}
+===== com/example/petstore/operation/PetstoreUploadResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreUploadResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreUploadResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreUploadResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreUploadResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreUploadResult
+}
+===== com/example/petstore/server/PetstoreDefaultRoutes.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kapi.runtime.server.operation.Operation
+import com.davils.kapi.runtime.server.operation.Routes
+import com.davils.kapi.runtime.server.reply.Reply
+import com.davils.kapi.runtime.server.reply.reply
+import com.davils.kapi.runtime.server.request.Request
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreChange
+import com.example.petstore.operation.PetstoreAlbumResponse
+import com.example.petstore.operation.PetstoreAvatarResponse
+import com.example.petstore.operation.PetstoreChangeResponse
+import com.example.petstore.operation.PetstoreDownloadResponse
+import com.example.petstore.operation.PetstoreExportResponse
+import com.example.petstore.operation.PetstoreImportResponse
+import com.example.petstore.operation.PetstoreUploadResponse
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public class PetstoreDefaultRoutes(
+    private val service: PetstoreDefaultService,
+) : Routes {
+    override val operations: List<Operation> = listOf(
+        Operation(
+            name = "album",
+            method = "POST",
+            path = "/albums",
+            security = listOf(),
+            handler = ::album,
+        ),
+        Operation(
+            name = "avatar",
+            method = "GET",
+            path = "/avatar",
+            security = listOf(),
+            handler = ::avatar,
+        ),
+        Operation(
+            name = "change",
+            method = "POST",
+            path = "/changes",
+            security = listOf(),
+            handler = ::change,
+        ),
+        Operation(
+            name = "download",
+            method = "GET",
+            path = "/download",
+            security = listOf(),
+            isStreaming = true,
+            handler = ::download,
+        ),
+        Operation(
+            name = "export",
+            method = "GET",
+            path = "/export",
+            security = listOf(),
+            handler = ::export,
+        ),
+        Operation(
+            name = "import",
+            method = "POST",
+            path = "/import",
+            security = listOf(),
+            handler = ::`import`,
+        ),
+        Operation(
+            name = "upload",
+            method = "POST",
+            path = "/upload",
+            security = listOf(),
+            handler = ::upload,
+        ),
+    )
+
+    private suspend fun album(request: Request): Reply {
+        val input = request.input()
+        val parts = input.parts(true)
+        val meta = input.part(parts, "meta", PetstoreChange.serializer(), true, MediaType.parse("application/json"))
+        val note = input.part(parts, "note", PetstoreChange.serializer(), false, MediaType.parse("application/json"))
+        val cover = parts?.firstOrNull { part -> part.name == "cover" }?.let { part -> FilePart(part.content, part.filename, part.contentType?.toString()) }
+        val more = parts?.filter { part -> part.name == "more" }?.map { part -> FilePart(part.content, part.filename, part.contentType?.toString()) }
+        if (!input.isValid || meta == null || cover == null || more == null) return input.refused()
+        return when (val response = service.album(meta = meta, note = note, cover = cover, more = more)) {
+            is PetstoreAlbumResponse.NoContent -> reply(204)
+        }
+    }
+
+    private suspend fun avatar(request: Request): Reply {
+        val input = request.input()
+        if (!input.isValid) return input.refused()
+        return when (val response = service.avatar()) {
+            is PetstoreAvatarResponse.Ok -> reply(200) {
+                bytes(response.mediaType, response.content)
+            }
+        }
+    }
+
+    private suspend fun change(request: Request): Reply {
+        val input = request.input()
+        val body = input.body(PetstoreChange.serializer(), true, listOf(MediaRange.of("application/*+json")))
+        if (!input.isValid || body == null) return input.refused()
+        return when (val response = service.change(body = body)) {
+            is PetstoreChangeResponse.Ok -> reply(200) {
+                body(response.mediaType, PetstoreChange.serializer(), response.body)
+            }
+        }
+    }
+
+    private suspend fun download(request: Request): Reply {
+        val input = request.input()
+        if (!input.isValid) return input.refused()
+        return when (val response = service.download()) {
+            is PetstoreDownloadResponse.Ok -> reply(200) {
+                stream(response.mediaType, response.items)
+            }
+        }
+    }
+
+    private suspend fun export(request: Request): Reply {
+        val input = request.input()
+        if (!input.isValid) return input.refused()
+        return when (val response = service.export()) {
+            is PetstoreExportResponse.Ok -> reply(200) {
+                bytes(response.mediaType, response.content)
+            }
+        }
+    }
+
+    private suspend fun `import`(request: Request): Reply {
+        val input = request.input()
+        val body = input.bytes(false, listOf(MediaRange.of("*/*")))
+        val mediaType = request.contentType
+        if (!input.isValid) return input.refused()
+        return when (val response = service.`import`(body = body, mediaType = mediaType)) {
+            is PetstoreImportResponse.NoContent -> reply(204)
+        }
+    }
+
+    private suspend fun upload(request: Request): Reply {
+        val input = request.input()
+        val body = input.bytes(true, listOf(MediaRange.of("image/*")))
+        val mediaType = request.contentType
+        if (!input.isValid || body == null || mediaType == null) return input.refused()
+        return when (val response = service.upload(body = body, mediaType = mediaType)) {
+            is PetstoreUploadResponse.NoContent -> reply(204)
+        }
+    }
+}
+===== com/example/petstore/server/PetstoreDefaultService.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreChange
+import com.example.petstore.operation.PetstoreAlbumResponse
+import com.example.petstore.operation.PetstoreAvatarResponse
+import com.example.petstore.operation.PetstoreChangeResponse
+import com.example.petstore.operation.PetstoreDownloadResponse
+import com.example.petstore.operation.PetstoreExportResponse
+import com.example.petstore.operation.PetstoreImportResponse
+import com.example.petstore.operation.PetstoreUploadResponse
+import kotlin.collections.List
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public interface PetstoreDefaultService {
+    public suspend fun album(
+        meta: PetstoreChange,
+        cover: FilePart,
+        more: List<FilePart>,
+        note: PetstoreChange?,
+    ): PetstoreAlbumResponse
+
+    public suspend fun avatar(): PetstoreAvatarResponse
+
+    public suspend fun change(body: PetstoreChange): PetstoreChangeResponse
+
+    public suspend fun download(): PetstoreDownloadResponse
+
+    public suspend fun export(): PetstoreExportResponse
+
+    public suspend fun `import`(body: ByteString?, mediaType: MediaType?): PetstoreImportResponse
+
+    public suspend fun upload(body: ByteString, mediaType: MediaType): PetstoreUploadResponse
+}
+===== com/example/petstore/operation/PetstoreAlbumResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreAlbumResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data object NoContent : PetstoreAlbumResponse
+}
+===== com/example/petstore/operation/PetstoreAvatarResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreAvatarResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val mediaType: MediaType,
+    ) : PetstoreAvatarResponse
+}
+===== com/example/petstore/operation/PetstoreChangeResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreChange
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreChangeResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Ok(
+        public val body: PetstoreChange,
+        public val mediaType: MediaType,
+    ) : PetstoreChangeResponse
+}
+===== com/example/petstore/operation/PetstoreDownloadResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlinx.coroutines.flow.Flow
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreDownloadResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Ok(
+        public val mediaType: MediaType,
+        public val items: Flow<ByteString>,
+    ) : PetstoreDownloadResponse
+}
+===== com/example/petstore/operation/PetstoreExportResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreExportResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+        public val mediaType: MediaType,
+    ) : PetstoreExportResponse
+}
+===== com/example/petstore/operation/PetstoreImportResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreImportResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data object NoContent : PetstoreImportResponse
+}
+===== com/example/petstore/operation/PetstoreUploadResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public sealed interface PetstoreUploadResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "media.yaml",
+    )
+    public data object NoContent : PetstoreUploadResponse
+}
+===== com/example/petstore/testing/PetstoreDefaultMockService.kt
+package com.example.petstore.testing
+
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreChange
+import com.example.petstore.operation.PetstoreAlbumResponse
+import com.example.petstore.operation.PetstoreAvatarResponse
+import com.example.petstore.operation.PetstoreChangeResponse
+import com.example.petstore.operation.PetstoreExportResponse
+import com.example.petstore.operation.PetstoreImportResponse
+import com.example.petstore.operation.PetstoreUploadResponse
+import com.example.petstore.server.PetstoreDefaultService
+import kotlin.collections.List
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public abstract class PetstoreDefaultMockService : PetstoreDefaultService {
+    override suspend fun album(
+        meta: PetstoreChange,
+        cover: FilePart,
+        more: List<FilePart>,
+        note: PetstoreChange?,
+    ): PetstoreAlbumResponse = PetstoreAlbumResponse.NoContent
+
+    override suspend fun avatar(): PetstoreAvatarResponse = PetstoreAvatarResponse.Ok(
+        content = ByteString(),
+        mediaType = MediaType.parse("image/png"),
+    )
+
+    override suspend fun change(body: PetstoreChange): PetstoreChangeResponse = PetstoreChangeResponse.Ok(
+        body = PetstoreSamples.change,
+        mediaType = MediaType.parse("application/problem+json"),
+    )
+
+    override suspend fun export(): PetstoreExportResponse = PetstoreExportResponse.Ok(
+        content = ByteString(),
+        mediaType = MediaType.parse("application/octet-stream"),
+    )
+
+    override suspend fun `import`(body: ByteString?, mediaType: MediaType?): PetstoreImportResponse = PetstoreImportResponse.NoContent
+
+    override suspend fun upload(body: ByteString, mediaType: MediaType): PetstoreUploadResponse = PetstoreUploadResponse.NoContent
+}
+===== com/example/petstore/testing/PetstoreSamples.kt
+package com.example.petstore.testing
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreChange
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "media.yaml",
+)
+public object PetstoreSamples {
+    public val change: PetstoreChange
+        get() = PetstoreChange(
+            name = "string",
+        )
+}

@@ -1,6 +1,7 @@
 ===== com/example/petstore/model/PetstoreAccount.kt
 package com.example.petstore.model
 
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -34,11 +35,13 @@ public class PetstoreAccount(
 
     override fun hashCode(): Int = listOf(this.id, this.email).hashCode()
 
-    override fun toString(): String = "PetstoreAccount(" + "id=" + this.id + ", email=" + this.email + ")"
+    override fun toString(): String = "PetstoreAccount(" + "id=" + ShownText.of(this.id) + ", email=" + ShownText.of(this.email) + ")"
 }
 ===== com/example/petstore/model/PetstoreAccountWrite.kt
 package com.example.petstore.model
 
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -58,6 +61,7 @@ public class PetstoreAccountWrite(
     @SerialName("email")
     public val email: String,
     @SerialName("password")
+    @NeverNull
     public val password: String? = null,
 ) : Validatable {
     override fun ValidationScope.validate() {
@@ -72,7 +76,7 @@ public class PetstoreAccountWrite(
 
     override fun hashCode(): Int = listOf(this.email, this.password).hashCode()
 
-    override fun toString(): String = "PetstoreAccountWrite(" + "email=" + this.email + ", password=" + "****" + ")"
+    override fun toString(): String = "PetstoreAccountWrite(" + "email=" + ShownText.of(this.email) + ", password=" + "****" + ")"
 }
 ===== com/example/petstore/model/PetstoreAnimal.kt
 package com.example.petstore.model
@@ -93,13 +97,13 @@ public sealed interface PetstoreAnimal : Validatable
 ===== com/example/petstore/model/PetstoreAnimalSerializer.kt
 package com.example.petstore.model
 
+import com.davils.kapi.runtime.core.wire.UnionSerializer
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import kotlin.String
 import kotlin.collections.Map
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.JsonContentPolymorphicSerializer
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -108,17 +112,19 @@ import kotlinx.serialization.json.JsonPrimitive
     by = "kapi",
     from = "models.yaml#/components/schemas/Animal",
 )
-internal object PetstoreAnimalSerializer : JsonContentPolymorphicSerializer<PetstoreAnimal>(PetstoreAnimal::class) {
+internal object PetstoreAnimalSerializer : UnionSerializer<PetstoreAnimal>(PetstoreAnimal::class) {
     private val members: Map<String, KSerializer<out PetstoreAnimal>> = mapOf(
         "cat" to PetstoreCat.serializer(),
+        "Cat" to PetstoreCat.serializer(),
         "hound" to PetstoreDog.serializer(),
+        "Dog" to PetstoreDog.serializer(),
     )
 
-    override fun selectDeserializer(element: JsonElement): DeserializationStrategy<PetstoreAnimal> {
+    override fun select(element: JsonElement): DeserializationStrategy<PetstoreAnimal> {
         val fields = element as? JsonObject
         val tag = fields?.get("kind") as? JsonPrimitive
         val value = tag?.takeIf { primitive -> primitive.isString }?.content.orEmpty()
-        return members[value] ?: throw SerializationException("The property kind names none of cat, hound")
+        return members[value] ?: throw SerializationException("The property kind names none of cat, Cat, hound, Dog")
     }
 }
 ===== com/example/petstore/model/PetstoreCat.kt
@@ -126,6 +132,8 @@ package com.example.petstore.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
 import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -147,6 +155,7 @@ public class PetstoreCat(
     @SerialName("kind")
     public val kind: String,
     @SerialName("lives")
+    @NeverNull
     public val lives: Int? = null,
 ) : Validatable,
     PetstoreAnimal {
@@ -170,7 +179,7 @@ public class PetstoreCat(
 
     override fun hashCode(): Int = listOf(this.name, this.kind, this.lives).hashCode()
 
-    override fun toString(): String = "PetstoreCat(" + "name=" + this.name + ", kind=" + this.kind + ", lives=" + this.lives + ")"
+    override fun toString(): String = "PetstoreCat(" + "name=" + ShownText.of(this.name) + ", kind=" + ShownText.of(this.kind) + ", lives=" + this.lives + ")"
 }
 ===== com/example/petstore/model/PetstoreCommand.kt
 package com.example.petstore.model
@@ -188,13 +197,13 @@ public sealed interface PetstoreCommand : Validatable
 ===== com/example/petstore/model/PetstoreCommandSerializer.kt
 package com.example.petstore.model
 
+import com.davils.kapi.runtime.core.wire.UnionSerializer
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import kotlin.String
 import kotlin.collections.Map
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.JsonContentPolymorphicSerializer
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
@@ -202,13 +211,13 @@ import kotlinx.serialization.json.JsonObject
     by = "kapi",
     from = "models.yaml#/components/schemas/Command",
 )
-internal object PetstoreCommandSerializer : JsonContentPolymorphicSerializer<PetstoreCommand>(PetstoreCommand::class) {
+internal object PetstoreCommandSerializer : UnionSerializer<PetstoreCommand>(PetstoreCommand::class) {
     private val members: Map<String, KSerializer<out PetstoreCommand>> = mapOf(
         "name" to PetstoreNamed.serializer(),
         "method" to PetstorePayment.serializer(),
     )
 
-    override fun selectDeserializer(element: JsonElement): DeserializationStrategy<PetstoreCommand> {
+    override fun select(element: JsonElement): DeserializationStrategy<PetstoreCommand> {
         val fields = element as? JsonObject
         val present = members.keys.filter { name -> fields?.containsKey(name) == true }
         val key = present.singleOrNull().orEmpty()
@@ -218,6 +227,8 @@ internal object PetstoreCommandSerializer : JsonContentPolymorphicSerializer<Pet
 ===== com/example/petstore/model/PetstoreDog.kt
 package com.example.petstore.model
 
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -237,6 +248,7 @@ public class PetstoreDog(
     @SerialName("kind")
     public val kind: String,
     @SerialName("friend")
+    @NeverNull
     public val friend: PetstoreAnimal? = null,
 ) : Validatable,
     PetstoreAnimal {
@@ -255,7 +267,7 @@ public class PetstoreDog(
 
     override fun hashCode(): Int = listOf(this.kind, this.friend).hashCode()
 
-    override fun toString(): String = "PetstoreDog(" + "kind=" + this.kind + ", friend=" + this.friend + ")"
+    override fun toString(): String = "PetstoreDog(" + "kind=" + ShownText.of(this.kind) + ", friend=" + this.friend + ")"
 }
 ===== com/example/petstore/model/PetstoreLevel.kt
 package com.example.petstore.model
@@ -299,6 +311,7 @@ package com.example.petstore.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
 import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -332,12 +345,14 @@ public class PetstoreNamed(
 
     override fun hashCode(): Int = listOf(this.name).hashCode()
 
-    override fun toString(): String = "PetstoreNamed(" + "name=" + this.name + ")"
+    override fun toString(): String = "PetstoreNamed(" + "name=" + ShownText.of(this.name) + ")"
 }
 ===== com/example/petstore/model/PetstorePayment.kt
 package com.example.petstore.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -357,10 +372,13 @@ public class PetstorePayment(
     @SerialName("method")
     public val method: String,
     @SerialName("card")
+    @NeverNull
     public val card: String? = null,
     @SerialName("expiry")
+    @NeverNull
     public val expiry: String? = null,
     @SerialName("retries")
+    @NeverNull
     public val retries: Int? = null,
 ) : Validatable,
     PetstoreCommand {
@@ -386,7 +404,7 @@ public class PetstorePayment(
 
     override fun hashCode(): Int = listOf(this.method, this.card, this.expiry, this.retries).hashCode()
 
-    override fun toString(): String = "PetstorePayment(" + "method=" + this.method + ", card=" + this.card + ", expiry=" + this.expiry + ", retries=" + this.retries + ")"
+    override fun toString(): String = "PetstorePayment(" + "method=" + ShownText.of(this.method) + ", card=" + ShownText.of(this.card) + ", expiry=" + ShownText.of(this.expiry) + ", retries=" + this.retries + ")"
 }
 ===== com/example/petstore/model/PetstorePet.kt
 package com.example.petstore.model
@@ -395,6 +413,9 @@ import com.davils.kapi.runtime.core.pattern.Pattern
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
 import com.davils.kapi.runtime.core.validation.Constraints
 import com.davils.kapi.runtime.core.wire.Base64Serializer
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.OrderedMapSerializer
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -434,31 +455,41 @@ public class PetstorePet(
     @SerialName("status")
     public val status: PetstoreStatus,
     @SerialName("tags")
+    @NeverNull
     public val tags: List<String>? = null,
     @SerialName("owner")
+    @NeverNull
     public val owner: PetstorePetOwner? = null,
     @SerialName("friends")
+    @NeverNull
     public val friends: List<PetstorePet>? = null,
     @SerialName("photo")
+    @NeverNull
     public val photo: @Serializable(with = Base64Serializer::class) ByteString? = null,
     @SerialName("born")
     public val born: Instant? = null,
     @SerialName("meta")
-    public val meta: Map<String, Int>? = null,
+    @NeverNull
+    public val meta: @Serializable(with = OrderedMapSerializer::class) Map<String, Int>? = null,
     @SerialName("class")
+    @NeverNull
     public val `class`: PetstorePetClass? = null,
 ) : Validatable {
     override fun ValidationScope.validate() {
         if (id < 1L) fail(::id, "must be at least 1", ConstraintViolationCodes.MINIMUM)
         if (Constraints.length(name) < 1) fail(::name, "must have at least 1 characters", ConstraintViolationCodes.MIN_LENGTH)
         if (Constraints.length(name) > 40) fail(::name, "must have at most 40 characters", ConstraintViolationCodes.MAX_LENGTH)
-        if (!Constraints.matches(name, NAME_PATTERN)) fail(::name, "must match ^[a-z]+${'$'}", ConstraintViolationCodes.PATTERN)
+        if (Constraints.length(name) <= 40) {
+            if (!Constraints.matches(name, NAME_PATTERN)) fail(::name, "must match ^[a-z]+${'$'}", ConstraintViolationCodes.PATTERN)
+        }
         if (!status.isKnown) fail(::status, "must be one of the values this API knows", ConstraintViolationCodes.ENUM)
         if (tags != null) {
             if (tags.size > 5) fail(::tags, "must have at most 5 items", ConstraintViolationCodes.MAX_ITEMS)
-            if (!Constraints.isUnique(tags)) fail(::tags, "must not repeat an item", ConstraintViolationCodes.UNIQUE_ITEMS)
-            each(::tags, tags) { item ->
-                if (Constraints.length(item) < 2) fail("must have at least 2 characters", ConstraintViolationCodes.MIN_LENGTH)
+            if (tags.size <= 5) {
+                if (!Constraints.isUnique(tags)) fail(::tags, "must not repeat an item", ConstraintViolationCodes.UNIQUE_ITEMS)
+                each(::tags, tags) { item ->
+                    if (Constraints.length(item) < 2) fail("must have at least 2 characters", ConstraintViolationCodes.MIN_LENGTH)
+                }
             }
         }
         if (owner != null) {
@@ -499,7 +530,7 @@ public class PetstorePet(
 
     override fun hashCode(): Int = listOf(this.id, this.name, this.status, this.tags, this.owner, this.friends, this.photo, this.born, this.meta, this.`class`).hashCode()
 
-    override fun toString(): String = "PetstorePet(" + "id=" + this.id + ", name=" + this.name + ", status=" + this.status + ", tags=" + this.tags + ", owner=" + this.owner + ", friends=" + this.friends + ", photo=" + this.photo + ", born=" + this.born + ", meta=" + this.meta + ", class=" + this.`class` + ")"
+    override fun toString(): String = "PetstorePet(" + "id=" + this.id + ", name=" + ShownText.of(this.name) + ", status=" + ShownText.of(this.status) + ", tags=" + ShownText.of(this.tags) + ", owner=" + this.owner + ", friends=" + this.friends + ", photo=" + this.photo + ", born=" + this.born + ", meta=" + ShownText.of(this.meta) + ", class=" + ShownText.of(this.`class`) + ")"
 }
 ===== com/example/petstore/model/PetstorePetClass.kt
 package com.example.petstore.model
@@ -542,6 +573,7 @@ package com.example.petstore.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
 import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.NeverNull
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -562,11 +594,12 @@ public class PetstorePetOwner(
     @SerialName("email")
     public val email: String,
     @SerialName("score")
+    @NeverNull
     public val score: Double? = null,
 ) : Validatable {
     override fun ValidationScope.validate() {
         if (score != null) {
-            if (score >= 10.0) fail(::score, "must be less than 10", ConstraintViolationCodes.MAXIMUM)
+            if (!(score < 10.0)) fail(::score, "must be less than 10", ConstraintViolationCodes.MAXIMUM)
             if (!Constraints.isMultipleOf(score, 0.5)) fail(::score, "must be a multiple of 0.5", ConstraintViolationCodes.MULTIPLE_OF)
         }
     }
@@ -624,6 +657,7 @@ public value class PetstoreStatus(
 ===== com/example/petstore/model/PetstoreTeam.kt
 package com.example.petstore.model
 
+import com.davils.kapi.runtime.core.wire.NeverNull
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -642,6 +676,7 @@ import kotlinx.serialization.Serializable
 )
 public class PetstoreTeam(
     @SerialName("members")
+    @NeverNull
     public val members: List<PetstoreAccount>? = null,
 ) : Validatable {
     override fun ValidationScope.validate() {
@@ -666,6 +701,7 @@ public class PetstoreTeam(
 ===== com/example/petstore/model/PetstoreTeamWrite.kt
 package com.example.petstore.model
 
+import com.davils.kapi.runtime.core.wire.NeverNull
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -684,6 +720,7 @@ import kotlinx.serialization.Serializable
 )
 public class PetstoreTeamWrite(
     @SerialName("members")
+    @NeverNull
     public val members: List<PetstoreAccountWrite>? = null,
 ) : Validatable {
     override fun ValidationScope.validate() {

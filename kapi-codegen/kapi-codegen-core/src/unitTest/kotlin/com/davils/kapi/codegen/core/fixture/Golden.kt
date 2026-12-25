@@ -36,6 +36,10 @@ private const val RULE: String = "===== "
 private val chosen: Map<String, Set<Artifact>> = mapOf(
     "client" to setOf(Artifact.Models, Artifact.Client, Artifact.Server),
     "server" to setOf(Artifact.Models, Artifact.Client, Artifact.Server),
+    "events" to setOf(Artifact.Models, Artifact.Client, Artifact.Server),
+    "media" to setOf(Artifact.Models, Artifact.Client, Artifact.Server, Artifact.Mocks),
+    "details" to setOf(Artifact.Models, Artifact.Client, Artifact.Server, Artifact.Mocks),
+    "patch" to setOf(Artifact.Models, Artifact.Client, Artifact.Server),
     "xml" to setOf(Artifact.Models, Artifact.Client, Artifact.Server),
     "mocks" to setOf(Artifact.Models, Artifact.Client, Artifact.Server, Artifact.Mocks),
     "hooks" to setOf(Artifact.Models, Artifact.Senders, Artifact.Receivers),

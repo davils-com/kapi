@@ -30,6 +30,7 @@ import com.davils.kapi.codegen.core.operation.plan.BodyKind
 import com.davils.kapi.codegen.core.operation.plan.BodyPlan
 import com.davils.kapi.codegen.core.operation.plan.StreamKind
 import com.davils.kapi.codegen.core.pipeline.isTrue
+import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.codegen.core.pipeline.valueOrNull
 import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.content.RequestBody
@@ -38,9 +39,9 @@ import com.davils.kapi.spec.openapi.resolve
 
 private const val BYTES: String = "application/octet-stream"
 
-private const val XML: String = "application/xml"
+private const val JSON: String = "application/json"
 
-private const val WILDCARD: Char = '*'
+private const val XML: String = "application/xml"
 
 private val json: TypeUse = TypeUse(TypeShape.Scalar(ScalarKind.Json))
 
@@ -54,17 +55,35 @@ private val structured: Map<String, BodyKind> = mapOf(
 internal class BodyPlanner(private val scope: PlanScope, private val models: ModelPlanner) {
     private val fields: FieldPlanner = FieldPlanner(scope, models)
 
+    private val binary: BinaryPlanner = BinaryPlanner(scope)
+
     private val xml: XmlBodies = XmlBodies(scope)
+
+    private val types: MediaAudit = MediaAudit(scope.findings)
 
     fun plan(context: String, operation: Operation): BodyPlan? {
         val declared = listOfNotNull(operation.requestBody)
         val bodies = declared.mapNotNull { referable -> scope.document.resolve(referable) }
         val plans = bodies.flatMap { body ->
-            val ranked = scope.contentOf(body.content).entries.sortedBy { [type, _] -> kindOf(type).ordinal }
+            val content = scope.contentOf(body.content)
+            val ranked = content.entries.sortedBy { [type, _] -> kindOf(type).ordinal }
+            ranked.take(1).forEach { [type, _] -> types.audit(content, kept = type, what = "the request body") }
             ranked.take(1).map { [type, media] -> plan(context + "Request", body, baseOf(type) to media) }
         }
         val body = plans.firstOrNull() ?: return null
+        audit(operation, body)
         return body.copy(isPatch = isPatch(operation, body))
+    }
+
+    private fun audit(operation: Operation, body: BodyPlan) {
+        if (!body.isNamed || !body.type.isNullable) return
+        val range = shown(body.range.orEmpty())
+        scope.findings.error(
+            CodegenCodes.OPERATION_UNSUPPORTED,
+            "The generator has no Kotlin for an optional body of the media range $range yet, whose media type " +
+                "the caller has to name; require the body or name a media type",
+            operation.location,
+        )
     }
 
     private fun isPatch(operation: Operation, body: BodyPlan): Boolean {
@@ -89,7 +108,12 @@ internal class BodyPlanner(private val scope: PlanScope, private val models: Mod
         val kind = BodyKind.Upload.takeIf { isUpload(media) } ?: kindOf(type)
         return when (kind) {
             BodyKind.Json -> {
-                BodyPlan(kind, typeOf(media, context, isOptional), type)
+                BodyPlan(
+                    kind = kind,
+                    type = typeOf(media, context, isOptional),
+                    contentType = concrete(type, JSON),
+                    range = rangeOf(type),
+                )
             }
 
             BodyKind.Xml -> {
@@ -97,7 +121,13 @@ internal class BodyPlanner(private val scope: PlanScope, private val models: Mod
             }
 
             BodyKind.Binary -> {
-                BodyPlan(kind, TypeUse(bytes, isNullable = isOptional), concrete(type))
+                BodyPlan(
+                    kind = kind,
+                    type = TypeUse(bytes, isNullable = isOptional),
+                    contentType = concrete(type, BYTES),
+                    content = binary.contentOf(type, media),
+                    range = rangeOf(type),
+                )
             }
 
             BodyKind.Form, BodyKind.Multipart -> {
@@ -110,7 +140,13 @@ internal class BodyPlanner(private val scope: PlanScope, private val models: Mod
             }
 
             BodyKind.Upload -> {
-                BodyPlan(kind, TypeUse(Chunks.stream, isNullable = isOptional), concrete(type))
+                binary.unchecked(media)
+                BodyPlan(
+                    kind = kind,
+                    type = TypeUse(Chunks.stream, isNullable = isOptional),
+                    contentType = concrete(type, BYTES),
+                    range = rangeOf(type),
+                )
             }
         }
     }
@@ -127,21 +163,30 @@ internal class BodyPlanner(private val scope: PlanScope, private val models: Mod
         return kind == StreamKind.Bytes.function
     }
 
-    private fun fields(context: String, kind: BodyKind, entry: Pair<String, MediaType>, isOptional: Boolean): BodyPlan =
-        BodyPlan(
+    private fun fields(context: String, kind: BodyKind, entry: Pair<String, MediaType>, isOptional: Boolean): BodyPlan {
+        val form = fields.plan(context, entry.second, kind)
+        return BodyPlan(
             kind = kind,
             type = json.copy(isNullable = isOptional),
             contentType = entry.first,
-            fields = fields.plan(context, entry.second, kind),
+            fields = form.fields,
+            known = form.known,
+            dependencies = form.dependencies,
         )
+    }
 
     private fun xml(context: String, entry: Pair<String, MediaType>, isOptional: Boolean): BodyPlan {
         val [type, media] = entry
-        val concrete = type.takeIf { WILDCARD !in type } ?: XML
-        val schema = media.schema ?: return BodyPlan(BodyKind.Binary, TypeUse(bytes, isNullable = isOptional), concrete)
+        val raw = BodyPlan(
+            kind = BodyKind.Binary,
+            type = TypeUse(bytes, isNullable = isOptional),
+            contentType = concrete(type, XML),
+            range = rangeOf(type),
+        )
+        val schema = media.schema ?: return raw
         val use = typeOf(media, context, isOptional)
         xml.audit(schema, media, use)
-        return BodyPlan(BodyKind.Xml, use, concrete)
+        return raw.copy(kind = BodyKind.Xml, type = use)
     }
 
     private fun typeOf(media: MediaType, context: String, isOptional: Boolean): TypeUse {
@@ -160,5 +205,7 @@ internal class BodyPlanner(private val scope: PlanScope, private val models: Mod
 
     private fun baseOf(type: String): String = type.substringBefore(';').trim()
 
-    private fun concrete(type: String): String = type.takeIf { WILDCARD !in type } ?: BYTES
+    private fun concrete(type: String, fallback: String): String = type.takeUnless(MediaTypes::isRange) ?: fallback
+
+    private fun rangeOf(type: String): String? = type.takeIf(MediaTypes::isRange)
 }

@@ -47,12 +47,13 @@ private val serializers: Map<String, String> = mapOf(
     "{type: boolean}" to "Boolean.serializer()",
     "{type: string, format: byte}" to "Base64Serializer",
     "{type: array, items: {type: string}}" to "ListSerializer(String.serializer())",
-    "{type: object, additionalProperties: {type: integer}}" to "MapSerializer(String.serializer(), Long.serializer())",
+    "{type: object, additionalProperties: {type: integer}}" to
+        "OrderedMapSerializer(String.serializer(), Long.serializer())",
     "{type: [string, 'null']}" to "String.serializer().nullable",
     "{type: array, items: {type: [boolean, 'null']}}" to "ListSerializer(Boolean.serializer().nullable)",
     $$"{$ref: '#/components/schemas/Pet'}" to "PetstorePet.serializer()",
     "{type: string, x-kapi-type: kotlin.uuid.Uuid}" to "Uuid.serializer()",
-    "{x-kapi-type: $MONEY}" to "client.decode(MoneySerializer, exchange)",
+    "{x-kapi-type: $MONEY}" to "client.decode(MoneySerializer, exchange, ",
 )
 
 private fun body(schema: String): List<String> {

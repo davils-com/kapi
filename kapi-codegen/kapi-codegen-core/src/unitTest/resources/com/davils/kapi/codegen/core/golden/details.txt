@@ -1,0 +1,1598 @@
+===== com/example/petstore/model/PetstoreAnimal.kt
+package com.example.petstore.model
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import kotlinx.serialization.Serializable
+
+@Serializable(with = PetstoreAnimalSerializer::class)
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Animal",
+)
+public sealed interface PetstoreAnimal : Validatable
+===== com/example/petstore/model/PetstoreAnimalSerializer.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.UnionSerializer
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.String
+import kotlin.collections.Map
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Animal",
+)
+internal object PetstoreAnimalSerializer : UnionSerializer<PetstoreAnimal>(PetstoreAnimal::class) {
+    private val members: Map<String, KSerializer<out PetstoreAnimal>> = mapOf(
+        "Cat" to PetstoreCat.serializer(),
+        "hound" to PetstoreDog.serializer(),
+        "Dog" to PetstoreDog.serializer(),
+    )
+
+    override fun select(element: JsonElement): DeserializationStrategy<PetstoreAnimal> {
+        val fields = element as? JsonObject
+        val tag = fields?.get("kind") as? JsonPrimitive
+        val value = tag?.takeIf { primitive -> primitive.isString }?.content.orEmpty()
+        return members[value] ?: throw SerializationException("The property kind names none of Cat, hound, Dog")
+    }
+}
+===== com/example/petstore/model/PetstoreCat.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Cat",
+)
+public class PetstoreCat(
+    @SerialName("kind")
+    public val kind: String,
+) : Validatable,
+    PetstoreAnimal {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(kind: String = this.kind): PetstoreCat = PetstoreCat(kind = kind)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreCat && listOf(this.kind) == listOf(other.kind)
+
+    override fun hashCode(): Int = listOf(this.kind).hashCode()
+
+    override fun toString(): String = "PetstoreCat(" + "kind=" + ShownText.of(this.kind) + ")"
+}
+===== com/example/petstore/model/PetstoreDog.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Dog",
+)
+public class PetstoreDog(
+    @SerialName("kind")
+    public val kind: String,
+) : Validatable,
+    PetstoreAnimal {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(kind: String = this.kind): PetstoreDog = PetstoreDog(kind = kind)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreDog && listOf(this.kind) == listOf(other.kind)
+
+    override fun hashCode(): Int = listOf(this.kind).hashCode()
+
+    override fun toString(): String = "PetstoreDog(" + "kind=" + ShownText.of(this.kind) + ")"
+}
+===== com/example/petstore/model/PetstoreFilter.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Filter",
+)
+public class PetstoreFilter(
+    @SerialName("name")
+    @NeverNull
+    public val name: String? = null,
+    @SerialName("age")
+    @NeverNull
+    public val age: Long? = null,
+) : Validatable {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(name: String? = this.name, age: Long? = this.age): PetstoreFilter = PetstoreFilter(name = name, age = age)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreFilter && listOf(this.name, this.age) == listOf(other.name, other.age)
+
+    override fun hashCode(): Int = listOf(this.name, this.age).hashCode()
+
+    override fun toString(): String = "PetstoreFilter(" + "name=" + ShownText.of(this.name) + ", age=" + this.age + ")"
+}
+===== com/example/petstore/model/PetstoreLimitsNoContentXTier.kt
+package com.example.petstore.model
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Boolean
+import kotlin.String
+import kotlin.collections.List
+import kotlin.jvm.JvmInline
+import kotlinx.serialization.Serializable
+
+@Serializable
+@JvmInline
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/paths/~1limits/get/responses/204/headers/X-Tier/schema",
+)
+public value class PetstoreLimitsNoContentXTier(
+    public val `value`: String,
+) {
+    public val isKnown: Boolean
+        get() = this in entries
+
+    override fun toString(): String = `value`
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml#/paths/~1limits/get/responses/204/headers/X-Tier/schema",
+    )
+    public companion object {
+        public val GOLD: PetstoreLimitsNoContentXTier = PetstoreLimitsNoContentXTier("gold")
+
+        public val SILVER: PetstoreLimitsNoContentXTier = PetstoreLimitsNoContentXTier("silver")
+
+        public val entries: List<PetstoreLimitsNoContentXTier> = listOf(GOLD, SILVER)
+    }
+}
+===== com/example/petstore/model/PetstoreMember.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Member",
+)
+public class PetstoreMember(
+    @SerialName("name")
+    public val name: String,
+) : Validatable {
+    override fun ValidationScope.validate() {
+        if (Constraints.length(name) < 1) fail(::name, "must have at least 1 characters", ConstraintViolationCodes.MIN_LENGTH)
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(name: String = this.name): PetstoreMember = PetstoreMember(name = name)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreMember && listOf(this.name) == listOf(other.name)
+
+    override fun hashCode(): Int = listOf(this.name).hashCode()
+
+    override fun toString(): String = "PetstoreMember(" + "name=" + ShownText.of(this.name) + ")"
+}
+===== com/example/petstore/model/PetstoreOtherShape.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/OtherShape",
+)
+public class PetstoreOtherShape(
+    @SerialName("form")
+    @NeverNull
+    public val form: String? = null,
+    @SerialName("note")
+    @NeverNull
+    public val note: String? = null,
+) : Validatable,
+    PetstoreShape {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(form: String? = this.form, note: String? = this.note): PetstoreOtherShape = PetstoreOtherShape(form = form, note = note)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreOtherShape && listOf(this.form, this.note) == listOf(other.form, other.note)
+
+    override fun hashCode(): Int = listOf(this.form, this.note).hashCode()
+
+    override fun toString(): String = "PetstoreOtherShape(" + "form=" + ShownText.of(this.form) + ", note=" + ShownText.of(this.note) + ")"
+}
+===== com/example/petstore/model/PetstoreRound.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Round",
+)
+public class PetstoreRound(
+    @SerialName("form")
+    public val form: String,
+) : Validatable,
+    PetstoreShape {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(form: String = this.form): PetstoreRound = PetstoreRound(form = form)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreRound && listOf(this.form) == listOf(other.form)
+
+    override fun hashCode(): Int = listOf(this.form).hashCode()
+
+    override fun toString(): String = "PetstoreRound(" + "form=" + ShownText.of(this.form) + ")"
+}
+===== com/example/petstore/model/PetstoreShape.kt
+package com.example.petstore.model
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import kotlinx.serialization.Serializable
+
+@Serializable(with = PetstoreShapeSerializer::class)
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Shape",
+)
+public sealed interface PetstoreShape : Validatable
+===== com/example/petstore/model/PetstoreShapeSerializer.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.UnionSerializer
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.String
+import kotlin.collections.Map
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Shape",
+)
+internal object PetstoreShapeSerializer : UnionSerializer<PetstoreShape>(PetstoreShape::class) {
+    private val members: Map<String, KSerializer<out PetstoreShape>> = mapOf(
+        "Round" to PetstoreRound.serializer(),
+        "OtherShape" to PetstoreOtherShape.serializer(),
+    )
+
+    override fun select(element: JsonElement): DeserializationStrategy<PetstoreShape> {
+        val fields = element as? JsonObject
+        val tag = fields?.get("form") as? JsonPrimitive
+        val value = tag?.takeIf { primitive -> primitive.isString }?.content.orEmpty()
+        return members[value] ?: PetstoreOtherShape.serializer()
+    }
+}
+===== com/example/petstore/model/PetstoreTanker.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Tanker",
+)
+public class PetstoreTanker(
+    @SerialName("litres")
+    @NeverNull
+    public val litres: Long? = null,
+    @SerialName("load")
+    @NeverNull
+    public val load: Long? = null,
+    @SerialName("type")
+    public val type: String,
+) : Validatable,
+    PetstoreVehicle {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(
+        litres: Long? = this.litres,
+        load: Long? = this.load,
+        type: String = this.type,
+    ): PetstoreTanker = PetstoreTanker(litres = litres, load = load, type = type)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreTanker && listOf(this.litres, this.load, this.type) == listOf(other.litres, other.load, other.type)
+
+    override fun hashCode(): Int = listOf(this.litres, this.load, this.type).hashCode()
+
+    override fun toString(): String = "PetstoreTanker(" + "litres=" + this.litres + ", load=" + this.load + ", type=" + ShownText.of(this.type) + ")"
+}
+===== com/example/petstore/model/PetstoreTruck.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Truck",
+)
+public class PetstoreTruck(
+    @SerialName("load")
+    @NeverNull
+    public val load: Long? = null,
+    @SerialName("type")
+    public val type: String,
+) : Validatable,
+    PetstoreVehicle {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(load: Long? = this.load, type: String = this.type): PetstoreTruck = PetstoreTruck(load = load, type = type)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreTruck && listOf(this.load, this.type) == listOf(other.load, other.type)
+
+    override fun hashCode(): Int = listOf(this.load, this.type).hashCode()
+
+    override fun toString(): String = "PetstoreTruck(" + "load=" + this.load + ", type=" + ShownText.of(this.type) + ")"
+}
+===== com/example/petstore/model/PetstoreVehicle.kt
+package com.example.petstore.model
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import kotlinx.serialization.Serializable
+
+@Serializable(with = PetstoreVehicleSerializer::class)
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Vehicle",
+)
+public sealed interface PetstoreVehicle : Validatable
+===== com/example/petstore/model/PetstoreVehicleSerializer.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.UnionSerializer
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.String
+import kotlin.collections.Map
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml#/components/schemas/Vehicle",
+)
+internal object PetstoreVehicleSerializer : UnionSerializer<PetstoreVehicle>(PetstoreVehicle::class) {
+    private val members: Map<String, KSerializer<out PetstoreVehicle>> = mapOf(
+        "Tanker" to PetstoreTanker.serializer(),
+        "Truck" to PetstoreTruck.serializer(),
+    )
+
+    override fun select(element: JsonElement): DeserializationStrategy<PetstoreVehicle> {
+        val fields = element as? JsonObject
+        val tag = fields?.get("type") as? JsonPrimitive
+        val value = tag?.takeIf { primitive -> primitive.isString }?.content.orEmpty()
+        return members[value] ?: throw SerializationException("The property type names none of Tanker, Truck")
+    }
+}
+===== com/example/petstore/client/PetstoreDefaultClient.kt
+package com.example.petstore.client
+
+import com.davils.kapi.runtime.client.ApiClient
+import com.davils.kapi.runtime.client.call.Exchange
+import com.davils.kapi.runtime.client.call.apiCall
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.parameter.ParameterFormat
+import com.davils.kapi.runtime.core.parameter.ParameterStyle
+import com.davils.kapi.runtime.core.parameter.ParameterValue
+import com.davils.kapi.runtime.core.response.long
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreAnimal
+import com.example.petstore.model.PetstoreMember
+import com.example.petstore.model.PetstoreShape
+import com.example.petstore.model.PetstoreVehicle
+import com.example.petstore.operation.PetstoreAbsentResult
+import com.example.petstore.operation.PetstoreAnimalResult
+import com.example.petstore.operation.PetstoreLimitsResult
+import com.example.petstore.operation.PetstoreNeededResult
+import com.example.petstore.operation.PetstoreShapeResult
+import com.example.petstore.operation.PetstoreTeamResult
+import com.example.petstore.operation.PetstoreVehicleResult
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlin.collections.List
+import kotlin.collections.Map
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public class PetstoreDefaultClient(
+    private val client: ApiClient,
+) {
+    private val absentReaders: Map<Int, (Exchange.Answered) -> PetstoreAbsentResult> = mapOf(
+        204 to { exchange -> PetstoreAbsentResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    private val animalReaders: Map<Int, (Exchange.Answered) -> PetstoreAnimalResult> = mapOf(
+        204 to { exchange -> PetstoreAnimalResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    private val limitsReaders: Map<Int, (Exchange.Answered) -> PetstoreLimitsResult> = mapOf(
+        204 to ::limitsNoContent,
+    )
+
+    private val neededReaders: Map<Int, (Exchange.Answered) -> PetstoreNeededResult> = mapOf(
+        204 to { exchange -> PetstoreNeededResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    private val shapeReaders: Map<Int, (Exchange.Answered) -> PetstoreShapeResult> = mapOf(
+        204 to { exchange -> PetstoreShapeResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    private val teamReaders: Map<Int, (Exchange.Answered) -> PetstoreTeamResult> = mapOf(
+        204 to { exchange -> PetstoreTeamResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    private val vehicleReaders: Map<Int, (Exchange.Answered) -> PetstoreVehicleResult> = mapOf(
+        204 to { exchange -> PetstoreVehicleResult.NoContent(exchange.content, exchange.headers) },
+    )
+
+    public suspend fun absent(name: String? = null, age: Long? = null): PetstoreAbsentResult {
+        val call = apiCall("absent", "POST") {
+            path("/absent")
+            form {
+                if (name != null) field("name", name)
+                if (age != null) field("age", age.toString())
+            }
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreAbsentResult.Failed(exchange.failure)
+            is Exchange.Answered -> absentResult(exchange)
+        }
+    }
+
+    private fun absentResult(exchange: Exchange.Answered): PetstoreAbsentResult {
+        val read = absentReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreAbsentResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun animal(body: PetstoreAnimal): PetstoreAnimalResult {
+        val call = apiCall("animal", "POST") {
+            path("/animals")
+            body(MediaType.parse("application/json"), client.json(PetstoreAnimal.serializer(), body))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreAnimalResult.Failed(exchange.failure)
+            is Exchange.Answered -> animalResult(exchange)
+        }
+    }
+
+    private fun animalResult(exchange: Exchange.Answered): PetstoreAnimalResult {
+        val read = animalReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreAnimalResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    /**
+     * A parameter that is left out is null here, where the document declares a default: page = 1.
+     */
+    public suspend fun limits(page: Long? = null): PetstoreLimitsResult {
+        val call = apiCall("limits", "GET") {
+            path("/limits")
+            if (page != null) query(ParameterFormat("page", ParameterStyle.Form, true), ParameterValue.Text(page.toString()))
+            idempotent()
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreLimitsResult.Failed(exchange.failure)
+            is Exchange.Answered -> limitsResult(exchange)
+        }
+    }
+
+    private fun limitsResult(exchange: Exchange.Answered): PetstoreLimitsResult {
+        val read = limitsReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreLimitsResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    private fun limitsNoContent(exchange: Exchange.Answered): PetstoreLimitsResult {
+        val xId = exchange.headers.long("X-Id")
+            ?: return PetstoreLimitsResult.Malformed(exchange.status, "The header X-Id is missing or not a whole number")
+        return PetstoreLimitsResult.NoContent(exchange.content, xId, exchange.headers)
+    }
+
+    public suspend fun needed(name: String? = null, age: Long? = null): PetstoreNeededResult {
+        val call = apiCall("needed", "POST") {
+            path("/needed")
+            form {
+                if (name != null) field("name", name)
+                if (age != null) field("age", age.toString())
+            }
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreNeededResult.Failed(exchange.failure)
+            is Exchange.Answered -> neededResult(exchange)
+        }
+    }
+
+    private fun neededResult(exchange: Exchange.Answered): PetstoreNeededResult {
+        val read = neededReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreNeededResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun shape(body: PetstoreShape): PetstoreShapeResult {
+        val call = apiCall("shape", "POST") {
+            path("/shapes")
+            body(MediaType.parse("application/json"), client.json(PetstoreShape.serializer(), body))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreShapeResult.Failed(exchange.failure)
+            is Exchange.Answered -> shapeResult(exchange)
+        }
+    }
+
+    private fun shapeResult(exchange: Exchange.Answered): PetstoreShapeResult {
+        val read = shapeReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreShapeResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun team(
+        members: List<PetstoreMember>,
+        guests: List<PetstoreMember>? = null,
+        labels: List<String>? = null,
+        photos: List<FilePart>? = null,
+    ): PetstoreTeamResult {
+        val call = apiCall("team", "POST") {
+            path("/teams")
+            multipart {
+                members.forEach { part("members", MediaType.parse("application/json"), client.json(PetstoreMember.serializer(), it)) }
+                guests?.forEach { part("guests", MediaType.parse("application/json"), client.json(PetstoreMember.serializer(), it)) }
+                if (labels != null) texts("labels", labels)
+                if (photos != null) files("photos", photos)
+            }
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreTeamResult.Failed(exchange.failure)
+            is Exchange.Answered -> teamResult(exchange)
+        }
+    }
+
+    private fun teamResult(exchange: Exchange.Answered): PetstoreTeamResult {
+        val read = teamReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreTeamResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+
+    public suspend fun vehicle(body: PetstoreVehicle): PetstoreVehicleResult {
+        val call = apiCall("vehicle", "POST") {
+            path("/vehicles")
+            body(MediaType.parse("application/json"), client.json(PetstoreVehicle.serializer(), body))
+        }
+        return when (val exchange = client.execute(call)) {
+            is Exchange.Failed -> PetstoreVehicleResult.Failed(exchange.failure)
+            is Exchange.Answered -> vehicleResult(exchange)
+        }
+    }
+
+    private fun vehicleResult(exchange: Exchange.Answered): PetstoreVehicleResult {
+        val read = vehicleReaders[exchange.status]
+        if (read != null) return read(exchange)
+        return PetstoreVehicleResult.Unexpected(exchange.status, exchange.headers, exchange.content)
+    }
+}
+===== com/example/petstore/operation/PetstoreAbsentResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreAbsentResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreAbsentResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreAbsentResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreAbsentResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreAbsentResult
+}
+===== com/example/petstore/operation/PetstoreAnimalResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreAnimalResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreAnimalResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreAnimalResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreAnimalResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreAnimalResult
+}
+===== com/example/petstore/operation/PetstoreLimitsResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.Long
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreLimitsResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val xId: Long,
+        public val headers: Headers,
+    ) : PetstoreLimitsResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreLimitsResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreLimitsResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreLimitsResult
+}
+===== com/example/petstore/operation/PetstoreNeededResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreNeededResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreNeededResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreNeededResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreNeededResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreNeededResult
+}
+===== com/example/petstore/operation/PetstoreShapeResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreShapeResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreShapeResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreShapeResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreShapeResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreShapeResult
+}
+===== com/example/petstore/operation/PetstoreTeamResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreTeamResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreTeamResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreTeamResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreTeamResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreTeamResult
+}
+===== com/example/petstore/operation/PetstoreVehicleResult.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.client.call.CallFailure
+import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Int
+import kotlin.String
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreVehicleResult {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class NoContent(
+        public val content: ByteString,
+        public val headers: Headers,
+    ) : PetstoreVehicleResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Unexpected(
+        public val status: Int,
+        public val headers: Headers,
+        public val content: ByteString,
+    ) : PetstoreVehicleResult
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Malformed(
+        public val status: Int,
+        public val reason: String,
+    ) : PetstoreVehicleResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class Failed(
+        public val failure: CallFailure,
+    ) : PetstoreVehicleResult
+}
+===== com/example/petstore/server/PetstoreDefaultRoutes.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.parameter.ParameterFormat
+import com.davils.kapi.runtime.core.parameter.ParameterStyle
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kapi.runtime.server.operation.Operation
+import com.davils.kapi.runtime.server.operation.Routes
+import com.davils.kapi.runtime.server.reply.Reply
+import com.davils.kapi.runtime.server.reply.reply
+import com.davils.kapi.runtime.server.request.ParameterType
+import com.davils.kapi.runtime.server.request.Place
+import com.davils.kapi.runtime.server.request.Request
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreAnimal
+import com.example.petstore.model.PetstoreMember
+import com.example.petstore.model.PetstoreShape
+import com.example.petstore.model.PetstoreVehicle
+import com.example.petstore.operation.PetstoreAbsentResponse
+import com.example.petstore.operation.PetstoreAnimalResponse
+import com.example.petstore.operation.PetstoreLimitsResponse
+import com.example.petstore.operation.PetstoreNeededResponse
+import com.example.petstore.operation.PetstoreShapeResponse
+import com.example.petstore.operation.PetstoreTeamResponse
+import com.example.petstore.operation.PetstoreVehicleResponse
+import kotlin.Long
+import kotlin.String
+import kotlin.collections.List
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.serializer
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public class PetstoreDefaultRoutes(
+    private val service: PetstoreDefaultService,
+) : Routes {
+    override val operations: List<Operation> = listOf(
+        Operation(
+            name = "absent",
+            method = "POST",
+            path = "/absent",
+            security = listOf(),
+            handler = ::absent,
+        ),
+        Operation(
+            name = "animal",
+            method = "POST",
+            path = "/animals",
+            security = listOf(),
+            handler = ::animal,
+        ),
+        Operation(
+            name = "limits",
+            method = "GET",
+            path = "/limits",
+            security = listOf(),
+            handler = ::limits,
+        ),
+        Operation(
+            name = "needed",
+            method = "POST",
+            path = "/needed",
+            security = listOf(),
+            handler = ::needed,
+        ),
+        Operation(
+            name = "shape",
+            method = "POST",
+            path = "/shapes",
+            security = listOf(),
+            handler = ::shape,
+        ),
+        Operation(
+            name = "team",
+            method = "POST",
+            path = "/teams",
+            security = listOf(),
+            handler = ::team,
+        ),
+        Operation(
+            name = "vehicle",
+            method = "POST",
+            path = "/vehicles",
+            security = listOf(),
+            handler = ::vehicle,
+        ),
+    )
+
+    private suspend fun absent(request: Request): Reply {
+        val input = request.input()
+        val form = input.body(AbsentForm.serializer(), false, listOf(MediaRange.of("application/x-www-form-urlencoded")))
+        val age = input.field("age", form?.age, Long.serializer(), false, MediaType.parse("text/plain"))
+        if (!input.isValid) return input.refused()
+        return when (val response = service.absent(name = form?.name, age = age)) {
+            is PetstoreAbsentResponse.NoContent -> reply(204)
+        }
+    }
+
+    private suspend fun animal(request: Request): Reply {
+        val input = request.input()
+        val body = input.body(PetstoreAnimal.serializer(), true, listOf(MediaRange.of("application/json")))
+        if (!input.isValid || body == null) return input.refused()
+        return when (val response = service.animal(body = body)) {
+            is PetstoreAnimalResponse.NoContent -> reply(204)
+        }
+    }
+
+    private suspend fun limits(request: Request): Reply {
+        val input = request.input()
+        val page = input.value(Place.Query, ParameterFormat("page", ParameterStyle.Form, true), ParameterType(Long.serializer(), false), false)
+        if (!input.isValid) return input.refused()
+        return when (val response = service.limits(page = page)) {
+            is PetstoreLimitsResponse.NoContent -> reply(204) {
+                header("X-Id", response.xId.toString())
+                header("X-Expires", response.xExpires)
+                header("X-Tier", response.xTier)
+                header("X-Tags", response.xTags)
+                header("X-Token", response.xToken)
+            }
+        }
+    }
+
+    private suspend fun needed(request: Request): Reply {
+        val input = request.input()
+        val form = input.body(NeededForm.serializer(), true, listOf(MediaRange.of("application/x-www-form-urlencoded")))
+        val age = input.field("age", form?.age, Long.serializer(), false, MediaType.parse("text/plain"))
+        if (!input.isValid || form == null) return input.refused()
+        return when (val response = service.needed(name = form.name, age = age)) {
+            is PetstoreNeededResponse.NoContent -> reply(204)
+        }
+    }
+
+    private suspend fun shape(request: Request): Reply {
+        val input = request.input()
+        val body = input.body(PetstoreShape.serializer(), true, listOf(MediaRange.of("application/json")))
+        if (!input.isValid || body == null) return input.refused()
+        return when (val response = service.shape(body = body)) {
+            is PetstoreShapeResponse.NoContent -> reply(204)
+        }
+    }
+
+    private suspend fun team(request: Request): Reply {
+        val input = request.input()
+        val parts = input.parts(true)
+        val members = input.partItems(parts, "members", PetstoreMember.serializer(), mediaType = MediaType.parse("application/json"), rule = {
+            if (it.size < 1) fail("must have at least 1 items", ConstraintViolationCodes.MIN_ITEMS)
+            it.forEach { item1 ->
+                with(item1) { validate() }
+            }
+        })
+        val guests = input.partItems(parts?.takeIf { found -> found.any { part -> part.name == "guests" } }, "guests", PetstoreMember.serializer(), mediaType = MediaType.parse("application/json"), rule = {
+            if (it.size < 1) fail("must have at least 1 items", ConstraintViolationCodes.MIN_ITEMS)
+            it.forEach { item1 ->
+                with(item1) { validate() }
+            }
+        })
+        val labels = input.partItems(parts?.takeIf { found -> found.any { part -> part.name == "labels" } }, "labels", String.serializer(), rule = {
+            if (it.size < 1) fail("must have at least 1 items", ConstraintViolationCodes.MIN_ITEMS)
+        })
+        val photos = input.checked("photos", parts?.filter { part -> part.name == "photos" }?.map { part -> FilePart(part.content, part.filename, part.contentType?.toString()) }?.ifEmpty { null }) {
+            if (it.size < 1) fail("must have at least 1 items", ConstraintViolationCodes.MIN_ITEMS)
+        }
+        if (!input.isValid || members == null) return input.refused()
+        return when (val response = service.team(members = members, guests = guests, labels = labels, photos = photos)) {
+            is PetstoreTeamResponse.NoContent -> reply(204)
+        }
+    }
+
+    private suspend fun vehicle(request: Request): Reply {
+        val input = request.input()
+        val body = input.body(PetstoreVehicle.serializer(), true, listOf(MediaRange.of("application/json")))
+        if (!input.isValid || body == null) return input.refused()
+        return when (val response = service.vehicle(body = body)) {
+            is PetstoreVehicleResponse.NoContent -> reply(204)
+        }
+    }
+
+    @Serializable
+    private class AbsentForm(
+        @SerialName("name")
+        val name: String? = null,
+        @SerialName("age")
+        val age: String? = null,
+    )
+
+    @Serializable
+    private class NeededForm(
+        @SerialName("name")
+        val name: String? = null,
+        @SerialName("age")
+        val age: String? = null,
+    )
+}
+===== com/example/petstore/server/PetstoreDefaultService.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreAnimal
+import com.example.petstore.model.PetstoreMember
+import com.example.petstore.model.PetstoreShape
+import com.example.petstore.model.PetstoreVehicle
+import com.example.petstore.operation.PetstoreAbsentResponse
+import com.example.petstore.operation.PetstoreAnimalResponse
+import com.example.petstore.operation.PetstoreLimitsResponse
+import com.example.petstore.operation.PetstoreNeededResponse
+import com.example.petstore.operation.PetstoreShapeResponse
+import com.example.petstore.operation.PetstoreTeamResponse
+import com.example.petstore.operation.PetstoreVehicleResponse
+import kotlin.Long
+import kotlin.String
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public interface PetstoreDefaultService {
+    public suspend fun absent(name: String?, age: Long?): PetstoreAbsentResponse
+
+    public suspend fun animal(body: PetstoreAnimal): PetstoreAnimalResponse
+
+    /**
+     * A parameter that is left out is null here, where the document declares a default: page = 1.
+     */
+    public suspend fun limits(page: Long?): PetstoreLimitsResponse
+
+    public suspend fun needed(name: String?, age: Long?): PetstoreNeededResponse
+
+    public suspend fun shape(body: PetstoreShape): PetstoreShapeResponse
+
+    public suspend fun team(
+        members: List<PetstoreMember>,
+        guests: List<PetstoreMember>?,
+        labels: List<String>?,
+        photos: List<FilePart>?,
+    ): PetstoreTeamResponse
+
+    public suspend fun vehicle(body: PetstoreVehicle): PetstoreVehicleResponse
+}
+===== com/example/petstore/operation/PetstoreAbsentResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreAbsentResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data object NoContent : PetstoreAbsentResponse
+}
+===== com/example/petstore/operation/PetstoreAnimalResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreAnimalResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data object NoContent : PetstoreAnimalResponse
+}
+===== com/example/petstore/operation/PetstoreLimitsResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.Long
+import kotlin.String
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreLimitsResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data class NoContent(
+        public val xId: Long,
+        /**
+         * The header `X-Expires` as the text it is on the wire.
+         */
+        public val xExpires: String,
+        /**
+         * The header `X-Tier` as the text it is on the wire.
+         */
+        public val xTier: String,
+        /**
+         * The header `X-Tags` as the text it is on the wire.
+         */
+        public val xTags: String? = null,
+        /**
+         * The header `X-Token` as the text it is on the wire.
+         */
+        public val xToken: String? = null,
+    ) : PetstoreLimitsResponse {
+        override fun toString(): String = "NoContent(" + "xId=" + this.xId + ", xExpires=" + ShownText.of(this.xExpires) + ", xTier=" + ShownText.of(this.xTier) + ", xTags=" + ShownText.of(this.xTags) + ", xToken=" + "****" + ")"
+    }
+}
+===== com/example/petstore/operation/PetstoreNeededResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreNeededResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data object NoContent : PetstoreNeededResponse
+}
+===== com/example/petstore/operation/PetstoreShapeResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreShapeResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data object NoContent : PetstoreShapeResponse
+}
+===== com/example/petstore/operation/PetstoreTeamResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreTeamResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data object NoContent : PetstoreTeamResponse
+}
+===== com/example/petstore/operation/PetstoreVehicleResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public sealed interface PetstoreVehicleResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "details.yaml",
+    )
+    public data object NoContent : PetstoreVehicleResponse
+}
+===== com/example/petstore/testing/PetstoreDefaultMockService.kt
+package com.example.petstore.testing
+
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreAnimal
+import com.example.petstore.model.PetstoreMember
+import com.example.petstore.model.PetstoreShape
+import com.example.petstore.model.PetstoreVehicle
+import com.example.petstore.operation.PetstoreAbsentResponse
+import com.example.petstore.operation.PetstoreAnimalResponse
+import com.example.petstore.operation.PetstoreLimitsResponse
+import com.example.petstore.operation.PetstoreNeededResponse
+import com.example.petstore.operation.PetstoreShapeResponse
+import com.example.petstore.operation.PetstoreTeamResponse
+import com.example.petstore.operation.PetstoreVehicleResponse
+import com.example.petstore.server.PetstoreDefaultService
+import kotlin.Long
+import kotlin.String
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public open class PetstoreDefaultMockService : PetstoreDefaultService {
+    override suspend fun absent(name: String?, age: Long?): PetstoreAbsentResponse = PetstoreAbsentResponse.NoContent
+
+    override suspend fun animal(body: PetstoreAnimal): PetstoreAnimalResponse = PetstoreAnimalResponse.NoContent
+
+    override suspend fun limits(page: Long?): PetstoreLimitsResponse = PetstoreLimitsResponse.NoContent(
+        xId = 0L,
+        xExpires = "2026-01-01T00:00:00Z",
+        xTier = "gold",
+        xTags = null,
+        xToken = null,
+    )
+
+    override suspend fun needed(name: String?, age: Long?): PetstoreNeededResponse = PetstoreNeededResponse.NoContent
+
+    override suspend fun shape(body: PetstoreShape): PetstoreShapeResponse = PetstoreShapeResponse.NoContent
+
+    override suspend fun team(
+        members: List<PetstoreMember>,
+        guests: List<PetstoreMember>?,
+        labels: List<String>?,
+        photos: List<FilePart>?,
+    ): PetstoreTeamResponse = PetstoreTeamResponse.NoContent
+
+    override suspend fun vehicle(body: PetstoreVehicle): PetstoreVehicleResponse = PetstoreVehicleResponse.NoContent
+}
+===== com/example/petstore/testing/PetstoreSamples.kt
+package com.example.petstore.testing
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstoreAnimal
+import com.example.petstore.model.PetstoreCat
+import com.example.petstore.model.PetstoreDog
+import com.example.petstore.model.PetstoreFilter
+import com.example.petstore.model.PetstoreMember
+import com.example.petstore.model.PetstoreOtherShape
+import com.example.petstore.model.PetstoreRound
+import com.example.petstore.model.PetstoreShape
+import com.example.petstore.model.PetstoreTanker
+import com.example.petstore.model.PetstoreTruck
+import com.example.petstore.model.PetstoreVehicle
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "details.yaml",
+)
+public object PetstoreSamples {
+    public val animal: PetstoreAnimal
+        get() = cat
+
+    public val cat: PetstoreCat
+        get() = PetstoreCat(
+            kind = "Cat",
+        )
+
+    public val dog: PetstoreDog
+        get() = PetstoreDog(
+            kind = "hound",
+        )
+
+    public val filter: PetstoreFilter
+        get() = PetstoreFilter(
+            name = "string",
+            age = 0L,
+        )
+
+    public val member: PetstoreMember
+        get() = PetstoreMember(
+            name = "string",
+        )
+
+    public val otherShape: PetstoreOtherShape
+        get() = PetstoreOtherShape(
+            form = "OtherShape",
+            note = "string",
+        )
+
+    public val round: PetstoreRound
+        get() = PetstoreRound(
+            form = "Round",
+        )
+
+    public val shape: PetstoreShape
+        get() = round
+
+    public val tanker: PetstoreTanker
+        get() = PetstoreTanker(
+            litres = 0L,
+            load = 0L,
+            type = "Tanker",
+        )
+
+    public val truck: PetstoreTruck
+        get() = PetstoreTruck(
+            load = 0L,
+            type = "Truck",
+        )
+
+    public val vehicle: PetstoreVehicle
+        get() = tanker
+}

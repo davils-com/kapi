@@ -25,19 +25,33 @@ import com.davils.kapi.spec.core.model.Reference
 import com.davils.kapi.spec.openapi.model.schema.Schema
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 
+private const val MOST_REFERENCES: Int = 32
+
 private val json: TypeUse = TypeUse(TypeShape.Scalar(ScalarKind.Json))
 
 internal class SchemaReferences(private val scope: PlanScope, private val types: SchemaTypes) {
+    private val markers: SchemaMarkers = SchemaMarkers(scope)
+
     private val following: MutableSet<String> = linkedSetOf()
 
     fun referenced(definition: SchemaDefinition): TypeUse? {
-        val reference = definition.reference ?: return null
-        return resolved(reference)
+        val reference = definition.reference?.takeUnless { SchemaKinds.isNarrowed(definition) }
+        return reference?.let(::resolved)
     }
 
     private fun resolved(reference: Reference): TypeUse {
         val [key, schema] = scope.located(reference) ?: return foreign(reference)
-        return component(reference, key, schema)
+        scope.auditReference(reference)
+        return followed(reference, key) { component(key, schema) }
+    }
+
+    fun component(key: String, schema: Schema): TypeUse {
+        val name = scope.names.getValue(key)
+        val kind = SchemaKinds.kindOf(schema) ?: return types.typeOf(schema, name)
+        val definition = schema as? SchemaDefinition
+        val isNullable = definition != null && SchemaKinds.isNullable(definition)
+        val isSensitive = markers.isSensitive(schema)
+        return TypeUse(TypeShape.Named(name, kind), isNullable = isNullable, isSensitive = isSensitive)
     }
 
     private fun foreign(reference: Reference): TypeUse {
@@ -45,15 +59,12 @@ internal class SchemaReferences(private val scope: PlanScope, private val types:
         return TypeUse(named)
     }
 
-    private fun component(reference: Reference, key: String, schema: Schema): TypeUse {
-        val name = scope.names.getValue(key)
-        val kind = SchemaKinds.kindOf(schema)
-        if (kind != null) return TypeUse(TypeShape.Named(name, kind))
-        return followed(reference, key) { types.typeOf(schema, name) }
-    }
-
     private fun followed(reference: Reference, key: String, resolve: () -> TypeUse): TypeUse {
-        if (!following.add(key)) return refused(reference, "leads back to itself and never reaches a type, as does")
+        val isLong = following.size >= MOST_REFERENCES
+        val problem = "leads through more than $MOST_REFERENCES others, as does".takeIf { isLong }
+            ?: "leads back to itself and never reaches a type, as does".takeIf { key in following }
+        if (problem != null) return refused(reference, problem)
+        following += key
         val use = resolve()
         following.remove(key)
         return use

@@ -18,5 +18,10 @@ package com.davils.kapi.codegen.core.asyncapi.schema
 
 import com.davils.kapi.codegen.core.GeneratedFile
 import com.davils.kapi.codegen.core.ModelCatalog
+import com.davils.kapi.codegen.core.model.plan.TypeUse
 
-internal data class Models(val files: List<GeneratedFile>, val catalog: ModelCatalog)
+internal data class Models(
+    val files: List<GeneratedFile>,
+    val catalog: ModelCatalog,
+    val uses: Map<String, TypeUse>,
+)

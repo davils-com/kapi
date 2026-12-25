@@ -22,9 +22,12 @@ import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.Keywords
 import com.davils.kapi.codegen.core.emit.client.SignatureNames
 import com.davils.kapi.codegen.core.model.plan.TypeShape
+import com.davils.kapi.codegen.core.naming.NameClaim
+import com.davils.kapi.codegen.core.naming.NameTable
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ParameterPlace
 import com.davils.kapi.codegen.core.operation.plan.ParameterPlan
+import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
 import com.davils.kapi.codegen.core.pipeline.Findings
 import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.runtime.core.header.FieldSyntax
@@ -37,10 +40,30 @@ private val members: Set<String> = setOf("operations", "channels", "service")
 internal class ServerSupport(private val findings: Findings) {
     fun audit(operations: List<OperationPlan>) {
         operations.forEach { operation ->
+            if (!ServedPaths.isServed(operation.path)) misroute(operation)
             unsupported(operation).forEach { what -> refuse(operation, what) }
             val names = SignatureNames.of(operation).filter { name -> name in taken }
             names.forEach { name -> collide(operation, name) }
             if (operation.name in members) clash(operation)
+            operation.responses.forEach { response -> audit(operation, response) }
+        }
+    }
+
+    private fun audit(operation: OperationPlan, response: ResponsePlan) {
+        val names = NameTable(findings)
+        response.served.forEach { [name, wireName] ->
+            val origin = "The header ${shown(wireName)}"
+            names.claim(NameClaim(name = name, origin = origin, location = operation.origin))
+        }
+        val isChosen = response.body != null || response.stream != null || response.isRanged
+        val omitted = (response.accept - listOfNotNull(response.written).toSet()).filterNot { isChosen }
+        omitted.forEach { type ->
+            findings.warn(
+                CodegenCodes.MEDIA_TYPE_OMITTED,
+                "The generated server never answers ${operation.name} with ${shown(type)}, because it writes the " +
+                    "response ${response.name} as ${shown(response.written.orEmpty())}",
+                operation.origin,
+            )
         }
     }
 
@@ -48,7 +71,7 @@ internal class ServerSupport(private val findings: Findings) {
         val maps = operation.parameters.filter(::isSpreadMap)
         val upgrades = listOfNotNull(operation.upgrade)
         val headers = operation.responses
-            .flatMap { response -> response.headers }
+            .flatMap(ResponsePlan::served)
             .filterNot { header -> FieldSyntax.isToken(header.wireName) }
         val spread = maps.map { parameter ->
             "the parameter ${shown(parameter.wireName)}, a map spread over the query, on a server"
@@ -74,6 +97,15 @@ internal class ServerSupport(private val findings: Findings) {
         findings.error(
             CodegenCodes.OPERATION_UNSUPPORTED,
             "The generator has no Kotlin for $what yet",
+            operation.origin,
+        )
+    }
+
+    private fun misroute(operation: OperationPlan) {
+        findings.error(
+            CodegenCodes.OPERATION_UNSUPPORTED,
+            "The server cannot route the path ${shown(operation.path)}: a path holds no *, ?, #, white space or " +
+                "control character, and a parameter is named by ASCII letters, digits, -, _ and .",
             operation.origin,
         )
     }

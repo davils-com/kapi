@@ -21,7 +21,13 @@ import com.davils.kapi.codegen.core.GeneratedPlatform
 import com.davils.kapi.codegen.core.asyncapi.plan.ChannelPlan
 import com.davils.kapi.codegen.core.asyncapi.plan.MessagePlan
 import com.davils.kapi.codegen.core.asyncapi.plan.Side
+import com.davils.kapi.codegen.core.emit.Kotlin
+import com.davils.kapi.codegen.core.emit.PatternTable
+import com.davils.kapi.codegen.core.emit.ShownCode
+import com.davils.kapi.codegen.core.emit.ShownField
 import com.davils.kapi.codegen.core.emit.Texts
+import com.davils.kapi.codegen.core.emit.ValidationCode
+import com.davils.kapi.codegen.core.model.plan.isMasked
 import com.davils.kapi.codegen.core.naming.Identifiers
 import com.squareup.kotlinpoet.ANY
 import com.squareup.kotlinpoet.AnnotationSpec
@@ -46,12 +52,21 @@ internal class MessageEmitter(private val emission: Emission) {
     fun emit(plan: ChannelPlan): List<GeneratedFile> =
         Side.entries.filter { side -> side.of(plan).isSealed }.flatMap { side -> files(plan, side) }
 
-    private fun files(plan: ChannelPlan, side: Side): List<GeneratedFile> = listOf(
-        emission.file(emission.channelPackage, sealed(plan, side), GeneratedPlatform.Common),
-        emission.file(emission.channelPackage, serializer(plan, side), GeneratedPlatform.Common),
-    )
+    private fun files(plan: ChannelPlan, side: Side): List<GeneratedFile> {
+        val patterns = PatternTable()
+        val sealed = sealed(plan, side, ValidationCode(patterns))
+        return listOf(
+            emission.file(
+                packageName = emission.channelPackage,
+                type = sealed,
+                platform = GeneratedPlatform.Common,
+                patterns = patterns,
+            ),
+            emission.file(emission.channelPackage, serializer(plan, side), GeneratedPlatform.Common),
+        )
+    }
 
-    private fun sealed(plan: ChannelPlan, side: Side): TypeSpec {
+    private fun sealed(plan: ChannelPlan, side: Side, validation: ValidationCode): TypeSpec {
         val direction = side.of(plan)
         val name = emission.messageType(plan, side)
         val type = TypeSpec.interfaceBuilder(name)
@@ -61,13 +76,16 @@ internal class MessageEmitter(private val emission: Emission) {
         serializable.addMember("with = %T::class", emission.serializerType(plan, side))
         type.addAnnotation(serializable.build())
         type.addAnnotation(emission.generated(plan))
+        type.addSuperinterface(Kotlin.validatable)
         direction.messages.forEach { message ->
-            type.addType(member(plan = plan, side = side, sealed = name, message = message))
+            val member = member(plan = plan, side = side, sealed = name, message = message)
+            member.addFunction(validation(message, validation))
+            type.addType(member.build())
         }
         return type.build()
     }
 
-    private fun member(plan: ChannelPlan, side: Side, sealed: ClassName, message: MessagePlan): TypeSpec {
+    private fun member(plan: ChannelPlan, side: Side, sealed: ClassName, message: MessagePlan): TypeSpec.Builder {
         val name = sealed.nestedClass(message.member)
         val payload = emission.payloadType(message)
         val type = TypeSpec.classBuilder(name)
@@ -87,11 +105,23 @@ internal class MessageEmitter(private val emission: Emission) {
         hash.returns(INT)
         hash.addStatement("return %N.hashCode()", PAYLOAD)
         type.addFunction(hash.build())
-        val shown = FunSpec.builder("toString").addModifiers(KModifier.OVERRIDE)
-        shown.returns(STRING)
-        shown.addStatement("return %S + %N + %S", message.member + "(", PAYLOAD, ")")
-        type.addFunction(shown.build())
-        return type.build()
+        val use = emission.payloadUse(message)
+        val shown = ShownField(
+            name = PAYLOAD,
+            isMasked = use?.isMasked() == true,
+            isForeign = use?.let(ShownField::isForeign) != false,
+        )
+        type.addFunction(ShownCode.wrapper(message.member, shown))
+        return type
+    }
+
+    private fun validation(message: MessagePlan, validation: ValidationCode): FunSpec {
+        val use = emission.payloadUse(message)
+        val checks = use?.let { found -> validation.stored(found, PAYLOAD) } ?: CodeBlock.of("")
+        val function = FunSpec.builder("validate").addModifiers(KModifier.OVERRIDE)
+        function.receiver(Kotlin.validationScope)
+        function.addCode(checks)
+        return function.build()
     }
 
     private fun serializer(plan: ChannelPlan, side: Side): TypeSpec {

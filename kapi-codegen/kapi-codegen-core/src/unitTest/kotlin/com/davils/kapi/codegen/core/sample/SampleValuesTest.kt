@@ -29,6 +29,8 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 
+private const val EMPTY_MAP: String = "a = emptyMap(),"
+
 private const val EMPTY: String = "get() = PetstorePet()"
 private const val TEXTS: String = "type: array, items: {type: string}"
 private const val UNMATCHED_ITEMS: String = "type: array, items: $UNMATCHED"
@@ -46,6 +48,11 @@ class SampleValuesTest : FunSpec({
         test("is filled with a value when there is one, and left out when there is none") {
             sampleOf("a: {type: string}") shouldContain "a = \"string\","
             sampleOf("a: $UNMATCHED") shouldContain EMPTY
+        }
+
+        test("is left out when its text would have to be too long") {
+            sampleOf("a: {type: string, minLength: 2000000000}") shouldContain EMPTY
+            sampleOf("a: {type: string, minLength: 20}") shouldContain "a = \"stringgggggggggggggg\","
         }
 
         test("is left out when it holds a type the generator did not write") {
@@ -80,6 +87,14 @@ class SampleValuesTest : FunSpec({
             sampleOf("a: {$TEXTS, minItems: 2, uniqueItems: true}") shouldContain EMPTY
         }
 
+        test("is left out when it needs more items than a sample may have, also in the lists it holds") {
+            val inner = "{$TEXTS, minItems: 100}"
+
+            sampleOf("a: {$TEXTS, minItems: 2000000000}") shouldContain EMPTY
+            sampleOf("a: {type: array, minItems: 100, items: $inner}") shouldContain EMPTY
+            sampleOf("a: {$COUNTS, minProperties: 2000000000}") shouldContain EMPTY
+        }
+
         test("holds lists of its own") {
             sampleOf("a: {type: array, items: {$TEXTS}}") shouldContain "a = listOf(listOf(\"string\")),"
         }
@@ -92,12 +107,20 @@ class SampleValuesTest : FunSpec({
         }
 
         test("is empty when it may hold nothing or there is no value for its entries") {
-            sampleOf("a: {$COUNTS, maxProperties: 0}") shouldContain "a = emptyMap(),"
-            sampleOf("a: {type: object, additionalProperties: $UNMATCHED}") shouldContain "a = emptyMap(),"
+            sampleOf("a: {$COUNTS, maxProperties: 0}") shouldContain EMPTY_MAP
+            sampleOf("a: {type: object, additionalProperties: $UNMATCHED}") shouldContain EMPTY_MAP
         }
 
         test("is left out when it needs entries there is no value for") {
             sampleOf("a: {type: object, minProperties: 1, additionalProperties: $UNMATCHED}") shouldContain EMPTY
+        }
+
+        test("of the model itself is empty when it is required and has no sample when it must hold one") {
+            val inner = $$"additionalProperties: {$ref: '#/components/schemas/Pet'}"
+            val filled = pet("a: {type: object, minProperties: 1, $inner}", required = "a")
+
+            sampleOf("a: {type: object, $inner}", required = "a") shouldContain EMPTY_MAP
+            mockGenerationOf(schemas(filled)).codes() shouldBe listOf(CodegenCodes.SAMPLE_UNAVAILABLE)
         }
 
         test("holds maps of its own, as many as it must have") {

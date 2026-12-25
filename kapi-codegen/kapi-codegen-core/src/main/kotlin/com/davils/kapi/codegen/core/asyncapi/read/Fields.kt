@@ -16,6 +16,7 @@
 
 package com.davils.kapi.codegen.core.asyncapi.read
 
+import com.davils.kapi.spec.core.value.NumberValue
 import com.davils.kapi.spec.core.value.Value
 
 internal object Fields {
@@ -32,6 +33,13 @@ internal object Fields {
     }
 
     fun texts(items: List<Value>): List<String> = items.mapNotNull { item -> (item as? Value.Text)?.value }
+
+    fun value(value: Value?, key: String): Value? = fieldOf(value, key)
+
+    fun number(value: Value?, key: String): NumberValue? {
+        val field = fieldOf(value, key) as? Value.Number
+        return field?.value
+    }
 
     private fun fieldOf(value: Value?, key: String): Value? {
         val mapping = value as? Value.Mapping

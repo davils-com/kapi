@@ -17,19 +17,30 @@
 package com.davils.kapi.codegen.core.emit
 
 import com.squareup.kotlinpoet.ClassName
+import com.squareup.kotlinpoet.MemberName
 
 internal object Kotlin {
     const val GENERATOR: String = "kapi"
 
+    private const val WIRE: String = "com.davils.kapi.runtime.core.wire"
+
     private const val SERIALIZATION: String = "kotlinx.serialization"
 
     private const val JSON: String = "kotlinx.serialization.json"
+
+    private const val VALIDATION: String = "com.davils.kapi.runtime.core.validation"
+
+    private const val BYTES: String = "kotlinx.io.bytestring"
 
     val serializable: ClassName = ClassName(SERIALIZATION, "Serializable")
 
     val serialName: ClassName = ClassName(SERIALIZATION, "SerialName")
 
     val encodeDefault: ClassName = ClassName(SERIALIZATION, "EncodeDefault")
+
+    val keepGeneratedSerializer: ClassName = ClassName(SERIALIZATION, "KeepGeneratedSerializer")
+
+    val transient: ClassName = ClassName(SERIALIZATION, "Transient")
 
     val experimentalSerialization: ClassName = ClassName(SERIALIZATION, "ExperimentalSerializationApi")
 
@@ -41,7 +52,9 @@ internal object Kotlin {
 
     val jsonPrimitive: ClassName = ClassName(JSON, "JsonPrimitive")
 
-    val contentPolymorphic: ClassName = ClassName(JSON, "JsonContentPolymorphicSerializer")
+    val unionSerializer: ClassName = ClassName(WIRE, "UnionSerializer")
+
+    val neverNull: ClassName = ClassName(WIRE, "NeverNull")
 
     val serializer: ClassName = ClassName(SERIALIZATION, "KSerializer")
 
@@ -49,7 +62,7 @@ internal object Kotlin {
 
     val serializationException: ClassName = ClassName(SERIALIZATION, "SerializationException")
 
-    val byteString: ClassName = ClassName("kotlinx.io.bytestring", "ByteString")
+    val byteString: ClassName = ClassName(BYTES, "ByteString")
 
     val instant: ClassName = ClassName("kotlin.time", "Instant")
 
@@ -65,14 +78,26 @@ internal object Kotlin {
 
     val validationScope: ClassName = ClassName("com.davils.kore.core.validation", "ValidationScope")
 
-    val constraints: ClassName = ClassName(
-        "com.davils.kapi.runtime.core.validation",
-        "Constraints",
-    )
+    val constraints: ClassName = ClassName(VALIDATION, "Constraints")
 
-    val codes: ClassName = ClassName("com.davils.kapi.runtime.core.validation", "ConstraintViolationCodes")
+    val codes: ClassName = ClassName(VALIDATION, "ConstraintViolationCodes")
 
-    val patch: ClassName = ClassName("com.davils.kapi.runtime.core.wire", "Patch")
+    val eachItem: MemberName = MemberName(packageName = VALIDATION, simpleName = "eachItem", isExtension = true)
 
-    val base64: ClassName = ClassName("com.davils.kapi.runtime.core.wire", "Base64Serializer")
+    val eachEntry: MemberName = MemberName(packageName = VALIDATION, simpleName = "eachEntry", isExtension = true)
+
+    val unknownProperties: MemberName =
+        MemberName(packageName = VALIDATION, simpleName = "unknownProperties", isExtension = true)
+
+    val decodeToString: MemberName = MemberName(packageName = BYTES, simpleName = "decodeToString", isExtension = true)
+
+    val patch: ClassName = ClassName(WIRE, "Patch")
+
+    val closedSerializer: ClassName = ClassName(WIRE, "ClosedSerializer")
+
+    val base64: ClassName = ClassName(WIRE, "Base64Serializer")
+
+    val shownText: ClassName = ClassName(WIRE, "ShownText")
+
+    val orderedMap: ClassName = ClassName(WIRE, "OrderedMapSerializer")
 }

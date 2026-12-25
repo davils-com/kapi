@@ -16,23 +16,30 @@
 
 package com.davils.kapi.codegen.core.model
 
-import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.Keywords
 import com.davils.kapi.codegen.core.model.plan.RulePlan
 import com.davils.kapi.codegen.core.model.plan.ScalarKind
 import com.davils.kapi.codegen.core.model.plan.TypeShape
 import com.davils.kapi.codegen.core.model.plan.TypeUse
-import com.davils.kapi.runtime.core.pattern.Pattern
-import com.davils.kapi.runtime.core.pattern.PatternCompilation
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kapi.spec.openapi.model.schema.FixedSchema
 import com.davils.kapi.spec.openapi.model.schema.Schema
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.model.schema.SchemaType
 
+private const val DEEPEST: Int = 128
+
 private const val TYPE: String = "type"
 
 private const val SERIALIZER: String = "serializer"
+
+private const val REFERENCE: String = $$"$ref"
+
+private const val PROPERTIES: String = "properties"
+
+private const val CONSTANT: String = "const"
+
+private const val ALL: String = "allOf"
 
 private val json: TypeUse = TypeUse(TypeShape.Scalar(ScalarKind.Json))
 
@@ -57,10 +64,29 @@ internal class SchemaTypes(private val scope: PlanScope, private val planner: Mo
 
     private val constants: SchemaConstants = SchemaConstants(scope)
 
-    fun typeOf(schema: Schema, context: String): TypeUse = when (schema) {
-        is FixedSchema -> fixed(schema)
-        is SchemaDefinition -> defined(schema, context)
+    private val patterns: SchemaPatterns = SchemaPatterns(scope)
+
+    private val markers: SchemaMarkers = SchemaMarkers(scope)
+
+    private var depth: Int = 0
+
+    fun typeOf(schema: Schema, context: String): TypeUse {
+        if (depth >= DEEPEST) return tooDeep(schema)
+        depth += 1
+        val use = when (schema) {
+            is FixedSchema -> fixed(schema)
+            is SchemaDefinition -> defined(schema, context)
+        }
+        depth -= 1
+        return use
     }
+
+    private fun tooDeep(schema: Schema): TypeUse {
+        scope.unsupported(schema, "types nested more than $DEEPEST deep")
+        return json
+    }
+
+    fun componentOf(key: String, schema: Schema): TypeUse = references.component(key, schema)
 
     private fun fixed(schema: FixedSchema): TypeUse {
         if (!schema.isAccepting) scope.unsupported(schema, "a schema that accepts nothing")
@@ -70,31 +96,75 @@ internal class SchemaTypes(private val scope: PlanScope, private val planner: Mo
     private fun defined(definition: SchemaDefinition, context: String): TypeUse {
         SchemaSupport.audit(scope, definition)
         val use = external(definition)
-            ?: references.referenced(definition)
+            ?: referenced(definition)
             ?: optional(definition, context)
             ?: alias(definition, context)
             ?: model(definition, context)
             ?: typed(definition, context)
-        val hasNull = definition.enumeration.orEmpty().any { value -> value is Value.Null }
-        val isNullable = use.isNullable || hasNull || SchemaType.Null in definition.types
-        return use.copy(isNullable = isNullable)
+        return use.copy(
+            isNullable = use.isNullable || SchemaKinds.isNullable(definition),
+            isSensitive = markers.isSensitive(definition),
+        )
     }
 
     private fun external(definition: SchemaDefinition): TypeUse? {
         val value = definition.extensions[Keywords.TYPE]
         val entries = (value as? Value.Mapping)?.entries.orEmpty()
-        val type = textOf(value) ?: textOf(entries[TYPE])
-        return type?.let { name -> TypeUse(TypeShape.External(type = name, serializer = textOf(entries[SERIALIZER]))) }
+        val type = textOf(value) ?: textOf(entries[TYPE]) ?: return null
+        SchemaSupport.report(scope, definition, checked = SchemaKeywords.shapes - "enum")
+        return TypeUse(TypeShape.External(type = type, serializer = textOf(entries[SERIALIZER])))
+    }
+
+    private fun referenced(definition: SchemaDefinition): TypeUse? {
+        val use = references.referenced(definition)
+        return use?.let { target -> narrowed(target, definition, checked = setOf(REFERENCE, PROPERTIES)) }
     }
 
     private fun optional(definition: SchemaDefinition, context: String): TypeUse? {
-        val alternative = SchemaKinds.optionalOf(definition)
-        return alternative?.let { schema -> typeOf(schema, context).copy(isNullable = true) }
+        val alternative = SchemaKinds.optionalOf(definition) ?: return null
+        val use = typeOf(alternative, context).copy(isNullable = true)
+        val keyword = SchemaKinds.choiceOf(definition)
+        val beside = SchemaKeywords.of(definition).intersect(SchemaKeywords.objects)
+        beside.forEach { found -> scope.unsupported(definition, "$found next to $keyword") }
+        return narrowed(use, definition, checked = SchemaKeywords.objects + SchemaKeywords.choices)
     }
 
     private fun alias(definition: SchemaDefinition, context: String): TypeUse? {
-        val member = SchemaKinds.aliasOf(definition) ?: return null
-        return typeOf(member, context)
+        val base = SchemaKinds.aliasOf(definition) ?: return null
+        val members = definition.allOf.filterIsInstance<SchemaDefinition>().filterNot { member -> member === base }
+        val whole = narrowed(typeOf(base, context), definition, checked = setOf(ALL))
+        return members.fold(whole) { use, member -> narrowed(use, member, checked = emptySet()) }
+    }
+
+    private fun narrowed(use: TypeUse, definition: SchemaDefinition, checked: Set<String>): TypeUse {
+        val rules = rulesOf(definition, use.shape)
+        SchemaSupport.report(scope, definition, checked + rules.map(RulePlan::keyword))
+        formatted(definition, use.shape)
+        return use.copy(rules = use.rules + rules)
+    }
+
+    private fun formatted(definition: SchemaDefinition, shape: TypeShape) {
+        if (shape is TypeShape.External) return
+        val kind = (shape as? TypeShape.Scalar)?.kind
+        val format = SchemaFormats.unchecked(definition.format, kind)
+        format?.let { what -> scope.unchecked(definition, what) }
+    }
+
+    private fun rulesOf(definition: SchemaDefinition, shape: TypeShape): List<RulePlan> = when (shape) {
+        is TypeShape.Scalar -> scalarRules(definition, shape.kind)
+        is TypeShape.Items -> SchemaRules.items(definition)
+        is TypeShape.Entries -> SchemaRules.entries(definition)
+        is TypeShape.Named, is TypeShape.External -> emptyList()
+    }
+
+    private fun scalarRules(definition: SchemaDefinition, kind: ScalarKind): List<RulePlan> {
+        if (kind == ScalarKind.Json) return emptyList()
+        val declared = SchemaRules.scalar(definition, kind)
+        val bounds = SchemaFormats.bounds(format = definition.format, kind = kind, declared = declared)
+        val rules = patterns.shared(declared + bounds + constants.rules(definition, kind))
+        NumberLimits.beyond(rules).forEach { what -> scope.unsupported(definition, what) }
+        patterns.audit(definition, rules)
+        return rules
     }
 
     private fun model(definition: SchemaDefinition, context: String): TypeUse? {
@@ -116,32 +186,25 @@ internal class SchemaTypes(private val scope: PlanScope, private val planner: Mo
         val scalars = formats[type] ?: constant?.let { kind -> mapOf("" to kind) }
         if (scalars != null) return scalar(definition, scalars)
         constants.refuseStructured(definition)
-        if (definition.dependentRequired.isNotEmpty()) scope.unchecked(definition, "dependentRequired")
         return structured(definition, context, type)
     }
 
     private fun scalar(definition: SchemaDefinition, scalars: Map<String, ScalarKind>): TypeUse {
         val kind = scalars[definition.format.orEmpty()] ?: scalars.getValue("")
-        val rules = SchemaRules.scalar(definition, kind) + constants.rules(definition, kind)
-        rules.filterIsInstance<RulePlan.Pattern>().forEach { rule -> audit(definition, rule.pattern) }
         val hints = definition.examples + listOfNotNull(definition.default)
-        return TypeUse(TypeShape.Scalar(kind), rules = rules, hints = hints)
-    }
-
-    private fun audit(definition: SchemaDefinition, pattern: String) {
-        val refused = Pattern.compile(pattern) as? PatternCompilation.Refused ?: return
-        val reason = "; the generated validate() matches patterns only with the linear engine of kapi-runtime-core"
-        scope.findings.error(CodegenCodes.SCHEMA_UNSUPPORTED, refused.message + reason, definition.location)
+        val use = TypeUse(TypeShape.Scalar(kind), hints = hints)
+        return narrowed(use, definition, checked = emptySet())
     }
 
     private fun structured(definition: SchemaDefinition, context: String, type: SchemaType?): TypeUse {
         if (type == SchemaType.Array) {
             val items = TypeShape.Items(nested(definition.items, context + "Item"))
-            return TypeUse(items, rules = SchemaRules.items(definition))
+            return narrowed(TypeUse(items), definition, checked = setOf("items", CONSTANT))
         }
         val isMap = type == SchemaType.Object || definition.additionalProperties != null
         val entries = TypeShape.Entries(nested(definition.additionalProperties, context + "Value"))
-        return TypeUse(entries, rules = SchemaRules.entries(definition)).takeIf { isMap } ?: json
+        val shape = entries.takeIf { isMap } ?: json.shape
+        return narrowed(TypeUse(shape), definition, checked = setOf("additionalProperties", CONSTANT))
     }
 
     private fun nested(schema: Schema?, context: String): TypeUse {

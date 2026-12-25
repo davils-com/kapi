@@ -44,19 +44,19 @@ internal class BodyCode(private val serializers: SerializerCode) {
 
     private fun whole(body: BodyPlan, content: CodeBlock): CodeBlock {
         val guard = CodeBlock.of(GUARD, BODY).takeIf { body.type.isNullable }
-        return CodeBlock.of("%Lbody(%L, %L)\n", guard ?: "", mediaType(body.contentType), content)
+        return CodeBlock.of("%Lbody(%L, %L)\n", guard ?: "", mediaType(body), content)
     }
 
     private fun encoded(body: BodyPlan): CodeBlock {
         val guard = CodeBlock.of(GUARD, BODY).takeIf { body.type.isNullable }
         val serializer = serializers.of(body.type.copy(isNullable = false))
-        val type = mediaType(body.contentType)
+        val type = mediaType(body)
         return CodeBlock.of("%Lencoded(client.encode(%L, %N, %L))\n", guard ?: "", serializer, BODY, type)
     }
 
     private fun upload(body: BodyPlan): CodeBlock {
         val guard = CodeBlock.of(GUARD, BODY).takeIf { body.type.isNullable }
-        return CodeBlock.of("%Lupload(%L, %N)\n", guard ?: "", mediaType(body.contentType), BODY)
+        return CodeBlock.of("%Lupload(%L, %N)\n", guard ?: "", mediaType(body), BODY)
     }
 
     private fun block(head: CodeBlock, fields: List<CodeBlock>): CodeBlock {
@@ -80,6 +80,15 @@ internal class BodyCode(private val serializers: SerializerCode) {
         FieldKind.File -> call("file", field, file(field))
         FieldKind.Files -> call("files", field, file(field))
         FieldKind.Json -> call("part", field, jsonPart(field))
+        FieldKind.Items -> items(field)
+    }
+
+    private fun items(field: FieldPlan): CodeBlock {
+        val item = (field.type.shape as? TypeShape.Items)?.item ?: field.type
+        val access = "?.".takeIf { field.type.isNullable } ?: "."
+        val type = mediaType(field.contentType ?: JSON)
+        val json = CodeBlock.of("client.json(%L, it)", serializers.of(item))
+        return CodeBlock.of("%N%LforEach { part(%S, %L, %L) }", field.name, access, field.wireName, type, json)
     }
 
     private fun call(function: String, field: FieldPlan, arguments: CodeBlock): CodeBlock {
@@ -102,6 +111,13 @@ internal class BodyCode(private val serializers: SerializerCode) {
 
     private fun jsonPart(field: FieldPlan): CodeBlock =
         CodeBlock.of("%L, %L", mediaType(field.contentType ?: JSON), json(field.name, field.type))
+
+    private fun mediaType(body: BodyPlan): CodeBlock {
+        val declared = mediaType(body.contentType)
+        if (body.range == null) return declared
+        val named = CodeBlock.of("%N", BodyPlan.MEDIA_TYPE)
+        return named.takeIf { body.isNamed } ?: CodeBlock.of("%L ?: %L", named, declared)
+    }
 
     private fun mediaType(text: String): CodeBlock = CodeBlock.of("%T.parse(%S)", ClientTypes.mediaType, text)
 

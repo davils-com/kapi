@@ -3,6 +3,8 @@ package com.example.petstore.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
 import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -25,6 +27,7 @@ public class PetstoreItem(
     @SerialName("quantity")
     public val quantity: Int,
     @SerialName("tags")
+    @NeverNull
     public val tags: List<String>? = null,
 ) : Validatable {
     override fun ValidationScope.validate() {
@@ -45,13 +48,14 @@ public class PetstoreItem(
 
     override fun hashCode(): Int = listOf(this.sku, this.quantity, this.tags).hashCode()
 
-    override fun toString(): String = "PetstoreItem(" + "sku=" + this.sku + ", quantity=" + this.quantity + ", tags=" + this.tags + ")"
+    override fun toString(): String = "PetstoreItem(" + "sku=" + ShownText.of(this.sku) + ", quantity=" + this.quantity + ", tags=" + ShownText.of(this.tags) + ")"
 }
 ===== com/example/petstore/model/PetstoreNote.kt
 package com.example.petstore.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
 import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -85,12 +89,14 @@ public class PetstoreNote(
 
     override fun hashCode(): Int = listOf(this.text).hashCode()
 
-    override fun toString(): String = "PetstoreNote(" + "text=" + this.text + ")"
+    override fun toString(): String = "PetstoreNote(" + "text=" + ShownText.of(this.text) + ")"
 }
 ===== com/example/petstore/model/PetstoreOrder.kt
 package com.example.petstore.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -114,12 +120,15 @@ public class PetstoreOrder(
     @SerialName("id")
     public val id: Long,
     @SerialName("status")
+    @NeverNull
     public val status: PetstoreStatus? = null,
     @SerialName("items")
     public val items: List<PetstoreItem>,
     @SerialName("note")
+    @NeverNull
     public val note: String? = null,
     @SerialName("placed")
+    @NeverNull
     public val placed: Instant? = null,
 ) : Validatable {
     override fun ValidationScope.validate() {
@@ -127,8 +136,10 @@ public class PetstoreOrder(
             if (!status.isKnown) fail(::status, "must be one of the values this API knows", ConstraintViolationCodes.ENUM)
         }
         if (items.size > 10) fail(::items, "must have at most 10 items", ConstraintViolationCodes.MAX_ITEMS)
-        each(::items, items) { item ->
-            with(item) { validate() }
+        if (items.size <= 10) {
+            each(::items, items) { item ->
+                with(item) { validate() }
+            }
         }
     }
 
@@ -147,12 +158,14 @@ public class PetstoreOrder(
 
     override fun hashCode(): Int = listOf(this.id, this.status, this.items, this.note, this.placed).hashCode()
 
-    override fun toString(): String = "PetstoreOrder(" + "id=" + this.id + ", status=" + this.status + ", items=" + this.items + ", note=" + this.note + ", placed=" + this.placed + ")"
+    override fun toString(): String = "PetstoreOrder(" + "id=" + this.id + ", status=" + ShownText.of(this.status) + ", items=" + this.items + ", note=" + ShownText.of(this.note) + ", placed=" + this.placed + ")"
 }
 ===== com/example/petstore/model/PetstoreOrderWrite.kt
 package com.example.petstore.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -175,10 +188,12 @@ public class PetstoreOrderWrite(
     @SerialName("id")
     public val id: Long,
     @SerialName("status")
+    @NeverNull
     public val status: PetstoreStatus? = null,
     @SerialName("items")
     public val items: List<PetstoreItem>,
     @SerialName("note")
+    @NeverNull
     public val note: String? = null,
 ) : Validatable {
     override fun ValidationScope.validate() {
@@ -186,8 +201,10 @@ public class PetstoreOrderWrite(
             if (!status.isKnown) fail(::status, "must be one of the values this API knows", ConstraintViolationCodes.ENUM)
         }
         if (items.size > 10) fail(::items, "must have at most 10 items", ConstraintViolationCodes.MAX_ITEMS)
-        each(::items, items) { item ->
-            with(item) { validate() }
+        if (items.size <= 10) {
+            each(::items, items) { item ->
+                with(item) { validate() }
+            }
         }
     }
 
@@ -205,7 +222,7 @@ public class PetstoreOrderWrite(
 
     override fun hashCode(): Int = listOf(this.id, this.status, this.items, this.note).hashCode()
 
-    override fun toString(): String = "PetstoreOrderWrite(" + "id=" + this.id + ", status=" + this.status + ", items=" + this.items + ", note=" + this.note + ")"
+    override fun toString(): String = "PetstoreOrderWrite(" + "id=" + this.id + ", status=" + ShownText.of(this.status) + ", items=" + this.items + ", note=" + ShownText.of(this.note) + ")"
 }
 ===== com/example/petstore/model/PetstoreStatus.kt
 package com.example.petstore.model
@@ -276,7 +293,9 @@ public class PetstoreOrdersClient(
 ) {
     private val getOrderReaders: Map<Int, (Exchange.Answered) -> PetstoreGetOrderResult> = mapOf(
         200 to { exchange ->
-            when (val decoding = client.decode(PetstoreOrder.serializer(), exchange)) {
+            when (val decoding = client.decode(PetstoreOrder.serializer(), exchange, listOf(MediaRange.of("application/json"), MediaRange.of("text/xml"))) {
+                with(it) { validate() }
+            }) {
                 is Decoding.Decoded -> PetstoreGetOrderResult.Ok(decoding.value, exchange.headers)
                 is Decoding.Failed -> PetstoreGetOrderResult.Malformed(exchange.status, decoding.reason)
             }
@@ -291,7 +310,9 @@ public class PetstoreOrdersClient(
 
     private val noteOrderReaders: Map<Int, (Exchange.Answered) -> PetstoreNoteOrderResult> = mapOf(
         200 to { exchange ->
-            when (val decoding = client.decode(PetstoreOrder.serializer(), exchange)) {
+            when (val decoding = client.decode(PetstoreOrder.serializer(), exchange, listOf(MediaRange.of("application/xml"))) {
+                with(it) { validate() }
+            }) {
                 is Decoding.Decoded -> PetstoreNoteOrderResult.Ok(decoding.value, exchange.headers)
                 is Decoding.Failed -> PetstoreNoteOrderResult.Malformed(exchange.status, decoding.reason)
             }
@@ -302,7 +323,9 @@ public class PetstoreOrdersClient(
     private val placeOrderReaders: Map<Int, (Exchange.Answered) -> PetstorePlaceOrderResult> =
             mapOf(
         201 to { exchange ->
-            when (val decoding = client.decode(PetstoreOrder.serializer(), exchange)) {
+            when (val decoding = client.decode(PetstoreOrder.serializer(), exchange, listOf(MediaRange.of("application/xml"))) {
+                with(it) { validate() }
+            }) {
                 is Decoding.Decoded -> PetstorePlaceOrderResult.Created(decoding.value, exchange.headers)
                 is Decoding.Failed -> PetstorePlaceOrderResult.Malformed(exchange.status, decoding.reason)
             }
@@ -392,6 +415,7 @@ package com.example.petstore.operation
 
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.example.petstore.model.PetstoreOrder
 import kotlin.Int
@@ -438,7 +462,9 @@ public sealed interface PetstoreGetOrderResult {
     public data class Malformed(
         public val status: Int,
         public val reason: String,
-    ) : PetstoreGetOrderResult
+    ) : PetstoreGetOrderResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
 
     @DavilsGenerated(
         by = "kapi",
@@ -453,6 +479,7 @@ package com.example.petstore.operation
 
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import kotlin.Int
 import kotlin.String
@@ -489,7 +516,9 @@ public sealed interface PetstoreGetReceiptResult {
     public data class Malformed(
         public val status: Int,
         public val reason: String,
-    ) : PetstoreGetReceiptResult
+    ) : PetstoreGetReceiptResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
 
     @DavilsGenerated(
         by = "kapi",
@@ -504,6 +533,7 @@ package com.example.petstore.operation
 
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.example.petstore.model.PetstoreOrder
 import kotlin.Int
@@ -550,7 +580,9 @@ public sealed interface PetstoreNoteOrderResult {
     public data class Malformed(
         public val status: Int,
         public val reason: String,
-    ) : PetstoreNoteOrderResult
+    ) : PetstoreNoteOrderResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
 
     @DavilsGenerated(
         by = "kapi",
@@ -565,6 +597,7 @@ package com.example.petstore.operation
 
 import com.davils.kapi.runtime.client.call.CallFailure
 import com.davils.kapi.runtime.core.response.Headers
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.example.petstore.model.PetstoreOrder
 import kotlin.Int
@@ -611,7 +644,9 @@ public sealed interface PetstorePlaceOrderResult {
     public data class Malformed(
         public val status: Int,
         public val reason: String,
-    ) : PetstorePlaceOrderResult
+    ) : PetstorePlaceOrderResult {
+        override fun toString(): String = "Malformed(" + "status=" + this.status + ", reason=" + ShownText.of(this.reason) + ")"
+    }
 
     @DavilsGenerated(
         by = "kapi",

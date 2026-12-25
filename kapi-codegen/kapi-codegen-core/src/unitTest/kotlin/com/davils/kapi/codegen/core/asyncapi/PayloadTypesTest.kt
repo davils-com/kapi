@@ -16,10 +16,14 @@
 
 package com.davils.kapi.codegen.core.asyncapi
 
+import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.asyncapi.fixture.generationOf
+import com.davils.kapi.codegen.core.fixture.codes
 import com.davils.kapi.spec.core.diagnostic.Diagnostic
+import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 
 private const val REF: String = $$"$ref"
@@ -95,11 +99,41 @@ private val payloads: List<Pair<String, String>> = listOf(
     DEEP to UNSUPPORTED,
 )
 
+private val ruled: Map<String, String> = mapOf(
+    "{type: number, format: float, minimum: 1}" to "Double",
+    "{type: array, items: {type: number, format: float, minimum: 1}}" to "List<Double>",
+    "{type: array, minItems: 1, items: {type: string, format: date-time}}" to "List<String>",
+)
+
+private val unruled: List<String> = listOf(
+    "{type: number, format: float}",
+    "{type: array, items: {type: string, format: date-time}}",
+    "{type: number, minimum: 1}",
+)
+
+private suspend fun codesOf(payload: String): List<ViolationCode> =
+    generationOf(name = "t.yaml", text = document(payload)).codes()
+
 class PayloadTypesTest : FunSpec({
     context("the payload of a message") {
         payloads.forEach { [payload, expected] ->
             test("$payload is sent as $expected") {
                 sentOf(payload) shouldBe expected
+            }
+        }
+    }
+
+    context("the rules of a payload whose Kotlin type is wider than its model") {
+        ruled.forEach { [payload, type] ->
+            test("are reported as unchecked: $payload") {
+                sentOf(payload) shouldBe type
+                codesOf(payload) shouldBe listOf(CodegenCodes.SCHEMA_UNCHECKED)
+            }
+        }
+
+        unruled.forEach { payload ->
+            test("are nothing to report when there are none or the server checks them: $payload") {
+                codesOf(payload).shouldBeEmpty()
             }
         }
     }

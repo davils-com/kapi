@@ -18,7 +18,13 @@ package com.davils.kapi.codegen.core.operation.plan
 
 import com.davils.kapi.codegen.core.model.plan.TypeUse
 
-internal data class HeaderPlan(val name: String, val wireName: String, val type: TypeUse, val reader: String) {
+internal data class HeaderPlan(
+    val name: String,
+    val wireName: String,
+    val type: TypeUse,
+    val reader: String,
+    val declared: TypeUse? = null,
+) {
     companion object {
         const val TEXT: String = "text"
     }

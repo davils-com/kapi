@@ -42,7 +42,9 @@ private const val FLAT: String = "{schema: {type: object, properties: {a: {type:
 private const val ACCOUNT: String =
     "Account: {type: object, properties: {id: {type: string, readOnly: true}, email: {type: string}}}"
 
-private val whole: Map<String, String> = mapOf(
+private const val IMAGE: String = "requestBody: {required: true, content: {image/*: $TEXT}}"
+
+private val whole: List<Pair<String, String>> = listOf(
     "requestBody: {required: true, content: {$JSON}}" to
         "            body(MediaType.parse(\"application/json\"), client.json(String.serializer(), body))",
     "requestBody: {content: {$JSON}}" to
@@ -60,8 +62,14 @@ private val whole: Map<String, String> = mapOf(
         "listPets(body: PetstoreListPetsRequest)",
     "requestBody: {required: true, content: {$BYTES}}" to
         "            body(MediaType.parse(\"application/octet-stream\"), body)",
-    "requestBody: {required: true, content: {image/*: $TEXT}}" to
-        "body(MediaType.parse(\"application/octet-stream\"), body)",
+    IMAGE to "            body(mediaType, body)",
+    IMAGE to
+        "listPets(body: ByteString, mediaType: MediaType)",
+    "requestBody: {required: true, content: {application/*: $TEXT}}" to
+        "listPets(body: ByteString, mediaType: MediaType? = null)",
+    "requestBody: {content: {'*/*': $TEXT}}" to
+        "if (body != null) body(mediaType ?: MediaType.parse(\"application/octet-stream\"), body)",
+    "requestBody: {required: true, content: {image/*: {x-kapi-stream: bytes}}}" to "upload(mediaType, body)",
     "requestBody: {content: {text/plain: $TEXT}}" to "if (body != null) body(MediaType.parse(\"text/plain\"), body)",
 )
 
@@ -79,6 +87,19 @@ class BodyPlannerTest : FunSpec({
             test("is sent as the document declares it: $body") {
                 clientOf(get(LIST_PETS, body)) shouldContain code
             }
+        }
+
+        test("is refused under a media range when it is optional and no media type can stand for the range") {
+            val lines = get(LIST_PETS, "requestBody: {content: {image/*: $TEXT}}")
+
+            clientGenerationOf(lines).codes() shouldBe listOf(CodegenCodes.OPERATION_UNSUPPORTED)
+        }
+
+        test("is refused beside a parameter that has the name of its media type") {
+            val parameter = "parameters: [{name: media-type, in: query, schema: {type: string}}]"
+            val lines = get(LIST_PETS, parameter, IMAGE)
+
+            clientGenerationOf(lines).codes() shouldBe listOf(CodegenCodes.NAME_COLLISION)
         }
 
         test("is bytes when it is no JSON, no form and no parts") {

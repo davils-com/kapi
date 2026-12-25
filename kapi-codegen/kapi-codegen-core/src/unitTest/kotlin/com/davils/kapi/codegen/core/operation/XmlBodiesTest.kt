@@ -51,6 +51,8 @@ private const val FLAT: String = "Pet: {type: object, properties: {name: {type: 
 
 private const val XML: String = "application/xml"
 
+private const val RANGE: String = "application/*+xml"
+
 private const val MODEL: String = "/PetstorePet.kt"
 
 private const val ROOT: String = "@SerialName(\"Pet\")"
@@ -95,6 +97,10 @@ private val refused: Map<String, List<String>> = mapOf(
     "a property whose name XML reserves" to property(name = "xmlns"),
     "a component whose name is no XML name" to listOf("'1st': {type: object, properties: {a: {type: string}}}"),
     "a component whose name has a dot" to listOf("'a.b': {type: object, properties: {a: {type: string}}}"),
+    "a property whose name has a letter beyond ASCII" to property(name = "'caf\u00e9'"),
+    "a property whose name has a symbol after its letters" to property(name = "'a{'"),
+    "a property whose name has a symbol before its letters" to property(name = "'a@b'"),
+    "a property whose name has a symbol between the letters of ASCII" to property(name = "'a[b'"),
     "a property that is empty" to property(name = "''"),
     "a property that accepts anything" to property(name = "extra", schema = "true"),
     "a property of another document" to
@@ -150,12 +156,14 @@ class XmlBodiesTest : FunSpec({
                 "input.body(PetstorePet.serializer(), true, listOf(MediaRange.of(\"application/xml\")))"
         }
 
-        test("is sent as text/xml, every +xml type and application/xml for a range of them") {
+        test("is sent as text/xml, every +xml type and the type the caller names for a range of them") {
             clientOf(sent("text/xml") + schemas(listOf(FLAT))) shouldContain "MediaType.parse(\"text/xml\")"
             clientOf(sent("application/atom+xml") + schemas(listOf(FLAT))) shouldContain
                 "MediaType.parse(\"application/atom+xml\")"
-            clientOf(sent("application/*+xml") + schemas(listOf(FLAT))) shouldContain
-                "MediaType.parse(\"application/xml\")"
+            clientOf(sent(RANGE) + schemas(listOf(FLAT))) shouldContain
+                "encoded(client.encode(PetstorePet.serializer(), body, mediaType))"
+            clientOf(sent(RANGE) + schemas(listOf(FLAT))) shouldContain
+                "listPets(body: PetstorePet, mediaType: MediaType)"
         }
 
         test("comes after JSON, parts and forms when a request declares several") {
@@ -176,10 +184,21 @@ class XmlBodiesTest : FunSpec({
         }
 
         test("stays bytes in an answer of a range of XML types") {
-            val lines = answered(type = "application/*+xml") + schemas(listOf(FLAT))
+            val lines = answered(type = RANGE) + schemas(listOf(FLAT))
 
-            clientOf(lines, name = "PetstoreDefaultClient") shouldContain "accept(MediaRange.of(\"application/*+xml\"))"
+            clientOf(lines, name = "PetstoreDefaultClient") shouldContain "accept(MediaRange.of(\"$RANGE\"))"
             modelOf(lines) shouldNotContain ROOT
+        }
+
+        test("is reported when its object is closed, because the reader of XML skips what it does not know") {
+            val closed = "Pet: {type: object, additionalProperties: false, properties: {name: {type: string}}}"
+            val generation = clientGenerationOf(sent(XML) + schemas(listOf(closed)))
+            val finding = generation.shouldBeInstanceOf<Generation.Generated>().diagnostics.single()
+
+            finding.code shouldBe CodegenCodes.SCHEMA_UNCHECKED
+            finding.message shouldContain "does not check additionalProperties of an object that is read from XML"
+            val location = finding.location.shouldNotBeNull()
+            location.pointer.toString() shouldBe "/components/schemas/Pet"
         }
 
         test("stays bytes without a schema") {

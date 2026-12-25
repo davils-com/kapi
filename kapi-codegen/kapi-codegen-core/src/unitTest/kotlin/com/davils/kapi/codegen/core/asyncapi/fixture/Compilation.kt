@@ -20,7 +20,7 @@ import java.net.URLClassLoader
 import java.nio.file.Path
 
 internal class Compilation(val messages: String, val isSuccessful: Boolean, private val classes: Path) {
-    fun <T> loaded(name: String, block: (Class<*>) -> T): T {
+    suspend fun <T> loaded(name: String, block: suspend (Class<*>) -> T): T {
         val urls = arrayOf(classes.toUri().toURL())
         return URLClassLoader(urls, Compilation::class.java.classLoader).use { loader -> block(loader.loadClass(name)) }
     }

@@ -31,7 +31,7 @@ import com.davils.kapi.spec.asyncapi.model.schema.Schema
 import com.davils.kapi.spec.asyncapi.model.schema.SchemaFormat
 import com.davils.kapi.spec.asyncapi.resolve
 import com.davils.kapi.spec.core.model.Referable
-import com.davils.kapi.spec.core.model.Target
+import java.util.IdentityHashMap
 
 private const val COMPANION: String = "Companion"
 
@@ -40,9 +40,11 @@ private val modelled: Set<SchemaFormat> = setOf(SchemaFormat.AsyncApi, SchemaFor
 internal class MessagePlanner(private val document: Document, private val report: Findings) {
     private val targets: Targets = Targets(document)
 
+    private val merged: MutableMap<Message, Message> = IdentityHashMap()
+
     fun plan(key: String, referable: Referable<Message>): MessagePlan? {
         val declared = document.resolve(referable) ?: return null
-        val message = document.effective(declared)
+        val message = merged.getOrPut(declared) { document.effective(declared) }
         audit(key, message)
         return MessagePlan(
             key = key,
@@ -81,17 +83,12 @@ internal class MessagePlanner(private val document: Document, private val report
         val schema = document.resolve(referable)
         val target = targets.targetOf(referable)
         schema?.let { found -> auditFormat(key, found) }
-        val declared = declaredOf(target, schema)
+        val declared = schema?.let { found -> PayloadSource.Declared(target, found) }
         if (declared == null) {
             val text = "The payload of the message ${shown(key)} is no schema the reader resolved"
             report.error(GenerationCodes.REFERENCE_UNSUPPORTED, text, message.location)
         }
         return declared ?: PayloadSource.Anything
-    }
-
-    private fun declaredOf(target: Target?, schema: Schema?): PayloadSource.Declared? {
-        if (target == null || schema == null) return null
-        return PayloadSource.Declared(target, schema)
     }
 
     private fun auditFormat(key: String, schema: Schema) {

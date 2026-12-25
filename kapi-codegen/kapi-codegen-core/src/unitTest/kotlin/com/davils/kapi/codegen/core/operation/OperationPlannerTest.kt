@@ -27,6 +27,7 @@ import com.davils.kapi.codegen.core.fixture.codes
 import com.davils.kapi.codegen.core.fixture.generatedOf
 import com.davils.kapi.codegen.core.fixture.get
 import com.davils.kapi.codegen.core.fixture.paths
+import com.davils.kapi.codegen.core.fixture.serverGenerationOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
@@ -41,6 +42,13 @@ private const val PAGED: String = "x-kapi-pagination: {style: link}"
 private val pending: List<String> = listOf(
     PAGED,
 )
+
+private fun file(path: String): List<String> {
+    val parameters = listOf("name", "kind").joinToString { name ->
+        "{name: $name, in: path, required: true, schema: {type: string}}"
+    }
+    return paths("$path: {get: {parameters: [$parameters], $OK}}")
+}
 
 class OperationPlannerTest : FunSpec({
     context("the name of an operation") {
@@ -94,6 +102,19 @@ class OperationPlannerTest : FunSpec({
             val lines = paths("/cats: {x-kapi-group: cats, get: {x-kapi-group: pets, $OK}}")
 
             clientFilesOf(lines) shouldContain PETS_CLIENT
+        }
+    }
+
+    context("the path of an operation") {
+        test("is refused for a server when nothing could tell its parameters apart or a segment is empty") {
+            listOf(file("/files/{name}{kind}"), paths("/files//all: {get: {$OK}}")).forEach { lines ->
+                serverGenerationOf(lines).codes() shouldContain CodegenCodes.OPERATION_UNSUPPORTED
+                clientGenerationOf(lines).codes() shouldNotContain CodegenCodes.OPERATION_UNSUPPORTED
+            }
+        }
+
+        test("may hold several parameters in one segment") {
+            serverGenerationOf(file("/files/{name}.{kind}")).codes() shouldNotContain CodegenCodes.OPERATION_UNSUPPORTED
         }
     }
 

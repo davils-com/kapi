@@ -16,4 +16,4 @@
 
 package com.davils.kapi.codegen.core.operation.plan
 
-internal data class DeliveryPlan(val timeout: TimeoutPlan?, val isIdempotent: Boolean)
+internal data class DeliveryPlan(val timeout: TimeoutPlan?, val isIdempotent: Boolean?)

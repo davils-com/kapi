@@ -28,14 +28,19 @@ public final class com/davils/kapi/codegen/core/CodegenCodes {
 	public final fun getEXTENSION_SITE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getEXTENSION_UNKNOWN-J_S2PC0 ()Ljava/lang/String;
 	public final fun getEXTENSION_VALUE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMEDIA_TYPE_OMITTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getMOCK_UNANSWERED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getNAME_COLLISION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getOPERATION_SERVER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOPERATION_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPAGINATION_INVALID-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPARAMETER_EMPTY_VALUE-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPARAMETER_RESERVED_HEADER-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPROPERTY_IGNORED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREFERENCE_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getROLE_UNENFORCED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSAMPLE_UNAVAILABLE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSCHEMA_OMITTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSCHEMA_UNCHECKED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSCHEMA_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getXML_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
@@ -194,6 +199,7 @@ public final class com/davils/kapi/codegen/core/asyncapi/GenerationCodes {
 	public final fun getMESSAGE_INDISTINCT-J_S2PC0 ()Ljava/lang/String;
 	public final fun getNAME_COLLISION-J_S2PC0 ()Ljava/lang/String;
 	public final fun getOPERATION_CHANNEL-J_S2PC0 ()Ljava/lang/String;
+	public final fun getOPERATION_MESSAGES-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPAYLOAD_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPROTOCOL_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREFERENCE_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
@@ -244,6 +250,7 @@ public final class com/davils/kapi/codegen/core/asyncapi/GeneratorOptions : com/
 
 public final class com/davils/kapi/codegen/core/launch/LaunchDiagnostic {
 	public static final field ERROR Ljava/lang/String;
+	public static final field MAXIMUM_PATH_LENGTH I
 	public static final field NOTE Ljava/lang/String;
 	public static final field WARNING Ljava/lang/String;
 	public fun <init> (Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;Z)V
@@ -305,6 +312,7 @@ public final class com/davils/kapi/codegen/core/launch/LaunchRequest {
 	public final fun getKind ()Lcom/davils/kapi/codegen/core/launch/LaunchKind;
 	public final fun getOverlays ()Ljava/util/List;
 	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getProject ()Ljava/nio/file/Path;
 	public final fun getReport ()Ljava/nio/file/Path;
 	public final fun getResources ()Ljava/nio/file/Path;
 	public final fun getRoot ()Ljava/nio/file/Path;
@@ -313,6 +321,7 @@ public final class com/davils/kapi/codegen/core/launch/LaunchRequest {
 	public final fun getTypePrefix ()Ljava/lang/String;
 	public final fun getVisibility ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
+	public final fun within (Ljava/nio/file/Path;)Lcom/davils/kapi/codegen/core/launch/LaunchRequest;
 }
 
 public final class com/davils/kapi/codegen/core/launch/LaunchVerdict {

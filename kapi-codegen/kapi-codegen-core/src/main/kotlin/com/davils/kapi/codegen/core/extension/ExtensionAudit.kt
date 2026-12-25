@@ -60,12 +60,7 @@ internal class ExtensionAudit(private val findings: Findings) {
 
     private fun unknown(name: ExtensionName, value: Value) {
         if (!ExtensionCatalogue.isReserved(name)) return
-        val reason = ExtensionCatalogue.unsupported[name.value] ?: "x-kapi- is reserved for the keywords of kide"
-        findings.error(
-            CodegenCodes.EXTENSION_UNKNOWN,
-            "$name is no keyword of the generator: $reason",
-            value.location,
-        )
+        findings.error(CodegenCodes.EXTENSION_UNKNOWN, ExtensionCatalogue.refusal(name), value.location)
     }
 
     private fun enumNames(schema: SchemaDefinition) {

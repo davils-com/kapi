@@ -16,6 +16,8 @@
 
 package com.davils.kapi.codegen.core
 
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+
 private const val JSON: String = "application/json"
 
 private const val JSON_SUFFIX: String = "+json"
@@ -24,10 +26,30 @@ private val xml: Set<String> = setOf("application/xml", "text/xml")
 
 private const val XML_SUFFIX: String = "+xml"
 
+private const val WILDCARD: Char = '*'
+
 internal object MediaTypes {
     fun essenceOf(type: String): String {
         val bare = type.substringBefore(';')
         return bare.trim().lowercase()
+    }
+
+    fun isRange(type: String): Boolean = WILDCARD in essenceOf(type)
+
+    fun holds(range: String, type: String): Boolean = MediaRange.parseOrNull(range)?.matches(type) == true
+
+    fun listed(types: String): List<String> {
+        val listed = mutableListOf(StringBuilder())
+        var isQuoted = false
+        var isEscaped = false
+        types.forEach { character ->
+            val isSeparator = character == ',' && !isQuoted
+            if (isSeparator) listed += StringBuilder()
+            if (!isSeparator) listed.last().append(character)
+            if (character == '"' && !isEscaped) isQuoted = !isQuoted
+            isEscaped = character == '\\' && isQuoted && !isEscaped
+        }
+        return listed.map { type -> type.toString().trim() }
     }
 
     fun isJson(type: String): Boolean {

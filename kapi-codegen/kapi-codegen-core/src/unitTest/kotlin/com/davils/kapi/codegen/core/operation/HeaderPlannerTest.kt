@@ -22,6 +22,8 @@ import com.davils.kapi.codegen.core.fixture.clientGenerationOf
 import com.davils.kapi.codegen.core.fixture.clientOf
 import com.davils.kapi.codegen.core.fixture.codes
 import com.davils.kapi.codegen.core.fixture.responses
+import com.davils.kapi.codegen.core.fixture.schemas
+import com.davils.kapi.codegen.core.fixture.serverOf
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -57,6 +59,24 @@ private val untyped: Map<String, String> = mapOf(
     "sensitive" to "X-Token: {x-kapi-sensitive: true, $TEXT}",
     "the content type" to "Content-Type: {$TEXT}",
     "described by a media type" to "X-Meta: {content: {application/json: {schema: {type: string}}}}",
+)
+
+private const val NEEDED: String = "public val xNote: String,"
+
+private const val GIVEN: String = "public val xNote: String?"
+
+private val texts: Map<String, String> = mapOf(
+    "{required: true, content: {application/json: {schema: {type: string}}}}" to NEEDED,
+    "{required: true, schema: {type: array, items: {type: string}}}" to NEEDED,
+    "{required: true, schema: {type: [array, 'null'], items: {type: string}}}" to GIVEN,
+    "{schema: {type: array, items: {type: string}}}" to GIVEN,
+    $$"{required: true, schema: {$ref: '#/components/schemas/Anything'}}" to NEEDED,
+    "{required: true, schema: true}" to NEEDED,
+)
+
+private val masked: List<String> = listOf(
+    "{x-kapi-sensitive: true, schema: {type: string}}",
+    "{schema: {type: array, items: {type: string}, x-kapi-sensitive: true}}",
 )
 
 private fun ok(headers: String, more: String = ""): List<String> =
@@ -161,6 +181,25 @@ class HeaderPlannerTest : FunSpec({
             val lines = ok("$COUNT: {$TEXT}, x_count: {$TEXT}")
 
             clientGenerationOf(lines).codes() shouldBe listOf(CodegenCodes.NAME_COLLISION)
+        }
+    }
+
+    context("a header that is no text, number or flag, on the response of a server") {
+        texts.forEach { [header, property] ->
+            test("is a text the service writes, as required as the document says: $header") {
+                val lines = ok("X-Note: $header") + schemas(listOf("Anything: true"))
+
+                serverOf(lines, "PetstoreListPetsResponse") shouldContain property
+            }
+        }
+
+        masked.forEach { header ->
+            test("is never shown when it is sensitive: $header") {
+                val kotlin = serverOf(ok("X-Note: $header"), "PetstoreListPetsResponse")
+
+                kotlin shouldContain """xNote=" + "****""""
+                kotlin shouldNotContain "ShownText.of(this.xNote)"
+            }
         }
     }
 

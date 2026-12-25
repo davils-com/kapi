@@ -18,6 +18,7 @@ package com.davils.kapi.codegen.core.model
 
 import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.Keywords
+import com.davils.kapi.codegen.core.emit.EnumEmitter
 import com.davils.kapi.codegen.core.model.plan.EnumEntryPlan
 import com.davils.kapi.codegen.core.model.plan.ModelPlan
 import com.davils.kapi.codegen.core.model.plan.ScalarKind
@@ -37,6 +38,7 @@ private const val NEGATIVE: String = "MINUS_"
 
 internal class EnumPlanner(private val scope: PlanScope) {
     fun plan(name: String, definition: SchemaDefinition): ModelPlan.EnumPlan {
+        SchemaSupport.report(scope, definition, checked = setOf("enum"))
         val enumeration = definition.enumeration.orEmpty()
         val values = enumeration.filterNot { value -> value is Value.Null }
         val texts = values.filterIsInstance<Value.Text>().map { text -> text.value }
@@ -45,6 +47,9 @@ internal class EnumPlanner(private val scope: PlanScope) {
         val isNumbered = values.isNotEmpty() && numbers.size == values.size
         val isUniform = isNumbered || texts.size == values.size
         if (values.isEmpty() || !isUniform) refuse(definition)
+        numbers.filter { number -> isNumbered && !isHeld(definition, number) }.forEach { number ->
+            scope.unsupported(definition, "the value $number of an enumeration of the format $INT32")
+        }
         val literals = numbers.map(Long::toString).takeIf { isNumbered } ?: texts
         return ModelPlan.EnumPlan(
             name = name,
@@ -63,6 +68,9 @@ internal class EnumPlanner(private val scope: PlanScope) {
         )
     }
 
+    private fun isHeld(definition: SchemaDefinition, number: Long): Boolean =
+        definition.format != INT32 || number in Int.MIN_VALUE..Int.MAX_VALUE
+
     private fun baseOf(definition: SchemaDefinition, isNumbered: Boolean): ScalarKind {
         if (!isNumbered) return ScalarKind.Text
         return ScalarKind.Int.takeIf { definition.format == INT32 } ?: ScalarKind.Long
@@ -80,8 +88,18 @@ internal class EnumPlanner(private val scope: PlanScope) {
         entries.forEach { [name, literal] ->
             val origin = "The entry ${shown(literal)}"
             table.claim(NameClaim(name = name, origin = origin, location = definition.location))
+            if (name == EnumEmitter.ENTRIES) collide(definition, origin)
         }
         return entries
+    }
+
+    private fun collide(definition: SchemaDefinition, origin: String) {
+        scope.findings.error(
+            CodegenCodes.NAME_COLLISION,
+            "$origin becomes ${EnumEmitter.ENTRIES}, which the generated class uses itself; name it with " +
+                "${Keywords.ENUM_NAMES}",
+            definition.location,
+        )
     }
 
     private fun declaredNames(definition: SchemaDefinition): List<String> {

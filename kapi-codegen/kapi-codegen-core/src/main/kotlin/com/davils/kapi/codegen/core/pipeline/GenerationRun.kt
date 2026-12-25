@@ -16,6 +16,7 @@
 
 package com.davils.kapi.codegen.core.pipeline
 
+import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.GeneratedFile
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.MediaTypes
@@ -86,13 +87,15 @@ internal class GenerationRun(
             addAll(hooks)
             addAll(mocks(scope, planned))
         }
+        FilePaths.audit(files, findings, CodegenCodes.NAME_COLLISION)
         val provenance = Provenances.of(options, sources, files)
-        return Generation.Generated(
+        val generated = Generation.Generated(
             files = files + Provenances.file(provenance),
             diagnostics = findings.sorted(),
             provenance = provenance,
             catalog = ModelCatalogs.of(scope, emitter.modelPackage, planned.models),
         )
+        return Generation.Refused(findings.sorted()).takeIf { findings.hasErrors } ?: generated
     }
 
     private fun planned(scope: PlanScope): Planned {

@@ -24,8 +24,10 @@ import com.davils.kapi.codegen.core.asyncapi.plan.ChannelPlan
 import com.davils.kapi.codegen.core.asyncapi.plan.MessagePlan
 import com.davils.kapi.codegen.core.asyncapi.plan.Side
 import com.davils.kapi.codegen.core.asyncapi.schema.PayloadTypes
+import com.davils.kapi.codegen.core.emit.PatternTable
 import com.davils.kapi.codegen.core.emit.Sources
 import com.davils.kapi.codegen.core.emit.Texts
+import com.davils.kapi.codegen.core.model.plan.TypeUse
 import com.davils.kapi.codegen.core.options.Visibility
 import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.ClassName
@@ -54,10 +56,16 @@ internal class Emission(options: GeneratorOptions, private val origin: String, p
 
     val serverPackage: String = options.packageName + ".server"
 
-    fun file(packageName: String, type: TypeSpec, platform: GeneratedPlatform): GeneratedFile {
+    fun file(
+        packageName: String,
+        type: TypeSpec,
+        platform: GeneratedPlatform,
+        patterns: PatternTable = PatternTable(),
+    ): GeneratedFile {
         val name = type.name.orEmpty()
         val file = FileSpec.builder(packageName, name)
         file.indent(INDENT)
+        patterns.properties.forEach(file::addProperty)
         file.addType(type)
         return GeneratedFile(
             path = packageName.replace(oldChar = '.', newChar = '/') + "/" + name + ".kt",
@@ -83,6 +91,8 @@ internal class Emission(options: GeneratorOptions, private val origin: String, p
         ClassName(channelPackage, plan.base + side.label + "MessageSerializer")
 
     fun payloadType(message: MessagePlan): TypeName = payloads.typeOf(message)
+
+    fun payloadUse(message: MessagePlan): TypeUse? = payloads.useOf(message)
 
     fun directionType(plan: ChannelPlan, side: Side): TypeName {
         val direction = side.of(plan)

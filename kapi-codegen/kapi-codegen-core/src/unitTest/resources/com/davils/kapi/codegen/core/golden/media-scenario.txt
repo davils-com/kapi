@@ -1,0 +1,105 @@
+package com.example.petstore
+
+import com.davils.kapi.runtime.client.ApiClient
+import com.davils.kapi.runtime.client.stream.StreamEvent
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.wire.FilePart
+import com.davils.kapi.runtime.server.mount
+import com.example.petstore.client.PetstoreDefaultClient
+import com.example.petstore.model.PetstoreChange
+import com.example.petstore.operation.PetstoreAlbumResponse
+import com.example.petstore.operation.PetstoreAlbumResult
+import com.example.petstore.operation.PetstoreAvatarResponse
+import com.example.petstore.operation.PetstoreAvatarResult
+import com.example.petstore.operation.PetstoreChangeResponse
+import com.example.petstore.operation.PetstoreChangeResult
+import com.example.petstore.operation.PetstoreDownloadResponse
+import com.example.petstore.operation.PetstoreExportResponse
+import com.example.petstore.operation.PetstoreExportResult
+import com.example.petstore.operation.PetstoreImportResponse
+import com.example.petstore.operation.PetstoreImportResult
+import com.example.petstore.operation.PetstoreUploadResponse
+import com.example.petstore.operation.PetstoreUploadResult
+import com.example.petstore.server.PetstoreDefaultRoutes
+import com.example.petstore.server.PetstoreDefaultService
+import io.ktor.server.routing.Route
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.io.bytestring.ByteString
+import kotlinx.io.bytestring.decodeToString
+import kotlinx.io.bytestring.encodeToByteString
+
+private val png: MediaType = MediaType.parse("image/png")
+
+private val pdf: MediaType = MediaType.parse("application/pdf")
+
+private val patch: MediaType = MediaType.parse("application/merge-patch+json")
+
+private val bytes: ByteString = "AB".encodeToByteString()
+
+public class Scenario(client: ApiClient, base: String) {
+    private val media: PetstoreDefaultClient = PetstoreDefaultClient(client)
+
+    public suspend fun run(): List<String> = listOf(
+        shown(media.avatar()),
+        shown(media.export()),
+        shown((media.downloadStream().first() as StreamEvent.Item).value),
+        shown(media.upload(bytes, png)),
+        shown(media.upload(bytes, pdf)),
+        shown(media.import(bytes)),
+        shown(media.import(bytes, pdf)),
+        shown(media.import()),
+        shown(media.change(PetstoreChange("a"), patch)),
+        shown(media.change(PetstoreChange("a"), MediaType.Json)),
+        shown(media.album(PetstoreChange("a"), FilePart(bytes, "a"), listOf(FilePart(bytes, "b", "image/gif")), PetstoreChange("n"))),
+    )
+
+    private fun shown(result: Any): String = when (result) {
+        is PetstoreAvatarResult.Ok -> result.content.decodeToString() + " as " + result.headers["Content-Type"]
+        is PetstoreExportResult.Ok -> result.content.decodeToString() + " as " + result.headers["Content-Type"]
+        is PetstoreChangeResult.Ok -> result.body.name + " as " + result.headers["Content-Type"]
+        is ByteString -> result.decodeToString()
+        is PetstoreUploadResult.NoContent, is PetstoreImportResult.NoContent, is PetstoreAlbumResult.NoContent -> MediaService.seen.last()
+        is PetstoreUploadResult.Unexpected -> "unexpected ${result.status}"
+        is PetstoreChangeResult.Unexpected -> "unexpected ${result.status}"
+        else -> result.toString()
+    }
+}
+
+public object Wiring {
+    public fun install(route: Route) {
+        route.mount(PetstoreDefaultRoutes(MediaService))
+    }
+}
+
+private object MediaService : PetstoreDefaultService {
+    val seen: MutableList<String> = mutableListOf()
+
+    override suspend fun avatar(): PetstoreAvatarResponse = PetstoreAvatarResponse.Ok(bytes, png)
+
+    override suspend fun export(): PetstoreExportResponse = PetstoreExportResponse.Ok(bytes, pdf)
+
+    override suspend fun download(): PetstoreDownloadResponse = PetstoreDownloadResponse.Ok(pdf, flowOf(bytes))
+
+    override suspend fun upload(body: ByteString, mediaType: MediaType): PetstoreUploadResponse {
+        seen += "uploaded ${body.size} as $mediaType"
+        return PetstoreUploadResponse.NoContent
+    }
+
+    override suspend fun import(body: ByteString?, mediaType: MediaType?): PetstoreImportResponse {
+        seen += "imported ${body?.size} as $mediaType"
+        return PetstoreImportResponse.NoContent
+    }
+
+    override suspend fun change(body: PetstoreChange): PetstoreChangeResponse = PetstoreChangeResponse.Ok(body, patch)
+
+    override suspend fun album(
+        meta: PetstoreChange,
+        cover: FilePart,
+        more: List<FilePart>,
+        note: PetstoreChange?,
+    ): PetstoreAlbumResponse {
+        seen += "${meta.name} ${cover.contentType} ${more.map(FilePart::contentType)} ${note?.name}"
+        return PetstoreAlbumResponse.NoContent
+    }
+}

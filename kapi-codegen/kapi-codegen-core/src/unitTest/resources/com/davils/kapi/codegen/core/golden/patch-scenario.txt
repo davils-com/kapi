@@ -1,0 +1,69 @@
+package com.example.petstore
+
+import com.davils.kapi.runtime.client.ApiClient
+import com.davils.kapi.runtime.core.wire.Patch
+import com.davils.kapi.runtime.server.mount
+import com.example.petstore.client.PetstoreDefaultClient
+import com.example.petstore.model.PetstoreAddressPatch
+import com.example.petstore.model.PetstoreAddressWrite
+import com.example.petstore.model.PetstoreCountryPatch
+import com.example.petstore.model.PetstoreProfilePatch
+import com.example.petstore.operation.PetstorePatchProfileResponse
+import com.example.petstore.operation.PetstorePatchProfileResult
+import com.example.petstore.server.PetstoreDefaultRoutes
+import com.example.petstore.server.PetstoreDefaultService
+import io.ktor.server.routing.Route
+
+public class Scenario(client: ApiClient, base: String) {
+    private val profiles: PetstoreDefaultClient = PetstoreDefaultClient(client)
+
+    public suspend fun run(): List<String> = listOf(
+        address(PetstoreAddressPatch(city = Patch.of("Köln"))),
+        address(PetstoreAddressPatch(street = Patch.Null, city = Patch.of("Köln"))),
+        address(PetstoreAddressPatch(country = Patch.of(PetstoreCountryPatch(name = Patch.Null)))),
+        shown(PetstoreProfilePatch(address = Patch.Null)),
+        shown(PetstoreProfilePatch(labels = Patch.of(mapOf("a" to null, "b" to "x")))),
+        shown(PetstoreProfilePatch(homes = Patch.of(mapOf("a" to PetstoreAddressPatch(street = Patch.Null), "b" to null)))),
+        shown(PetstoreProfilePatch(previous = Patch.of(listOf(PetstoreAddressWrite(city = "Bonn"))))),
+    )
+
+    private suspend fun address(patch: PetstoreAddressPatch): String =
+        shown(PetstoreProfilePatch(address = Patch.of(patch)))
+
+    private suspend fun shown(patch: PetstoreProfilePatch): String = when (val result = profiles.patchProfile(patch)) {
+        is PetstorePatchProfileResult.NoContent -> ProfileService.seen.last()
+        else -> result.toString()
+    }
+}
+
+public object Wiring {
+    public fun install(route: Route) {
+        route.mount(PetstoreDefaultRoutes(ProfileService))
+    }
+}
+
+private object ProfileService : PetstoreDefaultService {
+    val seen: MutableList<String> = mutableListOf()
+
+    override suspend fun patchProfile(body: PetstoreProfilePatch): PetstorePatchProfileResponse {
+        seen += listOf(
+            shown("address", body.address, ::address),
+            shown("labels", body.labels) { labels -> labels.toString() },
+            shown("homes", body.homes) { homes -> homes.mapValues { (_, home) -> home?.let(::address) }.toString() },
+            shown("previous", body.previous) { previous -> previous.map(PetstoreAddressWrite::city).toString() },
+        ).filter(String::isNotEmpty).joinToString()
+        return PetstorePatchProfileResponse.NoContent
+    }
+
+    private fun address(address: PetstoreAddressPatch): String = listOf(
+        shown("street", address.street) { street -> street },
+        shown("city", address.city) { city -> city },
+        shown("country", address.country) { country -> "(" + shown("name", country.name) { name -> name } + ")" },
+    ).filter(String::isNotEmpty).joinToString(" ")
+
+    private fun <T> shown(name: String, patch: Patch<T>, text: (T) -> String): String = when (patch) {
+        is Patch.Absent -> ""
+        is Patch.Null -> "$name=null"
+        is Patch.Value -> "$name=" + text(patch.value)
+    }
+}

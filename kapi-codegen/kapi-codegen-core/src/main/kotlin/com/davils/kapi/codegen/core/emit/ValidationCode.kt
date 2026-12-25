@@ -17,33 +17,54 @@
 package com.davils.kapi.codegen.core.emit
 
 import com.davils.kapi.codegen.core.ModelKind
+import com.davils.kapi.codegen.core.model.plan.FileShapes
 import com.davils.kapi.codegen.core.model.plan.PropertyPlan
+import com.davils.kapi.codegen.core.model.plan.RulePlan
 import com.davils.kapi.codegen.core.model.plan.ScalarKind
 import com.davils.kapi.codegen.core.model.plan.TypeShape
 import com.davils.kapi.codegen.core.model.plan.TypeUse
 import com.squareup.kotlinpoet.CodeBlock
+import com.squareup.kotlinpoet.joinToCode
 
 private const val NOT_NULL: String = "must not be null"
+
+private const val TEXT: String = "text"
+
+private val it: CodeBlock = CodeBlock.of("it")
 
 internal class ValidationCode(patterns: PatternTable) {
     private val rules: RuleCode = RuleCode(patterns)
 
     fun property(property: PropertyPlan): CodeBlock {
         if (property.isPatch) return patch(property)
-        return checks(property.type, Subject(CodeBlock.of("%N", property.name), property.name, depth = 0))
+        return stored(property.type, property.name)
     }
 
-    fun value(use: TypeUse, name: String): CodeBlock {
-        val subject = Subject(CodeBlock.of("it"), name, depth = 1)
-        val shape = use.shape
-        val kind = (shape as? TypeShape.Scalar)?.kind ?: ScalarKind.Json
-        val body = CodeBlock.builder()
-        use.rules.forEach { rule -> body.add(rules.of(rule, kind, subject)) }
-        val named = shape as? TypeShape.Named
-        val isValidated = named != null && named.kind != ModelKind.Enum
-        if (!isValidated) body.add(nested(shape, subject))
-        return body.build()
+    fun stored(use: TypeUse, name: String): CodeBlock = checks(use, Subject(CodeBlock.of("%N", name), name, depth = 0))
+
+    fun value(use: TypeUse, name: String): CodeBlock = value(use, Subject(it, name, depth = 1))
+
+    fun located(use: TypeUse, name: String): CodeBlock = value(use, root(name))
+
+    fun whole(use: TypeUse, name: String): CodeBlock = checks(use, root(name))
+
+    fun text(use: TypeUse, name: String): CodeBlock {
+        val checks = checks(use, Subject(CodeBlock.of(TEXT), name, depth = 1))
+        if (checks.isEmpty()) return checks
+        val code = CodeBlock.builder()
+        code.add("val %N = it.%M()\n", TEXT, Kotlin.decodeToString)
+        code.add(checks)
+        return code.build()
     }
+
+    private fun value(use: TypeUse, subject: Subject): CodeBlock {
+        val named = use.shape as? TypeShape.Named
+        val isValidated = named != null && named.kind != ModelKind.Enum
+        if (isValidated) return CodeBlock.of("")
+        return checks(use, subject)
+    }
+
+    private fun root(name: String): Subject = Subject(value = it, property = name, depth = 1, isLocated = true)
 
     private fun patch(property: PropertyPlan): CodeBlock {
         val value = Subject(CodeBlock.of("%N.value", property.name), property.name, depth = 0)
@@ -64,9 +85,14 @@ internal class ValidationCode(patterns: PatternTable) {
     private fun checks(use: TypeUse, subject: Subject): CodeBlock {
         val scalar = use.shape as? TypeShape.Scalar
         val kind = scalar?.kind ?: ScalarKind.Json
+        val measured = subject.content().takeIf { use.shape == FileShapes.single } ?: subject
+        val [costly, cheap] = use.rules.partition(::isCostly)
+        val rest = CodeBlock.builder()
+        costly.forEach { rule -> rest.add(rules.of(rule, kind, measured)) }
+        rest.add(nested(use.shape, subject))
         val body = CodeBlock.builder()
-        use.rules.forEach { rule -> body.add(rules.of(rule, kind, subject)) }
-        body.add(nested(use.shape, subject))
+        cheap.forEach { rule -> body.add(rules.of(rule, kind, measured)) }
+        body.add(limited(cheap, measured, rest.build()))
         val block = body.build()
         val isGuarded = use.isNullable && block.isNotEmpty()
         if (!isGuarded) return block
@@ -77,15 +103,25 @@ internal class ValidationCode(patterns: PatternTable) {
         return guard.build()
     }
 
-    private fun nested(shape: TypeShape, subject: Subject): CodeBlock = when (shape) {
-        is TypeShape.Named -> named(shape, subject)
-        is TypeShape.Items -> each(checks(shape.item, subject.item()), subject, subject.value)
-        is TypeShape.Entries -> each(checks(shape.value, subject.item()), subject, entriesOf(subject))
-        is TypeShape.Scalar, is TypeShape.External -> CodeBlock.of("")
+    private fun isCostly(rule: RulePlan): Boolean = rule is RulePlan.Pattern || rule == RulePlan.Unique
+
+    private fun limited(cheap: List<RulePlan>, subject: Subject, rest: CodeBlock): CodeBlock {
+        val limits = cheap.filterIsInstance<RulePlan.Limit>().filterNot { limit -> limit.kind.isMinimum }
+        if (limits.isEmpty() || rest.isEmpty()) return rest
+        val kept = limits.map { limit -> rules.kept(limit, subject) }
+        val guard = CodeBlock.builder()
+        guard.beginControlFlow("if (%L)", kept.joinToCode(" && "))
+        guard.add(rest)
+        guard.endControlFlow()
+        return guard.build()
     }
 
-    private fun entriesOf(subject: Subject): CodeBlock =
-        subject.value.takeIf { subject.isProperty } ?: CodeBlock.of("%L.values", subject.value)
+    private fun nested(shape: TypeShape, subject: Subject): CodeBlock = when (shape) {
+        is TypeShape.Named -> named(shape, subject)
+        is TypeShape.Items -> each(subject, shape.item, subject.items())
+        is TypeShape.Entries -> each(subject, shape.value, subject.entries())
+        is TypeShape.Scalar, is TypeShape.External -> CodeBlock.of("")
+    }
 
     private fun named(shape: TypeShape.Named, subject: Subject): CodeBlock {
         if (shape.kind == ModelKind.Enum) {
@@ -101,12 +137,11 @@ internal class ValidationCode(patterns: PatternTable) {
         return within.takeIf { subject.isProperty } ?: CodeBlock.of("%L\n", validate)
     }
 
-    private fun each(inner: CodeBlock, subject: Subject, items: CodeBlock): CodeBlock {
+    private fun each(subject: Subject, item: TypeUse, loop: CodeBlock): CodeBlock {
+        val inner = checks(item, subject.item())
         if (inner.isEmpty()) return inner
-        val open = CodeBlock.of("each(::%N, %L) { %N ->", subject.property, items, subject.itemName)
-        val loop = open.takeIf { subject.isProperty } ?: CodeBlock.of("%L.forEach { %N ->", items, subject.itemName)
         val block = CodeBlock.builder()
-        block.add("%L\n", loop)
+        block.add("%L { %N ->\n", loop, subject.itemName)
         block.indent()
         block.add(inner)
         block.unindent()

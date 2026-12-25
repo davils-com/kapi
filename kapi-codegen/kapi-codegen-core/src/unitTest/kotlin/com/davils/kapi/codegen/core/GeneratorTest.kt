@@ -87,6 +87,15 @@ private val examples: Map<Any, List<String>> = mapOf(
         "/pets: {get: {operationId: listPets, x-kapi-criticality: critical, responses: {'200': {description: ok}}}}",
         "/events: {get: {operationId: watch, responses: {'200': {description: ok, content: {text/event-stream: {}}}}}}",
     ),
+    CodegenCodes.ROLE_UNENFORCED to get("security: [{key: [admin]}]") +
+        listOf("components:", "  securitySchemes: {key: {type: apiKey, name: X-Api-Key, in: header}}"),
+    CodegenCodes.SCHEMA_OMITTED to
+        schemas(listOf("Pet: {type: object, additionalProperties: true, properties: {name: {type: string}}}")),
+    CodegenCodes.MEDIA_TYPE_OMITTED to
+        responses("'200': {description: ok, content: {application/json: {}, text/csv: {}}}"),
+    CodegenCodes.PARAMETER_EMPTY_VALUE to
+        parameters("name: verbose, in: query, allowEmptyValue: true, schema: {type: boolean}"),
+    CodegenCodes.OPERATION_SERVER to get("servers: [{url: 'https://files.example.com'}]"),
 )
 
 private val mocked: Set<Any> = setOf(

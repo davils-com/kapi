@@ -36,18 +36,36 @@ private const val SEPARATOR: String = " "
 internal class HookPlanner(
     private val scope: PlanScope,
     private val planner: OperationPlanner,
-    private val prefix: String,
+    prefix: String,
 ) {
+    private val groups: GroupNames = GroupNames(scope.findings, prefix)
+
     fun plan(): List<OperationPlan> {
         val plans = webhooks() + callbacks()
         plans.forEach(::audit)
+        val places = plans.groupBy { plan -> listOf(plan.group, plan.method, plan.path) }
+        places.values.forEach(::auditPlace)
         return plans
+    }
+
+    private fun auditPlace(plans: List<OperationPlan>) {
+        val first = plans.first()
+        plans.drop(1).forEach { plan ->
+            scope.findings.error(
+                CodegenCodes.NAME_COLLISION,
+                "The delivery ${plan.name} becomes ${plan.method} ${plan.path}, which the delivery ${first.name} " +
+                    "already is; give one of them a group of its own with ${Keywords.GROUP}",
+                plan.origin,
+            )
+        }
     }
 
     private fun webhooks(): List<OperationPlan> {
         val sorted = scope.document.webhooks.entries
             .sortedBy { [key, _] -> key }
-        return sorted.flatMap { [key, item] -> deliveries(item = item, group = prefix + WEBHOOKS, label = key) }
+        return sorted.flatMap { [key, item] ->
+            deliveries(item = scope.document.resolve(item), group = WEBHOOKS, label = key)
+        }
     }
 
     private fun callbacks(): List<OperationPlan> {
@@ -55,7 +73,7 @@ internal class HookPlanner(
         val items = paths?.items.orEmpty()
         val sorted = items.entries.sortedBy { [template, _] -> template.value }
         return sorted.flatMap { [template, item] ->
-            planner.methodsOf(item).flatMap { [method, operation] ->
+            planner.methodsOf(scope.document.resolve(item)).flatMap { [method, operation] ->
                 callbacksOf(planner.nameOf(method, template.value, operation), operation)
             }
         }
@@ -78,7 +96,7 @@ internal class HookPlanner(
             )
         }
         val items = callback.expressions.values.take(1)
-        return items.flatMap { item -> deliveries(item, prefix + CALLBACKS, label) }
+        return items.flatMap { item -> deliveries(scope.document.resolve(item), CALLBACKS, label) }
     }
 
     private fun deliveries(item: PathItem, group: String, label: String): List<OperationPlan> =
@@ -87,7 +105,7 @@ internal class HookPlanner(
             val declared = planner.declaredName(operation) ?: fallback
             val site = OperationSite(
                 name = Identifiers.member(declared),
-                group = group,
+                group = groups.of(item, operation, fallback = group),
                 path = "/" + Identifiers.member(label),
                 method = method,
                 item = item,

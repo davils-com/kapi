@@ -48,6 +48,8 @@ private const val TEXT: String = "public val a: String? = null"
 
 private const val ANY: String = "public val a: JsonElement? = null"
 
+private const val ORDERED: String = "@Serializable(with = OrderedMapSerializer::class)"
+
 private val types: Map<String, String> = mapOf(
     STRING to TEXT,
     "a: {type: integer}" to "public val a: Long? = null",
@@ -63,8 +65,8 @@ private val types: Map<String, String> = mapOf(
     $$"a: {$ref: '#/components/schemas/Anything'}" to ANY,
     "a: {type: string, x-kapi-ignore: false, x-kapi-sensitive: false}" to TEXT,
     "a: {type: 'null'}" to ANY,
-    "a: {type: object}" to "public val a: Map<String, JsonElement>? = null",
-    "a: {additionalProperties: {type: integer}}" to "public val a: Map<String, Long>? = null",
+    "a: {type: object}" to "public val a: $ORDERED Map<String, JsonElement>? = null",
+    "a: {additionalProperties: {type: integer}}" to "public val a: $ORDERED Map<String, Long>? = null",
     "a: {type: array}" to "public val a: List<JsonElement>? = null",
     "a: {type: array, items: {type: [string, 'null']}}" to "public val a: List<String?>? = null",
     "a: {type: string, x-kapi-type: kotlin.uuid.Uuid}" to "public val a: Uuid? = null",
@@ -79,7 +81,7 @@ private val types: Map<String, String> = mapOf(
     "a: {type: object, properties: {b: {type: string}}}" to "public val a: PetstorePetA? = null",
     "a: {type: array, items: {enum: [x, y]}}" to "public val a: List<PetstorePetAItem>? = null",
     "a: {type: object, additionalProperties: {type: object, properties: {b: {type: string}}}}" to
-        "public val a: Map<String, PetstorePetAValue>? = null",
+        "public val a: $ORDERED Map<String, PetstorePetAValue>? = null",
 )
 
 private val shared: List<String> = listOf(
@@ -122,7 +124,10 @@ class ModelPlannerTest : FunSpec({
     context("the type of a property") {
         types.forEach { [property, declaration] ->
             test("is written as '$declaration' for $property") {
-                kotlinOf(pet(property) + shared) shouldContain declaration
+                val kotlin = kotlinOf(pet(property) + shared)
+                val words = kotlin.split(' ', '\n').filter(String::isNotEmpty)
+
+                words.joinToString(" ") shouldContain declaration
             }
         }
 

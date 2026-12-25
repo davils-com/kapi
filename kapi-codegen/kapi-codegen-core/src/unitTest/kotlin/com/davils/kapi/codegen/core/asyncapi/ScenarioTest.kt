@@ -47,7 +47,8 @@ class ScenarioTest : FunSpec({
 
     test("a generated client and server pair replies with the requests both send and receive the rest") {
         scenarioOf("quotes.yaml") shouldBe listOf(
-            "reply price r1 4200, timed out, tick ACME, tick SILENT, confirm c-r3, price r3 1 closed 1000",
+            "reply price r1 4200, timed out, reply price r4 1, tick ACME, tick SILENT, confirm c-r3, price r3 1, " +
+                "confirm r4, tick SILENT closed 1000",
             "failed HandshakeRefused(401)",
         )
     }

@@ -17,14 +17,19 @@
 package com.davils.kapi.codegen.core.emit.server
 
 import com.davils.kapi.codegen.core.emit.Annotations
+import com.davils.kapi.codegen.core.emit.Docs
 import com.davils.kapi.codegen.core.emit.Kotlin
+import com.davils.kapi.codegen.core.emit.ShownCode
 import com.davils.kapi.codegen.core.emit.TypeNames
+import com.davils.kapi.codegen.core.operation.plan.BodyPlan
+import com.davils.kapi.codegen.core.operation.plan.HeaderPlan
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.INT
 import com.squareup.kotlinpoet.KModifier
+import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeName
@@ -49,12 +54,14 @@ internal class ResponseEmitter(private val types: TypeNames, private val visibil
         val stream = response.stream
         val isRaw = response.body == null && stream == null && response.accept.isNotEmpty()
         val content = listOf(CONTENT to Kotlin.byteString).filter { isRaw }
+        val media = listOf(BodyPlan.MEDIA_TYPE to ServerTypes.mediaType).filter { response.isRanged }
         val items = listOfNotNull(stream).map { found -> ITEMS to flow.parameterizedBy(types.of(found.item)) }
-        val headers = response.headers.map { [name, _, type] -> name to types.of(type) }
+        val headers = response.served.map { [name, _, type] -> name to types.of(type) }
         return buildList {
             addAll(status)
             addAll(body)
             addAll(content)
+            addAll(media)
             addAll(items)
             addAll(headers)
         }
@@ -67,13 +74,24 @@ internal class ResponseEmitter(private val types: TypeNames, private val visibil
         val builder = TypeSpec.classBuilder(response.name)
         builder.addModifiers(KModifier.PUBLIC, KModifier.DATA)
         builder.addSuperinterface(self)
+        val texts = response.texts.associateBy(HeaderPlan::name)
         fields.forEach { [field, type] ->
-            constructor.addParameter(field, type)
+            val header = texts[field]
+            val parameter = ParameterSpec.builder(field, type)
+            if (header != null && header.type.isNullable) parameter.defaultValue("null")
+            constructor.addParameter(parameter.build())
             val property = PropertySpec.builder(field, type, visibility)
+            Docs.on(property, header?.let { found -> "The header `${found.wireName}` as the text it is on the wire." })
             property.initializer("%N", field)
             builder.addProperty(property.build())
         }
         builder.primaryConstructor(constructor.build())
+        val shown = ShownCode.variant(
+            name = response.name,
+            fields = fields.map { [field, _] -> field },
+            known = ShownCode.fieldsOf(response, response.served),
+        )
+        shown?.let(builder::addFunction)
         return builder.build()
     }
 

@@ -24,6 +24,7 @@ import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.value.Value
 import com.davils.kapi.spec.openapi.model.path.Operation
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val REQUEST: String = "request"
 
@@ -33,12 +34,18 @@ internal object DeliveryPlanner {
     fun plan(method: String, operation: Operation, path: Element): DeliveryPlan {
         val declared = listOf(operation, path).mapNotNull { element -> element.extensions[Keywords.TIMEOUT] }
         val timeouts = declared.map(::timeout)
-        return DeliveryPlan(timeouts.firstOrNull(), isIdempotent(method, operation))
+        return DeliveryPlan(timeouts.reduceOrNull(::filled), isIdempotent(method, operation))
     }
 
-    private fun isIdempotent(method: String, operation: Operation): Boolean {
+    private fun filled(own: TimeoutPlan, inherited: TimeoutPlan): TimeoutPlan = TimeoutPlan(
+        request = own.request ?: inherited.request,
+        connect = own.connect ?: inherited.connect,
+        socket = own.socket ?: inherited.socket,
+    )
+
+    private fun isIdempotent(method: String, operation: Operation): Boolean? {
         val isDeclared = operation.extensions.flag(Keywords.IDEMPOTENT).valueOrNull()
-        return isDeclared ?: (method.lowercase() in repeatable)
+        return isDeclared ?: true.takeIf { method.lowercase() in repeatable }
     }
 
     private fun timeout(value: Value): TimeoutPlan {
@@ -54,6 +61,8 @@ internal object DeliveryPlanner {
 
     private fun millis(value: Value?): Long? {
         val text = value as? Value.Text ?: return null
-        return Duration.parseIsoString(text.value).inWholeMilliseconds
+        val duration = Duration.parseIsoString(text.value)
+        val millis = duration.inWholeMilliseconds
+        return millis.takeIf { found -> found.milliseconds >= duration } ?: (millis + 1)
     }
 }

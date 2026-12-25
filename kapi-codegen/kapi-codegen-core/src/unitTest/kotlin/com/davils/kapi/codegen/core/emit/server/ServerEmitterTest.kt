@@ -20,6 +20,7 @@ import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.fixture.LIST_PETS
 import com.davils.kapi.codegen.core.fixture.OK
+import com.davils.kapi.codegen.core.fixture.clientGenerationOf
 import com.davils.kapi.codegen.core.fixture.codes
 import com.davils.kapi.codegen.core.fixture.get
 import com.davils.kapi.codegen.core.fixture.parameters
@@ -121,6 +122,21 @@ class ServerEmitterTest : FunSpec({
 
             kotlin shouldContain "public interface $SERVICE {"
             kotlin shouldContain "public suspend fun listPets(body: String, limit: String?): $RESPONSE"
+        }
+    }
+
+    context("a path the server refuses") {
+        test("is refused by the generator, before the routes throw at their start") {
+            val names = mapOf("/files/*" to null, "/files/{größe}" to "größe", "/files/{file:id}" to "file:id")
+            names.forEach { [path, name] ->
+                val parameter = name?.let { "parameters: [{name: '$it', in: path, required: true, $TEXT}], " }.orEmpty()
+                val lines = paths("'$path': {get: {$parameter$LIST_PETS, $OK}}")
+                val refused = serverGenerationOf(lines).shouldBeInstanceOf<Generation.Refused>()
+
+                refused.codes() shouldBe listOf(CodegenCodes.OPERATION_UNSUPPORTED)
+                refused.diagnostics.single().message shouldContain "cannot route the path \"$path\""
+                clientGenerationOf(lines).shouldBeInstanceOf<Generation.Generated>()
+            }
         }
     }
 
@@ -240,7 +256,8 @@ class ServerEmitterTest : FunSpec({
             )
 
             tags shouldContain "val tags = input.partItems(parts, \"tags\", String.serializer())"
-            optional shouldContain "service.listPets(a = form.a)"
+            optional shouldContain "input.body(ListPetsForm.serializer(), false, "
+            optional shouldContain "service.listPets(a = form?.a)"
         }
 
         test("reads a part of JSON in the media type of its encoding and an optional body as optional") {
@@ -251,6 +268,16 @@ class ServerEmitterTest : FunSpec({
             kotlin shouldContain "val parts = input.parts(false)"
             kotlin shouldContain "PetstoreListPetsRequestMeta.serializer(), false, " +
                 "MediaType.parse(\"application/vnd.pet+json\"))"
+        }
+
+        test("reads a text part as text and as the media types of its encoding") {
+            val fields = "{n: {type: integer}, m: {type: array, items: {type: integer}}}}, " +
+                "encoding: {n: {contentType: 'text/plain, text/csv'}, m: {contentType: text/csv}}}}}"
+            val kotlin = serverOf(get(LIST_PETS, "$MULTIPART$fields"))
+            val types = """listOf(MediaType.parse("text/plain"), MediaType.parse("text/csv"))"""
+
+            kotlin shouldContain """input.part(parts, "n", Long.serializer(), false, $types)"""
+            kotlin shouldContain """input.partItems(parts, "m", Long.serializer(), mediaTypes = $types)"""
         }
 
         test("reads repeated parts that are numbers, each by the codecs of the server") {
@@ -271,6 +298,32 @@ class ServerEmitterTest : FunSpec({
 
             serverOf(responses(events)) shouldContain "events(String.serializer(), response.items)"
             serverOf(responses(lines)) shouldContain "lines(String.serializer(), response.items, MediaType.parse("
+        }
+
+        test("never streams lines or bytes under the media type of events") {
+            val media = "schema: {type: string}, x-kapi-stream"
+            val lines = "'200': {description: ok, content: {text/event-stream: {$media: records}}}"
+            val bytes = "'200': {description: ok, content: {text/event-stream: {x-kapi-stream: bytes}}}"
+            val named = "'200': {description: ok, content: {text/csv: {$media: records}}}"
+
+            serverOf(responses(lines)) shouldContain
+                """lines(String.serializer(), response.items, MediaType.parse("application/x-ndjson"))"""
+            serverOf(responses(bytes)) shouldContain
+                """stream(MediaType.parse("application/octet-stream"), response.items)"""
+            serverOf(responses(named)) shouldContain
+                """lines(String.serializer(), response.items, MediaType.parse("text/csv"))"""
+        }
+
+        test("reads no part as an absent list only where the list needs an item") {
+            val item = "items: {type: integer}"
+            val fields = "{a: {type: array, minItems: 1, $item}, b: {type: array, minItems: 0, $item}, " +
+                "c: {type: array, maxItems: 2, $item}}}}}}"
+            val kotlin = serverOf(get(LIST_PETS, "$MULTIPART$fields"))
+
+            kotlin shouldContain """val a = input.partItems(parts?.takeIf { found -> """ +
+                """found.any { part -> part.name == "a" } }, "a", """
+            kotlin shouldContain """val b = input.partItems(parts, "b", """
+            kotlin shouldContain """val c = input.partItems(parts, "c", """
         }
     }
 

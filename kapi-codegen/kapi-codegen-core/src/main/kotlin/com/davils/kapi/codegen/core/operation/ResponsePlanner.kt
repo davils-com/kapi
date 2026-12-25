@@ -16,17 +16,21 @@
 
 package com.davils.kapi.codegen.core.operation
 
+import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.Keywords
 import com.davils.kapi.codegen.core.MediaTypes
+import com.davils.kapi.codegen.core.emit.server.ResponseEmitter
 import com.davils.kapi.codegen.core.model.ModelPlanner
 import com.davils.kapi.codegen.core.model.PlanScope
 import com.davils.kapi.codegen.core.model.plan.Chunks
 import com.davils.kapi.codegen.core.model.plan.ScalarKind
 import com.davils.kapi.codegen.core.model.plan.TypeShape
 import com.davils.kapi.codegen.core.model.plan.TypeUse
+import com.davils.kapi.codegen.core.operation.plan.BodyPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
 import com.davils.kapi.codegen.core.operation.plan.StreamKind
 import com.davils.kapi.codegen.core.operation.plan.StreamPlan
+import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.codegen.core.pipeline.valueOrNull
 import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.content.Response
@@ -38,8 +42,10 @@ private const val OTHER: String = "Other"
 
 private const val ITEM: String = "Item"
 
+private const val EVENTS: String = "text/event-stream"
+
 private val streams: Map<String, StreamKind> = mapOf(
-    "text/event-stream" to StreamKind.Events,
+    EVENTS to StreamKind.Events,
     "application/x-ndjson" to StreamKind.Records,
     "application/jsonl" to StreamKind.Records,
     "application/x-jsonlines" to StreamKind.Records,
@@ -47,8 +53,6 @@ private val streams: Map<String, StreamKind> = mapOf(
 )
 
 private const val SEQUENCE: String = "application/json-seq"
-
-private const val WILDCARD: Char = '*'
 
 private val json: TypeUse = TypeUse(TypeShape.Scalar(ScalarKind.Json))
 
@@ -75,6 +79,10 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
 
     private val xml: XmlBodies = XmlBodies(scope)
 
+    private val types: MediaAudit = MediaAudit(scope.findings)
+
+    private val events: EventPlanner = EventPlanner(scope, models)
+
     fun plan(context: String, operation: Operation): List<ResponsePlan> {
         val declared = operation.responses.entries
         val entries = declared.entries.sortedBy { [status, _] -> status.value }
@@ -88,17 +96,28 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
         val digit = status.value.first()
         val range = digit.digitToIntOrNull().takeIf { status.isRange }
         val name = nameOf(status, range)
+        val content = scope.contentOf(response.content)
         val forced = forcedOf(context + name, response)
-        val media = bodyOf(scope.contentOf(response.content)).takeIf { forced == null }
+        val media = bodyOf(content).takeIf { forced == null }
         val accepted = listOfNotNull(forced?.first ?: media?.key)
+        val streamed = forced ?: streamOf(context + name, response).takeIf { media == null }
+        val accept = accepted.ifEmpty { content.keys.toList() }
+        val chosen = streamed?.first ?: media?.key
+        if (chosen != null) types.audit(content, kept = chosen, what = "the response $name")
+        val named = listOf(BodyPlan.MEDIA_TYPE).filter { accept.any(MediaTypes::isRange) }
+        val items = listOf(ResponseEmitter.ITEMS).filter { streamed != null }
+        val fields = headers.plan(context + name, response, reserved = (named + items).toSet())
         return ResponsePlan(
             name = name,
             status = status.code,
             range = range,
             body = media?.let { content -> bodyTypeOf(content, context + name) },
-            accept = accepted.ifEmpty { scope.contentOf(response.content).keys.toList() },
-            headers = headers.plan(context + name, response),
-            stream = forced?.second ?: streamOf(context + name, response).takeIf { media == null },
+            accept = accept,
+            headers = fields.typed,
+            texts = fields.texts,
+            stream = streamed?.second,
+            written = streamed?.first ?: accept.firstOrNull(),
+            mediaTypes = content.keys.toList(),
         )
     }
 
@@ -108,8 +127,18 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
             declaredKind(media)?.let { kind -> Triple(type, media, kind) }
         }
         val [type, media, kind] = declared ?: return null
-        val item = TypeUse(Chunks.item).takeIf { kind == StreamKind.Bytes } ?: itemOf(media, context + ITEM)
-        return type to StreamPlan(kind, item)
+        val isLost = MediaTypes.isRange(type) && !MediaTypes.holds(range = type, type = EVENTS)
+        if (kind == StreamKind.Events && isLost) refuseEvents(type, media)
+        val chunks = StreamPlan(kind, TypeUse(Chunks.item)).takeIf { kind == StreamKind.Bytes }
+        return type to (chunks ?: streamed(kind, media, context + ITEM))
+    }
+
+    private fun refuseEvents(type: String, media: MediaType) {
+        scope.findings.error(
+            CodegenCodes.OPERATION_UNSUPPORTED,
+            "The generator has no Kotlin for server-sent events in ${shown(type)}, which does not hold $EVENTS",
+            media.location,
+        )
     }
 
     private fun declaredKind(media: MediaType): StreamKind? {
@@ -117,14 +146,14 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
         return declared?.let(StreamKind::of)
     }
 
-    private fun streamOf(context: String, response: Response): StreamPlan? {
-        val kinds = scope.contentOf(response.content).mapKeys { [type, _] -> MediaTypes.essenceOf(type) }
-        val streamed = kinds.entries.firstNotNullOfOrNull { [type, media] ->
-            streams[type]?.let { kind -> Triple(kind, media, type == SEQUENCE) }
+    private fun streamOf(context: String, response: Response): Pair<String, StreamPlan>? {
+        val content = scope.contentOf(response.content)
+        val found = content.entries.firstNotNullOfOrNull { [type, media] ->
+            streams[MediaTypes.essenceOf(type)]?.let { kind -> Triple(type, media, kind) }
         }
-        return streamed?.let { [kind, media, isSequence] ->
-            StreamPlan(kind = kind, item = itemOf(media, context + ITEM), isSequence = isSequence)
-        }
+        val [type, media, kind] = found ?: return null
+        val plan = streamed(kind, media, context + ITEM)
+        return type to plan.copy(isSequence = MediaTypes.essenceOf(type) == SEQUENCE)
     }
 
     private fun nameOf(status: ResponseStatus, range: Int?): String {
@@ -138,13 +167,20 @@ internal class ResponsePlanner(private val scope: PlanScope, private val models:
     }
 
     private fun isXml(type: String, media: MediaType): Boolean =
-        MediaTypes.isXml(type) && WILDCARD !in type && media.schema != null
+        MediaTypes.isXml(type) && !MediaTypes.isRange(type) && media.schema != null
 
     private fun bodyTypeOf(content: Map.Entry<String, MediaType>, context: String): TypeUse {
         val type = typeOf(content.value, context)
         val schema = content.value.schema.takeIf { !MediaTypes.isJson(content.key) }
         schema?.let { found -> xml.audit(found, content.value, type) }
         return type
+    }
+
+    private fun streamed(kind: StreamKind, media: MediaType, context: String): StreamPlan {
+        val whole = media.itemSchema.takeIf { kind == StreamKind.Events }
+        val item = itemOf(media, context)
+        whole?.let { schema -> events.audit(schema, context) }
+        return StreamPlan(kind = kind, item = item, isWhole = whole != null)
     }
 
     private fun itemOf(media: MediaType, context: String): TypeUse {

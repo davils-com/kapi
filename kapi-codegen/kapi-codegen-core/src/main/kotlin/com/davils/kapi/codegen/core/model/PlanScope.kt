@@ -14,9 +14,12 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.codegen.core.model
 
 import com.davils.kapi.codegen.core.CodegenCodes
+import com.davils.kapi.codegen.core.Keywords
 import com.davils.kapi.codegen.core.ModelCatalog
 import com.davils.kapi.codegen.core.model.plan.ModelPlan
 import com.davils.kapi.codegen.core.model.plan.TypeShape
@@ -28,11 +31,13 @@ import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.model.Reference
+import com.davils.kapi.spec.core.model.Target
+import com.davils.kapi.spec.core.model.UriResolution
 import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.schema.Schema
-import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.resolve
+import com.davils.kore.core.annotation.DavilsInternal
 
 private const val SEPARATOR: Char = '/'
 
@@ -49,13 +54,21 @@ internal class PlanScope(
 ) {
     private val declared: MutableList<ModelPlan> = mutableListOf()
 
-    private val schemas: Map<String, Schema> = document.components?.schemas.orEmpty()
+    private val byName: MutableMap<String, ModelPlan> = mutableMapOf()
+
+    val schemas: Map<String, Schema> = document.components?.schemas.orEmpty()
 
     private val origins: MutableMap<String, Location> = mutableMapOf()
 
     private val inline: MutableMap<Location, String> = mutableMapOf()
 
-    val plans: List<ModelPlan> get() = declared.map(::linked).sortedBy(ModelPlan::name)
+    val plans: List<ModelPlan>
+        get() {
+            val unions = declared.filterIsInstance<ModelPlan.UnionPlan>()
+            val pairs = unions.flatMap { union -> union.members.map { member -> member.type to union.name } }
+            val owners = pairs.groupBy(keySelector = { [type, _] -> type }, valueTransform = { [_, union] -> union })
+            return declared.map { plan -> linked(plan, owners) }.sortedBy(ModelPlan::name)
+        }
 
     val documentUri: String get() = document.place.document.value
 
@@ -68,23 +81,45 @@ internal class PlanScope(
 
     fun foreign(reference: Reference): TypeShape.Named? = ModelCatalogs.foreign(catalogs, reference)
 
-    fun extending(base: Schema): List<String> {
-        val children = schemas.filterValues { schema -> extends(schema, base) }
-        return children.keys.sorted()
+    fun componentOf(reference: Reference): Schema? = located(reference)?.second
+
+    fun targetOf(reference: Reference): Schema? =
+        componentOf(reference) ?: document.targets[reference.target] as? Schema
+
+    fun auditReference(reference: Reference) {
+        val [key, schema] = located(reference) ?: return
+        if (!isIgnored(schema)) return
+        findings.error(
+            CodegenCodes.REFERENCE_UNSUPPORTED,
+            "The schema ${shown(key)} is left out by ${Keywords.IGNORE}, but the document refers to it here",
+            reference.location,
+        )
     }
 
-    fun componentOf(reference: Reference): Schema? = located(reference)?.second
+    fun isIgnored(schema: Schema): Boolean = SchemaMarkers(this).isIgnored(schema)
 
     fun keyOf(reference: Reference): String? = located(reference)?.first
 
-    fun located(reference: Reference): Pair<String, Schema>? {
-        val tokens = reference.target.pointer.tokens
+    fun mappedKey(definition: Schema, text: String): String? {
+        if (text in schemas) return text
+        val place = definition.place.document
+        val base = document.self
+            ?.takeIf { place == document.place.document }
+            ?.let { self -> UriResolution.selfOf(place, self) }
+            ?: place
+        val target = UriResolution.parse(text)?.let { reference -> UriResolution.target(base, reference) }
+        val own = target?.takeIf { found -> found.document == base }
+        return own?.let { found -> located(Target(place, found.pointer)) }?.first
+    }
+
+    fun located(reference: Reference): Pair<String, Schema>? = located(reference.target)
+
+    private fun located(target: Target): Pair<String, Schema>? {
+        val tokens = target.pointer.tokens
         val isComponent = tokens.size == COMPONENT_DEPTH && tokens.take(2) == componentPath
-        val isLocal = reference.target.document == document.place.document
-        val last = tokens.lastOrNull().orEmpty()
-        val key = last.takeIf { isComponent && isLocal }.orEmpty()
-        val schema = schemas[key] ?: return null
-        return key to schema
+        val isLocal = target.document == document.place.document
+        if (!isComponent || !isLocal) return null
+        return schemas[tokens.last()]?.let { schema -> tokens.last() to schema }
     }
 
     fun plannedName(schema: Schema): String? = inline[schema.place]
@@ -93,8 +128,11 @@ internal class PlanScope(
         inline[schema.place] = name
     }
 
+    fun planOf(name: String): ModelPlan? = byName[name]
+
     fun declare(plan: ModelPlan) {
         declared += plan
+        val _ = byName.putIfAbsent(plan.name, plan)
     }
 
     fun claim(name: String, schema: Schema) {
@@ -102,8 +140,8 @@ internal class PlanScope(
         table.claim(NameClaim(name = name, origin = origin, location = schema.location))
     }
 
-    fun claimName(name: String, origin: String) {
-        table.claim(NameClaim(name, origin, location = null))
+    fun claimName(name: String, origin: String, location: Location? = null) {
+        table.claim(NameClaim(name, origin, location))
     }
 
     fun originOf(schema: Schema): String {
@@ -115,17 +153,10 @@ internal class PlanScope(
 
     fun locationOf(origin: String): Location? = origins[origin]
 
-    private fun extends(schema: Schema, base: Schema): Boolean {
-        val definition = schema as? SchemaDefinition
-        val members = definition?.allOf.orEmpty().filterIsInstance<SchemaDefinition>()
-        return members.any { member -> member.reference?.let(::componentOf) === base }
-    }
-
-    private fun linked(plan: ModelPlan): ModelPlan {
+    private fun linked(plan: ModelPlan, owners: Map<String, List<String>>): ModelPlan {
         val objectPlan = plan as? ModelPlan.ObjectPlan ?: return plan
-        val unions = declared.filterIsInstance<ModelPlan.UnionPlan>()
-        val owners = unions.filter { union -> union.members.any { member -> member.type == plan.name } }
-        return objectPlan.copy(unions = owners.map(ModelPlan.UnionPlan::name).sorted())
+        val unions = owners[plan.name].orEmpty().toSortedSet()
+        return objectPlan.copy(unions = unions.toList())
     }
 
     fun unchecked(schema: Schema, keyword: String) {
@@ -134,6 +165,10 @@ internal class PlanScope(
             "The generated validate() does not check $keyword",
             schema.location,
         )
+    }
+
+    fun omitted(schema: Schema, what: String) {
+        findings.warn(CodegenCodes.SCHEMA_OMITTED, "The generated classes leave out $what", schema.location)
     }
 
     fun unsupported(schema: Schema, what: String) {

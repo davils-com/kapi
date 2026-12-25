@@ -37,6 +37,16 @@ private const val TOOL: String = "kapi"
 
 private const val INFORMATION: String = "https://github.com/davils-com/kapi"
 
+private const val ESCAPE: String = "\\"
+
+private const val SEPARATOR: String = "/"
+
+private const val ABSOLUTE: String = "file:///"
+
+private val unreserved: Set<Char> = (('a'..'z') + ('A'..'Z') + ('0'..'9') + "-._~".toList()).toSet()
+
+private val markup: Regex = Regex("""[\[\]\\]""")
+
 internal object ReportFiles {
     fun json(report: LaunchReport, verdict: LaunchVerdict): JsonObject = buildJsonObject {
         put(key = "outcome", value = report.outcome.name)
@@ -47,15 +57,15 @@ internal object ReportFiles {
         put(key = "failures", element = JsonArray(verdict.failures.map(::JsonPrimitive)))
     }
 
-    fun sarif(report: LaunchReport, version: String): JsonObject = buildJsonObject {
+    fun sarif(report: LaunchReport, version: String, folder: List<String> = emptyList()): JsonObject = buildJsonObject {
         put(key = $$"$schema", value = SARIF_SCHEMA)
         put(key = "version", value = SARIF_VERSION)
         putJsonArray("runs") {
-            add(run(report, version))
+            add(run(report, version, folder))
         }
     }
 
-    private fun run(report: LaunchReport, version: String): JsonObject = buildJsonObject {
+    private fun run(report: LaunchReport, version: String, folder: List<String>): JsonObject = buildJsonObject {
         putJsonObject("tool") {
             putJsonObject("driver") {
                 put(key = "name", value = TOOL)
@@ -65,32 +75,45 @@ internal object ReportFiles {
                 put(key = "rules", element = JsonArray(codes.distinct().map(::rule)))
             }
         }
-        put(key = "results", element = JsonArray(report.diagnostics.map(::result)))
+        put(key = "results", element = JsonArray(report.diagnostics.map { diagnostic -> result(diagnostic, folder) }))
     }
 
     private fun rule(code: String): JsonObject = buildJsonObject {
         put(key = "id", value = code)
     }
 
-    private fun result(diagnostic: LaunchDiagnostic): JsonObject = buildJsonObject {
+    private fun result(diagnostic: LaunchDiagnostic, folder: List<String>): JsonObject = buildJsonObject {
         put(key = "ruleId", value = diagnostic.code)
         put(key = "level", value = levelOf(diagnostic))
-        putJsonObject("message") { put(key = "text", value = diagnostic.message) }
-        put(key = "locations", element = locations(diagnostic))
+        putJsonObject("message") { put(key = "text", value = plain(diagnostic.message)) }
+        put(key = "locations", element = locations(diagnostic, folder))
     }
 
-    private fun locations(diagnostic: LaunchDiagnostic): JsonElement {
+    private fun plain(message: String): String = message.replace(markup) { found -> ESCAPE + found.value }
+
+    private fun locations(diagnostic: LaunchDiagnostic, folder: List<String>): JsonElement {
         val file = diagnostic.file ?: return JsonArray(emptyList())
         return buildJsonArray {
             add(
                 buildJsonObject {
                     putJsonObject("physicalLocation") {
-                        putJsonObject("artifactLocation") { put(key = "uri", value = file) }
+                        putJsonObject("artifactLocation") { put(key = "uri", value = uriOf(file, folder)) }
                         put(key = "region", element = region(diagnostic))
                     }
                 },
             )
         }
+    }
+
+    private fun uriOf(file: String, folder: List<String>): String {
+        val segments = folder + file.split(SEPARATOR)
+        val relative = segments.joinToString(SEPARATOR, transform = ::encoded)
+        return file.takeIf { path -> path.startsWith(ABSOLUTE) } ?: relative
+    }
+
+    private fun encoded(segment: String): String = segment.encodeToByteArray().joinToString("") { byte ->
+        val character = byte.toInt().toChar()
+        character.toString().takeIf { character in unreserved } ?: "%%%02X".format(byte)
     }
 
     private fun levelOf(diagnostic: LaunchDiagnostic): String =

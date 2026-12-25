@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.codegen.core.operation
 
 import com.davils.kapi.codegen.core.CodegenCodes
@@ -29,13 +31,16 @@ import com.davils.kapi.codegen.core.operation.plan.ParameterPlace
 import com.davils.kapi.codegen.core.operation.plan.ParameterPlan
 import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.codegen.core.pipeline.valueOrNull
+import com.davils.kapi.runtime.core.header.FieldSyntax
 import com.davils.kapi.spec.openapi.model.content.MediaType
 import com.davils.kapi.spec.openapi.model.parameter.Parameter
 import com.davils.kapi.spec.openapi.model.parameter.ParameterPlacement
 import com.davils.kapi.spec.openapi.model.parameter.ParameterStyle
 import com.davils.kapi.spec.openapi.model.path.Operation
 import com.davils.kapi.spec.openapi.model.path.PathItem
+import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.resolve
+import com.davils.kore.core.annotation.DavilsInternal
 
 private val places: Map<ParameterPlacement, ParameterPlace> = mapOf(
     ParameterPlacement.Path to ParameterPlace.Path,
@@ -45,6 +50,8 @@ private val places: Map<ParameterPlacement, ParameterPlace> = mapOf(
 )
 
 private const val FORM: String = "application/x-www-form-urlencoded"
+
+private val fields: Set<ParameterPlacement> = setOf(ParameterPlacement.Header, ParameterPlacement.Cookie)
 
 private val owned: Set<String> = setOf("accept", "content-type", "authorization")
 
@@ -98,7 +105,7 @@ internal class ParameterPlanner(private val scope: PlanScope, private val models
 
     private fun queried(context: String, entry: Map.Entry<String, MediaType>): Pair<TypeUse, String>? {
         val declared = entry.key.trim()
-        val isJson = MediaTypes.isJson(declared)
+        val isJson = MediaTypes.isJson(declared) && !MediaTypes.isRange(declared)
         val isForm = MediaTypes.essenceOf(declared) == FORM
         val schema = entry.value.schema?.takeIf { isForm || isJson } ?: return null
         val use = models.typeOf(schema, context)
@@ -120,6 +127,7 @@ internal class ParameterPlanner(private val scope: PlanScope, private val models
         val style = parameter.style ?: ParameterStyle.defaultFor(parameter.placement) ?: ParameterStyle.Simple
         val type = typeOf(context + Identifiers.type(name), parameter)
         names.audit(name, "The parameter ${shown(parameter.name)}", parameter.location)
+        audit(parameter, type)
         return ParameterPlan(
             name = name,
             wireName = parameter.name,
@@ -129,7 +137,36 @@ internal class ParameterPlanner(private val scope: PlanScope, private val models
             type = type,
             isQuoted = types.isQuoted(type.shape),
             isReservedAllowed = parameter.isReservedAllowed,
+            default = defaultOf(parameter).takeIf { type.isNullable },
         )
+    }
+
+    private fun defaultOf(parameter: Parameter): String? {
+        val schema = parameter.schema as? SchemaDefinition
+        val target = schema?.reference?.let(scope::targetOf) as? SchemaDefinition
+        val value = schema?.default ?: target?.default
+        return value?.toString()
+    }
+
+    private fun audit(parameter: Parameter, type: TypeUse) {
+        val isField = parameter.placement in fields
+        if (isField && !FieldSyntax.isToken(parameter.name)) {
+            scope.findings.error(
+                CodegenCodes.OPERATION_UNSUPPORTED,
+                "The generator has no Kotlin for the parameter ${shown(parameter.name)} yet, whose name is no token " +
+                    "of HTTP, as the name of a header or a cookie has to be",
+                parameter.location,
+            )
+        }
+        val isText = (type.shape as? TypeShape.Scalar)?.kind == ScalarKind.Text
+        if (parameter.isEmptyValueAllowed && !isText) {
+            scope.findings.warn(
+                CodegenCodes.PARAMETER_EMPTY_VALUE,
+                "The generated server refuses the parameter ${shown(parameter.name)} without a value, which " +
+                    "allowEmptyValue allows, because an empty text is no value of its type",
+                parameter.location,
+            )
+        }
     }
 
     private fun nameOf(parameter: Parameter): String {

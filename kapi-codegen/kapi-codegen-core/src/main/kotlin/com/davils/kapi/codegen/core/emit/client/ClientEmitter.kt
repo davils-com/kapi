@@ -21,8 +21,11 @@ import com.davils.kapi.codegen.core.GeneratedFileKind
 import com.davils.kapi.codegen.core.emit.Annotations
 import com.davils.kapi.codegen.core.emit.Conditionals
 import com.davils.kapi.codegen.core.emit.Docs
+import com.davils.kapi.codegen.core.emit.ParameterDocs
+import com.davils.kapi.codegen.core.emit.PatternTable
 import com.davils.kapi.codegen.core.emit.Sources
 import com.davils.kapi.codegen.core.emit.TypeNames
+import com.davils.kapi.codegen.core.emit.ValidationCode
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
 import com.davils.kapi.codegen.core.operation.plan.StreamPlan
@@ -69,14 +72,16 @@ internal class ClientEmitter(
 
     private val parts: StreamParts = StreamParts(visibility, signatures, calls)
 
-    private val answers: AnswerCode = AnswerCode(serializers, ::resultOf)
-
     private val results: ResultEmitter = ResultEmitter(types, visibility)
 
     fun emit(operations: List<OperationPlan>): List<GeneratedFile> {
         val groups = operations.groupBy(OperationPlan::group).toSortedMap()
         val clients = groups.map { [group, members] ->
-            file(packageName = clientPackage, name = group + kind.suffix, type = client(group + kind.suffix, members))
+            val name = group + kind.suffix
+            val patterns = PatternTable()
+            val answers = AnswerCode(serializers, ValidationCode(patterns), ::resultOf)
+            val type = client(name, members, answers)
+            file(packageName = clientPackage, name = name, type = type, properties = patterns.properties)
         }
         val outcomes = operations.sortedBy(OperationPlan::result).map { operation ->
             file(
@@ -90,7 +95,7 @@ internal class ClientEmitter(
 
     private fun resultOf(operation: OperationPlan): ClassName = ClassName(operationPackage, operation.result)
 
-    private fun client(name: String, operations: List<OperationPlan>): TypeSpec {
+    private fun client(name: String, operations: List<OperationPlan>, answers: AnswerCode): TypeSpec {
         val constructor = FunSpec.constructorBuilder()
         constructor.addParameter(CLIENT, ClientTypes.client)
         val property = PropertySpec.builder(CLIENT, ClientTypes.client, KModifier.PRIVATE)
@@ -118,7 +123,7 @@ internal class ClientEmitter(
         val result = resultOf(operation)
         val function = FunSpec.builder(operation.name)
         function.addModifiers(visibility, KModifier.SUSPEND)
-        Docs.on(function, operation.summary, operation.description)
+        Docs.on(function, operation.summary, operation.description, ParameterDocs.of(operation))
         if (operation.isDelivery) function.addParameter(CallCode.DESTINATION, STRING)
         signatures.taken(operation).forEach { [name, type] ->
             function.addParameter(signatures.parameter(name, type))
@@ -138,8 +143,14 @@ internal class ClientEmitter(
         return parameter.build()
     }
 
-    private fun file(packageName: String, name: String, type: TypeSpec): GeneratedFile {
+    private fun file(
+        packageName: String,
+        name: String,
+        type: TypeSpec,
+        properties: List<PropertySpec> = emptyList(),
+    ): GeneratedFile {
         val file = FileSpec.builder(packageName = packageName, fileName = name)
+        properties.forEach(file::addProperty)
         file.addType(type)
         return GeneratedFile(
             path = packageName.replace(oldChar = '.', newChar = '/') + "/" + name + ".kt",

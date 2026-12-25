@@ -28,7 +28,7 @@ internal class PatternTable {
     val properties: List<PropertySpec>
         get() = names.map { [pattern, name] ->
             val property = PropertySpec.builder(name, Kotlin.pattern, KModifier.PRIVATE)
-            property.initializer("%T.compileOrThrow(%S)", Kotlin.pattern, pattern)
+            property.initializer("%T.compileOrThrow(%L)", Kotlin.pattern, Texts.exact(pattern))
             property.build()
         }
 

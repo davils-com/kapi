@@ -16,6 +16,7 @@
 
 package com.davils.kapi.codegen.core.operation.plan
 
+import com.davils.kapi.codegen.core.MediaTypes
 import com.davils.kapi.codegen.core.model.plan.TypeUse
 
 internal data class BodyPlan(
@@ -24,4 +25,14 @@ internal data class BodyPlan(
     val contentType: String,
     val fields: List<FieldPlan> = emptyList(),
     val isPatch: Boolean = false,
-)
+    val content: TypeUse? = null,
+    val known: Set<String>? = null,
+    val dependencies: List<FieldDependency> = emptyList(),
+    val range: String? = null,
+) {
+    val isNamed: Boolean get() = range != null && !MediaTypes.holds(range, contentType)
+
+    companion object {
+        const val MEDIA_TYPE: String = "mediaType"
+    }
+}

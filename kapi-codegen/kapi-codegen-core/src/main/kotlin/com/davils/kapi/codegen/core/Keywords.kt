@@ -39,14 +39,19 @@ public object Keywords {
     public val TYPE: ExtensionName = ExtensionName("x-kapi-type")
 
     /**
-     * `x-kapi-ignore`: leaves a property, an operation or a schema out of the generated code.
+     * `x-kapi-ignore`: leaves a property, an operation or a schema of the components out of the generated code.
+     *
+     * A property whose schema is left out is left out as well; any other reference to such a schema is refused.
      *
      * @since 1.0.0
      */
     public val IGNORE: ExtensionName = ExtensionName("x-kapi-ignore")
 
     /**
-     * `x-kapi-sensitive`: masks a property in the `toString` of its model.
+     * `x-kapi-sensitive`: masks a property in the `toString` of its model, and a body in that of the result it is in.
+     *
+     * The mark holds on the schema itself, on the target of a `$ref`, in a member of `allOf`, in a choice with `null`
+     * and on the items of a list or the values of a map.
      *
      * @since 1.0.0
      */
@@ -67,14 +72,16 @@ public object Keywords {
     public val ENUM_NAMES_ALIAS: ExtensionName = ExtensionName("x-enum-varnames")
 
     /**
-     * `x-kapi-group`: the client and the service an operation belongs to, instead of its first tag.
+     * `x-kapi-group`: the client and the service an operation belongs to, instead of its first tag, or the
+     * sender and the receiver of a webhook or a callback, instead of the one group of all webhooks or callbacks.
      *
      * @since 1.0.0
      */
     public val GROUP: ExtensionName = ExtensionName("x-kapi-group")
 
     /**
-     * `x-kapi-idempotent`: marks an operation that may be sent again.
+     * `x-kapi-idempotent`: whether an operation may be sent again, before what its method says; with `false` the
+     * client sends even a `GET`, a `PUT` or a `DELETE` once.
      *
      * @since 1.0.0
      */
@@ -82,6 +89,9 @@ public object Keywords {
 
     /**
      * `x-kapi-timeout`: the timeouts of the calls of an operation.
+     *
+     * On a path they are those of its operations; an operation that declares some of `request`, `connect` and `socket`
+     * replaces these and keeps the others of its path.
      *
      * @since 1.0.0
      */
@@ -95,7 +105,12 @@ public object Keywords {
     public val PAGINATION: ExtensionName = ExtensionName("x-kapi-pagination")
 
     /**
-     * `x-kapi-tri-state`: a body that tells an absent property from a null one, for merge patches.
+     * `x-kapi-tri-state`: a body that tells an absent property from a null one, for merge patches of RFC 7396.
+     *
+     * The distinction reaches every property of the body and of the objects nested in it, also below
+     * `additionalProperties`, where an entry of `null` is one to remove. A list is replaced as a whole, so its items
+     * stay the ordinary models, and so is a type that `x-kapi-type` names. A choice between several schemas and a model
+     * of another document have no patch shape and are refused with `codegen.operation.unsupported`.
      *
      * @since 1.0.0
      */
@@ -117,7 +132,8 @@ public object Keywords {
 
     /**
      * `x-kapi-rate-limit`: how many requests one caller, principal or address may send to an operation per period,
-     * which the generated server enforces in addition to the rate limit of the server.
+     * which the generated server enforces in addition to the rate limit of the server. It belongs to an operation of
+     * OpenAPI; an AsyncAPI document that names it is refused, because the handshake of a WebSocket is not counted.
      *
      * @since 1.2.0
      */

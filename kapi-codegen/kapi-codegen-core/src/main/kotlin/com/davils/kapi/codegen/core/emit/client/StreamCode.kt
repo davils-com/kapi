@@ -65,7 +65,8 @@ internal class StreamCode(private val types: TypeNames, private val serializers:
     }
 
     private fun reading(stream: StreamPlan): CodeBlock {
-        val reader = MemberName(packageName = STREAMS, simpleName = stream.kind.function, isExtension = true)
+        val name = "itemEvents".takeIf { stream.isWhole } ?: stream.kind.function
+        val reader = MemberName(packageName = STREAMS, simpleName = name, isExtension = true)
         val serializer = serializers.of(stream.item)
         return when (stream.kind) {
             StreamKind.Bytes -> CodeBlock.of("return client.%M(call)\n", reader)

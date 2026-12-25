@@ -124,7 +124,12 @@ internal class CallCode(private val serializers: SerializerCode) {
     private fun delivery(plan: DeliveryPlan): CodeBlock {
         val code = CodeBlock.builder()
         plan.timeout?.let { timeout -> code.add("timeout(%L)\n", limits(timeout)) }
-        if (plan.isIdempotent) code.add("idempotent()\n")
+        val repetition = when (plan.isIdempotent) {
+            true -> "idempotent()\n"
+            false -> "isIdempotent = false\n"
+            null -> ""
+        }
+        code.add(repetition)
         return code.build()
     }
 

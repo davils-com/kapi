@@ -19,6 +19,8 @@ package com.davils.kapi.codegen.core.emit.client
 import com.davils.kapi.codegen.core.emit.Annotations
 import com.davils.kapi.codegen.core.emit.Conditionals
 import com.davils.kapi.codegen.core.emit.Kotlin
+import com.davils.kapi.codegen.core.emit.ShownCode
+import com.davils.kapi.codegen.core.emit.ShownField
 import com.davils.kapi.codegen.core.emit.TypeNames
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
@@ -35,7 +37,7 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
     fun type(operation: OperationPlan, self: ClassName, origin: String): TypeSpec {
         val declared = operation.responses.map { response -> response.name to fields(response) }
         val unexpected = listOf(STATUS to INT, HEADERS to ClientTypes.headers, CONTENT to Kotlin.byteString)
-        val malformed = listOf(STATUS to INT, "reason" to STRING)
+        val malformed = listOf(STATUS to INT, REASON to STRING)
         val failed = listOf("failure" to ClientTypes.failure)
         val notModified = listOf(Conditionals.VALIDATORS to ClientTypes.validators, HEADERS to ClientTypes.headers)
         val revalidated = listOf(Conditionals.NOT_MODIFIED_NAME to notModified)
@@ -47,11 +49,15 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
             add(MALFORMED to malformed)
             add(FAILED to failed)
         }
+        val shown = operation.responses.associate { response -> response.name to ShownCode.fieldsOf(response) }
+        val refused = MALFORMED to listOf(ShownField(name = REASON, isForeign = true))
+        val known = shown + refused
         val builder = TypeSpec.interfaceBuilder(self)
         builder.addModifiers(visibility, KModifier.SEALED)
         builder.addAnnotation(Annotations.generated(origin))
         variants.forEach { [name, fields] ->
-            builder.addType(Annotations.annotated(variant(self, name, fields), origin))
+            val type = variant(name = self.nestedClass(name), fields = fields, known = known[name].orEmpty())
+            builder.addType(Annotations.annotated(type, origin))
         }
         return builder.build()
     }
@@ -68,11 +74,11 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
         }
     }
 
-    private fun variant(self: ClassName, name: String, fields: List<Pair<String, TypeName>>): TypeSpec {
+    private fun variant(name: ClassName, fields: List<Pair<String, TypeName>>, known: List<ShownField>): TypeSpec {
         val constructor = FunSpec.constructorBuilder()
         val builder = TypeSpec.classBuilder(name)
         builder.addModifiers(KModifier.PUBLIC, KModifier.DATA)
-        builder.addSuperinterface(self)
+        builder.addSuperinterface(name.enclosingClassName() ?: name)
         fields.forEach { [field, type] ->
             constructor.addParameter(field, type)
             val property = PropertySpec.builder(field, type, visibility)
@@ -80,6 +86,8 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
             builder.addProperty(property.build())
         }
         builder.primaryConstructor(constructor.build())
+        val names = fields.map { [field, _] -> field }
+        ShownCode.variant(name = name.simpleName, fields = names, known = known)?.let(builder::addFunction)
         return builder.build()
     }
 
@@ -97,5 +105,7 @@ internal class ResultEmitter(private val types: TypeNames, private val visibilit
         const val CONTENT: String = "content"
 
         const val BODY: String = "body"
+
+        private const val REASON: String = "reason"
     }
 }

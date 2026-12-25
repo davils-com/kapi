@@ -16,6 +16,7 @@
 
 package com.davils.kapi.codegen.core.operation.plan
 
+import com.davils.kapi.codegen.core.MediaTypes
 import com.davils.kapi.codegen.core.model.plan.TypeUse
 
 internal data class ResponsePlan(
@@ -26,4 +27,12 @@ internal data class ResponsePlan(
     val accept: List<String>,
     val headers: List<HeaderPlan> = emptyList(),
     val stream: StreamPlan? = null,
-)
+    val mediaTypes: List<String> = accept,
+    val written: String? = accept.firstOrNull(),
+    val texts: List<HeaderPlan> = emptyList(),
+) {
+    val served: List<HeaderPlan> get() = headers + texts
+
+    val isRanged: Boolean
+        get() = stream?.kind != StreamKind.Events && written?.let(MediaTypes::isRange) == true
+}

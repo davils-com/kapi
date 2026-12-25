@@ -20,7 +20,7 @@ import com.davils.kapi.codegen.core.GeneratedFile
 import com.davils.kapi.codegen.core.GeneratedPlatform
 import com.davils.kapi.codegen.core.asyncapi.plan.ChannelPlan
 import com.davils.kapi.codegen.core.asyncapi.plan.MessagePlan
-import com.davils.kapi.codegen.core.asyncapi.plan.RequestPlan
+import com.davils.kapi.codegen.core.asyncapi.plan.Role
 import com.davils.kapi.codegen.core.asyncapi.plan.Side
 import com.davils.kapi.codegen.core.emit.Texts
 import com.squareup.kotlinpoet.ClassName
@@ -59,11 +59,11 @@ internal class CorrelationEmitter(private val emission: Emission) {
         return listOf(emission.file(emission.channelPackage, type(plan), GeneratedPlatform.Common))
     }
 
-    fun idOf(plan: ChannelPlan, side: Side): CodeBlock =
-        CodeBlock.of("{ %N -> %T.%N(%N) }", ELEMENT, typeName(plan), idName(side), ELEMENT)
+    fun idOf(plan: ChannelPlan, role: Role): CodeBlock =
+        CodeBlock.of("{ %N -> %T.%N(%N) }", ELEMENT, typeName(plan), idName(role), ELEMENT)
 
-    fun messageIdOf(plan: ChannelPlan, side: Side): CodeBlock =
-        CodeBlock.of("%T::%N", typeName(plan), messageIdName(side))
+    fun messageIdOf(plan: ChannelPlan, role: Role): CodeBlock =
+        CodeBlock.of("%T::%N", typeName(plan), messageIdName(role))
 
     private fun type(plan: ChannelPlan): TypeSpec {
         val type = TypeSpec.objectBuilder(typeName(plan))
@@ -71,14 +71,14 @@ internal class CorrelationEmitter(private val emission: Emission) {
         type.addAnnotation(emission.generated(plan))
         val json = PropertySpec.builder(JSON, Runtime.json, KModifier.PRIVATE)
         json.initializer("%T { encodeDefaults = true }", Runtime.json)
-        type.addProperty(json.build())
-        val correlated = Side.entries.associateWith { side -> correlated(plan, side) }
-        val isTagged = Side.entries.any { side -> side.of(plan).isSealed && correlated.getValue(side).isNotEmpty() }
-        Side.entries.forEach { side ->
-            val messages = correlated.getValue(side)
-            if (side.of(plan).isSealed && messages.isNotEmpty()) type.addProperty(paths(side, messages))
-            type.addFunction(id(plan, side, messages))
-            if (!side.of(plan).isEmpty) type.addFunction(messageId(plan, side))
+        if (Side.Server.requestsOf(plan).isNotEmpty()) type.addProperty(json.build())
+        val correlated = Role.of(plan).associateWith { role -> correlated(plan, role) }
+        val isTagged = correlated.any { [role, messages] -> role.side.of(plan).isSealed && messages.isNotEmpty() }
+        correlated.forEach { [role, messages] ->
+            if (role.side.of(plan).isSealed && messages.isNotEmpty()) type.addProperty(paths(role, messages))
+            type.addFunction(id(plan, role, messages))
+            val isTyped = role.asker == Side.Server && !role.side.of(plan).isEmpty
+            if (isTyped) type.addFunction(messageId(plan, role))
         }
         if (isTagged) type.addFunction(tag())
         if (correlated.values.any(List<Correlated>::isNotEmpty)) type.addFunction(idAt())
@@ -86,23 +86,20 @@ internal class CorrelationEmitter(private val emission: Emission) {
         return type.build()
     }
 
-    private fun correlated(plan: ChannelPlan, side: Side): List<Correlated> {
-        val keys = plan.requests.flatMap { request -> keysOf(request, side) }.toSet()
-        val requested = side.of(plan).messages.filter { message -> message.key in keys }
-        return requested.mapNotNull { message -> message.correlation?.let { tokens -> Correlated(message, tokens) } }
+    private fun correlated(plan: ChannelPlan, role: Role): List<Correlated> {
+        val requests = role.asker.requestsOf(plan)
+        val keys = requests.flatMap(role::keysOf).toSet()
+        val direction = role.side.of(plan)
+        val messages = direction.messages.filter { message -> message.key in keys }
+        return messages.mapNotNull { message -> message.correlation?.let { tokens -> Correlated(message, tokens) } }
     }
 
-    private fun keysOf(request: RequestPlan, side: Side): List<String> {
-        if (request.sender == side) return request.messages
-        return request.replies
-    }
-
-    private fun paths(side: Side, messages: List<Correlated>): PropertySpec {
+    private fun paths(role: Role, messages: List<Correlated>): PropertySpec {
         val entries = messages.map { correlated ->
             CodeBlock.of("%L to %L", Texts.literal(correlated.message.tag.orEmpty()), path(correlated))
         }
         val type = MAP.parameterizedBy(STRING, LIST.parameterizedBy(STRING))
-        val property = PropertySpec.builder(pathsName(side), type, KModifier.PRIVATE)
+        val property = PropertySpec.builder(pathsName(role), type, KModifier.PRIVATE)
         property.initializer("mapOf(%L)", entries.joinToCode(", "))
         return property.build()
     }
@@ -112,9 +109,9 @@ internal class CorrelationEmitter(private val emission: Emission) {
         return CodeBlock.of("listOf(%L)", tokens.joinToCode(", "))
     }
 
-    private fun id(plan: ChannelPlan, side: Side, messages: List<Correlated>): FunSpec {
-        val direction = side.of(plan)
-        val function = FunSpec.builder(idName(side))
+    private fun id(plan: ChannelPlan, role: Role, messages: List<Correlated>): FunSpec {
+        val direction = role.side.of(plan)
+        val function = FunSpec.builder(idName(role))
         function.addParameter(ELEMENT, Runtime.jsonElement)
         function.returns(STRING.copy(nullable = true))
         val single = messages.singleOrNull()?.takeIf { !direction.isSealed }
@@ -123,7 +120,7 @@ internal class CorrelationEmitter(private val emission: Emission) {
         val chosen = tagged?.let { property ->
             CodeBlock.of(
                 "%N[%N(%N, %L)]?.let { %N -> %N(%N, %N) }",
-                pathsName(side),
+                pathsName(role),
                 TAG,
                 ELEMENT,
                 Texts.literal(property),
@@ -137,12 +134,13 @@ internal class CorrelationEmitter(private val emission: Emission) {
         return function.build()
     }
 
-    private fun messageId(plan: ChannelPlan, side: Side): FunSpec {
-        val function = FunSpec.builder(messageIdName(side))
-        function.addParameter(MESSAGE, emission.directionType(plan, side))
+    private fun messageId(plan: ChannelPlan, role: Role): FunSpec {
+        val function = FunSpec.builder(messageIdName(role))
+        function.addParameter(MESSAGE, emission.directionType(plan, role.side))
         function.returns(STRING.copy(nullable = true))
-        val element = CodeBlock.of("%N.encodeToJsonElement(%L, %N)", JSON, emission.serializer(plan, side), MESSAGE)
-        function.addStatement("return %N(%L)", idName(side), element)
+        val serializer = emission.serializer(plan, role.side)
+        val element = CodeBlock.of("%N.encodeToJsonElement(%L, %N)", JSON, serializer, MESSAGE)
+        function.addStatement("return %N(%L)", idName(role), element)
         return function.build()
     }
 
@@ -187,11 +185,11 @@ internal class CorrelationEmitter(private val emission: Emission) {
         return function.build()
     }
 
-    private fun idName(side: Side): String = side.label.lowercase() + "Id"
+    private fun idName(role: Role): String = role.label + "Id"
 
-    private fun messageIdName(side: Side): String = side.label.lowercase() + "MessageId"
+    private fun messageIdName(role: Role): String = role.label + "MessageId"
 
-    private fun pathsName(side: Side): String = side.label.lowercase() + "Paths"
+    private fun pathsName(role: Role): String = role.label + "Paths"
 
     private data class Correlated(val message: MessagePlan, val tokens: List<String>)
 }

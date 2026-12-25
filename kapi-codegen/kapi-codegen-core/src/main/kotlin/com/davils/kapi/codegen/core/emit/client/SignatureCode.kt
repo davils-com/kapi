@@ -17,9 +17,14 @@
 package com.davils.kapi.codegen.core.emit.client
 
 import com.davils.kapi.codegen.core.emit.TypeNames
+import com.davils.kapi.codegen.core.model.plan.TypeShape
 import com.davils.kapi.codegen.core.model.plan.TypeUse
+import com.davils.kapi.codegen.core.operation.plan.BodyPlan
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.squareup.kotlinpoet.ParameterSpec
+
+private val mediaType: TypeShape =
+    TypeShape.External("com.davils.kapi.runtime.core.negotiation.MediaType", serializer = null)
 
 internal class SignatureCode(private val types: TypeNames) {
     fun taken(operation: OperationPlan): List<Pair<String, TypeUse>> {
@@ -27,10 +32,14 @@ internal class SignatureCode(private val types: TypeNames) {
         val body = listOfNotNull(operation.body)
         val fields = body.flatMap { plan -> plan.fields.map { [name, _, type] -> name to type } }
         val whole = body.filter { plan -> plan.fields.isEmpty() }.map { plan -> "body" to plan.type }
+        val media = body.filter { plan -> plan.range != null }.map { plan ->
+            BodyPlan.MEDIA_TYPE to TypeUse(mediaType, isNullable = !plan.isNamed)
+        }
         val taken = buildList {
             addAll(parameters)
             addAll(fields)
             addAll(whole)
+            addAll(media)
         }
         return taken.sortedBy { [_, type] -> type.isNullable }
     }

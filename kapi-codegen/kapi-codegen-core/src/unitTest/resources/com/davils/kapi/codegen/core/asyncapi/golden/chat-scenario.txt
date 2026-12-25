@@ -68,7 +68,13 @@ private class Room : ChatRoomService {
 public object Scenario {
     public fun run(): List<String> = runBlocking {
         val server = embeddedServer(CIO, port = 0, host = HOST) {
-            install(ServerWebSockets) { maxFrameSize = LIMIT.toLong() }
+            install(ServerWebSockets) {
+                maxFrameSize = LIMIT.toLong()
+                channels {
+                    incoming = bounded(16)
+                    outgoing = bounded(16)
+                }
+            }
             install(Kapi) { authorizer("token", Tokens) }
             routing {
                 mount(ChatRoutes(Room(), channelLimits { maxFrameBytes = LIMIT; maxMessageBytes = LIMIT }))
@@ -79,7 +85,13 @@ public object Scenario {
             val port = server.engine.resolvedConnectors().first().port
             HttpClient(ClientEngine) {
                 followRedirects = false
-                install(ClientWebSockets) { maxFrameSize = ChannelSettings.Default.maxFrameBytes }
+                install(ClientWebSockets) {
+                    maxFrameSize = ChannelSettings.Default.maxFrameBytes
+                    channels {
+                        incoming = bounded(16)
+                        outgoing = bounded(16)
+                    }
+                }
             }.use { http -> talk(clientOf(http, port, "t1")) + talk(clientOf(http, port, "wrong")).take(1) + admitted() }
         } finally {
             server.stop(gracePeriodMillis = 0, timeoutMillis = 0)

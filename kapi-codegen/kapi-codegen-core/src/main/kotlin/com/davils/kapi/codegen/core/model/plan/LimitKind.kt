@@ -16,11 +16,13 @@
 
 package com.davils.kapi.codegen.core.model.plan
 
-internal enum class LimitKind(val isMinimum: Boolean, val unit: String) {
-    MinLength(isMinimum = true, unit = "characters"),
-    MaxLength(isMinimum = false, unit = "characters"),
-    MinItems(isMinimum = true, unit = "items"),
-    MaxItems(isMinimum = false, unit = "items"),
-    MinProperties(isMinimum = true, unit = "entries"),
-    MaxProperties(isMinimum = false, unit = "entries"),
+internal enum class LimitKind(val keyword: String, val isMinimum: Boolean, val unit: String) {
+    MinLength(keyword = "minLength", isMinimum = true, unit = "characters"),
+    MaxLength(keyword = "maxLength", isMinimum = false, unit = "characters"),
+    MinBytes(keyword = "minLength", isMinimum = true, unit = "bytes"),
+    MaxBytes(keyword = "maxLength", isMinimum = false, unit = "bytes"),
+    MinItems(keyword = "minItems", isMinimum = true, unit = "items"),
+    MaxItems(keyword = "maxItems", isMinimum = false, unit = "items"),
+    MinProperties(keyword = "minProperties", isMinimum = true, unit = "entries"),
+    MaxProperties(keyword = "maxProperties", isMinimum = false, unit = "entries"),
 }

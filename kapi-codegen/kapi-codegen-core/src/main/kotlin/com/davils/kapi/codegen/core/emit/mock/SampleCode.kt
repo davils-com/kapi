@@ -17,7 +17,9 @@
 package com.davils.kapi.codegen.core.emit.mock
 
 import com.davils.kapi.codegen.core.emit.Kotlin
+import com.davils.kapi.codegen.core.emit.Texts
 import com.davils.kapi.codegen.core.emit.TypeNames
+import com.davils.kapi.codegen.core.emit.server.ServerTypes
 import com.davils.kapi.codegen.core.model.plan.ScalarKind
 import com.davils.kapi.codegen.core.sample.plan.SampleValue
 import com.squareup.kotlinpoet.CodeBlock
@@ -33,17 +35,22 @@ private val literals: Map<ScalarKind, (BigDecimal) -> String> = mapOf(
     ScalarKind.Double to { value -> value.toDouble().toString() },
 )
 
+private val fixed: Map<SampleValue, CodeBlock> = mapOf(
+    SampleValue.Bytes to CodeBlock.of("%T()", Kotlin.byteString),
+    SampleValue.Json to CodeBlock.of("%T(emptyMap())", Kotlin.jsonObject),
+    SampleValue.Null to CodeBlock.of("null"),
+)
+
 private val flowOf: MemberName = MemberName(packageName = "kotlinx.coroutines.flow", simpleName = "flowOf")
 
 internal class SampleCode(private val types: TypeNames, private val reference: (String) -> CodeBlock) {
     fun of(value: SampleValue): CodeBlock = when (value) {
-        is SampleValue.Text -> CodeBlock.of("%S", value.value)
+        is SampleValue.Text -> Texts.exact(value.value)
         is SampleValue.Number -> CodeBlock.of("%L", literals.getValue(value.kind)(value.value))
         is SampleValue.Flag -> CodeBlock.of("%L", value.isTrue)
-        is SampleValue.Moment -> CodeBlock.of("%T.parse(%S)", Kotlin.instant, value.text)
-        SampleValue.Bytes -> CodeBlock.of("%T()", Kotlin.byteString)
-        SampleValue.Json -> CodeBlock.of("%T(emptyMap())", Kotlin.jsonObject)
-        SampleValue.Null -> CodeBlock.of("null")
+        is SampleValue.Moment -> CodeBlock.of("%T.parse(%L)", Kotlin.instant, Texts.exact(value.text))
+        is SampleValue.Media -> ServerTypes.mediaType(value.type)
+        SampleValue.Bytes, SampleValue.Json, SampleValue.Null -> fixed.getValue(value)
         is SampleValue.Entry -> CodeBlock.of("%T.%N", types.model(value.type), value.name)
         is SampleValue.Model -> reference(value.name)
         is SampleValue.Items -> items(value)
@@ -68,7 +75,7 @@ internal class SampleCode(private val types: TypeNames, private val reference: (
 
     private fun entries(value: SampleValue.Entries): CodeBlock {
         if (value.values.isEmpty()) return CodeBlock.of("emptyMap()")
-        val pairs = value.values.map { [key, entry] -> CodeBlock.of("%S to %L", key, of(entry)) }
+        val pairs = value.values.map { [key, entry] -> CodeBlock.of("%L to %L", Texts.exact(key), of(entry)) }
         return CodeBlock.of("mapOf(%L)", pairs.joinToCode(", "))
     }
 }

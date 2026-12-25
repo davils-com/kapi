@@ -71,8 +71,6 @@ internal object ClientTypes {
 
     val listSerializer: MemberName = MemberName(packageName = BUILTINS, simpleName = "ListSerializer")
 
-    val mapSerializer: MemberName = MemberName(packageName = BUILTINS, simpleName = "MapSerializer")
-
     val mediaType: ClassName = ClassName(NEGOTIATION, "MediaType")
 
     val mediaRange: ClassName = ClassName(NEGOTIATION, "MediaRange")

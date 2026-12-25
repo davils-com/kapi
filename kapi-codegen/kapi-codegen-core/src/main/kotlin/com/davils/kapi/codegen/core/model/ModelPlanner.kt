@@ -24,10 +24,10 @@ import com.davils.kapi.codegen.core.model.plan.ModelPlan
 import com.davils.kapi.codegen.core.model.plan.PropertyAccess
 import com.davils.kapi.codegen.core.model.plan.PropertyPlan
 import com.davils.kapi.codegen.core.model.plan.TypeUse
+import com.davils.kapi.codegen.core.model.plan.isMasked
 import com.davils.kapi.codegen.core.naming.Identifiers
 import com.davils.kapi.codegen.core.naming.NameClaim
 import com.davils.kapi.codegen.core.naming.NameTable
-import com.davils.kapi.codegen.core.pipeline.isTrue
 import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.codegen.core.pipeline.valueOrNull
 import com.davils.kapi.spec.openapi.model.schema.FixedSchema
@@ -41,17 +41,27 @@ internal class ModelPlanner(private val scope: PlanScope) {
 
     private val composition: Composition = Composition(scope)
 
+    private val markers: SchemaMarkers = SchemaMarkers(scope)
+
+    private val refusals: NullRefusals = NullRefusals(scope)
+
     private val unions: UnionPlanner = UnionPlanner(scope, composition)
 
     fun plan(): List<ModelPlan> {
-        val schemas = scope.document.components
-            ?.schemas
-            .orEmpty()
-        schemas.toSortedMap().forEach { [key, schema] -> component(scope.names.getValue(key), schema) }
+        val kept = scope.schemas.filterValues { schema -> !scope.isIgnored(schema) }
+        kept.toSortedMap().forEach { [key, schema] -> component(scope.names.getValue(key), schema) }
         return scope.plans
     }
 
+    fun components(): Map<String, TypeUse> = scope.schemas.mapValues { [key, schema] -> types.componentOf(key, schema) }
+
     fun typeOf(schema: Schema, context: String): TypeUse = types.typeOf(schema, context)
+
+    fun shapeOf(schema: Schema): ObjectShape? {
+        val definition = composition.resolved(schema) ?: return null
+        val isObject = SchemaKinds.kindOf(definition) == ModelKind.Object && SchemaKinds.isObject(definition)
+        return definition.takeIf { isObject }?.let(composition::member)
+    }
 
     fun declare(name: String, definition: SchemaDefinition) {
         val plan = when (SchemaKinds.kindOf(definition)) {
@@ -74,9 +84,13 @@ internal class ModelPlanner(private val scope: PlanScope) {
 
     private fun objectPlan(name: String, definition: SchemaDefinition): ModelPlan.ObjectPlan {
         val members = NameTable(scope.findings)
+        SchemaSupport.report(scope, definition, checked = SchemaKeywords.objects)
         val shape = composition.shapeOf(definition)
+        undeclared(definition, shape)
         val kept = shape.properties.filterNot { [jsonName, schema] -> isIgnored(shape, jsonName, schema) }
-        val properties = kept.map { [jsonName, schema] -> property(name, shape, jsonName to schema) }
+        val isSensitive = markers.isSensitive(definition)
+        val planned = kept.map { [jsonName, schema] -> property(name, shape, jsonName to schema) }
+        val properties = planned.map { plan -> plan.copy(isSensitive = isSensitive || plan.isSensitive) }
         properties.forEach { [member, jsonName] ->
             val origin = "The property ${shown(jsonName)}"
             members.claim(NameClaim(name = member, origin = origin, location = definition.location))
@@ -89,8 +103,21 @@ internal class ModelPlanner(private val scope: PlanScope) {
             origin = scope.originOf(definition),
             properties = properties,
             dependencies = dependencies,
+            known = shape.known,
             description = SchemaKinds.describe(definition),
         )
+    }
+
+    fun undeclared(schema: Schema, shape: ObjectShape) {
+        val names = shape.required - shape.properties.keys
+        names.forEach { name ->
+            scope.unchecked(schema, "that ${shown(name)} is given, which is required but no property")
+        }
+        val known = shape.known ?: return
+        val forbidden = shape.required - known
+        forbidden.forEach { name ->
+            scope.unsupported(schema, "additionalProperties that forbids the required property ${shown(name)}")
+        }
     }
 
     private fun dependencies(
@@ -110,7 +137,7 @@ internal class ModelPlanner(private val scope: PlanScope) {
 
     private fun isIgnored(owner: ObjectShape, jsonName: String, schema: Schema): Boolean {
         val isForbidden = (schema as? FixedSchema)?.isAccepting == false
-        val isIgnored = isForbidden || flag(schema, isSensitive = false)
+        val isIgnored = isForbidden || markers.isIgnored(schema)
         if (isIgnored && jsonName in owner.required) {
             scope.findings.error(
                 CodegenCodes.PROPERTY_IGNORED,
@@ -131,20 +158,15 @@ internal class ModelPlanner(private val scope: PlanScope) {
             jsonName = jsonName,
             type = use.copy(isNullable = use.isNullable || isOptional),
             isOptional = isOptional,
-            isSensitive = flag(schema, isSensitive = true),
+            isSensitive = use.isMasked(),
             access = accessOf(schema),
             description = (schema as? SchemaDefinition)?.let(SchemaKinds::describe),
+            isNullRefused = isOptional && !use.isNullable && refusals.isRefused(schema),
         )
     }
 
     private fun accessOf(schema: Schema): PropertyAccess {
-        val definition = schema as? SchemaDefinition
-        val write = PropertyAccess.Write.takeIf { definition?.isWriteOnly == true }
-        return PropertyAccess.Read.takeIf { definition?.isReadOnly == true } ?: write ?: PropertyAccess.Both
-    }
-
-    private fun flag(schema: Schema, isSensitive: Boolean): Boolean {
-        val keyword = Keywords.SENSITIVE.takeIf { isSensitive } ?: Keywords.IGNORE
-        return schema.extensions.flag(keyword).isTrue()
+        val write = PropertyAccess.Write.takeIf { markers.isWriteOnly(schema) }
+        return PropertyAccess.Read.takeIf { markers.isReadOnly(schema) } ?: write ?: PropertyAccess.Both
     }
 }

@@ -2,6 +2,7 @@
 package com.example.chat.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -37,12 +38,13 @@ public class ChatJoinedPayload(
 
     override fun hashCode(): Int = listOf(this.type, this.member).hashCode()
 
-    override fun toString(): String = "ChatJoinedPayload(" + "type=" + this.type + ", member=" + this.member + ")"
+    override fun toString(): String = "ChatJoinedPayload(" + "type=" + ShownText.of(this.type) + ", member=" + this.member + ")"
 }
 ===== com/example/chat/model/ChatLeavePayload.kt
 package com.example.chat.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -75,11 +77,12 @@ public class ChatLeavePayload(
 
     override fun hashCode(): Int = listOf(this.type).hashCode()
 
-    override fun toString(): String = "ChatLeavePayload(" + "type=" + this.type + ")"
+    override fun toString(): String = "ChatLeavePayload(" + "type=" + ShownText.of(this.type) + ")"
 }
 ===== com/example/chat/model/ChatMember.kt
 package com.example.chat.model
 
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -111,12 +114,13 @@ public class ChatMember(
 
     override fun hashCode(): Int = listOf(this.nick).hashCode()
 
-    override fun toString(): String = "ChatMember(" + "nick=" + this.nick + ")"
+    override fun toString(): String = "ChatMember(" + "nick=" + ShownText.of(this.nick) + ")"
 }
 ===== com/example/chat/model/ChatSaid.kt
 package com.example.chat.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -158,12 +162,13 @@ public class ChatSaid(
 
     override fun hashCode(): Int = listOf(this.type, this.from, this.text).hashCode()
 
-    override fun toString(): String = "ChatSaid(" + "type=" + this.type + ", from=" + this.from + ", text=" + this.text + ")"
+    override fun toString(): String = "ChatSaid(" + "type=" + ShownText.of(this.type) + ", from=" + this.from + ", text=" + ShownText.of(this.text) + ")"
 }
 ===== com/example/chat/model/ChatSay.kt
 package com.example.chat.model
 
 import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.wire.ShownText
 import com.davils.kore.core.`annotation`.DavilsGenerated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -198,12 +203,14 @@ public class ChatSay(
 
     override fun hashCode(): Int = listOf(this.type, this.text).hashCode()
 
-    override fun toString(): String = "ChatSay(" + "type=" + this.type + ", text=" + this.text + ")"
+    override fun toString(): String = "ChatSay(" + "type=" + ShownText.of(this.type) + ", text=" + ShownText.of(this.text) + ")"
 }
 ===== com/example/chat/channel/ChatRoomClientMessage.kt
 package com.example.chat.channel
 
 import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
 import com.example.chat.model.ChatLeavePayload
 import com.example.chat.model.ChatSay
 import kotlin.Any
@@ -224,7 +231,7 @@ import kotlinx.serialization.Serializable
     by = "kapi-codegen-asyncapi",
     from = "chat.yaml#/channels/room",
 )
-public sealed interface ChatRoomClientMessage {
+public sealed interface ChatRoomClientMessage : Validatable {
     /**
      * The message `say`.
      *
@@ -242,6 +249,10 @@ public sealed interface ChatRoomClientMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Say(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 
     /**
@@ -261,6 +272,10 @@ public sealed interface ChatRoomClientMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Leave(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 }
 ===== com/example/chat/channel/ChatRoomClientMessageSerializer.kt
@@ -321,6 +336,8 @@ internal object ChatRoomClientMessageSerializer : KSerializer<ChatRoomClientMess
 package com.example.chat.channel
 
 import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
 import com.example.chat.model.ChatJoinedPayload
 import com.example.chat.model.ChatSaid
 import kotlin.Any
@@ -341,7 +358,7 @@ import kotlinx.serialization.Serializable
     by = "kapi-codegen-asyncapi",
     from = "chat.yaml#/channels/room",
 )
-public sealed interface ChatRoomServerMessage {
+public sealed interface ChatRoomServerMessage : Validatable {
     /**
      * The message `said`.
      *
@@ -359,6 +376,10 @@ public sealed interface ChatRoomServerMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Said(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 
     /**
@@ -376,6 +397,10 @@ public sealed interface ChatRoomServerMessage {
         override fun hashCode(): Int = payload.hashCode()
 
         override fun toString(): String = "Joined(" + payload + ")"
+
+        override fun ValidationScope.validate() {
+            within(::payload) { with(payload) { validate() } }
+        }
     }
 }
 ===== com/example/chat/channel/ChatRoomServerMessageSerializer.kt
@@ -799,27 +824,27 @@ public class ChatRoutes(
   "files": [
     {
       "name": "com/example/chat/model/ChatJoinedPayload.kt",
-      "digest": "sha256:5a71ae8c1c959438b8b6f1debbffc6ca291b9b252301e104ff1302bd00f2fa34"
+      "digest": "sha256:219348109e992ee1c722c41dfd6fbb0b7bff21303ba0b9b5ba9a3db0fc582d9b"
     },
     {
       "name": "com/example/chat/model/ChatLeavePayload.kt",
-      "digest": "sha256:285f0f0f2a280ff57aca6459d25f00f51e3bf2f0ddca718d42bfae0de224ebfc"
+      "digest": "sha256:8e7d1cea2793e7ef0ec91b9bf8d5ff2149959fd5dca32c356e6ec788b202a0e4"
     },
     {
       "name": "com/example/chat/model/ChatMember.kt",
-      "digest": "sha256:f1b0d20bc83dedd252a699077dfee3ccbedd9b989db17bd954cee730c5d47060"
+      "digest": "sha256:f8b49d2fe97f8c8e3b8371b9129cc2a946572cfecd4b3759fa8c9009a4b2a3fb"
     },
     {
       "name": "com/example/chat/model/ChatSaid.kt",
-      "digest": "sha256:8ffe03d3742674b94ad021ce81d2fcd1d3345101a66712e701b7c8003f677259"
+      "digest": "sha256:be38d9234ec2799070be06aa5da58b8d024119b9101759ebf655f2b8097891db"
     },
     {
       "name": "com/example/chat/model/ChatSay.kt",
-      "digest": "sha256:3c2b5c5bad031fd7eb7674ce0c1baaec1fa5c704f2996653f2189a10734567a1"
+      "digest": "sha256:45eb332d882e995054d84f72402a08da0017fcb363e449dbfa4ffc5cfd9b1eb8"
     },
     {
       "name": "com/example/chat/channel/ChatRoomClientMessage.kt",
-      "digest": "sha256:2a726cd05d85f4d7d6b08e68a56ae34824978a32f65fc685daa5e00f2bf60525"
+      "digest": "sha256:d79f58475d3f79ef6f4722634ee5f50f44412b804e2ced042cf7414c8e880660"
     },
     {
       "name": "com/example/chat/channel/ChatRoomClientMessageSerializer.kt",
@@ -827,7 +852,7 @@ public class ChatRoutes(
     },
     {
       "name": "com/example/chat/channel/ChatRoomServerMessage.kt",
-      "digest": "sha256:4def6ee3dfad80c3a311ee4d5f7f3de76497d80c1aec87f2325ee8a167594004"
+      "digest": "sha256:62a61e4c792a798a0434885a26bc43f1b8991be81f87968930f9f15112cde3f2"
     },
     {
       "name": "com/example/chat/channel/ChatRoomServerMessageSerializer.kt",

@@ -26,16 +26,14 @@ import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.INT
 import com.squareup.kotlinpoet.KModifier
+import com.squareup.kotlinpoet.MAP
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
-import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.joinToCode
-
-private const val MASK: String = "****"
 
 private const val OTHER: String = "other"
 
@@ -49,14 +47,16 @@ private const val COPY_KDOC: String =
 internal class ObjectEmitter(private val types: TypeNames, private val visibility: KModifier) {
     fun type(plan: ModelPlan.ObjectPlan): ModelFile {
         val patterns = PatternTable()
-        val validate = validation(plan, ValidationCode(patterns))
         val self = types.model(plan.name)
+        val closed = plan.known?.let { known -> ClosedCode(self, known, namesOf(plan)) }
+        val validate = validation(plan, ValidationCode(patterns), closed)
         val builder = TypeSpec.classBuilder(plan.name)
         builder.addModifiers(visibility)
         Docs.on(builder, plan.description)
-        builder.addAnnotation(Kotlin.serializable)
+        closed?.annotate(builder) ?: builder.addAnnotation(Kotlin.serializable)
         plan.root?.let { root -> builder.addAnnotation(Annotations.serialName(root)) }
-        if (plan.properties.any(PropertyPlan::isPatch)) builder.addAnnotation(Annotations.experimentalSerialization())
+        val isPatch = plan.properties.any(PropertyPlan::isPatch)
+        if (isPatch && closed == null) builder.addAnnotation(Annotations.experimentalSerialization())
         builder.addAnnotation(Annotations.generated(plan.origin))
         builder.primaryConstructor(constructor(plan))
         builder.addProperties(plan.properties.map(::property))
@@ -66,7 +66,8 @@ internal class ObjectEmitter(private val types: TypeNames, private val visibilit
         if (plan.properties.isNotEmpty()) builder.addFunction(copy(plan, self))
         builder.addFunction(equality(plan, self))
         builder.addFunction(hash(plan))
-        builder.addFunction(text(plan))
+        builder.addFunction(ShownCode.function(plan.name, shownOf(plan)))
+        closed?.complete(builder, KModifier.INTERNAL)
         return ModelFile(builder.build(), patterns.properties)
     }
 
@@ -89,18 +90,39 @@ internal class ObjectEmitter(private val types: TypeNames, private val visibilit
         Docs.on(builder, property.description)
         builder.addAnnotation(Annotations.serialName(property.jsonName))
         if (property.isPatch) builder.addAnnotation(Annotations.neverDefault())
+        if (property.isNullRefused && !property.isPatch) builder.addAnnotation(Kotlin.neverNull)
         return builder.build()
     }
 
     private fun typeOf(property: PropertyPlan): TypeName {
-        if (!property.isPatch) return types.of(property.type)
-        return Kotlin.patch.parameterizedBy(types.of(property.type.copy(isNullable = false)))
+        if (!property.isPatch) return ordered(types.of(property.type))
+        return Kotlin.patch.parameterizedBy(ordered(types.of(property.type.copy(isNullable = false))))
     }
 
-    private fun validation(plan: ModelPlan.ObjectPlan, code: ValidationCode): FunSpec {
+    private fun ordered(type: TypeName): TypeName {
+        val parameterized = type as? ParameterizedTypeName ?: return type
+        val annotation = Annotations.serializedWith(Kotlin.orderedMap).takeIf { parameterized.rawType == MAP }
+        return parameterized.copy(
+            annotations = type.annotations + listOfNotNull(annotation),
+            typeArguments = parameterized.typeArguments.map(::ordered),
+        )
+    }
+
+    private fun shownOf(plan: ModelPlan.ObjectPlan): List<ShownField> = plan.properties.map { property ->
+        ShownField(
+            name = property.name,
+            isMasked = property.isSensitive,
+            isForeign = !property.isPatch && ShownField.isForeign(property.type),
+        )
+    }
+
+    private fun namesOf(plan: ModelPlan.ObjectPlan): Set<String> = plan.properties.map(PropertyPlan::name).toSet()
+
+    private fun validation(plan: ModelPlan.ObjectPlan, code: ValidationCode, closed: ClosedCode?): FunSpec {
         val body = CodeBlock.builder()
         plan.properties.forEach { property -> body.add(code.property(property)) }
         plan.dependencies.forEach { dependency -> body.add(dependency(dependency)) }
+        closed?.let { unknown -> body.add(unknown.check) }
         val function = FunSpec.builder("validate")
         function.addModifiers(KModifier.OVERRIDE)
         function.receiver(Kotlin.validationScope)
@@ -112,11 +134,11 @@ internal class ObjectEmitter(private val types: TypeNames, private val visibilit
         val trigger = CodeBlock.of("%N != null && ", dependency.trigger.name)
         val guard = trigger.takeIf { dependency.trigger.type.isNullable } ?: CodeBlock.of("")
         return CodeBlock.of(
-            "if (%L%N == null) fail(::%N, %S, %T.DEPENDENT_REQUIRED)\n",
+            "if (%L%N == null) fail(::%N, %L, %T.DEPENDENT_REQUIRED)\n",
             guard,
             dependency.dependent.name,
             dependency.dependent.name,
-            "is required when ${dependency.trigger.jsonName} is given",
+            Texts.exact("is required when ${dependency.trigger.jsonName} is given"),
             Kotlin.codes,
         )
     }
@@ -168,26 +190,5 @@ internal class ObjectEmitter(private val types: TypeNames, private val visibilit
     private fun values(plan: ModelPlan.ObjectPlan, owner: CodeBlock): CodeBlock {
         val read = plan.properties.map { property -> CodeBlock.of("%L.%N", owner, property.name) }
         return CodeBlock.of("listOf(%L)", read.joinToCode(", "))
-    }
-
-    private fun text(plan: ModelPlan.ObjectPlan): FunSpec {
-        val template = CodeBlock.builder()
-        template.add("%S", plan.name + "(")
-        plan.properties.forEachIndexed { index, property ->
-            val separator = ", ".takeIf { index > 0 }.orEmpty()
-            template.add(" + %S + ", separator + property.name + "=")
-            template.add(shown(property))
-        }
-        template.add(" + %S", ")")
-        val function = FunSpec.builder("toString")
-        function.addModifiers(KModifier.OVERRIDE)
-        function.returns(STRING)
-        function.addStatement(RETURN, template.build())
-        return function.build()
-    }
-
-    private fun shown(property: PropertyPlan): CodeBlock {
-        if (property.isSensitive) return CodeBlock.of("%S", MASK)
-        return CodeBlock.of("this.%N", property.name)
     }
 }

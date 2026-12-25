@@ -71,7 +71,7 @@ private val objects: Map<String, String> = mapOf(
     "name: filter, in: query, style: deepObject, schema: {type: object, properties: {a: {type: string}}}" to
         "if (filter != null) query($FORMAT(\"filter\", $STYLE.DeepObject, false), $FILTER_FIELDS)",
     "name: filter, in: query, required: true, schema: {type: object, additionalProperties: {type: string}}" to
-        "client.fields(MapSerializer(String.serializer(), String.serializer()), filter)",
+        "client.fields(OrderedMapSerializer(String.serializer(), String.serializer()), filter)",
 )
 
 private val unsupported: List<String> = listOf(

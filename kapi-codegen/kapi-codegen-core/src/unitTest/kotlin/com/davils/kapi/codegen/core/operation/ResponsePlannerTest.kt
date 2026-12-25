@@ -36,6 +36,8 @@ private const val CONTENT: String = "exchange.content)"
 
 private const val REASON: String = "decoding.reason)"
 
+private const val JSON: String = """listOf(MediaRange.of("application/json"))"""
+
 private val statuses: Map<String, String> = mapOf(
     "200" to "Ok",
     "201" to "Created",
@@ -91,7 +93,7 @@ class ResponsePlannerTest : FunSpec({
         test("answers every other status with its body") {
             val kotlin = clientOf(responses("default: {$PLAIN, $TEXT}"))
 
-            kotlin shouldContain "return when (val decoding = client.decode(String.serializer(), exchange)) {"
+            kotlin shouldContain "return when (val decoding = client.decode(String.serializer(), exchange, $JSON)) {"
             kotlin shouldContain "$LIST_PETS_RESULT.Other(exchange.status, $DECODED"
         }
 
@@ -112,7 +114,7 @@ class ResponsePlannerTest : FunSpec({
         test("is decoded as the JSON the document declares, and asked for") {
             val kotlin = clientOf(answering(TEXT))
 
-            kotlin shouldContain "when (val decoding = client.decode(String.serializer(), exchange)) {"
+            kotlin shouldContain "when (val decoding = client.decode(String.serializer(), exchange, $JSON)) {"
             kotlin shouldContain "is Decoding.Decoded -> $LIST_PETS_RESULT.Ok($DECODED"
             kotlin shouldContain "is Decoding.Failed -> $LIST_PETS_RESULT.Malformed(exchange.status, $REASON"
             kotlin shouldContain "            accept(MediaRange.of(\"application/json\"))"
@@ -126,10 +128,24 @@ class ResponsePlannerTest : FunSpec({
             kotlin shouldContain "$LIST_PETS_RESULT.Ok($DECODED"
         }
 
+        test("is JSON under a range that ends in +json") {
+            val kotlin = clientOf(answering("content: {application/*+json: {schema: {type: string}}}"))
+
+            kotlin shouldContain "accept(MediaRange.of(\"application/*+json\"))"
+            kotlin shouldContain "$LIST_PETS_RESULT.Ok($DECODED"
+        }
+
         test("is any JSON when its media type has no schema") {
             val kotlin = clientOf(responses("'200': {$PLAIN, content: {application/json: {}}}"))
 
-            kotlin shouldContain "client.decode(JsonElement.serializer(), exchange)"
+            kotlin shouldContain "client.decode(JsonElement.serializer(), exchange, $JSON)"
+        }
+
+        test("is read as every media type the document declares for it, and as no other") {
+            val content = "content: {application/json: {schema: {type: string}}, text/csv: {schema: {type: string}}}"
+            val kotlin = clientOf(answering(content))
+
+            kotlin shouldContain """MediaRange.of("application/json"), MediaRange.of("text/csv")"""
         }
 
         test("stays what was sent when no media type is JSON, and every declared one is asked for") {
@@ -153,7 +169,7 @@ class ResponsePlannerTest : FunSpec({
             val content = "content: {application/json: {schema: {type: object, properties: {a: {type: string}}}}}"
             val kotlin = clientOf(answering(content))
 
-            kotlin shouldContain "client.decode(PetstoreListPetsOk.serializer(), exchange)"
+            kotlin shouldContain "client.decode(PetstoreListPetsOk.serializer(), exchange, $JSON)"
         }
 
         test("is taken from the response the components declare") {

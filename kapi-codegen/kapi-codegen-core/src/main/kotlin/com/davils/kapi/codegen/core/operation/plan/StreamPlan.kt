@@ -18,4 +18,9 @@ package com.davils.kapi.codegen.core.operation.plan
 
 import com.davils.kapi.codegen.core.model.plan.TypeUse
 
-internal data class StreamPlan(val kind: StreamKind, val item: TypeUse, val isSequence: Boolean = false)
+internal data class StreamPlan(
+    val kind: StreamKind,
+    val item: TypeUse,
+    val isSequence: Boolean = false,
+    val isWhole: Boolean = false,
+)
