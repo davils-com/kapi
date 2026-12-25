@@ -30,6 +30,7 @@ public abstract class com/davils/kapi/codegen/gradle/Compatibility : com/davils/
 	public fun <init> ()V
 	public final fun compare ()V
 	public abstract fun getBaseline ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun getBaselinePath ()Lorg/gradle/api/provider/Provider;
 	public abstract fun getBreaking ()Lorg/gradle/api/provider/Property;
 }
 
@@ -78,13 +79,16 @@ public abstract class com/davils/kapi/codegen/gradle/DocumentTask : org/gradle/a
 	public abstract fun getGeneratorVersion ()Lorg/gradle/api/provider/Property;
 	public abstract fun getKind ()Lorg/gradle/api/provider/Property;
 	public abstract fun getLauncher ()Lorg/gradle/api/provider/Property;
+	public final fun getMaximumHeap ()Lorg/gradle/api/provider/Property;
 	public abstract fun getOverlays ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getPackageName ()Lorg/gradle/api/provider/Property;
 	public abstract fun getReport ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getRoot ()Lorg/gradle/api/file/DirectoryProperty;
+	public final fun getRootPath ()Lorg/gradle/api/provider/Provider;
 	public abstract fun getSarif ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getSources ()Lorg/gradle/api/file/ConfigurableFileCollection;
 	public abstract fun getSpecification ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun getSpecificationPath ()Lorg/gradle/api/provider/Provider;
 	public abstract fun getTypePrefix ()Lorg/gradle/api/provider/Property;
 	public abstract fun getVisibility ()Lorg/gradle/api/provider/Property;
 	protected abstract fun getWorkers ()Lorg/gradle/workers/WorkerExecutor;

@@ -26,6 +26,8 @@ internal interface DocumentParameters {
 
     val root: DirectoryProperty
 
+    val project: DirectoryProperty
+
     val overlays: ListProperty<String>
 
     val kind: Property<String>

@@ -35,6 +35,8 @@ private const val GENERATE: String = "kapiGenerate"
 
 private const val COMPATIBILITY: String = "kapiCompatibility"
 
+private const val DEVELOPMENT: String = "development"
+
 private const val BASE: String = "base"
 
 internal class DocumentWiring(
@@ -111,7 +113,7 @@ internal class DocumentWiring(
     private fun configure(task: DocumentTask, spec: DocumentSpec) {
         task.specification.set(spec.source)
         task.root.set(spec.root)
-        task.sources.from(spec.root)
+        task.sources.from(sourcesOf(spec))
         task.generatorClasspath.from(generatorClasspath())
         task.kind.set(spec.kind().name)
         task.overlays.set(project.provider { spec.overlayPaths() })
@@ -120,9 +122,21 @@ internal class DocumentWiring(
         task.typePrefix.set(spec.typePrefix)
         task.artifacts.set(project.provider { spec.artifactNames() })
         task.visibility.set(spec.visibility.map(Visibility::name))
-        task.generatorVersion.set(extension.version)
+        task.generatorVersion.set(generatorVersion())
         task.acknowledgements.set(spec.acknowledgements)
         task.launcher.convention(launcher())
+    }
+
+    private fun sourcesOf(spec: DocumentSpec): FileCollection {
+        val outputs = BuildOutputs(project.layout.buildDirectory)
+        val files = project.files(spec.root).asFileTree
+        return files.matching { patterns -> patterns.exclude(outputs) }
+    }
+
+    private fun generatorVersion(): Provider<String> {
+        val chosen = extension.generatorClasspath
+        val own = project.provider { DEVELOPMENT.takeIf { chosen.from.isNotEmpty() } }
+        return own.orElse(extension.version)
     }
 
     private fun generatorClasspath(): FileCollection {

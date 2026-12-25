@@ -32,7 +32,8 @@ import org.gradle.api.provider.Property
  */
 public abstract class CompatibilitySpec {
     /**
-     * The earlier version of the document, inside the `root` of the document; none by default.
+     * The earlier version of the document, inside the `root` of the document, such as
+     * `src/main/openapi/petstore-1.0.0.yaml` beside the document; none by default.
      *
      * @since 1.0.0
      */

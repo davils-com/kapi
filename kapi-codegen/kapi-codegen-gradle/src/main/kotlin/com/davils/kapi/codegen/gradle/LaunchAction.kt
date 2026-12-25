@@ -23,6 +23,7 @@ import com.davils.kapi.codegen.core.launch.LaunchRequest
 import com.davils.kapi.codegen.core.launch.LaunchVerdict
 import com.davils.kapi.codegen.core.launch.Launcher
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.text.SafeText
 import org.gradle.api.GradleException
 import org.gradle.api.file.Directory
 import org.gradle.api.file.RegularFile
@@ -30,6 +31,8 @@ import org.gradle.api.logging.Logging
 import org.gradle.api.provider.Provider
 import org.gradle.workers.WorkAction
 import java.nio.file.Path
+
+private const val MAXIMUM_PATH_LENGTH: Int = 1024
 
 private val actions: Map<String, (LaunchRequest) -> LaunchVerdict> = mapOf(
     DocumentTask.GENERATE to Launcher::run,
@@ -43,9 +46,13 @@ private val verbs: Map<String, String> = mapOf(
     DocumentTask.COMPARE to "stay compatible with its baseline",
 )
 
+private val isProjectKnown: Boolean = LaunchRequest::class.java.methods.any { method -> method.name == "within" }
+
+private val place: RequestPlace = RequestPlace(isProjectKnown)
+
 internal abstract class LaunchAction : WorkAction<LaunchParameters> {
     override fun execute() {
-        val request = requestOf(parameters)
+        val request = place.placed(requestOf(parameters), parameters.document.project)
         val mode = parameters.mode.get()
         val verdict = actions.getValue(mode)(request)
         val logger = Logging.getLogger(LaunchAction::class.java)
@@ -53,7 +60,8 @@ internal abstract class LaunchAction : WorkAction<LaunchParameters> {
         if (verdict.isAccepted) return
         val failures = verdict.failures.joinToString(separator = "\n")
         val verb = verbs.getValue(mode)
-        throw GradleException("The API document ${request.specification} does not $verb:\n$failures")
+        val document = SafeText.text(request.specification.toString(), MAXIMUM_PATH_LENGTH)
+        throw GradleException("The API document $document does not $verb:\n$failures")
     }
 
     private fun requestOf(parameters: LaunchParameters): LaunchRequest {

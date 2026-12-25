@@ -18,6 +18,7 @@ package com.davils.kapi.codegen.gradle
 
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
@@ -48,6 +49,15 @@ public abstract class Compatibility : DocumentTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     @get:NormalizeLineEndings
     public abstract val baseline: RegularFileProperty
+
+    /**
+     * The path of [baseline] relative to [root], which decides the files a relative reference reaches.
+     *
+     * @since 2.1.0
+     */
+    @get:Input
+    @get:Optional
+    public val baselinePath: Provider<String> = pathOf(baseline)
 
     /**
      * For whom a change must not break: `Clients`, `Providers` or `Both`.

@@ -49,6 +49,8 @@ private const val PET_STORE: String = "pet-store"
 
 private const val GENERATE_A: String = "kapiGenerateA"
 
+private const val GENERATOR: String = "generator.jar"
+
 private const val CLIENT: String = "com.davils:kapi-runtime-client:$VERSION"
 
 private const val MODELS: String = "Models"
@@ -201,13 +203,35 @@ class CodegenPluginTest : FunSpec({
             project.document("b")
 
             val resolved = project.task<Generate>(GENERATE_A)
-            project.kapi().generatorClasspath.from("generator.jar")
+            project.kapi().generatorClasspath.from(GENERATOR)
             val chosen = project.task<Lint>("kapiLintB")
 
             project.notationsOf("kapiCodegen") shouldContainExactly listOf("com.davils:kapi-codegen-core:$VERSION")
             val source = resolved.generatorClasspath.from.single()
             source.toString() shouldContain "kapiCodegenClasspath"
-            chosen.generatorClasspath.files.map { file -> file.name } shouldContainExactly listOf("generator.jar")
+            chosen.generatorClasspath.files.map { file -> file.name } shouldContainExactly listOf(GENERATOR)
+        }
+
+        test("is named by the version of kapi, and as a development build when the build names its class path") {
+            val released = project()
+            val own = project()
+            listOf(released, own).forEach { project ->
+                project.kapi().version.set(VERSION)
+                project.document("a")
+            }
+            own.kapi().generatorClasspath.from(GENERATOR)
+
+            released.task<Generate>(GENERATE_A).generatorVersion.get() shouldBe VERSION
+            own.task<Generate>(GENERATE_A).generatorVersion.get() shouldBe "development"
+        }
+
+        test("takes at most the heap the build allows it, 512 MiB by default") {
+            val project = project()
+            project.document("a")
+            project.task<Generate>(GENERATE_A).maximumHeap.get() shouldBe "512m"
+            project.tasks.withType(DocumentTask::class.java).configureEach { task -> task.maximumHeap.set("2g") }
+
+            project.task<Generate>(GENERATE_A).maximumHeap.get() shouldBe "2g"
         }
 
         test("runs on the toolchain of a Java project and on the JVM of Gradle otherwise") {

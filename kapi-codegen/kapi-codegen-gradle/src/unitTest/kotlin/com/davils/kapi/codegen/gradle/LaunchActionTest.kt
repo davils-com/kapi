@@ -32,6 +32,8 @@ import kotlin.io.path.writeText
 
 private const val REPORT: String = "report.json"
 
+private const val SARIF: String = "report.sarif"
+
 private const val ACTION: String = "kapi-action"
 
 private const val COMMON: String = "common"
@@ -71,7 +73,7 @@ private fun outputs(outputs: OutputParameters, base: Path) {
     outputs.jvmAndNativeKotlin.set(base.resolve("jvm").toFile())
     outputs.resources.set(base.resolve("resources").toFile())
     outputs.report.set(base.resolve(REPORT).toFile())
-    outputs.sarif.set(base.resolve("report.sarif").toFile())
+    outputs.sarif.set(base.resolve(SARIF).toFile())
 }
 
 private fun actionOf(base: Path, document: String, kind: DocumentKind, isLint: Boolean): LaunchAction {
@@ -106,7 +108,21 @@ class LaunchActionTest : FunSpec({
         failure.message.orEmpty() shouldContain "does not pass the lint"
         failure.message.orEmpty() shouldContain "codegen.asyncapi.protocol.unsupported"
         base.resolve(COMMON).exists() shouldBe false
-        base.resolve("report.sarif").exists() shouldBe true
+        base.resolve(SARIF).exists() shouldBe true
+    }
+
+    test("names the places of its SARIF log from the folder of the project when the build gives one") {
+        val base = createTempDirectory(ACTION)
+        val kind = DocumentKind.OpenApi
+        val parameters = parametersIn(base = base, document = "openapi: [", kind = kind, isLint = true)
+        parameters.document.project.set(base.toFile())
+        val action = object : LaunchAction() {
+            override fun getParameters(): LaunchParameters = parameters
+        }
+
+        shouldThrow<GradleException> { action.execute() }
+
+        base.resolve(SARIF).readText() shouldContain """"uri": "${kind.folder}/api.yaml""""
     }
 
     test("compares a document with its baseline and accepts a change that breaks nobody") {

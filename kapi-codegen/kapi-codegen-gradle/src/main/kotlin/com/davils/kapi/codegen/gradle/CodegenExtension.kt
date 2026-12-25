@@ -78,10 +78,11 @@ import com.davils.kapi.codegen.gradle.asyncapi.SpecificationSpec as ChannelSpeci
  * the JVM. In a JVM project everything goes to `main`. The generated models need the kotlinx.serialization compiler
  * plugin, `kotlin("plugin.serialization")`, which the build applies itself.
  *
- * **Generator and runtimes.** The generator runs in a worker process of its own with at most 512 MiB of heap, on the
- * Java toolchain of the project, and on a class path that never meets the build's: `com.davils:kapi-codegen-core` at
- * [version], resolved from the repositories of the project, unless [generatorClasspath] names one. The plugin adds the
- * runtimes the chosen artifacts need at [version] unless [runtimes] turns them off.
+ * **Generator and runtimes.** The generator runs in a worker process of its own with at most the heap of
+ * [DocumentTask.maximumHeap], on the Java toolchain of the project, and on a class path that never meets the build's:
+ * `com.davils:kapi-codegen-core` at [version], resolved from the repositories of the project, unless
+ * [generatorClasspath] names one. The plugin adds the runtimes the chosen artifacts need at [version] unless [runtimes]
+ * turns them off.
  *
  * **Security.** A document, its overlays and every document they reference are read from local files below the root
  * of the document only, within the limits of the readers of kapi; nothing is fetched from the network. The generator
@@ -116,7 +117,9 @@ public abstract class CodegenExtension {
     /**
      * The class path of the generator. By default `com.davils:kapi-codegen-core` at [version] with its dependencies,
      * resolved from the repositories of the project; a build that sets it, such as to run a generator built from
-     * source, replaces it entirely. It is read when a task of kapi is configured, so the `kapi { }` block sets it.
+     * source, replaces it entirely. The provenance and the SARIF log name the version the generator gives itself, or
+     * `development` when this class path names one that gives none. It is read when a task of kapi is configured, so
+     * the `kapi { }` block sets it.
      *
      * @since 1.0.0
      */

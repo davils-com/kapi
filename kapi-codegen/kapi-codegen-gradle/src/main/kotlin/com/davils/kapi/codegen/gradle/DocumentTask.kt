@@ -20,10 +20,12 @@ import org.gradle.api.Action
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFile
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.IgnoreEmptyDirectories
@@ -38,11 +40,9 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.jvm.toolchain.JavaLauncher
 import org.gradle.work.DisableCachingByDefault
-import org.gradle.work.NormalizeLineEndings
 import org.gradle.workers.WorkerExecutor
+import java.io.File
 import javax.inject.Inject
-
-private const val MAXIMUM_HEAP: String = "512m"
 
 /**
  * A task that runs the generator of kapi on one API document in an isolated worker process, then judges the
@@ -51,7 +51,8 @@ private const val MAXIMUM_HEAP: String = "512m"
  * the run either way.
  *
  * The task reads the document and every file below its root by their relative paths, so its results can be taken
- * from the build cache on another machine or in another folder.
+ * from the build cache on another machine or in another folder. The bytes of the files count, line endings included,
+ * because the provenance of a generation names their digests.
  *
  * @since 1.0.0
  */
@@ -64,7 +65,6 @@ public abstract class DocumentTask : DefaultTask() {
      */
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    @get:NormalizeLineEndings
     public abstract val specification: RegularFileProperty
 
     /**
@@ -76,13 +76,30 @@ public abstract class DocumentTask : DefaultTask() {
     public abstract val root: DirectoryProperty
 
     /**
-     * Every file below [root], which the document may reference.
+     * The path of [specification] relative to [root], which decides the files a relative reference reaches.
+     *
+     * @since 2.1.0
+     */
+    @get:Input
+    public val specificationPath: Provider<String> = pathOf(specification)
+
+    /**
+     * The path of [root] relative to the root project, which the locations of the SARIF log start with.
+     *
+     * @since 2.1.0
+     */
+    @get:Input
+    public val rootPath: Provider<String> = relativeTo(project.rootDir)
+
+    private val repository: File = project.rootDir
+
+    /**
+     * Every file below [root], which the document may reference, without what the build itself writes there.
      *
      * @since 1.0.0
      */
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    @get:NormalizeLineEndings
     @get:IgnoreEmptyDirectories
     public abstract val sources: ConfigurableFileCollection
 
@@ -102,6 +119,22 @@ public abstract class DocumentTask : DefaultTask() {
     @get:Nested
     @get:Optional
     public abstract val launcher: Property<JavaLauncher>
+
+    /**
+     * The most heap the worker process may take, `512m` by default. That is enough for a document of about 4 MiB; one
+     * near the limits of the readers needs up to `2g`, as `com.davils.kapi.spec.core.policy.ReadLimits` explains. The
+     * value is no input of the task, so changing it generates nothing again. It is set for every document at once:
+     *
+     * ```kotlin
+     * tasks.withType<DocumentTask>().configureEach {
+     *     maximumHeap = "2g"
+     * }
+     * ```
+     *
+     * @since 2.1.0
+     */
+    @get:Internal
+    public val maximumHeap: Property<String> = project.objects.property(String::class.java).convention("512m")
 
     /**
      * The specification the document follows, `OpenApi` or `AsyncApi`.
@@ -160,7 +193,7 @@ public abstract class DocumentTask : DefaultTask() {
     public abstract val visibility: Property<String>
 
     /**
-     * The version of kapi that generates.
+     * The version of kapi that generates, for a generator that does not name its own.
      *
      * @since 1.0.0
      */
@@ -203,6 +236,13 @@ public abstract class DocumentTask : DefaultTask() {
         group = GROUP
     }
 
+    private fun relativeTo(folder: File): Provider<String> =
+        root.map { root -> RelativePaths.of(file = root.asFile, folder = folder) }
+
+    internal fun pathOf(document: Provider<RegularFile>): Provider<String> = document.zip(root) { file, folder ->
+        RelativePaths.of(file = file.asFile, folder = folder.asFile)
+    }
+
     internal fun launch(
         mode: String,
         compared: Action<DocumentParameters> = Action { },
@@ -211,7 +251,7 @@ public abstract class DocumentTask : DefaultTask() {
         val queue = workers.processIsolation { isolation ->
             isolation.classpath.from(generatorClasspath)
             isolation.forkOptions { fork ->
-                fork.maxHeapSize = MAXIMUM_HEAP
+                fork.maxHeapSize = maximumHeap.get()
                 launcher.orNull?.let { chosen -> fork.executable(chosen.executablePath.asFile) }
             }
         }
@@ -219,6 +259,7 @@ public abstract class DocumentTask : DefaultTask() {
             val document = parameters.document
             document.specification.set(specification)
             document.root.set(root)
+            document.project.set(repository)
             document.overlays.set(overlays)
             document.kind.set(kind)
             compared.execute(document)

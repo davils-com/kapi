@@ -47,6 +47,10 @@ public abstract class DocumentSpec : Named {
      * The folder the document and every document it references must stay inside. A reference that leaves it, or one
      * to anything but a local file, is refused with a diagnostic.
      *
+     * Every file below it is an input of the tasks, except the build directories of projects and the folders `.gradle`
+     * and `.kotlin`, which the build itself writes. A document that references files of a build directory needs a root
+     * inside it; otherwise a change of those files does not run the tasks again.
+     *
      * @since 1.0.0
      */
     public abstract val root: DirectoryProperty
