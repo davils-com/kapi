@@ -1260,8 +1260,8 @@
         },
         {
             "id": "rfc:8949",
-            "reviewedOn": "2026-12-16",
-            "note": "Reviewed the reported errata 9408 and 9409 on 2026-12-16: they restate the extended generic data models and that the bignums of tags 2 and 3 are integers. The CBOR codec of kapi-runtime-core reads a tagged item by its content and maps CBOR into the JSON data model, which has no bignums; nothing changes.",
+            "reviewedOn": "2026-12-25",
+            "note": "Reviewed the reported errata 9435 and 9436 on 2026-12-25: they say that a bignum of tags 2 and 3 is an integer when map keys are compared, and that an empty byte string in such a tag stands for 0 or -1. The CBOR codec of kapi-runtime-core accepts only text strings as map keys, so a bignum is never a key, and reads a tagged item by its content into the JSON data model, which has no bignums; nothing changes.",
             "snapshot": {
                 "title": "Concise Binary Object Representation (CBOR)",
                 "status": "INTERNET STANDARD",
@@ -1272,7 +1272,9 @@
                 "errata": {
                     "8589": "VERIFIED",
                     "9408": "REPORTED",
-                    "9409": "REPORTED"
+                    "9409": "REPORTED",
+                    "9435": "REPORTED",
+                    "9436": "REPORTED"
                 }
             }
         },

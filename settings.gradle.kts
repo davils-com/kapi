@@ -135,6 +135,19 @@ dependencyResolutionManagement {
     }
 }
 
+val allowedHosts: Set<String> = providers
+    .gradleProperty("kapi.repository.hosts")
+    .get()
+    .split(",")
+    .toSet()
+
+val foreignHosts: Set<String> = (pluginManagement.repositories + dependencyResolutionManagement.repositories)
+    .filterIsInstance<UrlArtifactRepository>()
+    .mapNotNull { repository -> repository.url.host }
+    .toSet() - allowedHosts
+
+check(foreignHosts.isEmpty()) { "kapi.repository.hosts does not allow the repository hosts $foreignHosts" }
+
 rootProject.name = "kapi"
 
 include(":kapi-spec:kapi-spec-core")

@@ -26,6 +26,12 @@ plugins {
 
 val isRoot: Boolean = path == ":"
 
+val repositoryHosts: Set<String> = providers
+    .gradleProperty("kapi.repository.hosts")
+    .get()
+    .split(",")
+    .toSet()
+
 kreate {
     assurance {
         enabled = true
@@ -74,7 +80,7 @@ kreate {
             forbidChangingVersions = true
             requireLocking = true
             requireVerification = true
-            allowedRepositoryHosts = setOf("repo.maven.apache.org", "plugins.gradle.org", "repo.davils.com")
+            allowedRepositoryHosts = repositoryHosts
             checkOutdated = true
             maxMajorBehind = 0
         }
