@@ -235,9 +235,15 @@ class ChannelBoundsTest : FunSpec({
     context("a channel that serves as many clients as it may") {
         test("refuses the next handshake with 503 until one of them leaves") {
             val limits = channelLimits { maxSessions = 1 }
-            onCio(routes = { channel(room(limits)) }) { port ->
+            val started = CompletableDeferred<Unit>()
+            val handler: suspend ChannelSession<Note, Note>.() -> Unit = {
+                started.complete(Unit)
+                receive()
+            }
+            onCio(routes = { channel(room(limits, handler)) }) { port ->
                 WireClient(port).use { first ->
                     first.opened(PATH) shouldStartWith "HTTP/1.1 101"
+                    started.await()
                     WireClient(port).use { second -> second.opened(PATH) shouldStartWith "HTTP/1.1 503" }
                 }
 
