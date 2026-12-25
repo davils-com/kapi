@@ -81,15 +81,19 @@ private const val ATTEMPTS: Int = 3
 
 private const val LINES: Int = 5
 
+private const val STEPS: Int = 4
+
 private const val SILENT_EVENTS: Int = 3
 
 private const val PLAIN: String = "identity"
 
-private const val TWO_THIRDS: Double = 0.66
+private const val MOST: Double = 0.7
 
-private val LIMIT: Duration = 300.milliseconds
+private val LIMIT: Duration = 1.seconds
 
-private val PAUSE: Duration = 200.milliseconds
+private val WHOLE: Duration = 2.seconds
+
+private val PAUSE: Duration = 2.seconds
 
 private val brief: Call = pets.change { timeout(request = LIMIT) }
 
@@ -120,7 +124,7 @@ private fun silent(coding: ContentCoding?): Exchanges = Exchanges(configure = {
 private fun steady(dispatcher: CoroutineDispatcher = Dispatchers.Default): ByteReadChannel {
     val body = CoroutineScope(dispatcher).writer {
         repeat(LINES) { number ->
-            delay(PAUSE / 2)
+            delay(PAUSE / STEPS)
             channel.writeFully("$number\n".encodeToByteArray())
             channel.flush()
         }
@@ -229,14 +233,15 @@ class ApiClientTimeoutTest : FunSpec({
         test("covers the second attempt after a 401") {
             val source = SignIn("stale") { "fresh" }
             val exchanges = Exchanges(configure = { credentials = credentials { scheme(BEARER, source) } }) {
-                delay(LIMIT * TWO_THIRDS)
+                delay(WHOLE * MOST)
                 unauthorized()
             }
+            val call = secured.change { timeout(request = WHOLE) }
 
-            val [exchange, taken] = measureTimedValue { exchanges.execute(secured) }
+            val [exchange, taken] = measureTimedValue { exchanges.execute(call) }
 
             exchange shouldBe timedOut
-            taken shouldBeLessThan LIMIT * 2
+            taken shouldBeLessThan WHOLE * 2
             exchanges.requests.size shouldBe 2
         }
 

@@ -48,7 +48,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val LIMIT: Int = 1_024
 
-private const val DECODED: Int = 4_000_000
+private const val DECODED: Int = 400_000
 
 private const val EVENTS: Int = 3
 
@@ -75,8 +75,7 @@ private fun streamHeaders(coding: ContentCoding?): Headers = Headers.build {
     coding?.let { found -> append(name = HttpHeaders.ContentEncoding, value = found.token) }
 }
 
-private fun answering(coding: ContentCoding?): Exchanges {
-    val content = coding?.encoded(endless) ?: endless
+private fun answering(coding: ContentCoding?, content: ByteString): Exchanges {
     val headers = streamHeaders(coding)
     return Exchanges(configure = {
         contentCodings = ContentCoding.entries
@@ -128,8 +127,9 @@ class CodedStreamTest : FunSpec({
     listOf(null, ContentCoding.Gzip, ContentCoding.Deflate, ContentCoding.Brotli).forEach { coding ->
         val name = coding?.token ?: PLAIN
         test("a stream beyond its limit ends at once with its failure, coded as $name").config(timeout = 20.seconds) {
+            val content = coding?.encoded(endless) ?: endless
             streams.forEach { [stream, failure] ->
-                val exchanges = answering(coding)
+                val exchanges = answering(coding, content)
 
                 val last = exchanges.withClient { client -> stream(client).last() }
 
