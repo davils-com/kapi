@@ -22,6 +22,8 @@ gradle:
 
 check:
   tasks: [check]
+  # A further runner reports the failures of every module in one run, not only those of the first one that fails.
+  secondary-tasks: [kotlinWorkflowHostTests, "--continue"]
   reproducible:
     clean-tasks:
       - ":kapi-spec:kapi-spec-core:clean"
