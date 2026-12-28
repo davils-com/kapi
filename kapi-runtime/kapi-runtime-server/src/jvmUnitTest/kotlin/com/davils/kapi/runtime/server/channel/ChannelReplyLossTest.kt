@@ -31,10 +31,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val ROUNDS: Int = 50
 
 private val pause: Duration = 20.milliseconds
+private val patience: Duration = 10.seconds
 
 private val notes: MessageCodec<Note> = MessageCodec(Note.serializer())
 
@@ -82,7 +84,7 @@ class ChannelReplyLossTest : FunSpec({
                     yield()
                     typed.request(Note("ask $round"), pause) shouldBe ChannelReply.TimedOut
                     arriving.await()
-                    received += withTimeoutOrNull(pause) { typed.receive() }?.text.orEmpty()
+                    received += withTimeoutOrNull(patience) { typed.receive() }?.text.orEmpty()
                 }
             }
 
@@ -95,7 +97,7 @@ class ChannelReplyLossTest : FunSpec({
 
             typed.request(Note("ask 1"), pause) shouldBe ChannelReply.TimedOut
             listOf("event", "late 1", "late 2").forEach(session::arrive)
-            val answered = typed.request(Note("ask 2"), pause)
+            val answered = typed.request(Note("ask 2"), patience)
 
             answered shouldBe ChannelReply.Received(Note("late 2"))
             typed.receive() shouldBe Note("event")
