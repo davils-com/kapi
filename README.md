@@ -287,6 +287,31 @@ written at its powers of two, with the operation, the status, the problem code o
 never a body, a token, a parameter value or the message of a failure.
 Nothing is logged for a request that is served, and nothing at all without a logger.
 
+A server can publish its own description. `document = true` in the `artifacts` block of a document, next to
+`server = true`, makes the generated server carry the document it was generated from, and `Routes.document` offers it:
+
+```kotlin
+val routes = PetstorePetsRoutes(Pets(store))
+val mounted = routes.operations.map { operation -> operation.name }.toSet()
+val description: JsonObject? = routes.document?.reducedTo(mounted)
+```
+
+`reducedTo` returns the OpenAPI document with the operations named alone and with the components, security schemes and
+tags they lead to, so a listener that mounts a part of an API tells nothing of the rest. A name the document does not
+have is refused. All routes of one document share one `ApiDocument`, so collect the names of all that a listener mounts
+and reduce it once. It is decoded on every call and never before: keep the result, whose text is the same for the same
+names and suits an entity tag. kapi adds no route for it, because only the application knows who may see it.
+
+The embedded document is what the generated operations need, as JSON and in one piece, whatever files it was split over:
+what a reference finds in another file becomes a component. `servers`, `webhooks` and `links`, every `x-` extension,
+comments, `$comment`, `$id`, anchors, `$defs`, unknown keywords of a schema, operations marked `x-kapi-ignore`,
+components nothing uses, the addresses of the files and links to documentation that are no `http` or `https` URL are left
+out. The `security` of the document is written at each operation that has none of its own. **Everything else is
+published as it is written**, such as `info`, the descriptions of operations and schemas, examples and properties marked
+`x-kapi-ignore`, so review them before turning it on. The paths are those of the document; routes mounted below a prefix
+need `servers` the application adds. A document with `$dynamicRef`, and one of OpenAPI 3.0 whose callbacks refer to a path
+item elsewhere, is refused with `codegen.document.unsupported`.
+
 ## WebSocket channels
 
 An AsyncAPI document with the WebSocket binding becomes typed channels: a client session and a server session per
