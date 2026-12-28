@@ -1,8 +1,10 @@
 public abstract class com/davils/kapi/codegen/gradle/ArtifactsSpec {
 	public fun <init> ()V
 	public abstract fun getClient ()Lorg/gradle/api/provider/Property;
+	public final fun getDocument ()Lorg/gradle/api/provider/Property;
 	public abstract fun getMocks ()Lorg/gradle/api/provider/Property;
 	public abstract fun getModels ()Lorg/gradle/api/provider/Property;
+	protected fun getObjects ()Lorg/gradle/api/model/ObjectFactory;
 	public abstract fun getReceivers ()Lorg/gradle/api/provider/Property;
 	public abstract fun getSenders ()Lorg/gradle/api/provider/Property;
 	public abstract fun getServer ()Lorg/gradle/api/provider/Property;
