@@ -2,6 +2,18 @@
     "schemaVersion": 1,
     "standards": [
         {
+            "id": "document:iso-8601",
+            "reviewedOn": "2026-12-28",
+            "note": "Reviewed for kapi 2.2.0: durations are read as PnDTnHnMnS and written as PTnHnMnS by kotlin.time, never with years or months, and dates follow RFC 3339. Editions as last recorded from the open data of ISO: 8601:2004 withdrawn, followed by ISO deliverables 70907 and 70908. Until 2026-12-24 the audit followed that data.",
+            "snapshot": {
+                "title": "document:iso-8601",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
             "id": "draft:draft-bhutton-json-schema",
             "reviewedOn": "2026-11-23",
             "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
@@ -127,24 +139,6 @@
                 "published": "2026-09-22",
                 "withdrawn": false,
                 "replacedBy": [],
-                "updatedBy": [],
-                "errata": {}
-            }
-        },
-        {
-            "id": "iso:8601",
-            "reviewedOn": "2026-11-23",
-            "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
-            "snapshot": {
-                "title": "Data elements and interchange formats — Information interchange — Representation of dates and times",
-                "status": "95.99",
-                "revision": "ISO 8601:2004",
-                "published": "2004-12-03",
-                "withdrawn": true,
-                "replacedBy": [
-                    "ISO deliverable 70907",
-                    "ISO deliverable 70908"
-                ],
                 "updatedBy": [],
                 "errata": {}
             }
