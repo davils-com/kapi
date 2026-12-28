@@ -35,7 +35,13 @@ import com.davils.kapi.spec.openapi.read.shape.Keys
 import com.davils.kapi.spec.openapi.resolve
 import com.davils.kore.core.annotation.DavilsInternal
 
-internal class ContentWriter(private val schemas: SchemaWriter, private val document: Document) {
+internal class ContentWriter(
+    private val schemas: SchemaWriter,
+    private val document: Document,
+    private val edition: Edition,
+) {
+    private val references: ReferenceWriter = ReferenceWriter(edition)
+
     private val isCurrent: Boolean = document.version.family.isAtLeast(VersionFamily.V32)
 
     fun parameters(parameters: List<Referable<Parameter>>): List<Referable<Parameter>> =
@@ -45,7 +51,7 @@ internal class ContentWriter(private val schemas: SchemaWriter, private val docu
         parameters.filterKeyed { _, parameter -> isExpressible(parameter) }
 
     fun parameter(parameter: Parameter): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.NAME] = parameter.name
         out[Keys.IN] = parameter.placement.keyword
         out[Keys.DESCRIPTION] = parameter.description
@@ -56,60 +62,60 @@ internal class ContentWriter(private val schemas: SchemaWriter, private val docu
         out.choice(Keys.EXPLODE, parameter.isExploded)
         out.flag(Keys.ALLOW_RESERVED, parameter.isReservedAllowed)
         out.node(Keys.SCHEMA, parameter.schema?.let(schemas::schema))
-        out.map(Keys.CONTENT, parameter.content, ReferenceWriter.referables(::mediaType))
+        out.map(Keys.CONTENT, parameter.content, references.referables(::mediaType))
         out.node(Keys.EXAMPLE, parameter.example?.let(Nodes::of))
-        out.map(Keys.EXAMPLES, parameter.examples, ReferenceWriter.referables(::example))
+        out.map(Keys.EXAMPLES, parameter.examples, references.referables(::example))
         return out.build(parameter)
     }
 
     fun header(header: Header): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.DESCRIPTION] = header.description
         out.flag(Keys.REQUIRED, header.isRequired)
         out.flag(Keys.DEPRECATED, header.isDeprecated)
         out[Keys.STYLE] = styleOf(header.style)
         out.choice(Keys.EXPLODE, header.isExploded)
         out.node(Keys.SCHEMA, header.schema?.let(schemas::schema))
-        out.map(Keys.CONTENT, header.content, ReferenceWriter.referables(::mediaType))
+        out.map(Keys.CONTENT, header.content, references.referables(::mediaType))
         out.node(Keys.EXAMPLE, header.example?.let(Nodes::of))
-        out.map(Keys.EXAMPLES, header.examples, ReferenceWriter.referables(::example))
+        out.map(Keys.EXAMPLES, header.examples, references.referables(::example))
         return out.build(header)
     }
 
     fun mediaType(media: MediaType): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out.node(Keys.SCHEMA, media.schema?.let(schemas::schema))
         out.node(Keys.ITEM_SCHEMA, media.itemSchema?.takeIf { isCurrent }?.let(schemas::schema))
         out.node(Keys.EXAMPLE, media.example?.let(Nodes::of))
-        out.map(Keys.EXAMPLES, media.examples, ReferenceWriter.referables(::example))
+        out.map(Keys.EXAMPLES, media.examples, references.referables(::example))
         out.map(Keys.ENCODING, media.encoding, ::encoding)
         nested(out, media.prefixEncoding, media.itemEncoding)
         return out.build(media)
     }
 
     fun requestBody(body: RequestBody): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.DESCRIPTION] = body.description
-        out.node(Keys.CONTENT, Nodes.mapping(body.content, ReferenceWriter.referables(::mediaType)))
+        out.node(Keys.CONTENT, Nodes.mapping(body.content, references.referables(::mediaType)))
         out.flag(Keys.REQUIRED, body.isRequired)
         return out.build(body)
     }
 
     fun example(example: Example): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.SUMMARY] = example.summary
         out[Keys.DESCRIPTION] = example.description
         out.node(Keys.VALUE, example.value?.let(Nodes::of))
-        out[Keys.EXTERNAL_VALUE] = example.externalValue
+        out[Keys.EXTERNAL_VALUE] = example.externalValue?.let(edition::linkOf)
         out.node(Keys.DATA_VALUE, example.dataValue?.takeIf { isCurrent }?.let(Nodes::of))
         out[Keys.SERIALIZED_VALUE] = example.serializedValue?.takeIf { isCurrent }
         return out.build(example)
     }
 
     private fun encoding(encoding: Encoding): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.CONTENT_TYPE] = encoding.contentType
-        out.map(Keys.HEADERS, encoding.headers, ReferenceWriter.referables(::header))
+        out.map(Keys.HEADERS, encoding.headers, references.referables(::header))
         out[Keys.STYLE] = styleOf(encoding.style)
         out.choice(Keys.EXPLODE, encoding.isExploded)
         out.flag(Keys.ALLOW_RESERVED, encoding.isReservedAllowed)

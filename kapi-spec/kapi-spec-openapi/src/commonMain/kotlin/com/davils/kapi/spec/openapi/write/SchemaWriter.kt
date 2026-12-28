@@ -26,7 +26,11 @@ import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.model.schema.Xml
 import com.davils.kapi.spec.openapi.read.shape.Keys
 
-internal class SchemaWriter(family: VersionFamily, private val info: InfoWriter) {
+internal class SchemaWriter(
+    family: VersionFamily,
+    private val info: InfoWriter,
+    private val edition: Edition,
+) {
     private val isCurrent: Boolean = family.isAtLeast(VersionFamily.V32)
 
     private val keywords: SchemaKeywordWriter = SchemaKeywordWriter(family)
@@ -41,26 +45,29 @@ internal class SchemaWriter(family: VersionFamily, private val info: InfoWriter)
     }
 
     private suspend fun DeepRecursiveScope<Schema, YamlNode>.definition(schema: SchemaDefinition): YamlNode {
-        val out = Out()
-        out[Keys.REFERENCE] = schema.reference?.text
+        val out = Out(edition)
+        out[Keys.REFERENCE] = schema.reference?.let(edition::textOf)
         identity(out, schema)
         keywords.typing(out, schema)
         keywords.constraints(out, schema)
         structure(out, schema)
         composition(out, schema)
         annotations(out, schema)
-        schema.unknownKeywords.forEach { [name, value] -> out.node(name, Nodes.of(value)) }
+        val unknown = schema.unknownKeywords.takeIf { edition.isComplete }.orEmpty()
+        unknown.forEach { [name, value] -> out.node(name, Nodes.of(value)) }
         return out.build(schema)
     }
 
     private suspend fun DeepRecursiveScope<Schema, YamlNode>.identity(out: Out, schema: SchemaDefinition) {
-        out[Keys.SCHEMA_ID] = schema.id
+        val isComplete = edition.isComplete
+        out[Keys.SCHEMA_ID] = schema.id?.takeIf { isComplete }
         out[Keys.DIALECT] = schema.dialect
-        out[Keys.ANCHOR] = schema.anchor
-        out[Keys.DYNAMIC_ANCHOR] = schema.dynamicAnchor
-        out[Keys.DYNAMIC_REFERENCE] = schema.dynamicReference
-        out[Keys.COMMENT] = schema.comment
-        out.map(Keys.DEFINITIONS, schema.definitions) { nested -> callRecursive(nested) }
+        out[Keys.ANCHOR] = schema.anchor?.takeIf { isComplete }
+        out[Keys.DYNAMIC_ANCHOR] = schema.dynamicAnchor?.takeIf { isComplete }
+        out[Keys.DYNAMIC_REFERENCE] = schema.dynamicReference?.let { text -> edition.dynamicOf(schema, text) }
+        out[Keys.COMMENT] = schema.comment?.takeIf { isComplete }
+        val definitions = schema.definitions.takeIf { isComplete }.orEmpty()
+        out.map(Keys.DEFINITIONS, definitions) { nested -> callRecursive(nested) }
         out[Keys.TITLE] = schema.title
         out[Keys.DESCRIPTION] = schema.description
     }
@@ -101,21 +108,22 @@ internal class SchemaWriter(family: VersionFamily, private val info: InfoWriter)
         out.flag(Keys.WRITE_ONLY, schema.isWriteOnly)
         out[Keys.CONTENT_ENCODING] = schema.contentEncoding
         out[Keys.CONTENT_MEDIA_TYPE] = schema.contentMediaType
-        out.node(Keys.DISCRIMINATOR, schema.discriminator?.let(::discriminator))
+        out.node(Keys.DISCRIMINATOR, schema.discriminator?.let { declared -> discriminator(schema, declared) })
         out.node(Keys.XML, schema.xml?.let(::xml))
         out.node(Keys.EXTERNAL_DOCS, schema.externalDocs?.let(info::externalDocs))
     }
 
-    private fun discriminator(discriminator: Discriminator): YamlNode {
-        val out = Out()
+    private fun discriminator(schema: SchemaDefinition, discriminator: Discriminator): YamlNode {
+        val out = Out(edition)
         out[Keys.PROPERTY_NAME] = discriminator.propertyName
-        out.map(Keys.MAPPING, discriminator.mapping) { target -> yamlScalar(target) }
-        out[Keys.DEFAULT_MAPPING] = discriminator.defaultMapping?.takeIf { isCurrent }
+        out.map(Keys.MAPPING, discriminator.mapping) { target -> yamlScalar(edition.targetOf(schema, target)) }
+        val fallback = discriminator.defaultMapping?.takeIf { isCurrent }
+        out[Keys.DEFAULT_MAPPING] = fallback?.let { target -> edition.targetOf(schema, target) }
         return out.build(discriminator)
     }
 
     private fun xml(xml: Xml): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.NAME] = xml.name
         out[Keys.NAMESPACE] = xml.namespace
         out[Keys.PREFIX] = xml.prefix

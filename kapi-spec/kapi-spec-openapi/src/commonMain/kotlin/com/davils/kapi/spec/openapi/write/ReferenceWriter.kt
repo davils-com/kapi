@@ -23,7 +23,7 @@ import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.model.Reference
 import com.davils.kapi.spec.openapi.read.shape.Keys
 
-internal object ReferenceWriter {
+internal class ReferenceWriter(private val edition: Edition) {
     inline fun <T : Element> referable(referable: Referable<T>, write: (T) -> YamlNode): YamlNode = when (referable) {
         is Referable.Inline -> write(referable.value)
         is Referable.Referenced -> reference(referable.reference)
@@ -33,7 +33,7 @@ internal object ReferenceWriter {
         { referable -> referable(referable, write) }
 
     fun reference(reference: Reference): YamlNode = yamlMapping {
-        Keys.REFERENCE to reference.text
+        Keys.REFERENCE to edition.textOf(reference)
         reference.summary?.let { summary -> Keys.SUMMARY to summary }
         reference.description?.let { description -> Keys.DESCRIPTION to description }
     }

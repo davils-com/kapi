@@ -27,29 +27,32 @@ internal class ResponseWriter(
     private val content: ContentWriter,
     private val info: InfoWriter,
     family: VersionFamily,
+    private val edition: Edition,
 ) {
+    private val references: ReferenceWriter = ReferenceWriter(edition)
+
     private val isCurrent: Boolean = family.isAtLeast(VersionFamily.V32)
 
     fun responses(responses: Responses): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         responses.entries.forEach { [status, response] ->
-            out.node(status.value, ReferenceWriter.referable(response, ::response))
+            out.node(status.value, references.referable(response, ::response))
         }
         return out.build(responses)
     }
 
     fun response(response: Response): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.SUMMARY] = response.summary?.takeIf { isCurrent }
         out[Keys.DESCRIPTION] = response.description
-        out.map(Keys.HEADERS, response.headers, ReferenceWriter.referables(content::header))
-        out.map(Keys.CONTENT, response.content, ReferenceWriter.referables(content::mediaType))
-        out.map(Keys.LINKS, response.links, ReferenceWriter.referables(::link))
+        out.map(Keys.HEADERS, response.headers, references.referables(content::header))
+        out.map(Keys.CONTENT, response.content, references.referables(content::mediaType))
+        out.map(Keys.LINKS, response.links.takeIf { edition.isComplete }.orEmpty(), references.referables(::link))
         return out.build(response)
     }
 
     fun link(link: Link): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.OPERATION_REF] = link.operationReference
         out[Keys.OPERATION_ID] = link.operationId
         out.map(Keys.PARAMETERS, link.parameters, Nodes::of)

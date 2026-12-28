@@ -18,12 +18,17 @@
 
 package com.davils.kapi.spec.openapi
 
+import com.davils.kaml.document.pointer.JsonPointer
 import com.davils.kapi.spec.core.compatibility.Comparison
 import com.davils.kapi.spec.core.compatibility.ComparisonBuilder
+import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.write.DocumentOutput
+import com.davils.kapi.spec.openapi.bundle.DocumentBundle
 import com.davils.kapi.spec.openapi.compatibility.DocumentComparison
 import com.davils.kapi.spec.openapi.write.DocumentWriter
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 
 /**
  * The entry point of OpenAPI in kapi: reads documents of OpenAPI 3.0, 3.1 and 3.2, and Swagger 2.0 by upgrading
@@ -153,5 +158,47 @@ public object OpenApi {
     public fun write(document: Document, maximumOutputLength: Int): String {
         val writer = DocumentWriter(document)
         return DocumentOutput.write(root = writer.document(document), maximumOutputLength = maximumOutputLength)
+    }
+
+    /**
+     * Writes what a server that serves [operations] publishes of [document]: one self-contained document and what each
+     * of its operations uses of it, as JSON.
+     *
+     * Internal to kapi: the generator embeds the text into the servers it generates, and
+     * `com.davils.kapi.runtime.server.operation.ApiDocument` reads it, so the form of the text is a contract between
+     * them. It is an object with three members:
+     *
+     * - `document`: the OpenAPI document with the paths of [operations] alone.
+     * - `operations`: by the name of the operation, its `place`, the path, the method and before a method of its own
+     *   `additionalOperations`, and what it `uses`.
+     * - `uses`: by the name of a component or a tag what that one uses. A name is the section and the name in it, such
+     *   as `schemas/Pet`, `securitySchemes/oauth` and `tags/pets`.
+     *
+     * The document holds the components the operations lead to and nothing else. What a reference finds outside the
+     * components, such as in another file, becomes a component named after the last part of its address; where a
+     * component is nothing but such a reference, it takes its place. A schema with a discriminator leads to the
+     * schemas that extend it through `allOf` as well. The requirements of `security` are written at each operation.
+     *
+     * Left out are `servers`, `webhooks`, `links`, `$self`, every extension, `$comment`, `$id`, `$anchor`, `$defs` and
+     * the unknown keywords of a schema, the summary and the description of a path with operations that are not served,
+     * and every link to documentation that is no `http` or `https` URL. Comments and the addresses of the files were
+     * never part of the model.
+     *
+     * The same document and operations yield the same text on every platform.
+     *
+     * @param document the document, read without an error.
+     * @param operations the places of the operations by the names they are served with, such as `/paths/~1pets/get`.
+     * @param refuse is told what cannot be written faithfully; the text must not be used then.
+     * @return the JSON text.
+     * @since 2.2.0
+     */
+    @DavilsInternal
+    public fun bundle(
+        document: Document,
+        operations: Map<String, JsonPointer>,
+        refuse: (message: String, location: Location?) -> Unit,
+    ): String {
+        val bundle = DocumentBundle(document = document, operations = operations, refuse = refuse)
+        return Json.encodeToString(JsonObject.serializer(), bundle.content())
     }
 }

@@ -23,7 +23,7 @@ import com.davils.kaml.core.node.yamlScalar
 import com.davils.kaml.core.node.yamlSequence
 import com.davils.kapi.spec.core.model.Element
 
-internal class Out {
+internal class Out(private val edition: Edition) {
     private val entries: MutableList<YamlEntry> = mutableListOf()
 
     fun node(key: String, node: YamlNode?) {
@@ -59,7 +59,11 @@ internal class Out {
     }
 
     fun build(element: Element): YamlNode {
-        element.extensions.entries.forEach { [name, value] -> node(name.value, Nodes.of(value)) }
+        if (edition.isComplete) writeExtensions(element)
         return yamlMapping(entries)
+    }
+
+    private fun writeExtensions(element: Element) {
+        element.extensions.entries.forEach { [name, value] -> node(name.value, Nodes.of(value)) }
     }
 }
