@@ -1,14 +1,14 @@
 [versions]
 # kotlin and build
 kotlin = "2.5.0"
-kreate = "5.12.0"
+kreate = "5.12.1"
 
 # davils
 kore = "3.4.1"
 konfetti = "2.1.1"
 kollect = "3.0.0"
 kontinuity = "3.0.0"
-konnect = "2.0.0"
+konnect = "2.1.0"
 kaml = "1.2.1"
 kxml = "1.1.0"
 krypt = "2.0.0"
@@ -20,10 +20,10 @@ kotlinx-io = "0.9.3"
 serialization = "1.13.0"
 
 # http: the engine-neutral client and the server of the runtime
-ktor = "3.6.2"
+ktor = "3.6.3"
 
 # code generation of kapi-codegen
-kotlinpoet = "2.4.0"
+kotlinpoet = "2.5.0"
 
 # alignment: versions the workspace check of the assurance gate wants equal in every module
 jetbrains-annotations = "23.0.0"
