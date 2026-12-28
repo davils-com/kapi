@@ -53,6 +53,8 @@ public final class com/davils/kapi/runtime/server/ServerLimits : com/davils/kore
 	public final fun getMaxUploadBytes ()J
 	public final fun getMinBodyRate ()I
 	public final fun getMultipart ()Lcom/davils/kapi/runtime/core/codec/multipart/MultipartLimits;
+	public final fun getOperations ()Ljava/util/Map;
+	public final fun of (Ljava/lang/String;)Lcom/davils/kapi/runtime/server/ServerLimits;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 }
@@ -79,6 +81,7 @@ public final class com/davils/kapi/runtime/server/ServerLimitsBuilder : com/davi
 	public final fun getMaxUploadBytes ()J
 	public final fun getMinBodyRate ()I
 	public final fun getMultipart ()Lcom/davils/kapi/runtime/core/codec/multipart/MultipartLimits;
+	public final fun operation (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun setFields (Lcom/davils/kapi/runtime/core/FieldLimits;)V
 	public final fun setMaxBodyStall-LRDsOJo (J)V
 	public final fun setMaxConcurrentRequests (I)V

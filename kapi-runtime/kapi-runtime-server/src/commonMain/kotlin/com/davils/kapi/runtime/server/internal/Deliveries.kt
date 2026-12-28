@@ -35,9 +35,8 @@ internal class Deliveries(
     private val server: ApiServer,
     private val operation: Operation,
     private val outages: Outages,
+    private val context: ServerContext,
 ) {
-    private val context = server.context
-
     private val challenges = Challenges(server.settings.realm)
 
     private val verifier: DeliveryVerifier? = server.settings.verifier

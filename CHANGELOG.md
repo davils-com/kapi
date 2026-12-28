@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `limits { operation(name) { … } }` gives one operation limits of its own, such as a larger upload, without raising
+  those of all others; `ServerLimits.operations` and `ServerLimits.of` read them.
 - `ClientEvent.Rejected` and `ClientEvent.StreamEnded` on the topic of a client: a call its protection refused and a
   stream that ended before its last event. Until now only the logger was told. A `when` over `ClientEvent` without an
   `else` needs both.

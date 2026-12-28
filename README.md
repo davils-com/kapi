@@ -261,6 +261,11 @@ both; an upload that keeps the rate may take as long as it needs. The server end
 and kapi reads no request before Ktor parsed its header fields, so a proxy in front of the server, or the engine, has to
 limit the connections of a client and the time its header fields take, and may hold bodies back until they arrived.
 
+An operation that takes more than the others gets limits of its own: `limits { operation("importArchive") {
+maxUploadBytes = 536_870_912 } }` raises the upload of `importArchive` alone, and everything the block does not name stays
+as the server has it. A name no operation has goes unnoticed, since the server mounts its operations later; compare
+`ServerLimits.operations` with yours.
+
 A reply keeps that place until it is written, however slowly the client reads it. A stream keeps one of the 4,096 places
 of `maxConcurrentStreams` of its operation instead. It ends within a second once the client is gone, where the engine
 notices it, and in any case when nothing was written for the 5 minutes of `maxStreamIdle`, because the producer is quiet

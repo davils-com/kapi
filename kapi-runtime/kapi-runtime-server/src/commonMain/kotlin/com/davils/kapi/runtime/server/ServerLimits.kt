@@ -172,6 +172,23 @@ public class ServerLimits internal constructor(builder: ServerLimitsBuilder) : V
      */
     public val minBodyRate: Int = builder.minBodyRate
 
+    /**
+     * The limits of the operations that have limits of their own, by the name of the operation; every other operation
+     * keeps these limits.
+     *
+     * @since 2.2.0
+     */
+    public val operations: Map<String, ServerLimits> = builder.operations()
+
+    /**
+     * Returns the limits the operation [name] keeps: its own from [operations], or these.
+     *
+     * @param name the name of the operation.
+     * @return the limits of the operation.
+     * @since 2.2.0
+     */
+    public fun of(name: String): ServerLimits = operations[name] ?: this
+
     override fun ValidationScope.validate() {
         bounded(::maxRequestBytes, HARD_REQUEST_BYTES)
         bounded(::maxUploadBytes, HARD_UPLOAD_BYTES)
@@ -197,7 +214,7 @@ public class ServerLimits internal constructor(builder: ServerLimitsBuilder) : V
         "decompressedBytes=$maxDecompressedBytes, queryLength=$maxQueryLength, queryParameters=$maxQueryParameters, " +
         "headers=$maxHeaders, headerBytes=$maxHeaderBytes, concurrentRequests=$maxConcurrentRequests, " +
         "concurrentStreams=$maxConcurrentStreams, streamIdle=$maxStreamIdle, " +
-        "bodyStall=$maxBodyStall, bodyRate=$minBodyRate)"
+        "bodyStall=$maxBodyStall, bodyRate=$minBodyRate, operations=${operations.keys})"
 
     /**
      * The default limits and the hard ceilings.

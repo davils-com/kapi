@@ -37,7 +37,7 @@ private const val VARY: String = "Vary"
 private const val ACCEPT: String = "accept"
 
 internal class Exchange(private val server: ApiServer, private val operation: Operation) {
-    private val context = server.context
+    private val context = server.contextOf(operation)
 
     private val telemetry = server.telemetry
 
@@ -51,15 +51,19 @@ internal class Exchange(private val server: ApiServer, private val operation: Op
 
     private val writer = ReplyWriter(context.codecs, server.settings.heartbeat)
 
-    private val deliveries = Deliveries(server, operation, outages)
+    private val deliveries = Deliveries(
+        server = server,
+        operation = operation,
+        outages = outages,
+        context = context,
+    )
 
-    private val streams = ReplyStreams(server, operation.name)
+    private val streams = ReplyStreams(server, operation.name, context.limits.maxStreamIdle)
 
     private val guard = OperationGuard(
         settings = server.settings,
         operation = operation,
-        problems = context.problems,
-        log = context.log,
+        context = context,
     )
 
     val broken: QueryAnswer = QueryAnswer(refuses = reader::refuses, serve = ::serve)

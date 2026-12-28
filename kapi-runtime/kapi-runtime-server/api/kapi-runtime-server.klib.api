@@ -1096,8 +1096,11 @@ final class com.davils.kapi.runtime.server/ServerLimits : com.davils.kore.core.v
         final fun <get-minBodyRate>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.minBodyRate.<get-minBodyRate>|<get-minBodyRate>(){}[0]
     final val multipart // com.davils.kapi.runtime.server/ServerLimits.multipart|{}multipart[0]
         final fun <get-multipart>(): com.davils.kapi.runtime.core.codec.multipart/MultipartLimits // com.davils.kapi.runtime.server/ServerLimits.multipart.<get-multipart>|<get-multipart>(){}[0]
+    final val operations // com.davils.kapi.runtime.server/ServerLimits.operations|{}operations[0]
+        final fun <get-operations>(): kotlin.collections/Map<kotlin/String, com.davils.kapi.runtime.server/ServerLimits> // com.davils.kapi.runtime.server/ServerLimits.operations.<get-operations>|<get-operations>(){}[0]
 
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.server/ServerLimits.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun of(kotlin/String): com.davils.kapi.runtime.server/ServerLimits // com.davils.kapi.runtime.server/ServerLimits.of|of(kotlin.String){}[0]
     final fun toString(): kotlin/String // com.davils.kapi.runtime.server/ServerLimits.toString|toString(){}[0]
 
     final object Companion { // com.davils.kapi.runtime.server/ServerLimits.Companion|null[0]
@@ -1172,6 +1175,8 @@ final class com.davils.kapi.runtime.server/ServerLimitsBuilder : com.davils.kore
     final var multipart // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart|{}multipart[0]
         final fun <get-multipart>(): com.davils.kapi.runtime.core.codec.multipart/MultipartLimits // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart.<get-multipart>|<get-multipart>(){}[0]
         final fun <set-multipart>(com.davils.kapi.runtime.core.codec.multipart/MultipartLimits) // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart.<set-multipart>|<set-multipart>(com.davils.kapi.runtime.core.codec.multipart.MultipartLimits){}[0]
+
+    final fun operation(kotlin/String, kotlin/Function1<com.davils.kapi.runtime.server/ServerLimitsBuilder, kotlin/Unit>) // com.davils.kapi.runtime.server/ServerLimitsBuilder.operation|operation(kotlin.String;kotlin.Function1<com.davils.kapi.runtime.server.ServerLimitsBuilder,kotlin.Unit>){}[0]
 }
 
 final class com.davils.kapi.runtime.server/ServerSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.server/ServerSettings|null[0]
