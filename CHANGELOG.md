@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The artifact `Document`**, off by default and `document = true` in the `artifacts` block of the Gradle plugin: the
+  generated server then carries the document it was generated from, as `Routes.document`. It is one self-contained
+  document of the generated operations, without `servers`, `webhooks`, `links`, extensions, comments and the addresses
+  of files. Such a server needs `kapi-runtime-server` 2.2.0. Without the artifact the output is unchanged.
+- `ApiDocument.reducedTo(operations)` returns that document with the operations one listener mounts and the components,
+  security schemes and tags they lead to, for an application that serves its own description.
+- `codegen.document.unsupported`, for a document the server cannot carry faithfully, such as one with `$dynamicRef`.
 - `limits { operation(name) { … } }` gives one operation limits of its own, such as a larger upload, without raising
   those of all others; `ServerLimits.operations` and `ServerLimits.of` read them.
 - `ClientEvent.Rejected` and `ClientEvent.StreamEnded` on the topic of a client: a call its protection refused and a

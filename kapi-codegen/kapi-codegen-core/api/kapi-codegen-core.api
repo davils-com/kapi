@@ -23,6 +23,7 @@ public final class com/davils/kapi/codegen/core/CodegenCodes {
 	public static final field INSTANCE Lcom/davils/kapi/codegen/core/CodegenCodes;
 	public final fun getAll ()Ljava/util/List;
 	public final fun getCRITICALITY_MISSING-J_S2PC0 ()Ljava/lang/String;
+	public final fun getDOCUMENT_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getENUM_VALUES-J_S2PC0 ()Ljava/lang/String;
 	public final fun getEXTENSION_PENDING-J_S2PC0 ()Ljava/lang/String;
 	public final fun getEXTENSION_SITE-J_S2PC0 ()Ljava/lang/String;
@@ -348,6 +349,7 @@ public final class com/davils/kapi/codegen/core/launch/Launcher {
 
 public final class com/davils/kapi/codegen/core/options/Artifact : java/lang/Enum {
 	public static final field Client Lcom/davils/kapi/codegen/core/options/Artifact;
+	public static final field Document Lcom/davils/kapi/codegen/core/options/Artifact;
 	public static final field Mocks Lcom/davils/kapi/codegen/core/options/Artifact;
 	public static final field Models Lcom/davils/kapi/codegen/core/options/Artifact;
 	public static final field Receivers Lcom/davils/kapi/codegen/core/options/Artifact;

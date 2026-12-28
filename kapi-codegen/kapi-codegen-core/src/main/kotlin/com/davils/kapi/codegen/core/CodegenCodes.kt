@@ -186,6 +186,14 @@ public object CodegenCodes {
     public val OPERATION_SERVER: ViolationCode = code("operation.server")
 
     /**
+     * A document the server cannot carry faithfully as one of its own, such as one with a dynamic reference, when the
+     * artifact `Document` asks for it.
+     *
+     * @since 2.2.0
+     */
+    public val DOCUMENT_UNSUPPORTED: ViolationCode = code("document.unsupported")
+
+    /**
      * Every code of the generator; codes are stable API.
      *
      * @since 1.0.0
@@ -213,6 +221,7 @@ public object CodegenCodes {
         MEDIA_TYPE_OMITTED,
         PARAMETER_EMPTY_VALUE,
         OPERATION_SERVER,
+        DOCUMENT_UNSUPPORTED,
     )
 
     private fun code(name: String): ViolationCode = ViolationCode("codegen.$name")

@@ -1,0 +1,266 @@
+===== com/example/petstore/model/PetstoreOwner.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlin.collections.List
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml#/components/schemas/Owner",
+)
+public class PetstoreOwner(
+    @SerialName("pets")
+    @NeverNull
+    public val pets: List<PetstorePet>? = null,
+) : Validatable {
+    override fun ValidationScope.validate() {
+        if (pets != null) {
+            each(::pets, pets) { item ->
+                with(item) { validate() }
+            }
+        }
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(pets: List<PetstorePet>? = this.pets): PetstoreOwner = PetstoreOwner(pets = pets)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreOwner && listOf(this.pets) == listOf(other.pets)
+
+    override fun hashCode(): Int = listOf(this.pets).hashCode()
+
+    override fun toString(): String = "PetstoreOwner(" + "pets=" + this.pets + ")"
+}
+===== com/example/petstore/model/PetstorePet.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml#/components/schemas/Pet",
+)
+public class PetstorePet(
+    @SerialName("name")
+    public val name: String,
+    @SerialName("owner")
+    @NeverNull
+    public val owner: PetstoreOwner? = null,
+) : Validatable {
+    override fun ValidationScope.validate() {
+        if (owner != null) {
+            within(::owner) { with(owner) { validate() } }
+        }
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(name: String = this.name, owner: PetstoreOwner? = this.owner): PetstorePet = PetstorePet(name = name, owner = owner)
+
+    override fun equals(other: Any?): Boolean = other is PetstorePet && listOf(this.name, this.owner) == listOf(other.name, other.owner)
+
+    override fun hashCode(): Int = listOf(this.name, this.owner).hashCode()
+
+    override fun toString(): String = "PetstorePet(" + "name=" + ShownText.of(this.name) + ", owner=" + this.owner + ")"
+}
+===== com/example/petstore/server/PetstoreDefaultRoutes.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.server.operation.ApiDocument
+import com.davils.kapi.runtime.server.operation.Operation
+import com.davils.kapi.runtime.server.operation.Routes
+import com.davils.kapi.runtime.server.reply.Reply
+import com.davils.kapi.runtime.server.reply.reply
+import com.davils.kapi.runtime.server.request.Request
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.operation.PetstoreListOwnersResponse
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml",
+)
+public class PetstoreDefaultRoutes(
+    private val service: PetstoreDefaultService,
+) : Routes {
+    override val operations: List<Operation> = listOf(
+        Operation(
+            name = "listOwners",
+            method = "GET",
+            path = "/owners",
+            security = listOf(),
+            handler = ::listOwners,
+        ),
+    )
+
+    override val document: ApiDocument
+        get() = PetstoreDocument.document
+
+    private suspend fun listOwners(request: Request): Reply {
+        val input = request.input()
+        if (!input.isValid) return input.refused()
+        return when (val response = service.listOwners()) {
+            is PetstoreListOwnersResponse.NoContent -> reply(204)
+        }
+    }
+}
+===== com/example/petstore/server/PetstoreDefaultService.kt
+package com.example.petstore.server
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.operation.PetstoreListOwnersResponse
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml",
+)
+public interface PetstoreDefaultService {
+    public suspend fun listOwners(): PetstoreListOwnersResponse
+}
+===== com/example/petstore/server/PetstorePetsRoutes.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.parameter.ParameterFormat
+import com.davils.kapi.runtime.core.parameter.ParameterStyle
+import com.davils.kapi.runtime.server.operation.ApiDocument
+import com.davils.kapi.runtime.server.operation.CredentialSource
+import com.davils.kapi.runtime.server.operation.Operation
+import com.davils.kapi.runtime.server.operation.Routes
+import com.davils.kapi.runtime.server.operation.SchemeUse
+import com.davils.kapi.runtime.server.reply.Reply
+import com.davils.kapi.runtime.server.reply.reply
+import com.davils.kapi.runtime.server.request.ParameterType
+import com.davils.kapi.runtime.server.request.Place
+import com.davils.kapi.runtime.server.request.Request
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstorePet
+import com.example.petstore.operation.PetstoreListPetsResponse
+import kotlin.Int
+import kotlin.collections.List
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml",
+)
+public class PetstorePetsRoutes(
+    private val service: PetstorePetsService,
+) : Routes {
+    override val operations: List<Operation> = listOf(
+        Operation(
+            name = "listPets",
+            method = "GET",
+            path = "/pets",
+            security = listOf(listOf(SchemeUse("key", CredentialSource.Header("X-Api-Key"), setOf()))),
+            handler = ::listPets,
+        ),
+    )
+
+    override val document: ApiDocument
+        get() = PetstoreDocument.document
+
+    private suspend fun listPets(request: Request): Reply {
+        val input = request.input()
+        val limit = input.value(Place.Query, ParameterFormat("limit", ParameterStyle.Form, true), ParameterType(Int.serializer(), false), false)
+        if (!input.isValid) return input.refused()
+        return when (val response = service.listPets(limit = limit)) {
+            is PetstoreListPetsResponse.Ok -> reply(200) {
+                body(MediaType.parse("application/json"), ListSerializer(PetstorePet.serializer()), response.body)
+            }
+        }
+    }
+}
+===== com/example/petstore/server/PetstorePetsService.kt
+package com.example.petstore.server
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.operation.PetstoreListPetsResponse
+import kotlin.Int
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml",
+)
+public interface PetstorePetsService {
+    public suspend fun listPets(limit: Int?): PetstoreListPetsResponse
+}
+===== com/example/petstore/operation/PetstoreListOwnersResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml",
+)
+public sealed interface PetstoreListOwnersResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "document.yaml",
+    )
+    public data object NoContent : PetstoreListOwnersResponse
+}
+===== com/example/petstore/operation/PetstoreListPetsResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstorePet
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml",
+)
+public sealed interface PetstoreListPetsResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "document.yaml",
+    )
+    public data class Ok(
+        public val body: List<PetstorePet>,
+    ) : PetstoreListPetsResponse
+}
+===== com/example/petstore/server/PetstoreDocument.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.server.operation.ApiDocument
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.String
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "document.yaml",
+)
+internal object PetstoreDocument {
+    val document: ApiDocument = ApiDocument("Petstore", "1.2.0", ::content)
+
+    private fun content(): List<String> = listOf(
+        "{\"document\":{\"openapi\":\"3.1.0\",\"info\":{\"title\":\"Documented · ♢ ${'$'}{title} \\\"quoted\\\"\",\"version\":\"1.2.0\",\"description\":\"First line\\nsecond line \u2028 \uD83D\uDE3A\"},\"tags\":[{\"name\":\"pets\",\"description\":\"What lives here\"}],\"paths\":{\"/pets\":{\"parameters\":[{\"${'$'}ref\":\"#/components/parameters/limit\"}],\"get\":{\"tags\":[\"pets\"],\"operationId\":\"listPets\",\"responses\":{\"200\":{\"description\":\"The pets\",\"content\":{\"application/json\":{\"schema\":{\"type\":\"array\",\"items\":{\"${'$'}ref\":\"#/components/schemas/Pet\"}}}}}},\"security\":[{\"key\":[]}]}},\"/owners\":{\"get\":{\"operationId\":\"listOwners\",\"responses\":{\"204\":{\"description\":\"Nothing to tell\"}},\"security\":[]}}},\"components\":{\"schemas\":{\"Owner\":{\"type\":\"object\",\"properties\":{\"pets\":{\"type\":\"array\",\"items\":{\"${'$'}ref\":\"#/components/schemas/Pet\"}}}},\"Pet\":{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"},\"owner\":{\"${'$'}ref\":\"#/components/schemas/Owner\"}}}},\"parameters\":{\"limit\":{\"name\":\"limit\",\"in\":\"query\",\"schema\":{\"type\":\"integer\",\"format\":\"int32\"}}},\"securitySchemes\":{\"key\":{\"type\":\"apiKey\",\"name\":\"X-Api-Key\",\"in\":\"header\"}}}},\"operations\":{\"listPets\":{\"place\":[\"/pets\",\"get\"],\"uses\":[\"parameters/limit\",\"schemas/Pet\",\"securitySchemes/key\",\"tags/pets\"]},\"listOwners\":{\"place\":[\"/owners\",\"get\"],\"uses\":[]}},\"uses\":{\"schemas/Pet\":[\"schemas/Owner\"],\"schemas/Owner\":[\"schemas/Pet\"]}}",
+    )
+}

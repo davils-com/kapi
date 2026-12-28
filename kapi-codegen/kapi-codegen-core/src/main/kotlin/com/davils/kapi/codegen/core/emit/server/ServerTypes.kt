@@ -41,6 +41,8 @@ internal object ServerTypes {
 
     val operation: ClassName = ClassName(OPERATION, "Operation")
 
+    val document: ClassName = ClassName(OPERATION, "ApiDocument")
+
     val schemeUse: ClassName = ClassName(OPERATION, "SchemeUse")
 
     val rateLimit: ClassName = ClassName(OPERATION, "OperationRateLimit")

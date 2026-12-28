@@ -17,12 +17,18 @@
 package com.davils.kapi.codegen.core.emit.server
 
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
+import com.davils.kapi.codegen.core.options.GeneratorOptions
 import com.squareup.kotlinpoet.ClassName
 
 private const val RESULT: String = "Result"
 
 internal object ServerNames {
     const val SERVICE_SUFFIX: String = "Service"
+
+    fun document(options: GeneratorOptions): ClassName {
+        val serverPackage = options.packageName + "." + ServerKind.Server.packageName
+        return ClassName(serverPackage, options.typePrefix + options.apiName + "Document")
+    }
 
     fun response(operationPackage: String, operation: OperationPlan): ClassName =
         ClassName(operationPackage, operation.result.removeSuffix(RESULT) + "Response")

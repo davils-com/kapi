@@ -25,6 +25,7 @@ import com.davils.kapi.codegen.core.emit.ModelEmitter
 import com.davils.kapi.codegen.core.emit.client.ClientEmitter
 import com.davils.kapi.codegen.core.emit.client.ClientKind
 import com.davils.kapi.codegen.core.emit.mock.MockEmitter
+import com.davils.kapi.codegen.core.emit.server.DocumentEmitter
 import com.davils.kapi.codegen.core.emit.server.ServerEmitter
 import com.davils.kapi.codegen.core.emit.server.ServerKind
 import com.davils.kapi.codegen.core.emit.server.ServerSupport
@@ -214,7 +215,12 @@ internal class GenerationRun(
         fields: Map<String, List<String>>,
     ): List<GeneratedFile> {
         if (Artifact.Server !in options.artifacts) return emptyList()
-        return ServerEmitter(options, scope.documentName, fields).emit(operations)
+        return ServerEmitter(options, scope.documentName, fields).emit(operations) + documents(scope, operations)
+    }
+
+    private fun documents(scope: PlanScope, operations: List<OperationPlan>): List<GeneratedFile> {
+        if (Artifact.Document !in options.artifacts) return emptyList()
+        return DocumentEmitter(options, scope.documentName, scope.findings).emit(scope.document, operations)
     }
 
     private fun fieldsOf(models: List<ModelPlan>): Map<String, List<String>> {

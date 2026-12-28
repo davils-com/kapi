@@ -40,6 +40,8 @@ private const val JVM: String = "out/jvm"
 
 private const val MODELS: String = "Models"
 
+private const val SERVER: String = "Server"
+
 private const val LINE: String = "\n"
 
 private const val PETSTORE: String = $$"""openapi: 3.1.0
@@ -110,7 +112,7 @@ private fun chatIn(
     base: Path,
     document: String = CHAT,
     overlays: List<Path> = emptyList(),
-    artifacts: Set<String> = setOf(MODELS, "Client", "Server"),
+    artifacts: Set<String> = setOf(MODELS, "Client", SERVER),
     acknowledgements: Map<String, String> = emptyMap(),
 ): LaunchRequest {
     val request = requestIn(base, document = document)
@@ -137,7 +139,7 @@ private fun chatIn(
 private fun requestIn(
     base: Path,
     document: String = PETSTORE,
-    artifacts: Set<String> = setOf(MODELS, "Client", "Server"),
+    artifacts: Set<String> = setOf(MODELS, "Client", SERVER),
     acknowledgements: Map<String, String> = emptyMap(),
     visibility: String = "Public",
     folder: String = "api",
@@ -242,6 +244,8 @@ class LauncherTest : FunSpec({
             Launcher.run(chatIn(base, document = unknown)).isAccepted shouldBe false
             val mocks = Launcher.run(chatIn(base, artifacts = setOf(MODELS, "Mocks")))
             mocks.failures.joinToString() shouldContain "which AsyncAPI does not describe"
+            val document = Launcher.run(chatIn(base, artifacts = setOf(MODELS, SERVER, "Document")))
+            document.failures.joinToString() shouldContain "which AsyncAPI does not describe"
         }
     }
 

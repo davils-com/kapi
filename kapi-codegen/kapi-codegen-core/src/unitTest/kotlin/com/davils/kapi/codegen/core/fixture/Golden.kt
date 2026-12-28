@@ -43,7 +43,8 @@ private val chosen: Map<String, Set<Artifact>> = mapOf(
     "xml" to setOf(Artifact.Models, Artifact.Client, Artifact.Server),
     "mocks" to setOf(Artifact.Models, Artifact.Client, Artifact.Server, Artifact.Mocks),
     "hooks" to setOf(Artifact.Models, Artifact.Senders, Artifact.Receivers),
-    "hostile" to Artifact.entries.toSet(),
+    "hostile" to Artifact.entries.toSet() - Artifact.Document,
+    "document" to setOf(Artifact.Models, Artifact.Server, Artifact.Document),
 )
 
 internal object Golden {

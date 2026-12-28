@@ -74,6 +74,10 @@ internal suspend fun serverGenerationOf(lines: List<String>, configure: Generato
     return generator.generate(reading.document, reading.sources)
 }
 
+internal suspend fun documentGenerationOf(lines: List<String>): Generation = serverGenerationOf(lines) {
+    artifacts = setOf(Artifact.Models, Artifact.Server, Artifact.Document)
+}
+
 internal suspend fun serverFilesOf(lines: List<String>): List<String> {
     val generated = serverGenerationOf(lines).shouldBeInstanceOf<Generation.Generated>()
     return generated.files.map { file -> file.path.substringAfter("petstore/") }

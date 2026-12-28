@@ -63,4 +63,16 @@ public enum class Artifact {
      * @since 1.0.0
      */
     Receivers,
+
+    /**
+     * The document itself, which the routes of [Server] then offer at runtime as `Routes.document`, for an
+     * application that serves its own description; needs [Server], and only OpenAPI has it.
+     *
+     * One internal object beside the routes holds what the generated operations need of the document, in JSON and
+     * without what is not meant for callers: `servers`, `webhooks`, `links`, every extension, comments and the
+     * addresses of files. A document split over files becomes one. Everything else is published as it is written.
+     *
+     * @since 2.2.0
+     */
+    Document,
 }

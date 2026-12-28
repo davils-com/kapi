@@ -96,6 +96,8 @@ class GeneratorOptionsTest : FunSpec({
             codesOf { artifacts = setOf(Artifact.Receivers) } shouldBe listOf(missing)
             codesOf { artifacts = setOf(Artifact.Models, Artifact.Mocks) } shouldBe
                 listOf(missing)
+            codesOf { artifacts = setOf(Artifact.Models, Artifact.Client, Artifact.Document) } shouldBe
+                listOf(missing)
         }
     }
 })
