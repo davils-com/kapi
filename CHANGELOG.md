@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- `ClientEvent.Rejected` and `ClientEvent.StreamEnded` on the topic of a client: a call its protection refused and a
+  stream that ended before its last event. Until now only the logger was told. A `when` over `ClientEvent` without an
+  `else` needs both.
+
 ## 2.1.0 - 2026-12-25
 
 ### Added
