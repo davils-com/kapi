@@ -146,6 +146,8 @@ abstract interface com.davils.kapi.runtime.server.operation/Routes { // com.davi
         abstract fun <get-operations>(): kotlin.collections/List<com.davils.kapi.runtime.server.operation/Operation> // com.davils.kapi.runtime.server.operation/Routes.operations.<get-operations>|<get-operations>(){}[0]
     open val channels // com.davils.kapi.runtime.server.operation/Routes.channels|{}channels[0]
         open fun <get-channels>(): kotlin.collections/List<com.davils.kapi.runtime.server.channel/ChannelEndpoint<*, *>> // com.davils.kapi.runtime.server.operation/Routes.channels.<get-channels>|<get-channels>(){}[0]
+    open val document // com.davils.kapi.runtime.server.operation/Routes.document|{}document[0]
+        open fun <get-document>(): com.davils.kapi.runtime.server.operation/ApiDocument? // com.davils.kapi.runtime.server.operation/Routes.document.<get-document>|<get-document>(){}[0]
 }
 
 abstract interface com.davils.kapi.runtime.server.reply/EventEmitter { // com.davils.kapi.runtime.server.reply/EventEmitter|null[0]
@@ -613,6 +615,18 @@ final class com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder : com.da
     final var timeout // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout|{}timeout[0]
         final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
         final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+}
+
+final class com.davils.kapi.runtime.server.operation/ApiDocument { // com.davils.kapi.runtime.server.operation/ApiDocument|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Function0<kotlin.collections/List<kotlin/String>>) // com.davils.kapi.runtime.server.operation/ApiDocument.<init>|<init>(kotlin.String;kotlin.String;kotlin.Function0<kotlin.collections.List<kotlin.String>>){}[0]
+
+    final val name // com.davils.kapi.runtime.server.operation/ApiDocument.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.server.operation/ApiDocument.name.<get-name>|<get-name>(){}[0]
+    final val version // com.davils.kapi.runtime.server.operation/ApiDocument.version|{}version[0]
+        final fun <get-version>(): kotlin/String // com.davils.kapi.runtime.server.operation/ApiDocument.version.<get-version>|<get-version>(){}[0]
+
+    final fun reducedTo(kotlin.collections/Set<kotlin/String>): kotlinx.serialization.json/JsonObject // com.davils.kapi.runtime.server.operation/ApiDocument.reducedTo|reducedTo(kotlin.collections.Set<kotlin.String>){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/ApiDocument.toString|toString(){}[0]
 }
 
 final class com.davils.kapi.runtime.server.operation/Operation { // com.davils.kapi.runtime.server.operation/Operation|null[0]

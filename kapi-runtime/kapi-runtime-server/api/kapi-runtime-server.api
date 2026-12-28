@@ -335,6 +335,14 @@ public final class com/davils/kapi/runtime/server/channel/MessageCodec {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/runtime/server/operation/ApiDocument {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
+	public final fun getName ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun reducedTo (Ljava/util/Set;)Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class com/davils/kapi/runtime/server/operation/CredentialSource {
 }
 
@@ -424,6 +432,7 @@ public final class com/davils/kapi/runtime/server/operation/RateLimitKey : java/
 
 public abstract interface class com/davils/kapi/runtime/server/operation/Routes {
 	public fun getChannels ()Ljava/util/List;
+	public fun getDocument ()Lcom/davils/kapi/runtime/server/operation/ApiDocument;
 	public abstract fun getOperations ()Ljava/util/List;
 }
 
