@@ -41,4 +41,16 @@ public interface Routes {
      * @since 1.0.0
      */
     public val channels: List<ChannelEndpoint<*, *>> get() = emptyList()
+
+    /**
+     * The OpenAPI document the routes were generated from, for an application that serves it; `null` by default.
+     *
+     * Generated routes have one when the generator was given the artifact `Document`, except those that receive the
+     * webhooks and callbacks of a document, which describes the API of someone else. The routes of all groups of one
+     * document share one instance, so an application tells by its identity which operations it can reduce it to at
+     * once. Nothing serves it by itself: [mount][com.davils.kapi.runtime.server.mount] adds no route for it.
+     *
+     * @since 2.2.0
+     */
+    public val document: ApiDocument? get() = null
 }

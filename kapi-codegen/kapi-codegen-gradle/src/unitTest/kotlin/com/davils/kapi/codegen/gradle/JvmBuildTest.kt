@@ -52,7 +52,8 @@ class JvmBuildTest : FunSpec({
         result.output shouldContain "Gradle worker daemon"
         consumer.files(COMMON) shouldContain "model/PetstorePet.kt"
         consumer.files(COMMON) shouldContain "client/PetstorePetsClient.kt"
-        consumer.files(JVM).any { path -> path.startsWith("server/") } shouldBe true
+        consumer.files(JVM) shouldContain "server/PetstorePetsRoutes.kt"
+        consumer.files(JVM) shouldContain "server/PetstoreDocument.kt"
         consumer.files("build/classes/kotlin/main/com/example/petstore") shouldContain "model/PetstorePet.class"
         consumer.read("build/reports/kapi/petstore/report.json") shouldContain """"outcome": "Generated""""
         consumer.read("build/reports/kapi/petstore/report.sarif") shouldContain """"version": "2.1.0""""

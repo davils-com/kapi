@@ -35,6 +35,7 @@ import com.davils.kapi.codegen.core.operation.plan.FieldPlan
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.RateLimitPlan
 import com.davils.kapi.codegen.core.operation.plan.SecurityPlan
+import com.davils.kapi.codegen.core.options.Artifact
 import com.davils.kapi.codegen.core.options.GeneratorOptions
 import com.davils.kapi.codegen.core.options.Visibility
 import com.squareup.kotlinpoet.ClassName
@@ -85,6 +86,10 @@ internal class ServerEmitter(
     private val responses: ResponseEmitter = ResponseEmitter(types, visibility)
 
     private val replies: ReplyCode = ReplyCode(serializers)
+
+    private val document: ClassName? = ServerNames.document(options).takeIf {
+        kind == ServerKind.Server && Artifact.Document in options.artifacts
+    }
 
     fun emit(operations: List<OperationPlan>): List<GeneratedFile> {
         val groups = operations.groupBy(OperationPlan::group).toSortedMap()
@@ -143,6 +148,7 @@ internal class ServerEmitter(
         builder.primaryConstructor(constructor.build())
         builder.addProperty(held(service))
         builder.addProperty(operations(sorted))
+        document?.let { holder -> builder.addProperty(document(holder)) }
         sorted.forEach { operation ->
             val form = formOf(self, operation)
             builder.addFunction(handler(operation, form, inputs))
@@ -155,6 +161,14 @@ internal class ServerEmitter(
     private fun held(type: ClassName): PropertySpec {
         val property = PropertySpec.builder(SERVICE, type, KModifier.PRIVATE)
         property.initializer("%N", SERVICE)
+        return property.build()
+    }
+
+    private fun document(holder: ClassName): PropertySpec {
+        val getter = FunSpec.getterBuilder()
+        getter.addStatement("return %T.%N", holder, DocumentEmitter.DOCUMENT)
+        val property = PropertySpec.builder(DocumentEmitter.DOCUMENT, ServerTypes.document, KModifier.OVERRIDE)
+        property.getter(getter.build())
         return property.build()
     }
 

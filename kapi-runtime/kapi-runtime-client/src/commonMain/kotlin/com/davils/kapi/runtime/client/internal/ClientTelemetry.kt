@@ -125,6 +125,7 @@ internal class ClientTelemetry(private val settings: ClientSettings) {
     }
 
     fun rejected(call: Call, reason: String) {
+        emit { ClientEvent.Rejected(api = settings.name, operation = call.operation, reason = reason) }
         log.repeated(rejections, LogLevel.Warn) {
             field(name = API_ATTRIBUTE, value = settings.name)
             field(name = OPERATION_ATTRIBUTE, value = call.operation)
@@ -135,10 +136,12 @@ internal class ClientTelemetry(private val settings: ClientSettings) {
 
     fun streamEnded(call: Call, exchange: Exchange) {
         val failed = exchange as? Exchange.Failed ?: return
+        val failure = failed.failure::class.simpleName ?: UNNAMED
+        emit { ClientEvent.StreamEnded(api = settings.name, operation = call.operation, failure = failure) }
         log.repeated(aborts, LogLevel.Warn) {
             field(name = API_ATTRIBUTE, value = settings.name)
             field(name = OPERATION_ATTRIBUTE, value = call.operation)
-            field(name = FAILURE_FIELD, value = failed.failure::class.simpleName ?: UNNAMED)
+            field(name = FAILURE_FIELD, value = failure)
             "A stream ended before its last event."
         }
     }

@@ -17,6 +17,7 @@
 package com.davils.kapi.spec.openapi.read.reference
 
 import com.davils.kapi.spec.core.model.Element
+import com.davils.kapi.spec.openapi.read.shape.Keys
 import kotlin.reflect.KClass
 import com.davils.kapi.spec.openapi.model.content.Example as ExampleModel
 import com.davils.kapi.spec.openapi.model.content.Link as LinkModel
@@ -30,16 +31,16 @@ import com.davils.kapi.spec.openapi.model.path.PathItem as PathItemModel
 import com.davils.kapi.spec.openapi.model.schema.Schema as SchemaModel
 import com.davils.kapi.spec.openapi.model.security.SecurityScheme as SecuritySchemeModel
 
-internal enum class ReferenceKind(val label: String, val type: KClass<out Element>) {
-    Schema("a schema", SchemaModel::class),
-    Response("a response", ResponseModel::class),
-    Parameter("a parameter", ParameterModel::class),
-    Example("an example", ExampleModel::class),
-    RequestBody("a request body", RequestBodyModel::class),
-    Header("a header", HeaderModel::class),
-    SecurityScheme("a security scheme", SecuritySchemeModel::class),
-    Link("a link", LinkModel::class),
-    Callback("a callback", CallbackModel::class),
-    PathItem("a path item", PathItemModel::class),
-    MediaType("a media type", MediaTypeModel::class),
+internal enum class ReferenceKind(val label: String, val type: KClass<out Element>, val section: String) {
+    Schema("a schema", SchemaModel::class, Keys.SCHEMAS),
+    Response("a response", ResponseModel::class, Keys.RESPONSES),
+    Parameter("a parameter", ParameterModel::class, Keys.PARAMETERS),
+    Example("an example", ExampleModel::class, Keys.EXAMPLES),
+    RequestBody("a request body", RequestBodyModel::class, Keys.REQUEST_BODIES),
+    Header("a header", HeaderModel::class, Keys.HEADERS),
+    SecurityScheme("a security scheme", SecuritySchemeModel::class, Keys.SECURITY_SCHEMES),
+    Link("a link", LinkModel::class, Keys.LINKS),
+    Callback("a callback", CallbackModel::class, Keys.CALLBACKS),
+    PathItem("a path item", PathItemModel::class, Keys.PATH_ITEMS),
+    MediaType("a media type", MediaTypeModel::class, Keys.MEDIA_TYPES),
 }

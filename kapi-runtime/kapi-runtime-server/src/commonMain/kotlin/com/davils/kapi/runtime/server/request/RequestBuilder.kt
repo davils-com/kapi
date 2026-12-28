@@ -154,6 +154,7 @@ public class RequestBuilder internal constructor() {
         val builder = ServerSettingsBuilder()
         builder.configureServer()
         val settings = builder.build()
+        val limits = settings.limits.of(operation)
         return Request(
             line = RequestLine(
                 operation = operation,
@@ -164,20 +165,20 @@ public class RequestBuilder internal constructor() {
                 rawQuery = rawQuery,
             ),
             pathValues = PathValues(decoded = pathParameters.toMap()),
-            query = queryOf(rawQuery, settings.limits),
+            query = queryOf(rawQuery, limits),
             headers = headersOf(entriesOf(fields), settings.sensitiveHeaders),
             peer = peer,
             principal = principal,
-            body = BodySource.buffered(body, settings.limits),
-            context = contextOf(settings),
+            body = BodySource.buffered(body, limits),
+            context = contextOf(settings, limits),
             state = RequestState(),
             principals = principals,
         )
     }
 
-    private fun contextOf(settings: ServerSettings): ServerContext = ServerContext(
+    private fun contextOf(settings: ServerSettings, limits: ServerLimits): ServerContext = ServerContext(
         codecs = settings.codecs,
-        limits = settings.limits,
+        limits = limits,
         problems = ProblemReplies(settings.codecs, settings.problems),
         clock = settings.clock,
         log = ServerLog(settings.logger),

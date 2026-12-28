@@ -789,6 +789,17 @@ sealed interface com.davils.kapi.runtime.client/ClientEvent : com.davils.konfett
         final fun toString(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.Refreshed.toString|toString(){}[0]
     }
 
+    final class Rejected : com.davils.kapi.runtime.client/ClientEvent { // com.davils.kapi.runtime.client/ClientEvent.Rejected|null[0]
+        final val api // com.davils.kapi.runtime.client/ClientEvent.Rejected.api|{}api[0]
+            final fun <get-api>(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.Rejected.api.<get-api>|<get-api>(){}[0]
+        final val operation // com.davils.kapi.runtime.client/ClientEvent.Rejected.operation|{}operation[0]
+            final fun <get-operation>(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.Rejected.operation.<get-operation>|<get-operation>(){}[0]
+        final val reason // com.davils.kapi.runtime.client/ClientEvent.Rejected.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.Rejected.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.Rejected.toString|toString(){}[0]
+    }
+
     final class Retrying : com.davils.kapi.runtime.client/ClientEvent { // com.davils.kapi.runtime.client/ClientEvent.Retrying|null[0]
         final val api // com.davils.kapi.runtime.client/ClientEvent.Retrying.api|{}api[0]
             final fun <get-api>(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.Retrying.api.<get-api>|<get-api>(){}[0]
@@ -798,6 +809,17 @@ sealed interface com.davils.kapi.runtime.client/ClientEvent : com.davils.konfett
             final fun <get-operation>(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.Retrying.operation.<get-operation>|<get-operation>(){}[0]
 
         final fun toString(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.Retrying.toString|toString(){}[0]
+    }
+
+    final class StreamEnded : com.davils.kapi.runtime.client/ClientEvent { // com.davils.kapi.runtime.client/ClientEvent.StreamEnded|null[0]
+        final val api // com.davils.kapi.runtime.client/ClientEvent.StreamEnded.api|{}api[0]
+            final fun <get-api>(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.StreamEnded.api.<get-api>|<get-api>(){}[0]
+        final val failure // com.davils.kapi.runtime.client/ClientEvent.StreamEnded.failure|{}failure[0]
+            final fun <get-failure>(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.StreamEnded.failure.<get-failure>|<get-failure>(){}[0]
+        final val operation // com.davils.kapi.runtime.client/ClientEvent.StreamEnded.operation|{}operation[0]
+            final fun <get-operation>(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.StreamEnded.operation.<get-operation>|<get-operation>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.client/ClientEvent.StreamEnded.toString|toString(){}[0]
     }
 
     final object Companion { // com.davils.kapi.runtime.client/ClientEvent.Companion|null[0]

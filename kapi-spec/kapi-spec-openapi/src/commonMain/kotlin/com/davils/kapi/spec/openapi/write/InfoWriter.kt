@@ -27,30 +27,31 @@ import com.davils.kapi.spec.openapi.model.server.Server
 import com.davils.kapi.spec.openapi.model.server.ServerVariable
 import com.davils.kapi.spec.openapi.read.shape.Keys
 
-internal class InfoWriter(family: VersionFamily) {
+internal class InfoWriter(family: VersionFamily, private val edition: Edition) {
     private val isCurrent: Boolean = family.isAtLeast(VersionFamily.V32)
 
     fun info(info: Info): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.TITLE] = info.title
         out[Keys.VERSION] = info.version
         out[Keys.SUMMARY] = info.summary
         out[Keys.DESCRIPTION] = info.description
-        out[Keys.TERMS_OF_SERVICE] = info.termsOfService
+        out[Keys.TERMS_OF_SERVICE] = info.termsOfService?.let(edition::linkOf)
         out.node(Keys.CONTACT, info.contact?.let(::contact))
         out.node(Keys.LICENSE, info.license?.let(::license))
         return out.build(info)
     }
 
-    fun externalDocs(docs: ExternalDocs): YamlNode {
-        val out = Out()
-        out[Keys.URL] = docs.url
+    fun externalDocs(docs: ExternalDocs): YamlNode? {
+        val url = edition.linkOf(docs.url) ?: return null
+        val out = Out(edition)
+        out[Keys.URL] = url
         out[Keys.DESCRIPTION] = docs.description
         return out.build(docs)
     }
 
     fun tag(tag: Tag): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.NAME] = tag.name
         out[Keys.SUMMARY] = tag.summary?.takeIf { isCurrent }
         out[Keys.DESCRIPTION] = tag.description
@@ -61,7 +62,7 @@ internal class InfoWriter(family: VersionFamily) {
     }
 
     fun server(server: Server): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.URL] = server.url
         out[Keys.DESCRIPTION] = server.description
         out[Keys.NAME] = server.name?.takeIf { isCurrent }
@@ -70,7 +71,7 @@ internal class InfoWriter(family: VersionFamily) {
     }
 
     private fun variable(variable: ServerVariable): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out.texts(Keys.ENUM, variable.enumeration)
         out[Keys.DEFAULT] = variable.default
         out[Keys.DESCRIPTION] = variable.description
@@ -78,18 +79,18 @@ internal class InfoWriter(family: VersionFamily) {
     }
 
     private fun contact(contact: Contact): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.NAME] = contact.name
-        out[Keys.URL] = contact.url
+        out[Keys.URL] = contact.url?.let(edition::linkOf)
         out[Keys.EMAIL] = contact.email
         return out.build(contact)
     }
 
     private fun license(license: License): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.NAME] = license.name
         out[Keys.IDENTIFIER] = license.identifier
-        out[Keys.URL] = license.url
+        out[Keys.URL] = license.url?.let(edition::linkOf)
         return out.build(license)
     }
 }

@@ -46,7 +46,7 @@ class RateLimitPlannerTest : FunSpec({
             serverOf(limited("{requests: 5, period: PT30S, per: address}")) shouldContain "key = RateLimitKey.Address"
         }
 
-        test("writes its period as the canonical ISO 8601 duration, so the output is the same for equal periods") {
+        test("writes its period as the canonical duration, so the output is the same for equal periods") {
             serverOf(limited("{requests: 5, period: P1D}")) shouldContain "Duration.parseIsoString(\"PT24H\")"
             serverOf(limited("{requests: 5, period: PT90S}")) shouldContain "Duration.parseIsoString(\"PT1M30S\")"
         }

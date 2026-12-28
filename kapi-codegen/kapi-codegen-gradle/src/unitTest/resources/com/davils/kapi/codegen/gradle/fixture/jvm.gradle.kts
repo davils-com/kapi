@@ -36,6 +36,7 @@ kapi {
         artifacts {
             client = true
             server = true
+            document = true
         }
     }
 }

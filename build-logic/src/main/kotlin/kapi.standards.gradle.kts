@@ -33,6 +33,8 @@ kreate {
                         "kapi-spec/kapi-spec-schema/src/jvmUnitTest/resources/json-schema-test-suite/**",
                         "kapi-spec/kapi-spec-asyncapi/src/commonMain/kotlin/com/davils/kapi/spec/asyncapi/structure/" +
                             "Schema300Texts.kt",
+                        "kapi-codegen/kapi-codegen-core/src/main/kotlin/com/davils/kapi/codegen/core/extension/" +
+                            "ExtensionShape.kt",
                     ),
                 )
             }
@@ -265,8 +267,10 @@ kreate {
             rfc(9525) {
                 note = "Service identity in TLS: the peer certificates the certificate authorizer checks."
             }
-            iso("ISO 8601") {
-                note = "Durations and dates: the timeouts of the x-kapi-timeout extension and the duration format."
+            document("ISO 8601") {
+                note = "Durations and dates: the timeouts of the x-kapi-timeout extension and the duration format. " +
+                    "Reviewed by hand every half a year, because ISO refuses the download of its open data."
+                reviewEvery = Duration.ofDays(182)
             }
             unicode {
                 note = "Names, descriptions and values of untrusted documents are shown through SafeText of Kore."

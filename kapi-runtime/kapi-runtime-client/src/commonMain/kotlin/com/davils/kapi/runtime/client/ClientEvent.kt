@@ -25,8 +25,8 @@ import com.davils.kore.core.text.SafeText
 import kotlin.time.Duration
 
 /**
- * What an [ApiClient] reports on the topic [TOPIC] of its event bus: retries, redirects, refreshed credentials and
- * resumed streams.
+ * What an [ApiClient] reports on the topic [TOPIC] of its event bus: retries, redirects, refreshed credentials,
+ * resumed streams, calls its protection refused and streams that broke off.
  *
  * An event names the client and the operation, never a URL, a parameter or a credential. [toString] shows the names
  * through `SafeText`.
@@ -124,6 +124,40 @@ public sealed interface ClientEvent : Event {
     ) : ClientEvent {
         override fun toString(): String = "Reconnecting(${SafeText.text(api)}, ${SafeText.text(operation)}, " +
             "attempt=$attempt, delay=$delay, isResumed=$isResumed)"
+    }
+
+    /**
+     * The protection of the client refused a call, which then never reached the server.
+     *
+     * @property api the name of the client.
+     * @property operation the operation of the call.
+     * @property reason the kind of the protection that refused it, such as `circuit-breaker`.
+     * @since 2.2.0
+     */
+    public class Rejected internal constructor(
+        override val api: String,
+        override val operation: String,
+        public val reason: String,
+    ) : ClientEvent {
+        override fun toString(): String =
+            "Rejected(${SafeText.text(api)}, ${SafeText.text(operation)}, ${SafeText.text(reason)})"
+    }
+
+    /**
+     * A stream ended before its last event.
+     *
+     * @property api the name of the client.
+     * @property operation the operation of the call.
+     * @property failure the name of the failure, such as `Unreachable`, never its message.
+     * @since 2.2.0
+     */
+    public class StreamEnded internal constructor(
+        override val api: String,
+        override val operation: String,
+        public val failure: String,
+    ) : ClientEvent {
+        override fun toString(): String =
+            "StreamEnded(${SafeText.text(api)}, ${SafeText.text(operation)}, ${SafeText.text(failure)})"
     }
 
     /**

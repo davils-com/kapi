@@ -225,6 +225,7 @@ public final class com/davils/kapi/spec/openapi/DocumentsKt {
 
 public final class com/davils/kapi/spec/openapi/OpenApi {
 	public static final field INSTANCE Lcom/davils/kapi/spec/openapi/OpenApi;
+	public final fun bundle (Lcom/davils/kapi/spec/openapi/Document;Ljava/util/Map;Lkotlin/jvm/functions/Function2;)Ljava/lang/String;
 	public final fun compare (Lcom/davils/kapi/spec/openapi/Document;Lcom/davils/kapi/spec/openapi/Document;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/spec/core/compatibility/Comparison;
 	public static synthetic fun compare$default (Lcom/davils/kapi/spec/openapi/OpenApi;Lcom/davils/kapi/spec/openapi/Document;Lcom/davils/kapi/spec/openapi/Document;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/spec/core/compatibility/Comparison;
 	public final fun reader (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/spec/openapi/Reader;

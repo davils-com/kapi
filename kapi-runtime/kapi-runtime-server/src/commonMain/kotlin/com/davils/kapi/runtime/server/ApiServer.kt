@@ -22,6 +22,7 @@ import com.davils.kapi.runtime.server.internal.ProblemReplies
 import com.davils.kapi.runtime.server.internal.ServerContext
 import com.davils.kapi.runtime.server.internal.ServerLog
 import com.davils.kapi.runtime.server.internal.ServerTelemetry
+import com.davils.kapi.runtime.server.operation.Operation
 
 /**
  * The server of an application that [Kapi] installed: its settings and what serves the operations and channels it
@@ -35,13 +36,11 @@ import com.davils.kapi.runtime.server.internal.ServerTelemetry
  * @since 1.0.0
  */
 public class ApiServer internal constructor(public val settings: ServerSettings) {
-    internal val context: ServerContext = ServerContext(
-        codecs = settings.codecs,
-        limits = settings.limits,
-        problems = ProblemReplies(settings.codecs, settings.problems),
-        clock = settings.clock,
-        log = ServerLog(settings.logger),
-    )
+    private val problems: ProblemReplies = ProblemReplies(settings.codecs, settings.problems)
+
+    private val log: ServerLog = ServerLog(settings.logger)
+
+    internal val context: ServerContext = contextOf(settings.limits)
 
     internal val attempts: FailedAttempts? = settings.authenticationLimit?.let { config -> FailedAttempts(config) }
 
@@ -50,9 +49,21 @@ public class ApiServer internal constructor(public val settings: ServerSettings)
     internal val telemetry: ServerTelemetry = ServerTelemetry(settings.telemetry)
 
     init {
-        val [requestBytes, contentBytes] = settings.limits.maxRequestBytes to settings.codecs.maxContentBytes
-        if (requestBytes > contentBytes) context.log.capped(requestBytes, contentBytes)
+        val limits = settings.limits.operations.values + settings.limits
+        val requestBytes = limits.maxOf(ServerLimits::maxRequestBytes)
+        val contentBytes = settings.codecs.maxContentBytes
+        if (requestBytes > contentBytes) log.capped(requestBytes, contentBytes)
     }
+
+    internal fun contextOf(operation: Operation): ServerContext = contextOf(settings.limits.of(operation.name))
+
+    private fun contextOf(limits: ServerLimits): ServerContext = ServerContext(
+        codecs = settings.codecs,
+        limits = limits,
+        problems = problems,
+        clock = settings.clock,
+        log = log,
+    )
 
     override fun toString(): String = "ApiServer($settings)"
 }

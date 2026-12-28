@@ -58,9 +58,23 @@ public final class com/davils/kapi/runtime/client/ClientEvent$Refreshed : com/da
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/runtime/client/ClientEvent$Rejected : com/davils/kapi/runtime/client/ClientEvent {
+	public fun getApi ()Ljava/lang/String;
+	public fun getOperation ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kapi/runtime/client/ClientEvent$Retrying : com/davils/kapi/runtime/client/ClientEvent {
 	public fun getApi ()Ljava/lang/String;
 	public final fun getAttempt ()I
+	public fun getOperation ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/client/ClientEvent$StreamEnded : com/davils/kapi/runtime/client/ClientEvent {
+	public fun getApi ()Ljava/lang/String;
+	public final fun getFailure ()Ljava/lang/String;
 	public fun getOperation ()Ljava/lang/String;
 	public fun toString ()Ljava/lang/String;
 }

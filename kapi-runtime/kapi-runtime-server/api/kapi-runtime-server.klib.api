@@ -146,6 +146,8 @@ abstract interface com.davils.kapi.runtime.server.operation/Routes { // com.davi
         abstract fun <get-operations>(): kotlin.collections/List<com.davils.kapi.runtime.server.operation/Operation> // com.davils.kapi.runtime.server.operation/Routes.operations.<get-operations>|<get-operations>(){}[0]
     open val channels // com.davils.kapi.runtime.server.operation/Routes.channels|{}channels[0]
         open fun <get-channels>(): kotlin.collections/List<com.davils.kapi.runtime.server.channel/ChannelEndpoint<*, *>> // com.davils.kapi.runtime.server.operation/Routes.channels.<get-channels>|<get-channels>(){}[0]
+    open val document // com.davils.kapi.runtime.server.operation/Routes.document|{}document[0]
+        open fun <get-document>(): com.davils.kapi.runtime.server.operation/ApiDocument? // com.davils.kapi.runtime.server.operation/Routes.document.<get-document>|<get-document>(){}[0]
 }
 
 abstract interface com.davils.kapi.runtime.server.reply/EventEmitter { // com.davils.kapi.runtime.server.reply/EventEmitter|null[0]
@@ -613,6 +615,18 @@ final class com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder : com.da
     final var timeout // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout|{}timeout[0]
         final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
         final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+}
+
+final class com.davils.kapi.runtime.server.operation/ApiDocument { // com.davils.kapi.runtime.server.operation/ApiDocument|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/Function0<kotlin.collections/List<kotlin/String>>) // com.davils.kapi.runtime.server.operation/ApiDocument.<init>|<init>(kotlin.String;kotlin.String;kotlin.Function0<kotlin.collections.List<kotlin.String>>){}[0]
+
+    final val name // com.davils.kapi.runtime.server.operation/ApiDocument.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.server.operation/ApiDocument.name.<get-name>|<get-name>(){}[0]
+    final val version // com.davils.kapi.runtime.server.operation/ApiDocument.version|{}version[0]
+        final fun <get-version>(): kotlin/String // com.davils.kapi.runtime.server.operation/ApiDocument.version.<get-version>|<get-version>(){}[0]
+
+    final fun reducedTo(kotlin.collections/Set<kotlin/String>): kotlinx.serialization.json/JsonObject // com.davils.kapi.runtime.server.operation/ApiDocument.reducedTo|reducedTo(kotlin.collections.Set<kotlin.String>){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/ApiDocument.toString|toString(){}[0]
 }
 
 final class com.davils.kapi.runtime.server.operation/Operation { // com.davils.kapi.runtime.server.operation/Operation|null[0]
@@ -1096,8 +1110,11 @@ final class com.davils.kapi.runtime.server/ServerLimits : com.davils.kore.core.v
         final fun <get-minBodyRate>(): kotlin/Int // com.davils.kapi.runtime.server/ServerLimits.minBodyRate.<get-minBodyRate>|<get-minBodyRate>(){}[0]
     final val multipart // com.davils.kapi.runtime.server/ServerLimits.multipart|{}multipart[0]
         final fun <get-multipart>(): com.davils.kapi.runtime.core.codec.multipart/MultipartLimits // com.davils.kapi.runtime.server/ServerLimits.multipart.<get-multipart>|<get-multipart>(){}[0]
+    final val operations // com.davils.kapi.runtime.server/ServerLimits.operations|{}operations[0]
+        final fun <get-operations>(): kotlin.collections/Map<kotlin/String, com.davils.kapi.runtime.server/ServerLimits> // com.davils.kapi.runtime.server/ServerLimits.operations.<get-operations>|<get-operations>(){}[0]
 
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.server/ServerLimits.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun of(kotlin/String): com.davils.kapi.runtime.server/ServerLimits // com.davils.kapi.runtime.server/ServerLimits.of|of(kotlin.String){}[0]
     final fun toString(): kotlin/String // com.davils.kapi.runtime.server/ServerLimits.toString|toString(){}[0]
 
     final object Companion { // com.davils.kapi.runtime.server/ServerLimits.Companion|null[0]
@@ -1172,6 +1189,8 @@ final class com.davils.kapi.runtime.server/ServerLimitsBuilder : com.davils.kore
     final var multipart // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart|{}multipart[0]
         final fun <get-multipart>(): com.davils.kapi.runtime.core.codec.multipart/MultipartLimits // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart.<get-multipart>|<get-multipart>(){}[0]
         final fun <set-multipart>(com.davils.kapi.runtime.core.codec.multipart/MultipartLimits) // com.davils.kapi.runtime.server/ServerLimitsBuilder.multipart.<set-multipart>|<set-multipart>(com.davils.kapi.runtime.core.codec.multipart.MultipartLimits){}[0]
+
+    final fun operation(kotlin/String, kotlin/Function1<com.davils.kapi.runtime.server/ServerLimitsBuilder, kotlin/Unit>) // com.davils.kapi.runtime.server/ServerLimitsBuilder.operation|operation(kotlin.String;kotlin.Function1<com.davils.kapi.runtime.server.ServerLimitsBuilder,kotlin.Unit>){}[0]
 }
 
 final class com.davils.kapi.runtime.server/ServerSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.server/ServerSettings|null[0]

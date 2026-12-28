@@ -242,13 +242,15 @@ class EventsTest : FunSpec({
                     this.events = bus
                     isDefaultProtection = false
                 }) { throw IOException("refused") }
-                val reported = collecting(this, bus[ClientEvent.TOPIC], MANY_RECONNECTS)
+                val reported = collecting(this, bus[ClientEvent.TOPIC], MANY_RECONNECTS * 2 + 1)
 
                 exchanges.withClient { client -> client.events(pets, many).toList() }
 
                 exchanges.requests.size shouldBe MANY_RECONNECTS + 1
-                val attempts = reported.await().map { event -> (event as ClientEvent.Reconnecting).attempt }
+                val told = reported.await()
+                val attempts = told.filterIsInstance<ClientEvent.Reconnecting>().map { event -> event.attempt }
                 attempts shouldBe (1..MANY_RECONNECTS).toList()
+                told.count { event -> event is ClientEvent.StreamEnded } shouldBe MANY_RECONNECTS + 1
                 bus.close()
             }
         }

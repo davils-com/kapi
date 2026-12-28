@@ -33,6 +33,10 @@ import kotlin.time.Duration.Companion.seconds
  */
 @DavilsDsl
 public class ServerLimitsBuilder internal constructor() : ValidatingBuilder<ServerLimits>() {
+    private val own: MutableList<Pair<String, ServerLimitsBuilder.() -> Unit>> = mutableListOf()
+
+    private var isNested: Boolean = false
+
     override val subject: String get() = "server limits"
 
     /**
@@ -188,6 +192,61 @@ public class ServerLimitsBuilder internal constructor() : ValidatingBuilder<Serv
             checkOpen()
             field = value
         }
+
+    /**
+     * Gives the operation [name] limits of its own, such as a larger upload.
+     *
+     * [configure] runs when the limits are built and starts with the limits of the server, wherever they are set, so
+     * it names only what differs. A name no operation has is not noticed here, since a server mounts its operations
+     * later; [ServerLimits.operations] holds the names for a check. A name that is given twice fails the build.
+     *
+     * @param name the name of the operation, its `operationId`.
+     * @param configure configures the limits.
+     * @throws IllegalArgumentException when [name] is blank.
+     * @throws IllegalStateException when it is called within the limits of an operation, or after the limits were
+     * built.
+     * @since 2.2.0
+     */
+    public fun operation(name: String, configure: ServerLimitsBuilder.() -> Unit) {
+        checkOpen()
+        check(!isNested) { "An operation has no operations of its own" }
+        require(name.isNotBlank()) { "The name of an operation must not be blank" }
+        own += name to configure
+    }
+
+    internal fun operations(): Map<String, ServerLimits> {
+        val limits = mutableMapOf<String, ServerLimits>()
+        own.forEach { [name, configure] ->
+            val builder = ServerLimitsBuilder()
+            builder.isNested = true
+            builder.startWith(this)
+            collect(
+                target = limits,
+                key = name,
+                builder = builder,
+                property = ServerLimits::operations,
+                block = configure,
+            )
+        }
+        return limits.toMap()
+    }
+
+    private fun startWith(server: ServerLimitsBuilder) {
+        maxRequestBytes = server.maxRequestBytes
+        maxUploadBytes = server.maxUploadBytes
+        maxDecompressedBytes = server.maxDecompressedBytes
+        maxQueryLength = server.maxQueryLength
+        maxQueryParameters = server.maxQueryParameters
+        maxHeaders = server.maxHeaders
+        maxHeaderBytes = server.maxHeaderBytes
+        multipart = server.multipart
+        fields = server.fields
+        maxConcurrentRequests = server.maxConcurrentRequests
+        maxConcurrentStreams = server.maxConcurrentStreams
+        maxStreamIdle = server.maxStreamIdle
+        maxBodyStall = server.maxBodyStall
+        minBodyRate = server.minBodyRate
+    }
 
     override fun assemble(): ServerLimits = ServerLimits(this)
 

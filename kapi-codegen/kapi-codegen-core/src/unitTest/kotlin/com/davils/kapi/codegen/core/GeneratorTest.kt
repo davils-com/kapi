@@ -17,10 +17,12 @@
 package com.davils.kapi.codegen.core
 
 import com.davils.kapi.codegen.core.fixture.API
+import com.davils.kapi.codegen.core.fixture.OK
 import com.davils.kapi.codegen.core.fixture.PACKAGE
 import com.davils.kapi.codegen.core.fixture.UNMATCHED
 import com.davils.kapi.codegen.core.fixture.clientGenerationOf
 import com.davils.kapi.codegen.core.fixture.codes
+import com.davils.kapi.codegen.core.fixture.documentGenerationOf
 import com.davils.kapi.codegen.core.fixture.generationOf
 import com.davils.kapi.codegen.core.fixture.generator
 import com.davils.kapi.codegen.core.fixture.get
@@ -56,6 +58,11 @@ private const val POSITION: String = "parameters: [{name: position, in: query, s
 
 private const val TEXT_ANSWER: String =
     "responses: {'200': {description: ok, content: {application/json: {schema: {type: string}}}}}"
+
+private const val URL: String = $$"$request.body#/url"
+
+private const val DYNAMIC_BODY: String =
+    $$"requestBody: {content: {application/json: {schema: {$dynamicRef: '#node', $dynamicAnchor: node}}}}"
 
 private val examples: Map<Any, List<String>> = mapOf(
     CodegenCodes.EXTENSION_UNKNOWN to operation("x-kapi-retries: 3"),
@@ -96,6 +103,7 @@ private val examples: Map<Any, List<String>> = mapOf(
     CodegenCodes.PARAMETER_EMPTY_VALUE to
         parameters("name: verbose, in: query, allowEmptyValue: true, schema: {type: boolean}"),
     CodegenCodes.OPERATION_SERVER to get("servers: [{url: 'https://files.example.com'}]"),
+    CodegenCodes.DOCUMENT_UNSUPPORTED to get("callbacks: {told: {'{$URL}': {post: {$DYNAMIC_BODY, $OK}}}}"),
 )
 
 private val mocked: Set<Any> = setOf(
@@ -105,7 +113,8 @@ private val mocked: Set<Any> = setOf(
 
 private suspend fun provoked(code: Any, lines: List<String>): Generation {
     if (code in mocked) return mockGenerationOf(lines)
-    return clientGenerationOf(lines)
+    val embedding = documentGenerationOf(lines).takeIf { code == CodegenCodes.DOCUMENT_UNSUPPORTED }
+    return embedding ?: clientGenerationOf(lines)
 }
 
 class GeneratorTest : FunSpec({

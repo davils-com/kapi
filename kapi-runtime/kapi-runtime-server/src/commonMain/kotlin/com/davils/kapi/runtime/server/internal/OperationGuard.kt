@@ -41,9 +41,12 @@ private const val RETRY_AFTER: String = "Retry-After"
 internal class OperationGuard(
     settings: ServerSettings,
     operation: Operation,
-    private val problems: ProblemReplies,
-    private val log: ServerLog,
+    context: ServerContext,
 ) {
+    private val problems: ProblemReplies = context.problems
+
+    private val log: ServerLog = context.log
+
     private val name: String = operation.name
 
     private val environment: Environment = environmentOf(settings)
@@ -52,9 +55,9 @@ internal class OperationGuard(
 
     private val isStreaming: Boolean = operation.isStreaming
 
-    private val requests: Bulkhead = bulkheadOf(named(BULKHEAD), settings.limits.maxConcurrentRequests)
+    private val requests: Bulkhead = bulkheadOf(named(BULKHEAD), context.limits.maxConcurrentRequests)
 
-    private val streams: Bulkhead = bulkheadOf(named(STREAM_BULKHEAD), settings.limits.maxConcurrentStreams)
+    private val streams: Bulkhead = bulkheadOf(named(STREAM_BULKHEAD), context.limits.maxConcurrentStreams)
 
     private val server: CallerLimit? = settings.rateLimit?.let { config ->
         val limiters = CallerLimiters.of(named(LIMITER), config, environment)

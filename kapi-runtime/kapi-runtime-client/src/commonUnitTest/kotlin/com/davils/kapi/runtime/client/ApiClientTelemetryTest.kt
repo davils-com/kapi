@@ -26,6 +26,8 @@ import com.davils.kapi.runtime.client.fixture.ok
 import com.davils.kapi.runtime.client.fixture.pets
 import com.davils.kapi.runtime.client.fixture.unauthorized
 import com.davils.kapi.runtime.client.redirect.redirectPolicy
+import com.davils.kapi.runtime.client.retry.CallProtection
+import com.davils.kapi.runtime.client.stream.bytes
 import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.meterRegistry
 import com.davils.kollect.core.name.MetricName
@@ -34,6 +36,10 @@ import com.davils.kollect.core.snapshot.SumPoint
 import com.davils.kollect.core.trace.SpanKind
 import com.davils.kollect.core.trace.SpanOutcome
 import com.davils.konfetti.core.eventBus
+import com.davils.kontinuity.circuitbreaker.circuitBreaker
+import com.davils.kontinuity.circuitbreaker.countBased
+import com.davils.kontinuity.policy.Policy
+import com.davils.kontinuity.policy.resilience
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -43,6 +49,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.toList
 import kotlinx.io.IOException
 
 private const val API: String = "petstore"
@@ -62,6 +69,8 @@ private val statuses: Map<HttpStatusCode, String> = mapOf(
     HttpStatusCode.BadGateway to "server_error",
 )
 
+private const val HOST: String = "api.example.com"
+
 private const val CALL_SPAN: String = "kapi.client.call"
 
 private fun MockRequestHandleScope.answerOf(attempt: Int): HttpResponseData {
@@ -73,6 +82,16 @@ private fun MeterRegistry.count(outcome: String): Double {
     val family = snapshot().family(MetricName.of(CALLS))
     val points = family?.points.orEmpty().filterIsInstance<SumPoint>()
     return points.single { point -> point.labels.values == listOf(API, OPERATION, outcome) }.value
+}
+
+private fun refusingAfter(calls: Int): Policy = resilience("pets-protection") {
+    circuitBreaker(
+        circuitBreaker("pets-breaker") {
+            results = CallProtection.results
+            slidingWindow = countBased(calls)
+            minimumNumberOfCalls = calls
+        },
+    )
 }
 
 private suspend fun answersOf(isDefaultResilience: Boolean): Int {
@@ -187,6 +206,31 @@ class ApiClientTelemetryTest : FunSpec({
                     "Redirected(api, listPets, status=302, hop=1, isCrossOrigin=false)",
                     "Refreshed(api, listPets, bearer, isRefreshed=true)",
                     "Redirected(api, listPets, status=302, hop=1, isCrossOrigin=false)",
+                )
+                bus.close()
+            }
+        }
+
+        test("report a call the protection refused and a stream that broke off, naming no URL and no message") {
+            coroutineScope {
+                val bus = eventBus(this)
+                bus.declare(ClientEvent.TOPIC)
+                val exchanges = Exchanges(configure = {
+                    events = bus
+                    isDefaultResilience = false
+                    protection = refusingAfter(1)
+                }) { throw IOException("$HOST is down") }
+                val reported = collecting(this, bus[ClientEvent.TOPIC], 2)
+
+                exchanges.withClient { client ->
+                    client.bytes(pets).toList()
+                    client.execute(pets)
+                }
+
+                val told = reported.await().map(ClientEvent::toString)
+                told shouldBe listOf(
+                    "StreamEnded(api, listPets, Unreachable)",
+                    "Rejected(api, listPets, circuit-breaker)",
                 )
                 bus.close()
             }

@@ -14,10 +14,13 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.spec.openapi.write
 
 import com.davils.kaml.core.node.YamlNode
 import com.davils.kaml.core.node.yamlScalar
+import com.davils.kapi.spec.core.collection.KeyedMap
 import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.model.security.ApiKeyScheme
 import com.davils.kapi.spec.openapi.model.security.HttpScheme
@@ -29,14 +32,22 @@ import com.davils.kapi.spec.openapi.model.security.OpenIdConnectScheme
 import com.davils.kapi.spec.openapi.model.security.SecurityRequirement
 import com.davils.kapi.spec.openapi.model.security.SecurityScheme
 import com.davils.kapi.spec.openapi.read.shape.Keys
+import com.davils.kore.core.annotation.DavilsInternal
 
-internal class SecurityWriter(family: VersionFamily) {
+internal class SecurityWriter(family: VersionFamily, private val edition: Edition) {
     private val isCurrent: Boolean = family.isAtLeast(VersionFamily.V32)
 
-    fun requirement(requirement: SecurityRequirement): YamlNode = Nodes.mapping(requirement.schemes, Nodes::texts)
+    fun requirement(requirement: SecurityRequirement): YamlNode {
+        val named = requirement.schemes.entries.groupByTo(
+            destination = KeyedMap(),
+            keySelector = { [key, _] -> edition.schemeOf(requirement, key) },
+            valueTransform = { [_, scopes] -> scopes },
+        )
+        return Nodes.mapping(named) { scopes -> Nodes.texts(scopes.flatten()) }
+    }
 
     fun scheme(scheme: SecurityScheme): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         when (scheme) {
             is ApiKeyScheme -> apiKey(out, scheme)
             is HttpScheme -> http(out, scheme)
@@ -73,7 +84,7 @@ internal class SecurityWriter(family: VersionFamily) {
     }
 
     private fun flows(flows: OAuthFlows): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out.node(Keys.IMPLICIT, flows.implicit?.let(::flow))
         out.node(Keys.PASSWORD, flows.password?.let(::flow))
         out.node(Keys.CLIENT_CREDENTIALS, flows.clientCredentials?.let(::flow))
@@ -83,7 +94,7 @@ internal class SecurityWriter(family: VersionFamily) {
     }
 
     private fun flow(flow: OAuthFlow): YamlNode {
-        val out = Out()
+        val out = Out(edition)
         out[Keys.AUTHORIZATION_URL] = flow.authorizationUrl
         out[Keys.DEVICE_AUTHORIZATION_URL] = flow.deviceAuthorizationUrl?.takeIf { isCurrent }
         out[Keys.TOKEN_URL] = flow.tokenUrl

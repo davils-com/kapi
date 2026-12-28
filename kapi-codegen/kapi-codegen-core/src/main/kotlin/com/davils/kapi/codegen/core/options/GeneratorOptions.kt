@@ -26,6 +26,7 @@ private val requirements: Map<Artifact, Artifact> = mapOf(
     Artifact.Mocks to Artifact.Server,
     Artifact.Senders to Artifact.Models,
     Artifact.Receivers to Artifact.Models,
+    Artifact.Document to Artifact.Server,
 )
 
 /**

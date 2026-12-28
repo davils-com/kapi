@@ -22,13 +22,18 @@ import com.davils.kapi.runtime.server.reply.ReplyBody
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.principal.Principal
 import com.davils.kore.core.principal.withPrincipal
+import kotlin.time.Duration
 
 private const val LARGE: Int = 65_536
 
-internal class ReplyStreams(private val server: ApiServer, private val operation: String) {
+internal class ReplyStreams(
+    private val server: ApiServer,
+    private val operation: String,
+    private val maxIdle: Duration,
+) {
     fun guarded(reply: Reply, principal: Principal?, ticket: Ticket): Reply {
         val stream = streamOf(reply.body) ?: return reply
-        val watch = StreamWatch(ticket.departure, server.settings.limits.maxStreamIdle)
+        val watch = StreamWatch(ticket.departure, maxIdle)
         val body = ReplyBody.Stream(stream.mediaType, stream.length) { sink ->
             val written = attempted { watch.watching(sink) { produced(stream, sink, principal) } }
             written.exceptionOrNull()?.let { failure -> broken(sink, failure, ticket) }

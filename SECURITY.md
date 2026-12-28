@@ -41,6 +41,10 @@ generated server receives and every response, event and frame a generated client
 - **Replayed webhooks.** A signature of RFC 9421 can be replayed for as long as `SignaturePolicy.maxAge` and its
   `expires` allow, unless the application remembers accepted signatures with a `ReplayGuard` in
   `SignaturePolicy.replays`.
+- **Published descriptions.** A server generated with the artifact `Document` carries its OpenAPI document, and kapi
+  serves it nowhere by itself. `ApiDocument.reducedTo` drops what is not mounted, but descriptions and examples are
+  published as they are written, and a description names every operation, parameter and schema it covers. Serve it only
+  to callers who may know them.
 - **Unique models.** `uniqueItems` over strings, numbers and enums is checked by sorting; over models and other
   values it uses `equals` and `hashCode`, so its cost is bounded by the size of the body only.
 - **Compression ratios.** A coded body is decoded within `maxDecompressedBytes` and the default ratio of kompress
