@@ -53,6 +53,7 @@ updates:
     ignore:
       - dependency-name: "org.jetbrains.kotlin:*"
       - dependency-name: "org.jetbrains.kotlin.jvm:*"
+      - dependency-name: "org.jetbrains:annotations"
 
   - package-ecosystem: "github-actions"
     directory: "/"
