@@ -21,3 +21,25 @@ plugins {
     id("kapi.git-hooks")
     id("kapi.publish")
 }
+
+val jvmSuffix = "-jvm"
+val bomName: String = name
+val unpublished: Set<String> = setOf("kapi-codegen", "kapi-runtime", "kapi-spec")
+val jvmOnlyModules: Set<String> = setOf("kapi-codegen-core", "kapi-codegen-gradle", "kapi-runtime-server-tls")
+val moduleNames: List<String> = rootProject.subprojects
+    .map { module -> module.name }
+    .filterNot { module -> module == bomName || module in unpublished }
+val jvmArtifacts: List<String> = (moduleNames - jvmOnlyModules).map { module -> module + jvmSuffix }
+
+jvmArtifacts.forEach { artifact -> dependencies.constraints.add("api", "$group:$artifact:$version") }
+
+val bomCheck: TaskProvider<BomCheck> = tasks.register<BomCheck>("kapiBomCheck") {
+    val pom = tasks.named<GenerateMavenPom>("generatePomFileForMavenPublication")
+    pomFile = layout.file(pom.map { task -> task.destination })
+    expected = moduleNames + jvmArtifacts
+    dependsOn(pom)
+}
+
+tasks.named("check") {
+    dependsOn(bomCheck)
+}
