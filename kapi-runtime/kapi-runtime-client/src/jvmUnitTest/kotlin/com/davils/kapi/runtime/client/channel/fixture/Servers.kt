@@ -24,6 +24,7 @@ import com.davils.kapi.runtime.client.channel.ChannelSettings
 import com.davils.kapi.runtime.core.destination.destinationPolicy
 import com.davils.kapi.runtime.core.security.Secret
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
@@ -61,6 +62,7 @@ private const val SMALL_QUEUE: Int = 4
 internal suspend fun <T> withServer(
     timeout: Duration = TIMEOUT_SECONDS.seconds,
     configure: ClientSettingsBuilder.() -> Unit = {},
+    engine: HttpClientEngineFactory<*> = ClientEngine,
     routes: Route.() -> Unit = {},
     block: suspend (ApiClient) -> T,
 ): T {
@@ -101,7 +103,7 @@ internal suspend fun <T> withServer(
     try {
         val connectors = server.engine.resolvedConnectors()
         val port = connectors.first().port
-        return socketClient().use { http ->
+        return socketClient(engine).use { http ->
             block(clientOf(http = http, port = port, timeout = timeout, configure = configure))
         }
     } finally {
@@ -109,7 +111,7 @@ internal suspend fun <T> withServer(
     }
 }
 
-internal fun socketClient(): HttpClient = HttpClient(ClientEngine) {
+internal fun socketClient(engine: HttpClientEngineFactory<*> = ClientEngine): HttpClient = HttpClient(engine) {
     followRedirects = false
     install(WebSockets) {
         maxFrameSize = ChannelSettings.Default.maxFrameBytes

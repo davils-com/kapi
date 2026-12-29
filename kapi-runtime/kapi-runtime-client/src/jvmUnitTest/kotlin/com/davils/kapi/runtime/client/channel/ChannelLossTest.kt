@@ -26,6 +26,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.ktor.client.engine.java.Java
 import io.ktor.server.routing.Route
 import io.ktor.server.websocket.webSocketRaw
 import io.ktor.websocket.CloseReason
@@ -73,7 +74,7 @@ private fun Route.slowReader(heard: CompletableDeferred<Pair<Int, Int?>>) {
         var count = 0
         var close: CloseReason? = null
         for (frame in incoming) {
-            count += 1.takeIf { frame is Frame.Text } ?: 0
+            count += 1.takeIf { frame is Frame.Text && frame.fin } ?: 0
             close = (frame as? Frame.Close)?.readReason() ?: close
             delay(2.milliseconds)
         }
@@ -89,6 +90,21 @@ class ChannelLossTest : FunSpec({
             val heard = CompletableDeferred<Pair<Int, Int?>>()
 
             val outcome = withServer(routes = { slowReader(heard) }) { client ->
+                val ended = client.channel(lines, specOf()) {
+                    repeat(MESSAGES) { send(Line("x".repeat(LENGTH))) shouldBe true }
+                }
+                heard.await() shouldBe (MESSAGES to CloseKind.Normal.code)
+                ended
+            }
+
+            outcome.shouldBeInstanceOf<ChannelOutcome.Completed<Unit>>().close shouldBe
+                ChannelClose(code = CloseKind.Normal.code, isLocal = true)
+        }
+
+        test("all arrive before the close on the Java engine").config(timeout = 20.seconds) {
+            val heard = CompletableDeferred<Pair<Int, Int?>>()
+
+            val outcome = withServer(engine = Java, routes = { slowReader(heard) }) { client ->
                 val ended = client.channel(lines, specOf()) {
                     repeat(MESSAGES) { send(Line("x".repeat(LENGTH))) shouldBe true }
                 }

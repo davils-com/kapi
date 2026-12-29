@@ -33,6 +33,11 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldStartWith
+import io.ktor.http.ContentType
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.accept
+import io.ktor.server.routing.get
+import io.ktor.server.routing.route
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -120,6 +125,20 @@ class NettyRequestTest : FunSpec({
                 listOf("/users/root", "/users/%72oot", "/%75sers/roo%74").forEach { path ->
                     connected(port, wanted(path)) { input -> answerOf(input) } shouldEndWith "fixed:"
                 }
+            }
+        }
+
+        test("finds the fixed operation whatever else the application routes").config(timeout = 20.seconds) {
+            onNetty(routes = {
+                route("/users") { accept(ContentType.Text.Plain) { get { call.respondText("plain") } } }
+                get("/users/{id}/own") { call.respondText("own") }
+                operation(user)
+                operation(fixed)
+            }) { port ->
+                mapOf("/users/%72oot" to "fixed:", "/%75sers/other" to "user:other", "/users/a/own" to "own")
+                    .forEach { [path, body] ->
+                        connected(port, wanted(path)) { input -> answerOf(input) } shouldEndWith body
+                    }
             }
         }
 
