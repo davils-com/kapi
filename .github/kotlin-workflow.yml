@@ -83,9 +83,8 @@ timeout:
 
 policy:
   # Line breaks, paths and timers differ on Windows, and kapi reads documents from files and serves real sockets in
-  # its tests, so develop, main and a tag run there too, and on macOS, the only host whose tests reach the macosArm64
-  # target. On develop and main kotlin-workflow makes macOS an optional runner, which runs only the tests of its own
-  # platform and holds nothing up; a tag needs it.
+  # its tests, so develop, main and a tag run there too. develop also runs on macOS, the only host whose tests reach the
+  # macosArm64 target. kotlin-workflow makes it an optional runner there, which holds nothing up.
   push-develop:
     stages: [check, snapshot]
     os: [ubuntu-latest, windows-latest, macos-latest]
@@ -93,12 +92,12 @@ policy:
       check:
         reproducible: { enabled: true }
   push-main:
-    os: [ubuntu-latest, windows-latest, macos-latest]
+    os: [ubuntu-latest, windows-latest]
     overrides:
       check:
         reproducible: { enabled: true }
   tag:
-    os: [ubuntu-latest, windows-latest, macos-latest]
+    os: [ubuntu-latest, windows-latest]
 
 # The native backend of krypt-primitive, which every native test binary of kapi links, needs libcrypto of OpenSSL 3.
 tools:
@@ -114,9 +113,7 @@ security:
   dependency-submission:
     enabled: false
 
-# The macosArm64 klibs need a macOS host, which builds every other target too.
 publish:
-  runs-on: macos-latest
   build-tasks: [assemble]
   tasks:
     - ":kapi-spec:kapi-spec-core:publishAllPublicationsToDavilsRepository"
