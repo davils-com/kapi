@@ -32,7 +32,7 @@ critical infrastructure, with security and correctness first.
 | `kapi-runtime/kapi-runtime-testing` | `com.davils:kapi-runtime-testing` | Test support for generated code: fake credentials, mock engines and contract assertions |
 | `kapi-codegen/kapi-codegen-core` | `com.davils:kapi-codegen-core` | The generator, for the JVM only: audits a document, names what it declares and emits Kotlin with KotlinPoet, with the provenance of every file |
 | `kapi-codegen/kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: specifications, generation in an isolated worker, lint, compatibility checks and reports |
-| `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
+| `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module and of the `-jvm` artifact of the multiplatform ones for Maven; `kapiBomCheck` compares the POM with the modules |
 | `build-logic` | - | One convention plugin per concern, composed by `kapi.kotlin-library` for a library module on every target, `kapi.server-library` for a module on the JVM and Kotlin/Native without WebAssembly, `kapi.jvm-library` for a module only the JVM offers, `kapi.gradle-plugin` for the Gradle plugin, `kapi.bom` for the BOM and `kapi.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 The code is ported from the OpenAPI stack of an internal Davils project and hardened and extended on the way.
@@ -210,7 +210,8 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   as well, and the BOM applies `id("kapi.bom")`. The Gradle plugin is compiled against the Kotlin that Gradle embeds
   and therefore needs Gradle 9.9 or later; it depends on nothing but the Gradle API at runtime, and the generator runs
   in a worker process on a class path of its own.
-- `build-logic` holds no Kotlin classes, no tasks and no Gradle API calls beyond reading the version catalog. Every
+- `build-logic` holds no Kotlin classes, no tasks and no Gradle API calls beyond reading the version catalog and
+  `BomCheck`, the task behind `kapiBomCheck`. Every
   plugin configures one concern and applies `kapi.base`:
 
   | Plugin | Configures |
@@ -237,7 +238,7 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   | `kapi.serialization` | The kotlinx.serialization compiler plugin, composed by `kapi.serialization-library`, `kapi.server-library` and `kapi.jvm-serialization-library` |
   | `kapi.server-library` | A multiplatform module of the server on the JVM and Kotlin/Native without WebAssembly, with serialization |
   | `kapi.gradle-plugin` | `java-gradle-plugin` on top of `kapi.jvm-library`, for `kapi-codegen-gradle`; its content inspection covers only `runtimeClasspath`, what the plugin ships, because the Kotlin Gradle plugin it compiles and tests against is never shipped (advisories, trust and confusion still cover every class path) |
-  | `kapi.bom` | The Java platform of the BOM and its publication |
+  | `kapi.bom` | The Java platform of the BOM, its publication and its check |
 
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains (Ktor and kotlinx included) and of
   Davils (Kore, kaml, konfetti, kollect, kontinuity, krypt, Konnect, kxml, kompress) may be added when they are needed;

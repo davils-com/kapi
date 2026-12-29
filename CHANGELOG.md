@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 2.2.0 - 2026-12-28
+## 2.2.0 - 2026-12-29
 
 ### Added
 
@@ -21,6 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ClientEvent.Rejected` and `ClientEvent.StreamEnded` on the topic of a client: a call its protection refused and a
   stream that ended before its last event. Until now only the logger was told. A `when` over `ClientEvent` without an
   `else` needs both.
+
+### Changed
+
+- **kapi builds on Kore 3.5.0, konfetti 2.1.2, kollect 3.1.0, kontinuity 3.1.0, Konnect 2.3.0, kaml 1.3.0, kxml 1.1.1,
+  krypt 2.1.1, kompress 1.0.2, Ktor 3.6.3, KotlinPoet 2.5.0, Kreate 5.12.2 and the pipeline of kotlin-workflow 2.2.0.**
+- A build of main and a release no longer wait for a macOS runner, and every target is published from Linux. develop
+  still tests on macOS when a runner is free.
+
+### Fixed
+
+- **`kapi-bom` manages the `-jvm` artifact of every multiplatform module**, such as
+  `com.davils:kapi-runtime-client-jvm`, so a Maven build that imports it needs no version of its own for them.
 
 ## 2.1.0 - 2026-12-25
 
