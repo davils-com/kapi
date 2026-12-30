@@ -1,0 +1,59 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kapi.mcp.core.resource
+
+import com.davils.kapi.mcp.core.ContributionViolationCodes
+import com.davils.kapi.mcp.core.completion.Completer
+import com.davils.kapi.mcp.core.internal.READER_MESSAGE
+import com.davils.kapi.mcp.core.internal.UNREADABLE
+import com.davils.kapi.mcp.core.reply.ResourceReply
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+
+/**
+ * A template of resources: what a client learns about it and the reader that serves every resource of it. Declared in
+ * a [com.davils.kapi.mcp.core.ContributionBuilder]. Immutable and thread-safe.
+ *
+ * @since 2.3.0
+ */
+public class ResourceTemplate internal constructor(builder: TemplateBuilder) : Validatable {
+    /**
+     * What a client learns about the template.
+     *
+     * @since 2.3.0
+     */
+    public val definition: TemplateDefinition = TemplateDefinition(builder)
+
+    internal val completer: Completer? = builder.completer
+
+    private val declared: (suspend (ResourceRequest) -> ResourceReply)? = builder.reader
+
+    internal val reader: suspend (ResourceRequest) -> ResourceReply = declared ?: UNREADABLE
+
+    override fun ValidationScope.validate() {
+        with(definition) { validate() }
+        if (declared == null) fail(READER_MESSAGE, ContributionViolationCodes.MISSING_HANDLER)
+    }
+
+    /**
+     * Shows the template.
+     *
+     * @return the template as text.
+     * @since 2.3.0
+     */
+    override fun toString(): String = "ResourceTemplate($definition)"
+}

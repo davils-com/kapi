@@ -107,6 +107,7 @@ kreate {
                 ":kapi-runtime:kapi-runtime-server-ipc",
                 ":kapi-runtime:kapi-runtime-server-tls",
                 ":kapi-runtime:kapi-runtime-testing",
+                ":kapi-mcp:kapi-mcp-core",
                 ":kapi-codegen:kapi-codegen-core",
                 ":kapi-codegen:kapi-codegen-gradle",
             )

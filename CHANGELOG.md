@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- **`kapi-mcp-core`, tools for the Model Context Protocol**: `contribution("files") { tool("read") { … } }` declares
+  tools, resources, resource templates, prompts and foreign servers as one immutable value, and a `Catalog` takes such
+  values at run time, replaces them in one step and lets running calls end before one leaves. The module has no
+  transport and no dependency on Ktor, so plugins can contribute to the catalog of their host.
+- A tool that changes something runs only after an approval. `ApprovalPolicy` decides which calls need one,
+  `ApprovalGate` asks, and without a gate such a call is refused. An approval counts once and for exactly that call.
+- The catalog checks arguments and results against the schemas of a tool, limits time, size, depth and concurrency,
+  runs `CallInterceptor`s, writes an audit record before and after every call and never passes the text of an exception
+  on.
+
 ## 2.2.0 - 2026-12-29
 
 ### Added

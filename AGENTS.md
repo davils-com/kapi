@@ -32,13 +32,15 @@ critical infrastructure, with security and correctness first.
 | `kapi-runtime/kapi-runtime-testing` | `com.davils:kapi-runtime-testing` | Test support for generated code: fake credentials, mock engines and contract assertions |
 | `kapi-codegen/kapi-codegen-core` | `com.davils:kapi-codegen-core` | The generator, for the JVM only: audits a document, names what it declares and emits Kotlin with KotlinPoet, with the provenance of every file |
 | `kapi-codegen/kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: specifications, generation in an isolated worker, lint, compatibility checks and reports |
+| `kapi-mcp/kapi-mcp-core` | `com.davils:kapi-mcp-core` | What applications and plugins contribute to the Model Context Protocol, without a transport: tools, resources, prompts and servers in a `Contribution`, and the `Catalog` that takes them at run time, checks arguments and results, asks for approvals, runs interceptors, audits and drains. It depends on nothing but Kore, konfetti, kollect, coroutines, kotlinx.serialization and kotlinx-io, so plugins with class loaders of their own share it |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module and of the `-jvm` artifact of the multiplatform ones for Maven; `kapiBomCheck` compares the POM with the modules |
 | `build-logic` | - | One convention plugin per concern, composed by `kapi.kotlin-library` for a library module on every target, `kapi.server-library` for a module on the JVM and Kotlin/Native without WebAssembly, `kapi.jvm-library` for a module only the JVM offers, `kapi.gradle-plugin` for the Gradle plugin, `kapi.bom` for the BOM and `kapi.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 The code is ported from the OpenAPI stack of an internal Davils project and hardened and extended on the way.
 
 The modules are grouped by role: `kapi-spec` reads and checks documents, `kapi-runtime` is what applications and
-generated code depend on, and `kapi-codegen` turns documents into Kotlin. Every module carries the name of its group,
+generated code depend on, `kapi-codegen` turns documents into Kotlin, and `kapi-mcp` offers and calls tools over the
+Model Context Protocol. Every module carries the name of its group,
 and its Gradle path is `:<group>:<module>`, such as `:kapi-runtime:kapi-runtime-client`. Types carry no prefix of the
 specification they belong to: the package says where they come from, such as `com.davils.kapi.spec.openapi.model.path.Operation`.
 Each specification has exactly one entry point, such as `OpenApi`, `AsyncApi` and `JsonSchema`.
@@ -50,8 +52,8 @@ and in `src/main/java/module-info.java` of a JVM module, which exports only pack
 
 ## Targets
 
-Every module of `kapi-spec` and `kapi-runtime-core`, `kapi-runtime-client`, `kapi-runtime-xml`, `kapi-runtime-yaml` and
-`kapi-runtime-testing` are Kotlin Multiplatform with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+Every module of `kapi-spec` and `kapi-runtime-core`, `kapi-runtime-client`, `kapi-runtime-xml`, `kapi-runtime-yaml`,
+`kapi-runtime-testing` and `kapi-mcp-core` are Kotlin Multiplatform with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
 `mingwX64`. `kapi-runtime-server` and `kapi-runtime-server-ipc` are Kotlin Multiplatform with `jvm` and the three native
 targets but without WebAssembly, because Ktor serves no WebAssembly; a native server runs on the CIO engine of Ktor.
 `kapi-runtime-server-tls` and the modules of `kapi-codegen` are for the JVM only, because `krypt-tls` and the generator

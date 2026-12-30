@@ -27,6 +27,7 @@ enterprise and critical infrastructure. It is published under the [Apache Licens
 | `kapi-runtime-testing` | `com.davils:kapi-runtime-testing` | Fake credentials, mock APIs, contract checks and calls of generated server routes without Ktor |
 | `kapi-codegen-core` | `com.davils:kapi-codegen-core` | The generator, for the JVM only: audits a document and emits Kotlin with KotlinPoet, with the provenance of every file |
 | `kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: generation in an isolated worker, lint, compatibility checks and SARIF reports |
+| `kapi-mcp-core` | `com.davils:kapi-mcp-core` | Tools, resources and prompts for the Model Context Protocol, contributed by applications and plugins, and the catalog that checks, approves, audits and runs them |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
 
 The readers and the client runtime are Kotlin Multiplatform for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and

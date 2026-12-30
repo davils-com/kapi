@@ -1,0 +1,1181 @@
+public final class com/davils/kapi/mcp/core/Contribution : com/davils/kore/core/validation/Validatable {
+	public final fun getHasTrustedHints ()Z
+	public final fun getInstructions ()Ljava/lang/String;
+	public final fun getInterceptors ()Ljava/util/List;
+	public final fun getNamespace ()Ljava/lang/String;
+	public final fun getPrompts ()Ljava/util/List;
+	public final fun getResources ()Ljava/util/List;
+	public final fun getServers ()Ljava/util/List;
+	public final fun getTemplates ()Ljava/util/List;
+	public final fun getTools ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/ContributionBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getHasTrustedHints ()Z
+	public final fun getInstructions ()Ljava/lang/String;
+	public final fun getNamespace ()Ljava/lang/String;
+	public final fun intercept (Lcom/davils/kapi/mcp/core/call/CallInterceptor;)V
+	public final fun prompt (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun resource (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun server (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun setHasTrustedHints (Z)V
+	public final fun setInstructions (Ljava/lang/String;)V
+	public final fun template (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun tool (Lcom/davils/kapi/mcp/core/tool/Tool;)V
+	public final fun tool (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kapi/mcp/core/ContributionLimits {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/ContributionLimits;
+	public static final field MAX_CALL_DEPTH I
+	public static final field MAX_DEPTH I
+	public static final field MAX_DESCRIPTION_LENGTH I
+	public static final field MAX_ENTRIES I
+	public static final field MAX_ICONS I
+	public static final field MAX_NAMESPACE_LENGTH I
+	public static final field MAX_NAME_LENGTH I
+	public static final field MAX_NODES I
+	public static final field MAX_PARAMETERS I
+	public static final field MAX_QUESTIONS I
+	public static final field MAX_SUGGESTIONS I
+	public static final field MAX_TITLE_LENGTH I
+	public static final field MAX_URI_LENGTH I
+}
+
+public final class com/davils/kapi/mcp/core/ContributionViolationCodes {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/ContributionViolationCodes;
+	public final fun getCONTRADICTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_NAME-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_SCHEMA-J_S2PC0 ()Ljava/lang/String;
+	public final fun getINVALID_URI-J_S2PC0 ()Ljava/lang/String;
+	public final fun getMISSING_HANDLER-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/ContributionsKt {
+	public static final fun contribution (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/Contribution;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/approval/ApprovalDecision {
+}
+
+public final class com/davils/kapi/mcp/core/approval/ApprovalDecision$Approved : com/davils/kapi/mcp/core/approval/ApprovalDecision {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBy ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/approval/ApprovalDecision$AskCaller : com/davils/kapi/mcp/core/approval/ApprovalDecision {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/approval/ApprovalDecision$AskCaller;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/approval/ApprovalDecision$Rejected : com/davils/kapi/mcp/core/approval/ApprovalDecision {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/approval/ApprovalGate {
+	public abstract fun decide (Lcom/davils/kapi/mcp/core/approval/ApprovalRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/approval/ApprovalPolicy {
+	public static final field Companion Lcom/davils/kapi/mcp/core/approval/ApprovalPolicy$Companion;
+	public abstract fun requirementOf (Lcom/davils/kapi/mcp/core/catalog/Offer;Lcom/davils/kapi/mcp/core/call/Caller;)Lcom/davils/kapi/mcp/core/approval/ApprovalRequirement;
+}
+
+public final class com/davils/kapi/mcp/core/approval/ApprovalPolicy$Companion {
+	public final fun getALWAYS ()Lcom/davils/kapi/mcp/core/approval/ApprovalPolicy;
+	public final fun getNEVER ()Lcom/davils/kapi/mcp/core/approval/ApprovalPolicy;
+	public final fun getREAD_ONLY_DIRECT ()Lcom/davils/kapi/mcp/core/approval/ApprovalPolicy;
+}
+
+public final class com/davils/kapi/mcp/core/approval/ApprovalRequest {
+	public final fun getArguments ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getCaller ()Lcom/davils/kapi/mcp/core/call/Caller;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun getTool ()Lcom/davils/kapi/mcp/core/catalog/Offer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/approval/ApprovalRequirement : java/lang/Enum {
+	public static final field Forbidden Lcom/davils/kapi/mcp/core/approval/ApprovalRequirement;
+	public static final field None Lcom/davils/kapi/mcp/core/approval/ApprovalRequirement;
+	public static final field Required Lcom/davils/kapi/mcp/core/approval/ApprovalRequirement;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/approval/ApprovalRequirement;
+	public static fun values ()[Lcom/davils/kapi/mcp/core/approval/ApprovalRequirement;
+}
+
+public final class com/davils/kapi/mcp/core/audit/AuditRecord {
+	public final fun getApprovedBy ()Ljava/lang/String;
+	public final fun getArguments ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getCallId ()Ljava/lang/String;
+	public final fun getCaller ()Lcom/davils/kapi/mcp/core/call/Caller;
+	public final fun getDuration-FghU774 ()Lkotlin/time/Duration;
+	public final fun getOutcome ()Ljava/lang/String;
+	public final fun getStage ()Lcom/davils/kapi/mcp/core/audit/AuditStage;
+	public final fun getTool ()Lcom/davils/kapi/mcp/core/catalog/Offer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/audit/AuditStage : java/lang/Enum {
+	public static final field Finished Lcom/davils/kapi/mcp/core/audit/AuditStage;
+	public static final field Starting Lcom/davils/kapi/mcp/core/audit/AuditStage;
+	public static final field Withheld Lcom/davils/kapi/mcp/core/audit/AuditStage;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/audit/AuditStage;
+	public static fun values ()[Lcom/davils/kapi/mcp/core/audit/AuditStage;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/audit/CallAudit {
+	public abstract fun write (Lcom/davils/kapi/mcp/core/audit/AuditRecord;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/core/call/ArgumentProblem {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getPointer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/CallContext : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/core/call/CallContext$Companion;
+	public final fun getAnswers ()Ljava/util/Map;
+	public final fun getCaller ()Lcom/davils/kapi/mcp/core/call/Caller;
+	public final fun getDepth ()I
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getState ()Lkotlinx/serialization/json/JsonElement;
+	public final fun nested ()Lcom/davils/kapi/mcp/core/call/CallContext;
+	public final fun progress (DLjava/lang/Double;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun progress$default (Lcom/davils/kapi/mcp/core/call/CallContext;DLjava/lang/Double;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/call/CallContext$Companion {
+	public final fun getEMPTY ()Lcom/davils/kapi/mcp/core/call/CallContext;
+}
+
+public final class com/davils/kapi/mcp/core/call/CallContextBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getAnswers ()Ljava/util/Map;
+	public final fun getCaller ()Lcom/davils/kapi/mcp/core/call/Caller;
+	public final fun getDepth ()I
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getState ()Lkotlinx/serialization/json/JsonElement;
+	public final fun onProgress (Lcom/davils/kapi/mcp/core/call/ProgressSink;)V
+	public final fun setAnswers (Ljava/util/Map;)V
+	public final fun setCaller (Lcom/davils/kapi/mcp/core/call/Caller;)V
+	public final fun setDepth (I)V
+	public final fun setMetadata (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun setState (Lkotlinx/serialization/json/JsonElement;)V
+}
+
+public final class com/davils/kapi/mcp/core/call/CallContextsKt {
+	public static final fun callContext (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/call/CallContext;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/call/CallInterceptor {
+	public abstract fun intercept (Lcom/davils/kapi/mcp/core/tool/ToolCall;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/call/CallOutcome {
+}
+
+public final class com/davils/kapi/mcp/core/call/CallOutcome$Answered : com/davils/kapi/mcp/core/call/CallOutcome {
+	public fun <init> (Ljava/lang/Object;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReply ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/CallOutcome$Failed : com/davils/kapi/mcp/core/call/CallOutcome {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailureType ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/CallOutcome$Invalid : com/davils/kapi/mcp/core/call/CallOutcome {
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProblems ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/CallOutcome$Refused : com/davils/kapi/mcp/core/call/CallOutcome {
+	public fun <init> (Lcom/davils/kapi/mcp/core/call/Refusal;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/davils/kapi/mcp/core/call/Refusal;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getRefusal ()Lcom/davils/kapi/mcp/core/call/Refusal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/CallOutcome$TimedOut : com/davils/kapi/mcp/core/call/CallOutcome {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/call/CallOutcome$TimedOut;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/CallOutcome$Unavailable : com/davils/kapi/mcp/core/call/CallOutcome {
+	public fun <init> (Lcom/davils/kapi/mcp/core/call/Unavailability;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Lcom/davils/kapi/mcp/core/call/Unavailability;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/CallOutcome$Unknown : com/davils/kapi/mcp/core/call/CallOutcome {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/call/CallOutcome$Unknown;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/Caller {
+	public static final field Companion Lcom/davils/kapi/mcp/core/call/Caller$Companion;
+	public fun <init> ()V
+	public fun <init> (Lcom/davils/kore/core/principal/Principal;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Lcom/davils/kore/core/principal/Principal;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClientName ()Ljava/lang/String;
+	public final fun getClientVersion ()Ljava/lang/String;
+	public final fun getPrincipal ()Lcom/davils/kore/core/principal/Principal;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/call/Caller$Companion {
+	public final fun getANONYMOUS ()Lcom/davils/kapi/mcp/core/call/Caller;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/call/ProgressSink {
+	public abstract fun report (DLjava/lang/Double;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/core/call/Refusal : java/lang/Enum {
+	public static final field ApprovalExpired Lcom/davils/kapi/mcp/core/call/Refusal;
+	public static final field Forbidden Lcom/davils/kapi/mcp/core/call/Refusal;
+	public static final field Intercepted Lcom/davils/kapi/mcp/core/call/Refusal;
+	public static final field NoApprover Lcom/davils/kapi/mcp/core/call/Refusal;
+	public static final field NotApproved Lcom/davils/kapi/mcp/core/call/Refusal;
+	public static final field TooDeep Lcom/davils/kapi/mcp/core/call/Refusal;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/call/Refusal;
+	public static fun values ()[Lcom/davils/kapi/mcp/core/call/Refusal;
+}
+
+public final class com/davils/kapi/mcp/core/call/Unavailability : java/lang/Enum {
+	public static final field Draining Lcom/davils/kapi/mcp/core/call/Unavailability;
+	public static final field Overloaded Lcom/davils/kapi/mcp/core/call/Unavailability;
+	public static final field Unaudited Lcom/davils/kapi/mcp/core/call/Unavailability;
+	public static final field Withdrawn Lcom/davils/kapi/mcp/core/call/Unavailability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/call/Unavailability;
+	public static fun values ()[Lcom/davils/kapi/mcp/core/call/Unavailability;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/Catalog {
+	public final fun add (Lcom/davils/kapi/mcp/core/Contribution;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun call (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun call$default (Lcom/davils/kapi/mcp/core/catalog/Catalog;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun close ()V
+	public final fun complete (Lcom/davils/kapi/mcp/core/catalog/CompletionQuery;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun complete$default (Lcom/davils/kapi/mcp/core/catalog/Catalog;Lcom/davils/kapi/mcp/core/catalog/CompletionQuery;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun drain (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getSettings ()Lcom/davils/kapi/mcp/core/catalog/CatalogSettings;
+	public final fun getSnapshot ()Lcom/davils/kapi/mcp/core/catalog/CatalogSnapshot;
+	public final fun getSnapshots ()Lkotlinx/coroutines/flow/Flow;
+	public final fun read (Ljava/lang/String;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun read$default (Lcom/davils/kapi/mcp/core/catalog/Catalog;Ljava/lang/String;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun remove (Ljava/util/Set;)V
+	public final fun render (Ljava/lang/String;Ljava/util/Map;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun render$default (Lcom/davils/kapi/mcp/core/catalog/Catalog;Ljava/lang/String;Ljava/util/Map;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun replace (Lcom/davils/kapi/mcp/core/Contribution;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun resume (Ljava/util/Set;)V
+	public final fun snapshotFor (Lcom/davils/kapi/mcp/core/call/Caller;)Lcom/davils/kapi/mcp/core/catalog/CatalogSnapshot;
+	public fun toString ()Ljava/lang/String;
+	public final fun updatesOf (Ljava/lang/String;Lcom/davils/kapi/mcp/core/call/Caller;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogLimits : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/core/catalog/CatalogLimits$Companion;
+	public static final field MAX_CALLS I
+	public final fun getApprovalTimeout-UwyO8pc ()J
+	public final fun getCallTimeout-UwyO8pc ()J
+	public final fun getMaxConcurrentCalls ()I
+	public final fun getMaxContributions ()I
+	public final fun getMaxNameLength ()I
+	public final fun getMaxPendingApprovals ()I
+	public final fun getMaxPrompts ()I
+	public final fun getMaxResources ()I
+	public final fun getMaxTemplates ()I
+	public final fun getMaxTools ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogLimits$Companion {
+	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getApprovalTimeout-UwyO8pc ()J
+	public final fun getCallTimeout-UwyO8pc ()J
+	public final fun getMaxConcurrentCalls ()I
+	public final fun getMaxContributions ()I
+	public final fun getMaxNameLength ()I
+	public final fun getMaxPendingApprovals ()I
+	public final fun getMaxPrompts ()I
+	public final fun getMaxResources ()I
+	public final fun getMaxTemplates ()I
+	public final fun getMaxTools ()I
+	public final fun setApprovalTimeout-LRDsOJo (J)V
+	public final fun setCallTimeout-LRDsOJo (J)V
+	public final fun setMaxConcurrentCalls (I)V
+	public final fun setMaxContributions (I)V
+	public final fun setMaxNameLength (I)V
+	public final fun setMaxPendingApprovals (I)V
+	public final fun setMaxPrompts (I)V
+	public final fun setMaxResources (I)V
+	public final fun setMaxTemplates (I)V
+	public final fun setMaxTools (I)V
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogNaming {
+	public static final field Companion Lcom/davils/kapi/mcp/core/catalog/CatalogNaming$Companion;
+	public final fun nameOf (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogNaming$Companion {
+	public final fun getPLAIN ()Lcom/davils/kapi/mcp/core/catalog/CatalogNaming;
+	public final fun getPREFIXED ()Lcom/davils/kapi/mcp/core/catalog/CatalogNaming;
+	public final fun prefixed (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/catalog/CatalogNaming;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/catalog/CatalogRefusal {
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogRefusal$Closed : com/davils/kapi/mcp/core/catalog/CatalogRefusal {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/catalog/CatalogRefusal$Closed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogRefusal$Full : com/davils/kapi/mcp/core/catalog/CatalogRefusal {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLimit ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogRefusal$NameTaken : com/davils/kapi/mcp/core/catalog/CatalogRefusal {
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNames ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogRefusal$NameTooLong : com/davils/kapi/mcp/core/catalog/CatalogRefusal {
+	public fun <init> (Ljava/util/List;I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaximum ()I
+	public final fun getNames ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogRefusal$NamespaceTaken : com/davils/kapi/mcp/core/catalog/CatalogRefusal {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getNamespace ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogRefusal$SchemaRefused : com/davils/kapi/mcp/core/catalog/CatalogRefusal {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getTool ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogSettings : com/davils/kore/core/validation/Validatable {
+	public final fun getApprovalGate ()Lcom/davils/kapi/mcp/core/approval/ApprovalGate;
+	public final fun getApprovalPolicy ()Lcom/davils/kapi/mcp/core/approval/ApprovalPolicy;
+	public final fun getAudit ()Lcom/davils/kapi/mcp/core/audit/CallAudit;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getInterceptorReach ()Lcom/davils/kapi/mcp/core/catalog/InterceptorReach;
+	public final fun getInterceptors ()Ljava/util/List;
+	public final fun getLimits ()Lcom/davils/kapi/mcp/core/catalog/CatalogLimits;
+	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
+	public final fun getNaming ()Lcom/davils/kapi/mcp/core/catalog/CatalogNaming;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun getVisibility ()Lcom/davils/kapi/mcp/core/catalog/Visibility;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun events (Lcom/davils/konfetti/core/EventBus;)V
+	public final fun getApprovalGate ()Lcom/davils/kapi/mcp/core/approval/ApprovalGate;
+	public final fun getApprovalPolicy ()Lcom/davils/kapi/mcp/core/approval/ApprovalPolicy;
+	public final fun getAudit ()Lcom/davils/kapi/mcp/core/audit/CallAudit;
+	public final fun getInterceptorReach ()Lcom/davils/kapi/mcp/core/catalog/InterceptorReach;
+	public final fun getNaming ()Lcom/davils/kapi/mcp/core/catalog/CatalogNaming;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun getVisibility ()Lcom/davils/kapi/mcp/core/catalog/Visibility;
+	public final fun intercept (Lcom/davils/kapi/mcp/core/call/CallInterceptor;)V
+	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun meters (Lcom/davils/kollect/core/MeterRegistry;)V
+	public final fun setApprovalGate (Lcom/davils/kapi/mcp/core/approval/ApprovalGate;)V
+	public final fun setApprovalPolicy (Lcom/davils/kapi/mcp/core/approval/ApprovalPolicy;)V
+	public final fun setAudit (Lcom/davils/kapi/mcp/core/audit/CallAudit;)V
+	public final fun setInterceptorReach (Lcom/davils/kapi/mcp/core/catalog/InterceptorReach;)V
+	public final fun setNaming (Lcom/davils/kapi/mcp/core/catalog/CatalogNaming;)V
+	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
+	public final fun setTracer (Lcom/davils/kollect/core/trace/Tracer;)V
+	public final fun setVisibility (Lcom/davils/kapi/mcp/core/catalog/Visibility;)V
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogSnapshot {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstructions ()Ljava/util/Map;
+	public final fun getPrompts ()Ljava/util/List;
+	public final fun getResources ()Ljava/util/List;
+	public final fun getServers ()Ljava/util/List;
+	public final fun getTemplates ()Ljava/util/List;
+	public final fun getTools ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CatalogsKt {
+	public static final fun catalog (Lcom/davils/kapi/mcp/core/catalog/SchemaCompiler;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/catalog/Catalog;
+	public static synthetic fun catalog$default (Lcom/davils/kapi/mcp/core/catalog/SchemaCompiler;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/core/catalog/Catalog;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CompletionQuery {
+	public fun <init> (Lcom/davils/kapi/mcp/core/catalog/CompletionTarget;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (Lcom/davils/kapi/mcp/core/catalog/CompletionTarget;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getArgument ()Ljava/lang/String;
+	public final fun getResolved ()Ljava/util/Map;
+	public final fun getTarget ()Lcom/davils/kapi/mcp/core/catalog/CompletionTarget;
+	public final fun getValue ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/catalog/CompletionTarget {
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CompletionTarget$Prompt : com/davils/kapi/mcp/core/catalog/CompletionTarget {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/CompletionTarget$Template : com/davils/kapi/mcp/core/catalog/CompletionTarget {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUriTemplate ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/InterceptorReach : java/lang/Enum {
+	public static final field All Lcom/davils/kapi/mcp/core/catalog/InterceptorReach;
+	public static final field Own Lcom/davils/kapi/mcp/core/catalog/InterceptorReach;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/catalog/InterceptorReach;
+	public static fun values ()[Lcom/davils/kapi/mcp/core/catalog/InterceptorReach;
+}
+
+public final class com/davils/kapi/mcp/core/catalog/Offer {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefinition ()Ljava/lang/Object;
+	public final fun getHasTrustedHints ()Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNamespace ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/catalog/SchemaCheck {
+	public abstract fun problemsOf (Lkotlinx/serialization/json/JsonObject;)Ljava/util/List;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/catalog/SchemaCompiler {
+	public abstract fun compile (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/catalog/Visibility {
+	public static final field Companion Lcom/davils/kapi/mcp/core/catalog/Visibility$Companion;
+	public abstract fun isVisible (Lcom/davils/kapi/mcp/core/catalog/Offer;Lcom/davils/kapi/mcp/core/call/Caller;)Z
+}
+
+public final class com/davils/kapi/mcp/core/catalog/Visibility$Companion {
+	public final fun getALL ()Lcom/davils/kapi/mcp/core/catalog/Visibility;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/completion/Completer {
+	public abstract fun complete (Lcom/davils/kapi/mcp/core/completion/CompletionRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/core/completion/Completion {
+	public static final field Companion Lcom/davils/kapi/mcp/core/completion/Completion$Companion;
+	public fun <init> (Ljava/util/List;Ljava/lang/Integer;Z)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/Integer;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHasMore ()Z
+	public final fun getTotal ()Ljava/lang/Integer;
+	public final fun getValues ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/completion/Completion$Companion {
+	public final fun getNONE ()Lcom/davils/kapi/mcp/core/completion/Completion;
+	public final fun of (Ljava/util/List;)Lcom/davils/kapi/mcp/core/completion/Completion;
+}
+
+public final class com/davils/kapi/mcp/core/completion/CompletionRequest {
+	public final fun getArgument ()Ljava/lang/String;
+	public final fun getContext ()Lcom/davils/kapi/mcp/core/call/CallContext;
+	public final fun getResolved ()Ljava/util/Map;
+	public final fun getValue ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/Annotations {
+	public static final field Companion Lcom/davils/kapi/mcp/core/content/Annotations$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;Ljava/lang/Double;Lkotlin/time/Instant;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/lang/Double;Lkotlin/time/Instant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAudience ()Ljava/util/Set;
+	public final fun getLastModified ()Lkotlin/time/Instant;
+	public final fun getPriority ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/Annotations$Companion {
+	public final fun getEMPTY ()Lcom/davils/kapi/mcp/core/content/Annotations;
+}
+
+public final class com/davils/kapi/mcp/core/content/Audience : java/lang/Enum {
+	public static final field Assistant Lcom/davils/kapi/mcp/core/content/Audience;
+	public static final field User Lcom/davils/kapi/mcp/core/content/Audience;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/content/Audience;
+	public static fun values ()[Lcom/davils/kapi/mcp/core/content/Audience;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/content/Content {
+	public abstract fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public abstract fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+}
+
+public final class com/davils/kapi/mcp/core/content/Content$Audio : com/davils/kapi/mcp/core/content/Content {
+	public fun <init> (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getMediaType ()Ljava/lang/String;
+	public fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/Content$Embedded : com/davils/kapi/mcp/core/content/Content {
+	public fun <init> (Lcom/davils/kapi/mcp/core/content/ResourceContents;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Lcom/davils/kapi/mcp/core/content/ResourceContents;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public final fun getContents ()Lcom/davils/kapi/mcp/core/content/ResourceContents;
+	public fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/Content$Image : com/davils/kapi/mcp/core/content/Content {
+	public fun <init> (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public final fun getMediaType ()Ljava/lang/String;
+	public fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/Content$Link : com/davils/kapi/mcp/core/content/Content {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getMediaType ()Ljava/lang/String;
+	public fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSize ()Ljava/lang/Long;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/Content$Text : com/davils/kapi/mcp/core/content/Content {
+	public fun <init> (Ljava/lang/String;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kapi/mcp/core/content/Annotations;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/Icon {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/davils/kapi/mcp/core/content/IconTheme;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/davils/kapi/mcp/core/content/IconTheme;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getSizes ()Ljava/util/List;
+	public final fun getTheme ()Lcom/davils/kapi/mcp/core/content/IconTheme;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/IconTheme : java/lang/Enum {
+	public static final field Dark Lcom/davils/kapi/mcp/core/content/IconTheme;
+	public static final field Light Lcom/davils/kapi/mcp/core/content/IconTheme;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/content/IconTheme;
+	public static fun values ()[Lcom/davils/kapi/mcp/core/content/IconTheme;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/content/ResourceContents {
+	public abstract fun getMediaType ()Ljava/lang/String;
+	public abstract fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public abstract fun getUri ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/ResourceContents$Binary : com/davils/kapi/mcp/core/content/ResourceContents {
+	public fun <init> (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/io/bytestring/ByteString;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()Lkotlinx/io/bytestring/ByteString;
+	public fun getMediaType ()Ljava/lang/String;
+	public fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/content/ResourceContents$Text : com/davils/kapi/mcp/core/content/ResourceContents {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getMediaType ()Ljava/lang/String;
+	public fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getText ()Ljava/lang/String;
+	public fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/prompt/Prompt : com/davils/kore/core/validation/Validatable {
+	public final fun getDefinition ()Lcom/davils/kapi/mcp/core/prompt/PromptDefinition;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/prompt/PromptArgument : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isRequired ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/prompt/PromptArgumentBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun isRequired ()Z
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setRequired (Z)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class com/davils/kapi/mcp/core/prompt/PromptBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public final fun argument (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun argument$default (Lcom/davils/kapi/mcp/core/prompt/PromptBuilder;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun complete (Lcom/davils/kapi/mcp/core/completion/Completer;)V
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun icon (Lcom/davils/kapi/mcp/core/content/Icon;)V
+	public final fun render (Lkotlin/jvm/functions/Function2;)V
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setMetadata (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class com/davils/kapi/mcp/core/prompt/PromptDefinition : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getIcons ()Ljava/util/List;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/prompt/PromptRequest {
+	public final fun getArguments ()Ljava/util/Map;
+	public final fun getContext ()Lcom/davils/kapi/mcp/core/call/CallContext;
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/remote/RemoteEndpoint {
+}
+
+public final class com/davils/kapi/mcp/core/remote/RemoteEndpoint$Http : com/davils/kapi/mcp/core/remote/RemoteEndpoint {
+	public fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getSecretHeaders ()Ljava/util/Map;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/remote/RemoteEndpoint$Process : com/davils/kapi/mcp/core/remote/RemoteEndpoint {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/Map;Ljava/util/Map;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getExecutable ()Ljava/lang/String;
+	public final fun getSecretVariables ()Ljava/util/Map;
+	public final fun getVariables ()Ljava/util/Map;
+	public final fun getWorkingDirectory ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/remote/RemoteServer : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getEndpoint ()Lcom/davils/kapi/mcp/core/remote/RemoteEndpoint;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/remote/RemoteServerBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getEndpoint ()Lcom/davils/kapi/mcp/core/remote/RemoteEndpoint;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setEndpoint (Lcom/davils/kapi/mcp/core/remote/RemoteEndpoint;)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public abstract interface class com/davils/kapi/mcp/core/reply/InputAnswer {
+}
+
+public final class com/davils/kapi/mcp/core/reply/InputAnswer$Accepted : com/davils/kapi/mcp/core/reply/InputAnswer {
+	public fun <init> ()V
+	public fun <init> (Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContent ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/InputAnswer$Cancelled : com/davils/kapi/mcp/core/reply/InputAnswer {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/reply/InputAnswer$Cancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/InputAnswer$Declined : com/davils/kapi/mcp/core/reply/InputAnswer {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/reply/InputAnswer$Declined;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/reply/InputRequest {
+	public abstract fun getKey ()Ljava/lang/String;
+	public abstract fun getMessage ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/InputRequest$Form : com/davils/kapi/mcp/core/reply/InputRequest {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKey ()Ljava/lang/String;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getSchema ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/InputRequest$Link : com/davils/kapi/mcp/core/reply/InputRequest {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getKey ()Ljava/lang/String;
+	public fun getMessage ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/InputRequired : com/davils/kapi/mcp/core/reply/PromptReply, com/davils/kapi/mcp/core/reply/ResourceReply, com/davils/kapi/mcp/core/reply/ToolReply {
+	public fun <init> (Ljava/util/List;Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (Ljava/util/List;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRequests ()Ljava/util/List;
+	public final fun getState ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/PromptMessage {
+	public static final field Companion Lcom/davils/kapi/mcp/core/reply/PromptMessage$Companion;
+	public fun <init> (Lcom/davils/kapi/mcp/core/content/Audience;Lcom/davils/kapi/mcp/core/content/Content;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContent ()Lcom/davils/kapi/mcp/core/content/Content;
+	public final fun getRole ()Lcom/davils/kapi/mcp/core/content/Audience;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/PromptMessage$Companion {
+	public final fun assistant (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/reply/PromptMessage;
+	public final fun user (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/reply/PromptMessage;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/reply/PromptReply {
+}
+
+public final class com/davils/kapi/mcp/core/reply/PromptResult : com/davils/kapi/mcp/core/reply/PromptReply {
+	public fun <init> (Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getMessages ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/ResourceMissing : com/davils/kapi/mcp/core/reply/ResourceReply {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/reply/ResourceMissing;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/reply/ResourceReply {
+}
+
+public final class com/davils/kapi/mcp/core/reply/ResourceResult : com/davils/kapi/mcp/core/reply/ResourceReply {
+	public fun <init> (Lcom/davils/kapi/mcp/core/content/ResourceContents;)V
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContents ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/core/reply/ToolReply {
+}
+
+public final class com/davils/kapi/mcp/core/reply/ToolResult : com/davils/kapi/mcp/core/reply/ToolReply {
+	public static final field Companion Lcom/davils/kapi/mcp/core/reply/ToolResult$Companion;
+	public fun <init> (Ljava/util/List;Lkotlinx/serialization/json/JsonObject;ZLkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/util/List;Lkotlinx/serialization/json/JsonObject;ZLkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContent ()Ljava/util/List;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getStructured ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public final fun isError ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/reply/ToolResult$Companion {
+	public final fun failure (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/reply/ToolResult;
+	public final fun structured (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kapi/mcp/core/reply/ToolResult;
+	public final fun text (Ljava/lang/String;)Lcom/davils/kapi/mcp/core/reply/ToolResult;
+}
+
+public final class com/davils/kapi/mcp/core/resource/Resource : com/davils/kore/core/validation/Validatable {
+	public final fun getDefinition ()Lcom/davils/kapi/mcp/core/resource/ResourceDefinition;
+	public final fun getUpdates ()Lkotlinx/coroutines/flow/Flow;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/resource/ResourceBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSize ()Ljava/lang/Long;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUpdates ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getUri ()Ljava/lang/String;
+	public final fun icon (Lcom/davils/kapi/mcp/core/content/Icon;)V
+	public final fun read (Lkotlin/jvm/functions/Function2;)V
+	public final fun setAnnotations (Lcom/davils/kapi/mcp/core/content/Annotations;)V
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setMediaType (Ljava/lang/String;)V
+	public final fun setMetadata (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun setSize (Ljava/lang/Long;)V
+	public final fun setTitle (Ljava/lang/String;)V
+	public final fun setUpdates (Lkotlinx/coroutines/flow/Flow;)V
+}
+
+public final class com/davils/kapi/mcp/core/resource/ResourceDefinition : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getIcons ()Ljava/util/List;
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getSize ()Ljava/lang/Long;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/resource/ResourceRequest {
+	public final fun getContext ()Lcom/davils/kapi/mcp/core/call/CallContext;
+	public final fun getUri ()Ljava/lang/String;
+	public final fun getVariables ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/resource/ResourceTemplate : com/davils/kore/core/validation/Validatable {
+	public final fun getDefinition ()Lcom/davils/kapi/mcp/core/resource/TemplateDefinition;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/resource/TemplateBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun complete (Lcom/davils/kapi/mcp/core/completion/Completer;)V
+	public final fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUriTemplate ()Ljava/lang/String;
+	public final fun icon (Lcom/davils/kapi/mcp/core/content/Icon;)V
+	public final fun read (Lkotlin/jvm/functions/Function2;)V
+	public final fun setAnnotations (Lcom/davils/kapi/mcp/core/content/Annotations;)V
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setMediaType (Ljava/lang/String;)V
+	public final fun setMetadata (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class com/davils/kapi/mcp/core/resource/TemplateDefinition : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAnnotations ()Lcom/davils/kapi/mcp/core/content/Annotations;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getIcons ()Ljava/util/List;
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUriTemplate ()Ljava/lang/String;
+	public final fun getVariables ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public abstract interface class com/davils/kapi/mcp/core/telemetry/CatalogEvent : com/davils/konfetti/core/Event {
+}
+
+public final class com/davils/kapi/mcp/core/telemetry/CatalogEvent$Added : com/davils/kapi/mcp/core/telemetry/CatalogEvent {
+	public final fun getNamespace ()Ljava/lang/String;
+	public final fun isReplacement ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/telemetry/CatalogEvent$AuditFailed : com/davils/kapi/mcp/core/telemetry/CatalogEvent {
+	public final fun getFailureType ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/telemetry/CatalogEvent$Called : com/davils/kapi/mcp/core/telemetry/CatalogEvent {
+	public final fun getDuration-UwyO8pc ()J
+	public final fun getKind ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNamespace ()Ljava/lang/String;
+	public final fun getOutcome ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/telemetry/CatalogEvent$Failed : com/davils/kapi/mcp/core/telemetry/CatalogEvent {
+	public final fun getFailureType ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getNamespace ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/telemetry/CatalogEvent$Removed : com/davils/kapi/mcp/core/telemetry/CatalogEvent {
+	public final fun getNamespace ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/core/telemetry/CatalogTopics {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/core/telemetry/CatalogTopics;
+	public final fun getEVENTS ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kapi/mcp/core/tool/Tool : com/davils/kore/core/validation/Validatable {
+	public final fun getDefinition ()Lcom/davils/kapi/mcp/core/tool/ToolDefinition;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/tool/ToolBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getInput ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOutput ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun handle (Lkotlin/jvm/functions/Function2;)V
+	public final fun hints (Lcom/davils/kapi/mcp/core/tool/ToolHints;)V
+	public final fun hints (Lkotlin/jvm/functions/Function1;)V
+	public final fun icon (Lcom/davils/kapi/mcp/core/content/Icon;)V
+	public final fun isApprovalRequired ()Z
+	public final fun setApprovalRequired (Z)V
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setInput (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun setMetadata (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun setOutput (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class com/davils/kapi/mcp/core/tool/ToolCall {
+	public final fun getArguments ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getContext ()Lcom/davils/kapi/mcp/core/call/CallContext;
+	public final fun getDefinition ()Lcom/davils/kapi/mcp/core/tool/ToolDefinition;
+	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public final fun withArguments (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kapi/mcp/core/tool/ToolCall;
+}
+
+public final class com/davils/kapi/mcp/core/tool/ToolDefinition : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getHints ()Lcom/davils/kapi/mcp/core/tool/ToolHints;
+	public final fun getIcons ()Ljava/util/List;
+	public final fun getInput ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOutput ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun isApprovalRequired ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/tool/ToolHints : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun isDestructive ()Z
+	public final fun isIdempotent ()Z
+	public final fun isOpenWorld ()Z
+	public final fun isReadOnly ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/tool/ToolHintsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun isDestructive ()Ljava/lang/Boolean;
+	public final fun isIdempotent ()Ljava/lang/Boolean;
+	public final fun isOpenWorld ()Z
+	public final fun isReadOnly ()Z
+	public final fun setDestructive (Ljava/lang/Boolean;)V
+	public final fun setIdempotent (Ljava/lang/Boolean;)V
+	public final fun setOpenWorld (Z)V
+	public final fun setReadOnly (Z)V
+}
+
+public final class com/davils/kapi/mcp/core/tool/ToolsKt {
+	public static final fun tool (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/tool/Tool;
+	public static final fun toolHints (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/tool/ToolHints;
+}
+
