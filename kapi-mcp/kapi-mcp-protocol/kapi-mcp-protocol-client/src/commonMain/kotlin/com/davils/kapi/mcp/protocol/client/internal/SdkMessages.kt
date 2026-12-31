@@ -34,6 +34,7 @@ import io.modelcontextprotocol.kotlin.sdk.types.JSONRPCMessage
 import io.modelcontextprotocol.kotlin.sdk.types.JSONRPCNotification
 import io.modelcontextprotocol.kotlin.sdk.types.JSONRPCRequest
 import io.modelcontextprotocol.kotlin.sdk.types.JSONRPCResponse
+import io.modelcontextprotocol.kotlin.sdk.types.McpException
 import io.modelcontextprotocol.kotlin.sdk.types.McpJson
 import io.modelcontextprotocol.kotlin.sdk.types.RPCError
 import io.modelcontextprotocol.kotlin.sdk.types.RequestId
@@ -52,6 +53,8 @@ internal object SdkMessages {
     private val UNREADABLE: ProtocolFailure = ProtocolFailure(Int.MIN_VALUE, "The answer cannot be read")
 
     private val EMPTY: JsonObject = JsonObject(emptyMap())
+
+    private val expired: Set<String> = setOf("timeout")
 
     @OptIn(ExperimentalMcpApi::class)
     private val typed: Map<String, DeserializationStrategy<RequestResult>> = mapOf(
@@ -91,6 +94,11 @@ internal object SdkMessages {
     }
 
     fun isUnreadable(code: Int): Boolean = code == UNREADABLE.code
+
+    fun isExpired(failure: McpException): Boolean {
+        val data = failure.data as? JsonObject
+        return failure.code == RPCError.ErrorCode.REQUEST_TIMEOUT && data?.keys == expired
+    }
 
     fun resultOf(result: RequestResult): JsonObject {
         if (result is GetTaskPayloadResult) return (result.json[RESULT] ?: result.json).jsonObject

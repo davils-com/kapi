@@ -20,6 +20,7 @@ import com.davils.kapi.mcp.protocol.core.Party
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * What a client is and how it opens a conversation. Immutable.
@@ -27,8 +28,9 @@ import kotlin.time.Duration
  * @property client how the client introduces itself.
  * @property capabilities what the client can do for a server, as the protocol writes it.
  * @property mode which versions the client speaks.
- * @property probeTimeout how long a server may take for the question whether it needs a handshake.
- * @property openTimeout how long a server may take for the handshake.
+ * @property probeTimeout how long a server may take for the question whether it needs a handshake, at most
+ * [MAX_OPENING].
+ * @property openTimeout how long a server may take for the handshake, at most [MAX_OPENING].
  * @since 2.3.0
  */
 @DavilsInternal
@@ -40,4 +42,18 @@ public class ClientProfile(
     public val openTimeout: Duration,
 ) {
     override fun toString(): String = "ClientProfile($client, $mode)"
+
+    /**
+     * What every profile has in common.
+     *
+     * @since 2.3.0
+     */
+    public companion object {
+        /**
+         * The longest a server may take to open a conversation. The SDK gives up then, whatever a profile says.
+         *
+         * @since 2.3.0
+         */
+        public val MAX_OPENING: Duration = 1.minutes
+    }
 }

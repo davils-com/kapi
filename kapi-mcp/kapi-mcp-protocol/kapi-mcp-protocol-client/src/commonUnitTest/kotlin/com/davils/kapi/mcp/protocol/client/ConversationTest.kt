@@ -38,6 +38,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import io.modelcontextprotocol.kotlin.sdk.shared.DEFAULT_REQUEST_TIMEOUT
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
@@ -46,6 +47,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Duration.Companion.milliseconds
+
+private const val EXPIRED: Int = -32_001
 
 private const val STATELESS: String = "2026-07-28"
 
@@ -118,6 +121,22 @@ class ConversationTest : FunSpec({
             server.instructions shouldBe "Be kind."
             peer.methods() shouldContainExactly
                 listOf(MethodNames.DISCOVER, MethodNames.INITIALIZE, MethodNames.INITIALIZED)
+        }
+
+        test("takes the time limit of the SDK for one") {
+            val expired = ProtocolFailure(EXPIRED, "Late", objectOf("""{"timeout":60000}"""))
+            val table = listOf(
+                expired to AskFailure.TimedOut,
+                ProtocolFailure(expired.code, "Late", JsonPrimitive(1)).let { failure ->
+                    failure to AskFailure.Refused(failure)
+                },
+            )
+            table.forEach { [failure, expected] ->
+                val peer = Peer.modern { request -> refuse(request, failure) }
+                peer.conversation.open().value()
+                peer.conversation.ask(METHOD, nothing, LONGEST).failure() shouldBe expected
+            }
+            ClientProfile.MAX_OPENING shouldBe DEFAULT_REQUEST_TIMEOUT
         }
 
         test("falls back only where the refusal leaves room for it") {

@@ -20,6 +20,7 @@ import com.davils.kapi.mcp.client.ConnectionSettings
 import com.davils.kapi.mcp.client.ConnectionViolationCodes
 import com.davils.kapi.mcp.core.ContributionLimits
 import com.davils.kapi.mcp.core.remote.RemoteEndpoint
+import com.davils.kapi.mcp.protocol.client.ClientProfile
 import com.davils.kapi.mcp.protocol.core.header.HeaderNames
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.ValidationScope
@@ -47,6 +48,11 @@ internal object SettingsRules {
         HeaderNames.NAME.lowercase(),
         HeaderNames.SESSION.lowercase(),
         HeaderNames.LAST_EVENT.lowercase(),
+    )
+
+    private val openings: Set<String> = setOf(
+        ConnectionSettings::probeTimeout.name,
+        ConnectionSettings::openTimeout.name,
     )
 
     fun check(scope: ValidationScope, settings: ConnectionSettings) {
@@ -77,6 +83,10 @@ internal object SettingsRules {
         )
         times.filterValues { time -> !time.isPositive() }.keys.forEach { property ->
             fail(property, "must be above zero", ViolationCode.OUT_OF_RANGE)
+        }
+        val openings = times.filterKeys { property -> property.name in openings }
+        openings.filterValues { time -> time > ClientProfile.MAX_OPENING }.keys.forEach { property ->
+            fail(property, "must be at most ${ClientProfile.MAX_OPENING}", ViolationCode.OUT_OF_RANGE)
         }
     }
 

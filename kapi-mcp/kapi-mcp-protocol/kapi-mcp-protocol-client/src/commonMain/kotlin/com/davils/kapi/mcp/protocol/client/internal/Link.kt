@@ -124,14 +124,17 @@ internal class Link<F : Any>(private val client: Client, private val wire: Wire<
         val causes = generateSequence(failure, Throwable::cause)
         val lost = causes.firstOrNull { cause -> cause is UndeliveredException } as? UndeliveredException
         val undelivered = lost?.let(wire::take)
-        val refusal = (failure as? McpException)?.takeUnless { found -> SdkMessages.isUnreadable(found.code) }
-        val refused = refusal?.let {
-            AskFailure.Refused(ProtocolFailure(refusal.code, refusal.message.orEmpty(), refusal.data))
-        }
+        val refused = (failure as? McpException)?.let(::refusalOf)
         return undelivered?.let { cause -> AskFailure.Undelivered(cause) }
             ?: AskFailure.Closed.takeIf { closed.load() }
             ?: refused
             ?: AskFailure.Unusable
+    }
+
+    private fun refusalOf(failure: McpException): AskFailure<Nothing>? {
+        if (SdkMessages.isUnreadable(failure.code)) return null
+        val refusal = ProtocolFailure(failure.code, failure.message.orEmpty(), failure.data)
+        return AskFailure.TimedOut.takeIf { SdkMessages.isExpired(failure) } ?: AskFailure.Refused(refusal)
     }
 
     private fun introduction(): ServerIntroduction = ServerIntroduction(

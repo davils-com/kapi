@@ -172,6 +172,8 @@ class ValuesTest : FunSpec({
 
     test("settings that cannot work are refused") {
         lineCodes { timeout = Duration.ZERO } shouldBe listOf(ViolationCode.OUT_OF_RANGE)
+        lineCodes { probeTimeout = 61.seconds } shouldBe listOf(ViolationCode.OUT_OF_RANGE)
+        lineCodes { openTimeout = 61.seconds } shouldBe listOf(ViolationCode.OUT_OF_RANGE)
         lineCodes { clientTitle = "x".repeat(LONG) } shouldBe listOf(ViolationCode.TOO_LONG)
         lineCodes { clientName = " " } shouldBe listOf(ViolationCode.REQUIRED)
         lineCodes { limits { maxPages = 0 } } shouldBe listOf(ViolationCode.OUT_OF_RANGE)

@@ -97,6 +97,11 @@ final class com.davils.kapi.mcp.protocol.client/ClientProfile { // com.davils.ka
         final fun <get-probeTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.protocol.client/ClientProfile.probeTimeout.<get-probeTimeout>|<get-probeTimeout>(){}[0]
 
     final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.client/ClientProfile.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.protocol.client/ClientProfile.Companion|null[0]
+        final val MAX_OPENING // com.davils.kapi.mcp.protocol.client/ClientProfile.Companion.MAX_OPENING|{}MAX_OPENING[0]
+            final fun <get-MAX_OPENING>(): kotlin.time/Duration // com.davils.kapi.mcp.protocol.client/ClientProfile.Companion.MAX_OPENING.<get-MAX_OPENING>|<get-MAX_OPENING>(){}[0]
+    }
 }
 
 final class com.davils.kapi.mcp.protocol.client/ServerIntroduction { // com.davils.kapi.mcp.protocol.client/ServerIntroduction|null[0]

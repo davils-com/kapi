@@ -25,6 +25,6 @@ internal val LONG: Duration = 2.minutes
 internal fun ConnectionSettingsBuilder.waitLong() {
     timeout = LONG
     callTimeout = LONG
-    probeTimeout = LONG
-    openTimeout = LONG
+    probeTimeout = 1.minutes
+    openTimeout = 1.minutes
 }

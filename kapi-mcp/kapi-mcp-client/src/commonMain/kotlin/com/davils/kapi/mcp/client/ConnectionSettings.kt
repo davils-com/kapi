@@ -100,14 +100,14 @@ public class ConnectionSettings internal constructor(builder: ConnectionSettings
     public val callTimeout: Duration = builder.callTimeout
 
     /**
-     * How long the server may take to say whether it needs a handshake.
+     * How long the server may take to say whether it needs a handshake, at most one minute.
      *
      * @since 2.3.0
      */
     public val probeTimeout: Duration = builder.probeTimeout
 
     /**
-     * How long the server may take for the handshake.
+     * How long the server may take for the handshake, at most one minute.
      *
      * @since 2.3.0
      */
