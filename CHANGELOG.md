@@ -18,6 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The catalog checks arguments and results against the schemas of a tool, limits time, size, depth and concurrency,
   runs `CallInterceptor`s, writes an audit record before and after every call and never passes the text of an exception
   on.
+- **The artifact `Tools`**, off by default and `tools = true` in the `artifacts` block of the Gradle plugin: the
+  operations of a document marked with `x-kapi-mcp` become tools and resources of the Model Context Protocol.
+  `toolSelection` offers every operation that only reads, or all of them. It generates common Kotlin, needs no other
+  artifact and leaves the output unchanged when it is off.
+- **`kapi-mcp-operation`**: `contribution("pets") { operations(PetstoreTools.tools, api) }` turns such descriptions into
+  tools that call the API through an `ApiClient` with credentials of the application. `jsonSchemas()` checks arguments
+  and results with `kapi-spec-schema`.
+- `codegen.tool.unsupported`, `codegen.tool.omitted`, `codegen.tool.description`, `codegen.tool.sensitive`,
+  `codegen.tool.argument` and `codegen.tool.output`, for what the generator refuses or warns about in a tool.
+- The comparison of two documents reports `tool-removed`, `tool-added`, `tool-renamed`, `tool-address-changed`,
+  `tool-effects-changed`, `tool-argument-hidden`, `tool-argument-opened` and `tool-argument-changed`.
 
 ## 2.2.0 - 2026-12-29
 

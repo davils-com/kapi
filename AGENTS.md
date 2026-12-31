@@ -33,6 +33,7 @@ critical infrastructure, with security and correctness first.
 | `kapi-codegen/kapi-codegen-core` | `com.davils:kapi-codegen-core` | The generator, for the JVM only: audits a document, names what it declares and emits Kotlin with KotlinPoet, with the provenance of every file |
 | `kapi-codegen/kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: specifications, generation in an isolated worker, lint, compatibility checks and reports |
 | `kapi-mcp/kapi-mcp-core` | `com.davils:kapi-mcp-core` | What applications and plugins contribute to the Model Context Protocol, without a transport: tools, resources, prompts and servers in a `Contribution`, and the `Catalog` that takes them at run time, checks arguments and results, asks for approvals, runs interceptors, audits and drains. It depends on nothing but Kore, konfetti, kollect, coroutines, kotlinx.serialization and kotlinx-io, so plugins with class loaders of their own share it |
+| `kapi-mcp/kapi-mcp-operation` | `com.davils:kapi-mcp-operation` | Tools and resources made of the operations of an OpenAPI document: `OperationTools`, which generated code describes, how the arguments of a model become a `Call` and an `Exchange` becomes a result, and `jsonSchemas`, the `SchemaCompiler` on `kapi-spec-schema` |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module and of the `-jvm` artifact of the multiplatform ones for Maven; `kapiBomCheck` compares the POM with the modules |
 | `build-logic` | - | One convention plugin per concern, composed by `kapi.kotlin-library` for a library module on every target, `kapi.server-library` for a module on the JVM and Kotlin/Native without WebAssembly, `kapi.jvm-library` for a module only the JVM offers, `kapi.gradle-plugin` for the Gradle plugin, `kapi.bom` for the BOM and `kapi.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
@@ -53,8 +54,8 @@ and in `src/main/java/module-info.java` of a JVM module, which exports only pack
 ## Targets
 
 Every module of `kapi-spec` and `kapi-runtime-core`, `kapi-runtime-client`, `kapi-runtime-xml`, `kapi-runtime-yaml`,
-`kapi-runtime-testing` and `kapi-mcp-core` are Kotlin Multiplatform with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
-`mingwX64`. `kapi-runtime-server` and `kapi-runtime-server-ipc` are Kotlin Multiplatform with `jvm` and the three native
+`kapi-runtime-testing`, `kapi-mcp-core` and `kapi-mcp-operation` are Kotlin Multiplatform with the targets `jvm`,
+`wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`. `kapi-runtime-server` and `kapi-runtime-server-ipc` are Kotlin Multiplatform with `jvm` and the three native
 targets but without WebAssembly, because Ktor serves no WebAssembly; a native server runs on the CIO engine of Ktor.
 `kapi-runtime-server-tls` and the modules of `kapi-codegen` are for the JVM only, because `krypt-tls` and the generator
 are. The Wasm tests run under Node.js; the native tests run on the host they are built for, so a macOS host runs those
@@ -68,7 +69,7 @@ of `macosArm64` and compiles those of the other native targets.
 - Content codings run on kompress on every target: `ContentCoding`, `decoded`, `encoded` and the Ktor
   `CodingEncoder` of `kapi-runtime-core` code and decode `gzip`, `deflate` (zlib) and `br` within the limits of the
   client and the server. No `java.util.zip` and no other platform codec is used in main code.
-- Generated code uses no API of the JVM: models, clients and senders compile on every target, servers, mocks and
+- Generated code uses no API of the JVM: models, clients, senders and tools compile on every target, servers, mocks and
   receivers on the JVM and Kotlin/Native.
 - I/O is `suspend`. kapi never chooses a dispatcher and never starts a thread or a timer of its own; it runs in the
   scope of the caller or of Ktor.
@@ -164,6 +165,9 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   escaped for its sink (KDoc, string literal, template), and no document can inject code.
 - **Generated code keeps the rules** of this file: explicit API, no `else`, no `!!`, no `lateinit`, no comments other
   than KDoc, and one top-level type per file. Golden tests compile it and check it.
+- **A tool is refused rather than weakened.** What a tool of the Model Context Protocol cannot send or answer
+  faithfully is an error for an operation marked with `x-kapi-mcp` and a warning for one the options select. The planner
+  of tools reads the document itself and never the Kotlin of the models, so `Tools` needs no other artifact.
 - **The runtime is the contract.** Generated code only calls public API of the runtime modules, so a runtime fix
   reaches every generated client and server without regeneration.
 

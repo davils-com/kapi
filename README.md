@@ -28,6 +28,7 @@ enterprise and critical infrastructure. It is published under the [Apache Licens
 | `kapi-codegen-core` | `com.davils:kapi-codegen-core` | The generator, for the JVM only: audits a document and emits Kotlin with KotlinPoet, with the provenance of every file |
 | `kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: generation in an isolated worker, lint, compatibility checks and SARIF reports |
 | `kapi-mcp-core` | `com.davils:kapi-mcp-core` | Tools, resources and prompts for the Model Context Protocol, contributed by applications and plugins, and the catalog that checks, approves, audits and runs them |
+| `kapi-mcp-operation` | `com.davils:kapi-mcp-operation` | Tools and resources made of the operations of an OpenAPI document, which the generator describes and which call the API through a client of the application |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
 
 The readers and the client runtime are Kotlin Multiplatform for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
@@ -191,6 +192,45 @@ or address in addition to the rate limit of the server. `x-kapi-criticality` on 
 `Call.criticality` of the generated client; an operation that streams server-sent events, records or bytes or switches
 the protocol is marked `Operation.isStreaming`, and once a document declares a criticality on one operation, the
 generator warns about an operation that streams without one with `codegen.criticality.missing`.
+
+### Tools for a model
+
+The artifact `tools` describes operations as tools of the Model Context Protocol, on every platform and without any
+other artifact. An operation becomes one when it is marked:
+
+```yaml
+paths:
+  /pets/{petId}:
+    delete:
+      operationId: dropPet
+      description: Removes a pet from the store for good.
+      x-kapi-mcp:
+        name: drop_pet
+        approval: true
+        fixed: { reason: assistant }
+```
+
+`x-kapi-mcp` is `true`, `false`, the name of the tool or a mapping of `name`, `title`, `description`, `hints`,
+`approval`, `fixed`, `hidden`, and `as: resource` with a `uri`. `toolSelection = ToolSelection.ReadOnly` or
+`ToolSelection.All` offers unmarked operations as well, unless they say `false`. What a method says about its effects
+holds by default: `GET` only reads, `x-kapi-idempotent` is idempotent and everything else may destroy something. The
+schemas of the arguments and the result are self-contained JSON Schema 2020-12, without what only the other side sets.
+
+A marked operation that cannot be a tool, such as one that streams, sends files or speaks XML, fails the build with
+`codegen.tool.unsupported`; one that only the selection names is left out with `codegen.tool.omitted`. The generator
+also warns about a tool without a description, one that shows a model a value marked `x-kapi-sensitive` and an argument
+whose name some models refuse. `kapiCompatibility` reports a tool that goes, gets another name or loses an argument as
+a change that breaks clients.
+
+The application adds the tools to a catalog and says how they call the API, always with credentials of its own and
+never with those of the model's user:
+
+```kotlin
+val catalog = catalog(jsonSchemas()) {
+    approvalGate = ApprovalGate { request -> ask(request) }
+}
+catalog.add(contribution("pets") { operations(PetstoreTools.tools, api) })
+```
 
 ## Calling an API
 
