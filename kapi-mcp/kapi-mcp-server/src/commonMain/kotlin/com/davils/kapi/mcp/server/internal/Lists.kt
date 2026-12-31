@@ -21,9 +21,9 @@ package com.davils.kapi.mcp.server.internal
 import com.davils.kapi.mcp.core.catalog.Catalog
 import com.davils.kapi.mcp.core.catalog.CatalogSnapshot
 import com.davils.kapi.mcp.core.catalog.Offer
-import com.davils.kapi.mcp.protocol.json.DefinitionJson
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
-import com.davils.kapi.mcp.protocol.request.ParamsReader
+import com.davils.kapi.mcp.protocol.core.json.DefinitionJson
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.ParamsReader
 import com.davils.kapi.mcp.server.ServerProfile
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome

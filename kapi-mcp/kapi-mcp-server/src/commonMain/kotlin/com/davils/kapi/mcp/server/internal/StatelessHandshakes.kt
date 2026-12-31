@@ -18,10 +18,10 @@
 
 package com.davils.kapi.mcp.server.internal
 
-import com.davils.kapi.mcp.protocol.MethodNames
-import com.davils.kapi.mcp.protocol.ProtocolVersions
-import com.davils.kapi.mcp.protocol.header.HeaderNames
-import com.davils.kapi.mcp.protocol.message.Message
+import com.davils.kapi.mcp.protocol.core.MethodNames
+import com.davils.kapi.mcp.protocol.core.ProtocolVersions
+import com.davils.kapi.mcp.protocol.core.header.HeaderNames
+import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.runtime.server.reply.Reply
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.annotation.DavilsInternal

@@ -21,10 +21,10 @@ package com.davils.kapi.mcp.server.internal
 import com.davils.kapi.mcp.core.call.CallContext
 import com.davils.kapi.mcp.core.call.Caller
 import com.davils.kapi.mcp.core.call.callContext
-import com.davils.kapi.mcp.protocol.ProtocolVersions
-import com.davils.kapi.mcp.protocol.RequestMeta
-import com.davils.kapi.mcp.protocol.message.Message
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.ProtocolVersions
+import com.davils.kapi.mcp.protocol.core.RequestMeta
+import com.davils.kapi.mcp.protocol.core.message.Message
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kapi.mcp.protocol.server.ClientLine
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome

@@ -28,7 +28,7 @@ module com.davils.kapi.mcp.server {
     requires transitive com.davils.kapi.mcp.operation;
     requires transitive com.davils.kapi.runtime.core;
     requires transitive com.davils.kapi.runtime.server;
-    requires com.davils.kapi.mcp.protocol;
+    requires com.davils.kapi.mcp.protocol.core;
     requires com.davils.kapi.mcp.protocol.server;
     requires com.davils.kapi.runtime.client;
     requires io.ktor.client.core;

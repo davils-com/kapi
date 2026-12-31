@@ -18,7 +18,7 @@
 
 package com.davils.kapi.mcp.server.internal
 
-import com.davils.kapi.mcp.protocol.message.Message
+import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

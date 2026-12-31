@@ -18,11 +18,11 @@
 
 package com.davils.kapi.mcp.server.internal
 
-import com.davils.kapi.mcp.protocol.MetaKeys
-import com.davils.kapi.mcp.protocol.ProtocolVersions
-import com.davils.kapi.mcp.protocol.RequestMeta
-import com.davils.kapi.mcp.protocol.message.ErrorCodes
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.MetaKeys
+import com.davils.kapi.mcp.protocol.core.ProtocolVersions
+import com.davils.kapi.mcp.protocol.core.RequestMeta
+import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

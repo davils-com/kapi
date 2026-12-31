@@ -35,8 +35,8 @@ dependencies {
     commonMainApi(project(":kapi-mcp:kapi-mcp-core"))
     commonMainApi(project(":kapi-mcp:kapi-mcp-operation"))
     commonMainApi(project(":kapi-runtime:kapi-runtime-server"))
-    commonMainImplementation(project(":kapi-mcp:kapi-mcp-protocol"))
-    commonMainImplementation(project(":kapi-mcp:kapi-mcp-protocol-server"))
+    commonMainImplementation(project(":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-core"))
+    commonMainImplementation(project(":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-server"))
     jvmMainCompileOnly(libs.kotlinx.collections.immutable)
 }
 

@@ -22,7 +22,7 @@ import com.davils.kapi.mcp.core.call.Caller
 import com.davils.kapi.mcp.core.catalog.Catalog
 import com.davils.kapi.mcp.core.catalog.CatalogSnapshot
 import com.davils.kapi.mcp.core.catalog.Offer
-import com.davils.kapi.mcp.protocol.Party
+import com.davils.kapi.mcp.protocol.core.Party
 import com.davils.kapi.mcp.protocol.server.Introduction
 import com.davils.kapi.mcp.server.ServerProfile
 import com.davils.kore.core.annotation.DavilsInternal

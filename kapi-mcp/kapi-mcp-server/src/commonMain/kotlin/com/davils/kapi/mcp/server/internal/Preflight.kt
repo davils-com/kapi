@@ -20,16 +20,16 @@ package com.davils.kapi.mcp.server.internal
 
 import com.davils.kapi.mcp.core.call.Caller
 import com.davils.kapi.mcp.core.catalog.Catalog
-import com.davils.kapi.mcp.protocol.MethodNames
-import com.davils.kapi.mcp.protocol.RequestMeta
-import com.davils.kapi.mcp.protocol.header.HeaderNames
-import com.davils.kapi.mcp.protocol.header.HeaderText
-import com.davils.kapi.mcp.protocol.header.ParameterHeaders
-import com.davils.kapi.mcp.protocol.message.ErrorCodes
-import com.davils.kapi.mcp.protocol.message.Message
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
-import com.davils.kapi.mcp.protocol.request.ParamsReader
-import com.davils.kapi.mcp.protocol.request.ToolParams
+import com.davils.kapi.mcp.protocol.core.MethodNames
+import com.davils.kapi.mcp.protocol.core.RequestMeta
+import com.davils.kapi.mcp.protocol.core.header.HeaderNames
+import com.davils.kapi.mcp.protocol.core.header.HeaderText
+import com.davils.kapi.mcp.protocol.core.header.ParameterHeaders
+import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
+import com.davils.kapi.mcp.protocol.core.message.Message
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.ParamsReader
+import com.davils.kapi.mcp.protocol.core.request.ToolParams
 import com.davils.kapi.runtime.core.response.HttpStatus
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.annotation.DavilsInternal

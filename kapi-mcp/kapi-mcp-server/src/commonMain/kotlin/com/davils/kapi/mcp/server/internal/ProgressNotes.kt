@@ -19,8 +19,8 @@
 package com.davils.kapi.mcp.server.internal
 
 import com.davils.kapi.mcp.core.call.ProgressSink
-import com.davils.kapi.mcp.protocol.MetaKeys
-import com.davils.kapi.mcp.protocol.MethodNames
+import com.davils.kapi.mcp.protocol.core.MetaKeys
+import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.server.ClientLine
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.sync.Mutex

@@ -30,7 +30,7 @@ enterprise and critical infrastructure. It is published under the [Apache Licens
 | `kapi-mcp-core` | `com.davils:kapi-mcp-core` | Tools, resources and prompts for the Model Context Protocol, contributed by applications and plugins, and the catalog that checks, approves, audits and runs them |
 | `kapi-mcp-operation` | `com.davils:kapi-mcp-operation` | Tools and resources made of the operations of an OpenAPI document, which the generator describes and which call the API through a client of the application |
 | `kapi-mcp-server` | `com.davils:kapi-mcp-server` | Offers a catalog over HTTP and over standard input and output, and runs the operations of a server as tools inside its process |
-| `kapi-mcp-protocol`, `kapi-mcp-protocol-server` | `com.davils:kapi-mcp-protocol`, `com.davils:kapi-mcp-protocol-server` | What the modules above share: the messages of the protocol and the seam to the official Kotlin SDK. Internal, never named by an application |
+| `kapi-mcp-protocol-core`, `kapi-mcp-protocol-server` | `com.davils:kapi-mcp-protocol-core`, `com.davils:kapi-mcp-protocol-server` | What the modules above share: the messages of the protocol and the seam to the official Kotlin SDK. Internal, never named by an application |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
 
 The readers and the client runtime are Kotlin Multiplatform for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and

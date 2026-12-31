@@ -22,8 +22,8 @@ import com.davils.kapi.mcp.core.call.ArgumentProblem
 import com.davils.kapi.mcp.core.call.CallOutcome
 import com.davils.kapi.mcp.core.call.Refusal
 import com.davils.kapi.mcp.core.call.Unavailability
-import com.davils.kapi.mcp.protocol.message.ErrorCodes
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kapi.mcp.server.fixture.HIDDEN_DETAIL
 import com.davils.kore.core.annotation.DavilsInternal
 import io.kotest.core.spec.style.FunSpec

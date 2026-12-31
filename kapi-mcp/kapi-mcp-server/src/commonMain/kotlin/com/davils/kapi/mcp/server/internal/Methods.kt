@@ -19,11 +19,11 @@
 package com.davils.kapi.mcp.server.internal
 
 import com.davils.kapi.mcp.core.catalog.Catalog
-import com.davils.kapi.mcp.protocol.MethodNames
-import com.davils.kapi.mcp.protocol.RequestMeta
-import com.davils.kapi.mcp.protocol.message.ErrorCodes
-import com.davils.kapi.mcp.protocol.message.Message
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.MethodNames
+import com.davils.kapi.mcp.protocol.core.RequestMeta
+import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
+import com.davils.kapi.mcp.protocol.core.message.Message
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kapi.mcp.protocol.server.ClientLine
 import com.davils.kapi.mcp.server.ServerProfile
 import com.davils.kore.core.annotation.DavilsInternal

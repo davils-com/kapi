@@ -19,8 +19,8 @@
 package com.davils.kapi.mcp.server.internal
 
 import com.davils.kapi.mcp.core.catalog.Catalog
-import com.davils.kapi.mcp.protocol.ProtocolVersions
-import com.davils.kapi.mcp.protocol.header.HeaderNames
+import com.davils.kapi.mcp.protocol.core.ProtocolVersions
+import com.davils.kapi.mcp.protocol.core.header.HeaderNames
 import com.davils.kapi.mcp.server.ServerProfile
 import com.davils.kapi.mcp.server.endpoint.EndpointSettings
 import com.davils.kapi.mcp.server.endpoint.HandshakeMode

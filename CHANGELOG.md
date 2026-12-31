@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request, binds sessions to their principal and publishes the metadata of a protected resource (RFC 9728).
   `lineServer` offers it over standard input and output, and `localCaller` runs the operations of a server as tools
   inside its process with all their checks.
-- `kapi-mcp-protocol` and `kapi-mcp-protocol-server`, the internal seam to the official Kotlin SDK of the protocol.
+- `kapi-mcp-protocol-core` and `kapi-mcp-protocol-server`, the internal seam to the official Kotlin SDK of the protocol.
 - **`kapi-mcp-operation`**: `contribution("pets") { operations(PetstoreTools.tools, api) }` turns such descriptions into
   tools that call the API through an `ApiClient` with credentials of the application. `jsonSchemas()` checks arguments
   and results with `kapi-spec-schema`.

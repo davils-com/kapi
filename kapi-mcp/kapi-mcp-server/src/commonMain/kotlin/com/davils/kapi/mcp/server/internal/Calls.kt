@@ -28,10 +28,10 @@ import com.davils.kapi.mcp.core.reply.ResourceReply
 import com.davils.kapi.mcp.core.reply.ResourceResult
 import com.davils.kapi.mcp.core.reply.ToolReply
 import com.davils.kapi.mcp.core.reply.ToolResult
-import com.davils.kapi.mcp.protocol.json.ReplyJson
-import com.davils.kapi.mcp.protocol.message.ErrorCodes
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
-import com.davils.kapi.mcp.protocol.request.ParamsReader
+import com.davils.kapi.mcp.protocol.core.json.ReplyJson
+import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.ParamsReader
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.flatMap

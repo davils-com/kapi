@@ -34,8 +34,8 @@ critical infrastructure, with security and correctness first.
 | `kapi-codegen/kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: specifications, generation in an isolated worker, lint, compatibility checks and reports |
 | `kapi-mcp/kapi-mcp-core` | `com.davils:kapi-mcp-core` | What applications and plugins contribute to the Model Context Protocol, without a transport: tools, resources, prompts and servers in a `Contribution`, and the `Catalog` that takes them at run time, checks arguments and results, asks for approvals, runs interceptors, audits and drains. It depends on nothing but Kore, konfetti, kollect, coroutines, kotlinx.serialization and kotlinx-io, so plugins with class loaders of their own share it |
 | `kapi-mcp/kapi-mcp-operation` | `com.davils:kapi-mcp-operation` | Tools and resources made of the operations of an OpenAPI document: `OperationTools`, which generated code describes, how the arguments of a model become a `Call` and an `Exchange` becomes a result, and `jsonSchemas`, the `SchemaCompiler` on `kapi-spec-schema` |
-| `kapi-mcp/kapi-mcp-protocol` | `com.davils:kapi-mcp-protocol` | The Model Context Protocol as kapi writes and reads it: `Message`, the strict `MessageReader`, the parameters of the methods, the JSON of definitions and replies, headers, versions and error codes. The core of the official SDK is behind it. Everything is `@DavilsInternal` |
-| `kapi-mcp/kapi-mcp-protocol-server` | `com.davils:kapi-mcp-protocol-server` | The only module that touches the server SDK: a `Conversation` runs one session of the SDK over a transport of kapi and hands every request to a `Service`. Everything is `@DavilsInternal` |
+| `kapi-mcp/kapi-mcp-protocol/kapi-mcp-protocol-core` | `com.davils:kapi-mcp-protocol-core` | The Model Context Protocol as kapi writes and reads it: `Message`, the strict `MessageReader`, the parameters of the methods, the JSON of definitions and replies, headers, versions and error codes. The core of the official SDK is behind it. Everything is `@DavilsInternal` |
+| `kapi-mcp/kapi-mcp-protocol/kapi-mcp-protocol-server` | `com.davils:kapi-mcp-protocol-server` | The only module that touches the server SDK: a `Conversation` runs one session of the SDK over a transport of kapi and hands every request to a `Service`. Everything is `@DavilsInternal` |
 | `kapi-mcp/kapi-mcp-server` | `com.davils:kapi-mcp-server` | `endpoint`, the `Routes` that offer a `Catalog` over HTTP in every version of the protocol, with sessions, origins and the metadata of RFC 9728; `lineServer` for standard input and output; `localCaller`, which runs operations of an `ApiServer` as tools inside the process. No type of the SDK shows in it |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module and of the `-jvm` artifact of the multiplatform ones for Maven; `kapiBomCheck` compares the POM with the modules |
 | `build-logic` | - | One convention plugin per concern, composed by `kapi.kotlin-library` for a library module on every target, `kapi.server-library` for a module on the JVM and Kotlin/Native without WebAssembly, `kapi.jvm-library` for a module only the JVM offers, `kapi.gradle-plugin` for the Gradle plugin, `kapi.bom` for the BOM and `kapi.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
@@ -44,7 +44,9 @@ The code is ported from the OpenAPI stack of an internal Davils project and hard
 
 The modules are grouped by role: `kapi-spec` reads and checks documents, `kapi-runtime` is what applications and
 generated code depend on, `kapi-codegen` turns documents into Kotlin, and `kapi-mcp` offers and calls tools over the
-Model Context Protocol. Every module carries the name of its group, and its Gradle path is `:<group>:<module>`, such as `:kapi-runtime:kapi-runtime-client`. Types carry no prefix of the
+Model Context Protocol. Every module carries the name of its group, and its Gradle path is
+`:<group>:<module>`, such as `:kapi-runtime:kapi-runtime-client`. `kapi-mcp-protocol` is a group inside `kapi-mcp` that
+publishes nothing itself: `:kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-core` and its neighbours are its modules. Types carry no prefix of the
 specification they belong to: the package says where they come from, such as `com.davils.kapi.spec.openapi.model.path.Operation`.
 Each specification has exactly one entry point, such as `OpenApi`, `AsyncApi` and `JsonSchema`.
 
@@ -56,7 +58,7 @@ and in `src/main/java/module-info.java` of a JVM module, which exports only pack
 ## Targets
 
 Every module of `kapi-spec` and `kapi-runtime-core`, `kapi-runtime-client`, `kapi-runtime-xml`, `kapi-runtime-yaml`,
-`kapi-runtime-testing`, `kapi-mcp-core`, `kapi-mcp-operation` and `kapi-mcp-protocol` are Kotlin Multiplatform with the
+`kapi-runtime-testing`, `kapi-mcp-core`, `kapi-mcp-operation` and `kapi-mcp-protocol-core` are Kotlin Multiplatform with the
 targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`. `kapi-runtime-server`, `kapi-runtime-server-ipc`,
 `kapi-mcp-protocol-server` and `kapi-mcp-server` are Kotlin Multiplatform with `jvm` and the three native targets but
 without WebAssembly, because Ktor serves no WebAssembly; a native server runs on the CIO engine of Ktor.
@@ -176,7 +178,7 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
 
 ## Rules for the Model Context Protocol
 
-- **The official SDK stays behind the protocol modules.** Only `kapi-mcp-protocol` and the modules named after it import
+- **The official SDK stays behind the protocol modules.** Only the modules under `kapi-mcp-protocol` import
   `io.modelcontextprotocol`, none of its types appears in an `api/*.api`, and those modules have no `module-info.java`,
   because its jars name no module. The version is pinned exactly; an update runs every test of `kapi-mcp` again.
 - **The catalog decides, the transport carries.** Who sees a tool, whether arguments are valid, who approves and what is

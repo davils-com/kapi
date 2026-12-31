@@ -24,7 +24,7 @@ plugins {
 
 val jvmSuffix = "-jvm"
 val bomName: String = name
-val unpublished: Set<String> = setOf("kapi-codegen", "kapi-mcp", "kapi-runtime", "kapi-spec")
+val unpublished: Set<String> = setOf("kapi-codegen", "kapi-mcp", "kapi-mcp-protocol", "kapi-runtime", "kapi-spec")
 val jvmOnlyModules: Set<String> = setOf("kapi-codegen-core", "kapi-codegen-gradle", "kapi-runtime-server-tls")
 val moduleNames: List<String> = rootProject.subprojects
     .map { module -> module.name }

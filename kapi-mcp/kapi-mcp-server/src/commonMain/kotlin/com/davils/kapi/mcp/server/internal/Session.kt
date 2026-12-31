@@ -18,9 +18,9 @@
 
 package com.davils.kapi.mcp.server.internal
 
-import com.davils.kapi.mcp.protocol.message.Message
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
-import com.davils.kapi.mcp.protocol.request.ParamsReader
+import com.davils.kapi.mcp.protocol.core.message.Message
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.ParamsReader
 import com.davils.kapi.mcp.protocol.server.ClientLine
 import com.davils.kapi.mcp.protocol.server.Conversation
 import com.davils.kapi.mcp.protocol.server.Introduction

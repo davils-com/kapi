@@ -1,0 +1,55 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-mcp-protocol-server>
+abstract fun interface com.davils.kapi.mcp.protocol.server/Outlet { // com.davils.kapi.mcp.protocol.server/Outlet|null[0]
+    abstract suspend fun send(com.davils.kapi.mcp.protocol.core.message/Message, kotlinx.serialization.json/JsonPrimitive?) // com.davils.kapi.mcp.protocol.server/Outlet.send|send(com.davils.kapi.mcp.protocol.core.message.Message;kotlinx.serialization.json.JsonPrimitive?){}[0]
+}
+
+abstract fun interface com.davils.kapi.mcp.protocol.server/Service { // com.davils.kapi.mcp.protocol.server/Service|null[0]
+    abstract suspend fun serve(com.davils.kapi.mcp.protocol.core.message/Message.Request, com.davils.kapi.mcp.protocol.server/ClientLine): com.davils.kore.core.outcome/Outcome<kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.core.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.server/Service.serve|serve(com.davils.kapi.mcp.protocol.core.message.Message.Request;com.davils.kapi.mcp.protocol.server.ClientLine){}[0]
+}
+
+abstract interface com.davils.kapi.mcp.protocol.server/ClientLine { // com.davils.kapi.mcp.protocol.server/ClientLine|null[0]
+    abstract val capabilities // com.davils.kapi.mcp.protocol.server/ClientLine.capabilities|{}capabilities[0]
+        abstract fun <get-capabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.server/ClientLine.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    abstract val client // com.davils.kapi.mcp.protocol.server/ClientLine.client|{}client[0]
+        abstract fun <get-client>(): com.davils.kapi.mcp.protocol.core/Party? // com.davils.kapi.mcp.protocol.server/ClientLine.client.<get-client>|<get-client>(){}[0]
+    abstract val version // com.davils.kapi.mcp.protocol.server/ClientLine.version|{}version[0]
+        abstract fun <get-version>(): kotlin/String // com.davils.kapi.mcp.protocol.server/ClientLine.version.<get-version>|<get-version>(){}[0]
+
+    abstract suspend fun elicit(kotlinx.serialization.json/JsonObject, kotlin.time/Duration): com.davils.kore.core.outcome/Outcome<kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.core.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.server/ClientLine.elicit|elicit(kotlinx.serialization.json.JsonObject;kotlin.time.Duration){}[0]
+    abstract suspend fun notify(kotlin/String, kotlinx.serialization.json/JsonObject) // com.davils.kapi.mcp.protocol.server/ClientLine.notify|notify(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+}
+
+final class com.davils.kapi.mcp.protocol.server/Conversation { // com.davils.kapi.mcp.protocol.server/Conversation|null[0]
+    constructor <init>(com.davils.kapi.mcp.protocol.server/Introduction, com.davils.kapi.mcp.protocol.server/Service, com.davils.kapi.mcp.protocol.server/Outlet, kotlin.coroutines/CoroutineContext = ...) // com.davils.kapi.mcp.protocol.server/Conversation.<init>|<init>(com.davils.kapi.mcp.protocol.server.Introduction;com.davils.kapi.mcp.protocol.server.Service;com.davils.kapi.mcp.protocol.server.Outlet;kotlin.coroutines.CoroutineContext){}[0]
+
+    final val version // com.davils.kapi.mcp.protocol.server/Conversation.version|{}version[0]
+        final fun <get-version>(): kotlin/String? // com.davils.kapi.mcp.protocol.server/Conversation.version.<get-version>|<get-version>(){}[0]
+
+    final suspend fun close() // com.davils.kapi.mcp.protocol.server/Conversation.close|close(){}[0]
+    final suspend fun open() // com.davils.kapi.mcp.protocol.server/Conversation.open|open(){}[0]
+    final suspend fun receive(com.davils.kapi.mcp.protocol.core.message/Message) // com.davils.kapi.mcp.protocol.server/Conversation.receive|receive(com.davils.kapi.mcp.protocol.core.message.Message){}[0]
+}
+
+final class com.davils.kapi.mcp.protocol.server/Introduction { // com.davils.kapi.mcp.protocol.server/Introduction|null[0]
+    constructor <init>(com.davils.kapi.mcp.protocol.core/Party, kotlinx.serialization.json/JsonObject, kotlin/String? = ..., kotlin.time/Duration = ..., kotlin/Boolean = ...) // com.davils.kapi.mcp.protocol.server/Introduction.<init>|<init>(com.davils.kapi.mcp.protocol.core.Party;kotlinx.serialization.json.JsonObject;kotlin.String?;kotlin.time.Duration;kotlin.Boolean){}[0]
+
+    final val capabilities // com.davils.kapi.mcp.protocol.server/Introduction.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.server/Introduction.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val instructions // com.davils.kapi.mcp.protocol.server/Introduction.instructions|{}instructions[0]
+        final fun <get-instructions>(): kotlin/String? // com.davils.kapi.mcp.protocol.server/Introduction.instructions.<get-instructions>|<get-instructions>(){}[0]
+    final val isShared // com.davils.kapi.mcp.protocol.server/Introduction.isShared|{}isShared[0]
+        final fun <get-isShared>(): kotlin/Boolean // com.davils.kapi.mcp.protocol.server/Introduction.isShared.<get-isShared>|<get-isShared>(){}[0]
+    final val server // com.davils.kapi.mcp.protocol.server/Introduction.server|{}server[0]
+        final fun <get-server>(): com.davils.kapi.mcp.protocol.core/Party // com.davils.kapi.mcp.protocol.server/Introduction.server.<get-server>|<get-server>(){}[0]
+    final val timeToLive // com.davils.kapi.mcp.protocol.server/Introduction.timeToLive|{}timeToLive[0]
+        final fun <get-timeToLive>(): kotlin.time/Duration // com.davils.kapi.mcp.protocol.server/Introduction.timeToLive.<get-timeToLive>|<get-timeToLive>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.server/Introduction.toString|toString(){}[0]
+}

@@ -18,8 +18,8 @@
 
 package com.davils.kapi.mcp.server.internal
 
-import com.davils.kapi.mcp.protocol.message.ErrorCodes
-import com.davils.kapi.mcp.protocol.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
+import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kapi.runtime.core.response.HttpStatus
 import com.davils.kore.core.annotation.DavilsInternal
 
