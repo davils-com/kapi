@@ -24,6 +24,9 @@ internal class MetadataResponse(
     val revocationEndpoint: String?,
     val codeChallengeMethods: List<String>,
     val isIssuerReturned: Boolean,
+    val registrationEndpoint: String?,
+    val scopes: List<String>,
+    val isClientMetadataSupported: Boolean,
 ) {
     companion object {
         fun of(text: String): MetadataResponse? {
@@ -38,6 +41,9 @@ internal class MetadataResponse(
                 revocationEndpoint = OAuthJson.text(json, "revocation_endpoint"),
                 codeChallengeMethods = OAuthJson.texts(json, "code_challenge_methods_supported"),
                 isIssuerReturned = OAuthJson.isTrue(json, "authorization_response_iss_parameter_supported"),
+                registrationEndpoint = OAuthJson.text(json, "registration_endpoint"),
+                scopes = OAuthJson.texts(json, "scopes_supported"),
+                isClientMetadataSupported = OAuthJson.isTrue(json, "client_id_metadata_document_supported"),
             )
         }
     }

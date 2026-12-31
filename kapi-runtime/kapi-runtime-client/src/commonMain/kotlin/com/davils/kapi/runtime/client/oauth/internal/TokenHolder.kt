@@ -52,6 +52,8 @@ internal class TokenHolder(private val parts: OAuthParts) {
 
     private var granted: Set<String>? = null
 
+    private var asked: Set<String> = settings.scopes
+
     val grant: StateFlow<Grant> = mutableGrant.asStateFlow()
 
     suspend fun token(pair: ExchangePair?): Secret? {
@@ -59,10 +61,35 @@ internal class TokenHolder(private val parts: OAuthParts) {
         return found?.access
     }
 
+    suspend fun held(): Secret? = fresh()?.access
+
     suspend fun refresh(rejected: Secret?, pair: ExchangePair?): Boolean {
         state.withLock { held = held?.takeIf { found -> found.access != rejected } }
         val fresh = token(pair)
         return fresh != null && fresh != rejected
+    }
+
+    suspend fun widen(scopes: Set<String>, pair: ExchangePair?): Boolean {
+        val kept = state.withLock { widened(scopes) }
+        val isWider = token(pair) != null
+        if (!isWider) state.withLock { restore(kept) }
+        return isWider
+    }
+
+    private fun widened(scopes: Set<String>): Kept {
+        val kept = Kept(token = held, granted = granted, asked = asked, grant = mutableGrant.value)
+        asked = asked + scopes
+        held = null
+        granted = null
+        mutableGrant.value = settings.grant
+        return kept
+    }
+
+    private fun restore(kept: Kept) {
+        held = held ?: kept.token?.takeIf(HeldToken::isValid)
+        granted = granted ?: kept.granted
+        asked = kept.asked
+        if (mutableGrant.value == settings.grant) mutableGrant.value = kept.grant
     }
 
     suspend fun scopes(): Set<String> = state.withLock { granted?.takeIf { held != null } }.orEmpty()
@@ -100,7 +127,7 @@ internal class TokenHolder(private val parts: OAuthParts) {
     }
 
     private suspend fun obtained(grant: Grant, pair: ExchangePair?, attendance: Attendance): Fetched {
-        val asking = Asking(grant = grant, pair = pair, granted = granted, attendance = attendance)
+        val asking = Asking(grant = grant, pair = pair, granted = granted, attendance = attendance, scopes = asked)
         val answer = parts.grants.obtain(asking)
         return state.withLock {
             when (answer) {
@@ -114,7 +141,7 @@ internal class TokenHolder(private val parts: OAuthParts) {
         response.refreshToken?.let { rotated -> mutableGrant.value = Grant.RefreshToken(rotated) }
         val token = parts.endpoint.held(response) ?: return refused(grant, Answer.Refused(TOKEN_TYPE))
         held = token
-        granted = response.scopes ?: granted.takeIf { grant is Grant.RefreshToken } ?: settings.scopes
+        granted = response.scopes ?: granted.takeIf { grant is Grant.RefreshToken } ?: asked
         backoff.ended()
         parts.events.emit { OAuthEvent.Granted(clientId = settings.clientId, grant = grant.name) }
         return Fetched(token)
@@ -144,6 +171,8 @@ internal class TokenHolder(private val parts: OAuthParts) {
         parts.events.emit { OAuthEvent.Revoked(settings.clientId, revocation) }
         return revocation
     }
+
+    private data class Kept(val token: HeldToken?, val granted: Set<String>?, val asked: Set<String>, val grant: Grant)
 
     private fun restart(from: Grant) {
         val isRestarted = mutableGrant.compareAndSet(expect = from, update = settings.grant)

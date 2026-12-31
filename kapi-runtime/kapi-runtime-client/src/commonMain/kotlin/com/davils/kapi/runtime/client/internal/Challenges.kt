@@ -14,38 +14,54 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.runtime.client.internal
 
+import com.davils.kapi.runtime.client.oauth.AuthenticationChallenge
 import com.davils.kapi.runtime.core.header.FieldSyntax
 import com.davils.kore.core.annotation.DavilsInternal
 
 private const val DPOP: String = "dpop"
 
-private const val ERROR: String = "error"
-
 private const val QUOTE: Char = '"'
 
 private const val ESCAPE: Char = '\\'
 
-@OptIn(DavilsInternal::class)
 internal object Challenges {
-    fun dpopError(lines: List<String>): String? = lines.firstNotNullOfOrNull(::errorIn)
+    fun of(lines: List<String>): List<AuthenticationChallenge> = lines.flatMap(::challengesIn)
 
-    private fun errorIn(line: String): String? {
-        var isDpop = false
-        val errors = itemsOf(line).mapNotNull { item ->
+    fun dpopError(lines: List<String>): String? {
+        val challenges = of(lines).filter { challenge -> challenge.isOf(DPOP) }
+        return challenges.firstNotNullOfOrNull(AuthenticationChallenge::error)
+    }
+
+    private fun challengesIn(line: String): List<AuthenticationChallenge> {
+        val found = mutableListOf<Pair<String, Map<String, String>>>()
+        itemsOf(line).forEach { item ->
             val token = item.takeWhile(FieldSyntax::isTokenChar)
             val rest = item.substring(token.length).trimStart()
             val isScheme = token.isNotEmpty() && !rest.startsWith('=')
-            if (isScheme) isDpop = token.equals(DPOP, ignoreCase = true)
+            if (isScheme) found += token to emptyMap()
             val parameter = rest.takeIf { isScheme } ?: item
-            val isError = '=' in parameter && nameOf(parameter).equals(ERROR, ignoreCase = true)
-            valueOf(parameter).takeIf { isDpop && isError }
+            val isNamed = '=' in parameter && found.isNotEmpty()
+            if (isNamed) found += extended(found.removeLast(), parameter)
         }
-        return errors.firstOrNull()
+        return found.map { [scheme, parameters] -> AuthenticationChallenge(scheme, parameters) }
     }
 
-    private fun nameOf(parameter: String): String = parameter.substringBefore('=').trimEnd()
+    private fun extended(
+        challenge: Pair<String, Map<String, String>>,
+        parameter: String,
+    ): Pair<String, Map<String, String>> {
+        val [scheme, known] = challenge
+        return scheme to mapOf(nameOf(parameter) to valueOf(parameter)) + known
+    }
+
+    private fun nameOf(parameter: String): String {
+        val name = parameter.substringBefore('=').trimEnd()
+        return name.lowercase()
+    }
 
     private fun valueOf(parameter: String): String {
         val raw = parameter.substringAfter('=').trim()

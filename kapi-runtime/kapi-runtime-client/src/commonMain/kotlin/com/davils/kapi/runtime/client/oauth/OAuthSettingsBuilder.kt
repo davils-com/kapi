@@ -156,6 +156,28 @@ public class OAuthSettingsBuilder internal constructor(internal val isFollowingR
         }
 
     /**
+     * See [OAuthSettings.resource].
+     *
+     * @since 2.3.0
+     */
+    public var resource: String? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [OAuthSettings.isPkceRequired].
+     *
+     * @since 2.3.0
+     */
+    public var isPkceRequired: Boolean = false
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * How long before its expiry a token is replaced; half a minute by default, and never more than half of the
      * lifetime the server names. When the server cannot replace it by then, the source hands out the old token until it
      * expires.

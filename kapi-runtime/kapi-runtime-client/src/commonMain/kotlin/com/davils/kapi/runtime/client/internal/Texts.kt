@@ -29,6 +29,8 @@ private const val SCHEME_END: String = "://"
 
 private val loopbackHosts: Set<String> = setOf("localhost", "127.0.0.1", "[::1]", "::1")
 
+private const val SCOPE_EXCLUDED: String = "\"\\"
+
 internal object Texts {
     val base64Url: Base64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
 
@@ -55,5 +57,14 @@ internal object Texts {
         val bracketed = authority.substringBefore(']') + "]"
         val host = bracketed.takeIf { authority.startsWith('[') } ?: authority.substringBefore(':')
         return text.startsWith("$HTTPS$SCHEME_END") || host in loopbackHosts
+    }
+
+    fun isScope(text: String): Boolean =
+        text.isNotEmpty() && text.all { char -> char in '!'..'~' && char !in SCOPE_EXCLUDED }
+
+    fun isProtectedPage(text: String): Boolean {
+        val query = text.substringAfter(delimiter = '?', missingDelimiterValue = "")
+        val isQueryVisible = query.all { char -> char in '!'..'~' && char != '#' }
+        return isQueryVisible && isProtectedUrl(text.substringBefore('?'))
     }
 }

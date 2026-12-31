@@ -36,6 +36,7 @@ final enum class com.davils.kapi.runtime.client.channel/CloseKind : kotlin/Enum<
 }
 
 final enum class com.davils.kapi.runtime.client.oauth/Discovery : kotlin/Enum<com.davils.kapi.runtime.client.oauth/Discovery> { // com.davils.kapi.runtime.client.oauth/Discovery|null[0]
+    enum entry Any // com.davils.kapi.runtime.client.oauth/Discovery.Any|null[0]
     enum entry OAuth // com.davils.kapi.runtime.client.oauth/Discovery.OAuth|null[0]
     enum entry OpenIdConnect // com.davils.kapi.runtime.client.oauth/Discovery.OpenIdConnect|null[0]
 
@@ -44,6 +45,21 @@ final enum class com.davils.kapi.runtime.client.oauth/Discovery : kotlin/Enum<co
 
     final fun valueOf(kotlin/String): com.davils.kapi.runtime.client.oauth/Discovery // com.davils.kapi.runtime.client.oauth/Discovery.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<com.davils.kapi.runtime.client.oauth/Discovery> // com.davils.kapi.runtime.client.oauth/Discovery.values|values#static(){}[0]
+}
+
+final enum class com.davils.kapi.runtime.client.oauth/DiscoveryFailure : kotlin/Enum<com.davils.kapi.runtime.client.oauth/DiscoveryFailure> { // com.davils.kapi.runtime.client.oauth/DiscoveryFailure|null[0]
+    enum entry Malformed // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.Malformed|null[0]
+    enum entry Mismatched // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.Mismatched|null[0]
+    enum entry Missing // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.Missing|null[0]
+    enum entry Refused // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.Refused|null[0]
+    enum entry Unreachable // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.Unreachable|null[0]
+    enum entry Unregistered // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.Unregistered|null[0]
+
+    final val entries // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.runtime.client.oauth/DiscoveryFailure> // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.runtime.client.oauth/DiscoveryFailure // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.runtime.client.oauth/DiscoveryFailure> // com.davils.kapi.runtime.client.oauth/DiscoveryFailure.values|values#static(){}[0]
 }
 
 final enum class com.davils.kapi.runtime.client.oauth/Revocation : kotlin/Enum<com.davils.kapi.runtime.client.oauth/Revocation> { // com.davils.kapi.runtime.client.oauth/Revocation|null[0]
@@ -1171,6 +1187,48 @@ final class com.davils.kapi.runtime.client.dpop/DpopProofs { // com.davils.kapi.
     final suspend fun proof(kotlin/String, kotlin/String, com.davils.kapi.runtime.core.security/Secret? = ...): kotlin/String // com.davils.kapi.runtime.client.dpop/DpopProofs.proof|proof(kotlin.String;kotlin.String;com.davils.kapi.runtime.core.security.Secret?){}[0]
 }
 
+final class com.davils.kapi.runtime.client.oauth/AuthenticationChallenge { // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge|null[0]
+    final val error // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.error|{}error[0]
+        final fun <get-error>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.error.<get-error>|<get-error>(){}[0]
+    final val parameters // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.parameters|{}parameters[0]
+        final fun <get-parameters>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.parameters.<get-parameters>|<get-parameters>(){}[0]
+    final val resourceMetadata // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.resourceMetadata|{}resourceMetadata[0]
+        final fun <get-resourceMetadata>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.resourceMetadata.<get-resourceMetadata>|<get-resourceMetadata>(){}[0]
+    final val scheme // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.scheme|{}scheme[0]
+        final fun <get-scheme>(): kotlin/String // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.scheme.<get-scheme>|<get-scheme>(){}[0]
+    final val scopes // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.scopes.<get-scopes>|<get-scopes>(){}[0]
+
+    final fun isOf(kotlin/String): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.isOf|isOf(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.Companion|null[0]
+        final fun of(com.davils.kapi.runtime.core.response/Headers): kotlin.collections/List<com.davils.kapi.runtime.client.oauth/AuthenticationChallenge> // com.davils.kapi.runtime.client.oauth/AuthenticationChallenge.Companion.of|of(com.davils.kapi.runtime.core.response.Headers){}[0]
+    }
+}
+
+final class com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery : com.davils.kore.core.validation/Validatable { // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery|null[0]
+    final val destinations // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.destinations|{}destinations[0]
+        final fun <get-destinations>(): com.davils.kapi.runtime.core.destination/DestinationPolicy // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.destinations.<get-destinations>|<get-destinations>(){}[0]
+    final val timeout // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.toString|toString(){}[0]
+    final suspend fun register(com.davils.kapi.runtime.client.oauth/ServerMetadata, com.davils.kapi.runtime.client.oauth/ClientRegistration): com.davils.kore.core.outcome/Outcome<com.davils.kapi.runtime.client.oauth/RegisteredClient, com.davils.kapi.runtime.client.oauth/DiscoveryFailure> // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.register|register(com.davils.kapi.runtime.client.oauth.ServerMetadata;com.davils.kapi.runtime.client.oauth.ClientRegistration){}[0]
+    final suspend fun resource(kotlin/String, kotlin/String? = ...): com.davils.kore.core.outcome/Outcome<com.davils.kapi.runtime.client.oauth/ResourceMetadata, com.davils.kapi.runtime.client.oauth/DiscoveryFailure> // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.resource|resource(kotlin.String;kotlin.String?){}[0]
+    final suspend fun server(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.kapi.runtime.client.oauth/ServerMetadata, com.davils.kapi.runtime.client.oauth/DiscoveryFailure> // com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery.server|server(kotlin.String){}[0]
+}
+
+final class com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery> { // com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder|null[0]
+    final var destinations // com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder.destinations|{}destinations[0]
+        final fun <get-destinations>(): com.davils.kapi.runtime.core.destination/DestinationPolicy // com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder.destinations.<get-destinations>|<get-destinations>(){}[0]
+        final fun <set-destinations>(com.davils.kapi.runtime.core.destination/DestinationPolicy) // com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder.destinations.<set-destinations>|<set-destinations>(com.davils.kapi.runtime.core.destination.DestinationPolicy){}[0]
+    final var timeout // com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
+        final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+}
+
 final class com.davils.kapi.runtime.client.oauth/AuthorizationRequest { // com.davils.kapi.runtime.client.oauth/AuthorizationRequest|null[0]
     final val redirectUri // com.davils.kapi.runtime.client.oauth/AuthorizationRequest.redirectUri|{}redirectUri[0]
         final fun <get-redirectUri>(): kotlin/String // com.davils.kapi.runtime.client.oauth/AuthorizationRequest.redirectUri.<get-redirectUri>|<get-redirectUri>(){}[0]
@@ -1197,6 +1255,27 @@ final class com.davils.kapi.runtime.client.oauth/AuthorizationResponse { // com.
     final object Companion { // com.davils.kapi.runtime.client.oauth/AuthorizationResponse.Companion|null[0]
         final fun fromRedirect(kotlin/String): com.davils.kapi.runtime.client.oauth/AuthorizationResponse? // com.davils.kapi.runtime.client.oauth/AuthorizationResponse.Companion.fromRedirect|fromRedirect(kotlin.String){}[0]
     }
+}
+
+final class com.davils.kapi.runtime.client.oauth/ClientRegistration { // com.davils.kapi.runtime.client.oauth/ClientRegistration|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<kotlin/String>, kotlin/Boolean = ..., kotlin.collections/Set<kotlin/String> = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...) // com.davils.kapi.runtime.client.oauth/ClientRegistration.<init>|<init>(kotlin.String;kotlin.collections.List<kotlin.String>;kotlin.Boolean;kotlin.collections.Set<kotlin.String>;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+
+    final val isNative // com.davils.kapi.runtime.client.oauth/ClientRegistration.isNative|{}isNative[0]
+        final fun <get-isNative>(): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/ClientRegistration.isNative.<get-isNative>|<get-isNative>(){}[0]
+    final val name // com.davils.kapi.runtime.client.oauth/ClientRegistration.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.client.oauth/ClientRegistration.name.<get-name>|<get-name>(){}[0]
+    final val redirectUris // com.davils.kapi.runtime.client.oauth/ClientRegistration.redirectUris|{}redirectUris[0]
+        final fun <get-redirectUris>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.runtime.client.oauth/ClientRegistration.redirectUris.<get-redirectUris>|<get-redirectUris>(){}[0]
+    final val scopes // com.davils.kapi.runtime.client.oauth/ClientRegistration.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.client.oauth/ClientRegistration.scopes.<get-scopes>|<get-scopes>(){}[0]
+    final val softwareId // com.davils.kapi.runtime.client.oauth/ClientRegistration.softwareId|{}softwareId[0]
+        final fun <get-softwareId>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/ClientRegistration.softwareId.<get-softwareId>|<get-softwareId>(){}[0]
+    final val softwareVersion // com.davils.kapi.runtime.client.oauth/ClientRegistration.softwareVersion|{}softwareVersion[0]
+        final fun <get-softwareVersion>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/ClientRegistration.softwareVersion.<get-softwareVersion>|<get-softwareVersion>(){}[0]
+    final val uri // com.davils.kapi.runtime.client.oauth/ClientRegistration.uri|{}uri[0]
+        final fun <get-uri>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/ClientRegistration.uri.<get-uri>|<get-uri>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/ClientRegistration.toString|toString(){}[0]
 }
 
 final class com.davils.kapi.runtime.client.oauth/DeviceAuthorization { // com.davils.kapi.runtime.client.oauth/DeviceAuthorization|null[0]
@@ -1233,6 +1312,8 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettings : com.davils.kore
         final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kapi.runtime.client.oauth/OAuthSettings.events.<get-events>|<get-events>(){}[0]
     final val grant // com.davils.kapi.runtime.client.oauth/OAuthSettings.grant|{}grant[0]
         final fun <get-grant>(): com.davils.kapi.runtime.client.oauth/Grant // com.davils.kapi.runtime.client.oauth/OAuthSettings.grant.<get-grant>|<get-grant>(){}[0]
+    final val isPkceRequired // com.davils.kapi.runtime.client.oauth/OAuthSettings.isPkceRequired|{}isPkceRequired[0]
+        final fun <get-isPkceRequired>(): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/OAuthSettings.isPkceRequired.<get-isPkceRequired>|<get-isPkceRequired>(){}[0]
     final val issuer // com.davils.kapi.runtime.client.oauth/OAuthSettings.issuer|{}issuer[0]
         final fun <get-issuer>(): kotlin/String // com.davils.kapi.runtime.client.oauth/OAuthSettings.issuer.<get-issuer>|<get-issuer>(){}[0]
     final val leeway // com.davils.kapi.runtime.client.oauth/OAuthSettings.leeway|{}leeway[0]
@@ -1243,6 +1324,8 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettings : com.davils.kore
         final fun <get-maxSubjects>(): kotlin/Int // com.davils.kapi.runtime.client.oauth/OAuthSettings.maxSubjects.<get-maxSubjects>|<get-maxSubjects>(){}[0]
     final val metadataLifetime // com.davils.kapi.runtime.client.oauth/OAuthSettings.metadataLifetime|{}metadataLifetime[0]
         final fun <get-metadataLifetime>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettings.metadataLifetime.<get-metadataLifetime>|<get-metadataLifetime>(){}[0]
+    final val resource // com.davils.kapi.runtime.client.oauth/OAuthSettings.resource|{}resource[0]
+        final fun <get-resource>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/OAuthSettings.resource.<get-resource>|<get-resource>(){}[0]
     final val revocationUrl // com.davils.kapi.runtime.client.oauth/OAuthSettings.revocationUrl|{}revocationUrl[0]
         final fun <get-revocationUrl>(): kotlin/String // com.davils.kapi.runtime.client.oauth/OAuthSettings.revocationUrl.<get-revocationUrl>|<get-revocationUrl>(){}[0]
     final val scopes // com.davils.kapi.runtime.client.oauth/OAuthSettings.scopes|{}scopes[0]
@@ -1289,6 +1372,9 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder : com.davi
     final var grant // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.grant|{}grant[0]
         final fun <get-grant>(): com.davils.kapi.runtime.client.oauth/Grant // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.grant.<get-grant>|<get-grant>(){}[0]
         final fun <set-grant>(com.davils.kapi.runtime.client.oauth/Grant) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.grant.<set-grant>|<set-grant>(com.davils.kapi.runtime.client.oauth.Grant){}[0]
+    final var isPkceRequired // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.isPkceRequired|{}isPkceRequired[0]
+        final fun <get-isPkceRequired>(): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.isPkceRequired.<get-isPkceRequired>|<get-isPkceRequired>(){}[0]
+        final fun <set-isPkceRequired>(kotlin/Boolean) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.isPkceRequired.<set-isPkceRequired>|<set-isPkceRequired>(kotlin.Boolean){}[0]
     final var issuer // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.issuer|{}issuer[0]
         final fun <get-issuer>(): kotlin/String // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.issuer.<get-issuer>|<get-issuer>(){}[0]
         final fun <set-issuer>(kotlin/String) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.issuer.<set-issuer>|<set-issuer>(kotlin.String){}[0]
@@ -1304,6 +1390,9 @@ final class com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder : com.davi
     final var metadataLifetime // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime|{}metadataLifetime[0]
         final fun <get-metadataLifetime>(): kotlin.time/Duration // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime.<get-metadataLifetime>|<get-metadataLifetime>(){}[0]
         final fun <set-metadataLifetime>(kotlin.time/Duration) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.metadataLifetime.<set-metadataLifetime>|<set-metadataLifetime>(kotlin.time.Duration){}[0]
+    final var resource // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.resource|{}resource[0]
+        final fun <get-resource>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.resource.<get-resource>|<get-resource>(){}[0]
+        final fun <set-resource>(kotlin/String?) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.resource.<set-resource>|<set-resource>(kotlin.String?){}[0]
     final var revocationUrl // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.revocationUrl|{}revocationUrl[0]
         final fun <get-revocationUrl>(): kotlin/String // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.revocationUrl.<get-revocationUrl>|<get-revocationUrl>(){}[0]
         final fun <set-revocationUrl>(kotlin/String) // com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder.revocationUrl.<set-revocationUrl>|<set-revocationUrl>(kotlin.String){}[0]
@@ -1343,10 +1432,44 @@ final class com.davils.kapi.runtime.client.oauth/OAuthTokens : com.davils.kapi.r
 
     final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/OAuthTokens.toString|toString(){}[0]
     final suspend fun grantedScopes(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.client.oauth/OAuthTokens.grantedScopes|grantedScopes(){}[0]
+    final suspend fun heldToken(): com.davils.kapi.runtime.core.security/Secret? // com.davils.kapi.runtime.client.oauth/OAuthTokens.heldToken|heldToken(){}[0]
     final suspend fun metadata(): com.davils.kapi.runtime.client.oauth/ServerMetadata? // com.davils.kapi.runtime.client.oauth/OAuthTokens.metadata|metadata(){}[0]
     final suspend fun refresh(com.davils.kapi.runtime.core.security/Secret?): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/OAuthTokens.refresh|refresh(com.davils.kapi.runtime.core.security.Secret?){}[0]
     final suspend fun revoke(): com.davils.kapi.runtime.client.oauth/Revocation // com.davils.kapi.runtime.client.oauth/OAuthTokens.revoke|revoke(){}[0]
     final suspend fun token(): com.davils.kapi.runtime.core.security/Secret? // com.davils.kapi.runtime.client.oauth/OAuthTokens.token|token(){}[0]
+    final suspend fun widen(kotlin.collections/Set<kotlin/String>): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/OAuthTokens.widen|widen(kotlin.collections.Set<kotlin.String>){}[0]
+}
+
+final class com.davils.kapi.runtime.client.oauth/RegisteredClient { // com.davils.kapi.runtime.client.oauth/RegisteredClient|null[0]
+    constructor <init>(kotlin/String, com.davils.kapi.runtime.client.oauth/ClientAuthentication = ..., kotlin.time/Instant? = ...) // com.davils.kapi.runtime.client.oauth/RegisteredClient.<init>|<init>(kotlin.String;com.davils.kapi.runtime.client.oauth.ClientAuthentication;kotlin.time.Instant?){}[0]
+
+    final val authentication // com.davils.kapi.runtime.client.oauth/RegisteredClient.authentication|{}authentication[0]
+        final fun <get-authentication>(): com.davils.kapi.runtime.client.oauth/ClientAuthentication // com.davils.kapi.runtime.client.oauth/RegisteredClient.authentication.<get-authentication>|<get-authentication>(){}[0]
+    final val clientId // com.davils.kapi.runtime.client.oauth/RegisteredClient.clientId|{}clientId[0]
+        final fun <get-clientId>(): kotlin/String // com.davils.kapi.runtime.client.oauth/RegisteredClient.clientId.<get-clientId>|<get-clientId>(){}[0]
+    final val expiresAt // com.davils.kapi.runtime.client.oauth/RegisteredClient.expiresAt|{}expiresAt[0]
+        final fun <get-expiresAt>(): kotlin.time/Instant? // com.davils.kapi.runtime.client.oauth/RegisteredClient.expiresAt.<get-expiresAt>|<get-expiresAt>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/RegisteredClient.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.runtime.client.oauth/RegisteredClient.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/RegisteredClient.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.client.oauth/ResourceMetadata { // com.davils.kapi.runtime.client.oauth/ResourceMetadata|null[0]
+    final val authorizationServers // com.davils.kapi.runtime.client.oauth/ResourceMetadata.authorizationServers|{}authorizationServers[0]
+        final fun <get-authorizationServers>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.runtime.client.oauth/ResourceMetadata.authorizationServers.<get-authorizationServers>|<get-authorizationServers>(){}[0]
+    final val documentation // com.davils.kapi.runtime.client.oauth/ResourceMetadata.documentation|{}documentation[0]
+        final fun <get-documentation>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/ResourceMetadata.documentation.<get-documentation>|<get-documentation>(){}[0]
+    final val isDpopRequired // com.davils.kapi.runtime.client.oauth/ResourceMetadata.isDpopRequired|{}isDpopRequired[0]
+        final fun <get-isDpopRequired>(): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/ResourceMetadata.isDpopRequired.<get-isDpopRequired>|<get-isDpopRequired>(){}[0]
+    final val name // com.davils.kapi.runtime.client.oauth/ResourceMetadata.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/ResourceMetadata.name.<get-name>|<get-name>(){}[0]
+    final val resource // com.davils.kapi.runtime.client.oauth/ResourceMetadata.resource|{}resource[0]
+        final fun <get-resource>(): kotlin/String // com.davils.kapi.runtime.client.oauth/ResourceMetadata.resource.<get-resource>|<get-resource>(){}[0]
+    final val scopes // com.davils.kapi.runtime.client.oauth/ResourceMetadata.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.client.oauth/ResourceMetadata.scopes.<get-scopes>|<get-scopes>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/ResourceMetadata.toString|toString(){}[0]
 }
 
 final class com.davils.kapi.runtime.client.oauth/ServerMetadata { // com.davils.kapi.runtime.client.oauth/ServerMetadata|null[0]
@@ -1356,12 +1479,18 @@ final class com.davils.kapi.runtime.client.oauth/ServerMetadata { // com.davils.
         final fun <get-codeChallengeMethods>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.runtime.client.oauth/ServerMetadata.codeChallengeMethods.<get-codeChallengeMethods>|<get-codeChallengeMethods>(){}[0]
     final val deviceAuthorizationEndpoint // com.davils.kapi.runtime.client.oauth/ServerMetadata.deviceAuthorizationEndpoint|{}deviceAuthorizationEndpoint[0]
         final fun <get-deviceAuthorizationEndpoint>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/ServerMetadata.deviceAuthorizationEndpoint.<get-deviceAuthorizationEndpoint>|<get-deviceAuthorizationEndpoint>(){}[0]
+    final val isClientMetadataSupported // com.davils.kapi.runtime.client.oauth/ServerMetadata.isClientMetadataSupported|{}isClientMetadataSupported[0]
+        final fun <get-isClientMetadataSupported>(): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/ServerMetadata.isClientMetadataSupported.<get-isClientMetadataSupported>|<get-isClientMetadataSupported>(){}[0]
     final val isIssuerReturned // com.davils.kapi.runtime.client.oauth/ServerMetadata.isIssuerReturned|{}isIssuerReturned[0]
         final fun <get-isIssuerReturned>(): kotlin/Boolean // com.davils.kapi.runtime.client.oauth/ServerMetadata.isIssuerReturned.<get-isIssuerReturned>|<get-isIssuerReturned>(){}[0]
     final val issuer // com.davils.kapi.runtime.client.oauth/ServerMetadata.issuer|{}issuer[0]
         final fun <get-issuer>(): kotlin/String // com.davils.kapi.runtime.client.oauth/ServerMetadata.issuer.<get-issuer>|<get-issuer>(){}[0]
+    final val registrationEndpoint // com.davils.kapi.runtime.client.oauth/ServerMetadata.registrationEndpoint|{}registrationEndpoint[0]
+        final fun <get-registrationEndpoint>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/ServerMetadata.registrationEndpoint.<get-registrationEndpoint>|<get-registrationEndpoint>(){}[0]
     final val revocationEndpoint // com.davils.kapi.runtime.client.oauth/ServerMetadata.revocationEndpoint|{}revocationEndpoint[0]
         final fun <get-revocationEndpoint>(): kotlin/String? // com.davils.kapi.runtime.client.oauth/ServerMetadata.revocationEndpoint.<get-revocationEndpoint>|<get-revocationEndpoint>(){}[0]
+    final val scopes // com.davils.kapi.runtime.client.oauth/ServerMetadata.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.client.oauth/ServerMetadata.scopes.<get-scopes>|<get-scopes>(){}[0]
     final val tokenEndpoint // com.davils.kapi.runtime.client.oauth/ServerMetadata.tokenEndpoint|{}tokenEndpoint[0]
         final fun <get-tokenEndpoint>(): kotlin/String // com.davils.kapi.runtime.client.oauth/ServerMetadata.tokenEndpoint.<get-tokenEndpoint>|<get-tokenEndpoint>(){}[0]
 
@@ -1662,6 +1791,8 @@ final object com.davils.kapi.runtime.client.oauth/OAuthViolationCodes { // com.d
         final fun <get-LIMIT_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.LIMIT_INVALID.<get-LIMIT_INVALID>|<get-LIMIT_INVALID>(){}[0]
     final val REDIRECTS_FOLLOWED // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.REDIRECTS_FOLLOWED|{}REDIRECTS_FOLLOWED[0]
         final fun <get-REDIRECTS_FOLLOWED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.REDIRECTS_FOLLOWED.<get-REDIRECTS_FOLLOWED>|<get-REDIRECTS_FOLLOWED>(){}[0]
+    final val RESOURCE_INVALID // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.RESOURCE_INVALID|{}RESOURCE_INVALID[0]
+        final fun <get-RESOURCE_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.RESOURCE_INVALID.<get-RESOURCE_INVALID>|<get-RESOURCE_INVALID>(){}[0]
     final val SCOPE_INVALID // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.SCOPE_INVALID|{}SCOPE_INVALID[0]
         final fun <get-SCOPE_INVALID>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.SCOPE_INVALID.<get-SCOPE_INVALID>|<get-SCOPE_INVALID>(){}[0]
     final val TIME_INVALID // com.davils.kapi.runtime.client.oauth/OAuthViolationCodes.TIME_INVALID|{}TIME_INVALID[0]
@@ -1748,6 +1879,7 @@ final fun <#A: kotlin/Any?> com.davils.kapi.runtime.client.page/offsetPages(kotl
 final fun com.davils.kapi.runtime.client.call/apiCall(kotlin/String, kotlin/String, kotlin/Function1<com.davils.kapi.runtime.client.call/CallBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.client.call/Call // com.davils.kapi.runtime.client.call/apiCall|apiCall(kotlin.String;kotlin.String;kotlin.Function1<com.davils.kapi.runtime.client.call.CallBuilder,kotlin.Unit>){}[0]
 final fun com.davils.kapi.runtime.client.channel/channelSettings(kotlin/Function1<com.davils.kapi.runtime.client.channel/ChannelSettingsBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.client.channel/ChannelSettings // com.davils.kapi.runtime.client.channel/channelSettings|channelSettings(kotlin.Function1<com.davils.kapi.runtime.client.channel.ChannelSettingsBuilder,kotlin.Unit>){}[0]
 final fun com.davils.kapi.runtime.client.dpop/dpopProofs(com.davils.krypt.primitive/Crypto, com.davils.krypt.jose/JoseKey.Private, com.davils.krypt.primitive.key/PublicKey, com.davils.krypt.jose.jws/JwsAlgorithm): com.davils.kapi.runtime.client.dpop/DpopProofs // com.davils.kapi.runtime.client.dpop/dpopProofs|dpopProofs(com.davils.krypt.primitive.Crypto;com.davils.krypt.jose.JoseKey.Private;com.davils.krypt.primitive.key.PublicKey;com.davils.krypt.jose.jws.JwsAlgorithm){}[0]
+final fun com.davils.kapi.runtime.client.oauth/authorizationDiscovery(io.ktor.client/HttpClient, kotlin/Function1<com.davils.kapi.runtime.client.oauth/AuthorizationDiscoveryBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.client.oauth/AuthorizationDiscovery // com.davils.kapi.runtime.client.oauth/authorizationDiscovery|authorizationDiscovery(io.ktor.client.HttpClient;kotlin.Function1<com.davils.kapi.runtime.client.oauth.AuthorizationDiscoveryBuilder,kotlin.Unit>){}[0]
 final fun com.davils.kapi.runtime.client.oauth/oauthTokens(io.ktor.client/HttpClient, kotlin/Function1<com.davils.kapi.runtime.client.oauth/OAuthSettingsBuilder, kotlin/Unit>): com.davils.kapi.runtime.client.oauth/OAuthTokens // com.davils.kapi.runtime.client.oauth/oauthTokens|oauthTokens(io.ktor.client.HttpClient;kotlin.Function1<com.davils.kapi.runtime.client.oauth.OAuthSettingsBuilder,kotlin.Unit>){}[0]
 final fun com.davils.kapi.runtime.client.redirect/redirectPolicy(kotlin/Function1<com.davils.kapi.runtime.client.redirect/RedirectPolicyBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.client.redirect/RedirectPolicy // com.davils.kapi.runtime.client.redirect/redirectPolicy|redirectPolicy(kotlin.Function1<com.davils.kapi.runtime.client.redirect.RedirectPolicyBuilder,kotlin.Unit>){}[0]
 final fun com.davils.kapi.runtime.client.stream/reconnection(kotlin/Function1<com.davils.kapi.runtime.client.stream/ReconnectionBuilder, kotlin/Unit> = ...): com.davils.kapi.runtime.client.stream/Reconnection // com.davils.kapi.runtime.client.stream/reconnection|reconnection(kotlin.Function1<com.davils.kapi.runtime.client.stream.ReconnectionBuilder,kotlin.Unit>){}[0]

@@ -37,8 +37,6 @@ private const val PROTECTED: String = "must be https, or http on this machine, w
 private val macBytes: Map<JwsAlgorithm, Int> =
     mapOf(JwsAlgorithm.HS256 to 32, JwsAlgorithm.HS384 to 48, JwsAlgorithm.HS512 to 64)
 
-private const val SCOPE_EXCLUDED: String = "\"\\"
-
 private const val SCHEME_SYMBOLS: String = "+.-"
 
 /**
@@ -124,6 +122,22 @@ public class OAuthSettings internal constructor(builder: OAuthSettingsBuilder) :
     public val scopes: Set<String> = builder.scopes.toSet()
 
     /**
+     * The identifier of the resource the tokens are for (RFC 8707), or `null` to leave that to the server. Every
+     * request for a token and every sign-in names it, except where [Grant.TokenExchange.resource] names another one.
+     *
+     * @since 2.3.0
+     */
+    public val resource: String? = builder.resource
+
+    /**
+     * Whether the authorization server has to publish that it checks PKCE with `S256` before anyone signs in there.
+     * PKCE is used either way; without this a server that ignores it goes unnoticed.
+     *
+     * @since 2.3.0
+     */
+    public val isPkceRequired: Boolean = builder.isPkceRequired
+
+    /**
      * How long before its expiry a token is replaced.
      *
      * @since 1.0.0
@@ -202,8 +216,11 @@ public class OAuthSettings internal constructor(builder: OAuthSettingsBuilder) :
         }
         validateAuthentication()
         validateGrant()
-        if (scopes.any { scope -> scope.isEmpty() || !scope.all(::isScopeChar) }) {
+        if (!scopes.all(Texts::isScope)) {
             fail(::scopes, "must each be a non-empty token of RFC 6749 §3.3", CODES.SCOPE_INVALID)
+        }
+        if (resource?.let(::isUri) == false) {
+            fail(::resource, "must be an absolute URI without a fragment", CODES.RESOURCE_INVALID)
         }
         validateTimes()
         if (maxSubjects !in 1..OAuthSettingsBuilder.HARD_SUBJECTS) {
@@ -261,7 +278,7 @@ public class OAuthSettings internal constructor(builder: OAuthSettingsBuilder) :
         val isDiscoverable = issuer.isNotEmpty()
         val isUsable = when (val chosen = grant) {
             is Grant.AuthorizationCode -> {
-                isRedirectUri(chosen.redirectUri) && (authorizationUrl.isNotEmpty() || isDiscoverable)
+                isUri(chosen.redirectUri) && (authorizationUrl.isNotEmpty() || isDiscoverable)
             }
 
             is Grant.DeviceCode -> {
@@ -288,14 +305,12 @@ public class OAuthSettings internal constructor(builder: OAuthSettingsBuilder) :
         return isWaitValid && !chosen.minimumInterval.isNegative() && chosen.minimumInterval.isFinite()
     }
 
-    private fun isRedirectUri(uri: String): Boolean {
+    private fun isUri(uri: String): Boolean {
         val scheme = uri.substringBefore(delimiter = ':', missingDelimiterValue = "")
         val isWritten = scheme.all { char -> char.isLetterOrDigit() || char in SCHEME_SYMBOLS }
         val isScheme = scheme.firstOrNull()?.isLetter() == true && isWritten
         return isScheme && '#' !in uri && uri.all { char -> char in '!'..'~' }
     }
-
-    private fun isScopeChar(char: Char): Boolean = char in '!'..'~' && char !in SCOPE_EXCLUDED
 
     private companion object {
         const val FOLLOWED: String = "is asked by an HttpClient that follows redirects itself, which hands the " +

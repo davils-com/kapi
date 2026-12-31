@@ -27,9 +27,12 @@ internal class OAuthParts(http: HttpClient, val settings: OAuthSettings) {
 
     val events: Emitter<OAuthEvent> = Emitter(settings.events, OAuthEvent.TOPIC)
 
-    val discoverer: Discoverer = Discoverer(OAuthHttp(http, settings), settings, scope)
+    private val transport: OAuthHttp =
+        OAuthHttp(http = http, destinations = settings.destinations, timeout = settings.timeout)
 
-    private val post: EndpointPost = EndpointPost(OAuthHttp(http, settings), settings)
+    val discoverer: Discoverer = Discoverer(ServerLookup(Documents(transport)), settings, scope)
+
+    private val post: EndpointPost = EndpointPost(transport, settings)
 
     val endpoint: TokenEndpoint = TokenEndpoint(post, settings)
 

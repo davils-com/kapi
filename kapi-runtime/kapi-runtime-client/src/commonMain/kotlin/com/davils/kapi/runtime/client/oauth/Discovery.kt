@@ -36,4 +36,12 @@ public enum class Discovery {
      * @since 1.0.0
      */
     OpenIdConnect,
+
+    /**
+     * Every place a server may use, one after the other: that of [OAuth], `/.well-known/openid-configuration` between
+     * the host and the path of the issuer, and that of [OpenIdConnect]. For an issuer nobody described beforehand.
+     *
+     * @since 2.3.0
+     */
+    Any,
 }

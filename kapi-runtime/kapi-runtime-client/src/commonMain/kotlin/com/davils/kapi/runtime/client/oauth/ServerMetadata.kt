@@ -36,6 +36,10 @@ import com.davils.kore.core.text.SafeText
  * @property isIssuerReturned whether the server returns `iss` with every authorization response by RFC 9207
  * (`authorization_response_iss_parameter_supported`); the client then refuses a response without it, as
  * it does when it cannot read the metadata.
+ * @property registrationEndpoint the endpoint that registers clients by RFC 7591, or `null`.
+ * @property scopes the scopes the server knows, empty if it names none.
+ * @property isClientMetadataSupported whether the server takes the address of a client metadata document as the
+ * identifier of a client (`client_id_metadata_document_supported`).
  * @since 1.0.0
  */
 public class ServerMetadata internal constructor(
@@ -46,6 +50,9 @@ public class ServerMetadata internal constructor(
     public val revocationEndpoint: String?,
     public val codeChallengeMethods: List<String>,
     public val isIssuerReturned: Boolean = false,
+    public val registrationEndpoint: String? = null,
+    public val scopes: Set<String> = emptySet(),
+    public val isClientMetadataSupported: Boolean = false,
 ) {
     override fun toString(): String = "ServerMetadata(${SafeText.text(issuer)})"
 }

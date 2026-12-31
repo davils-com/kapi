@@ -23,4 +23,5 @@ internal data class Asking(
     val pair: ExchangePair?,
     val granted: Set<String>?,
     val attendance: Attendance,
+    val scopes: Set<String>,
 )

@@ -16,6 +16,7 @@
 
 package com.davils.kapi.runtime.client.oauth
 
+import com.davils.kapi.runtime.client.internal.Texts
 import com.davils.kapi.runtime.client.oauth.internal.ExchangePair
 import com.davils.kapi.runtime.client.oauth.internal.NO_SUBJECT
 import com.davils.kapi.runtime.client.oauth.internal.OAuthParts
@@ -77,6 +78,31 @@ public class OAuthTokens internal constructor(
 
     override suspend fun refresh(rejected: Secret?): Boolean =
         seat(isReported = true)?.run { holder.refresh(rejected, pair) } == true
+
+    /**
+     * Returns the token the source holds, without asking the server or a person for a new one. With a token exchange it
+     * is the token of the subject and the actor the caller has now.
+     *
+     * @return the token, or `null` without one or if it expires within [OAuthSettings.leeway].
+     * @since 2.3.0
+     */
+    public suspend fun heldToken(): Secret? = seat(isReported = false)?.run { holder.held() }
+
+    /**
+     * Gets a token with further scopes, for a call that was refused with `insufficient_scope`. It asks for every scope
+     * asked for so far and for [scopes], so a person may have to sign in again. Without a new token the one held so
+     * far stays.
+     *
+     * @param scopes the scopes, as [AuthenticationChallenge.scopes] names them.
+     * @return whether there is a new token; `false` for something that is no scope and for a
+     * [Grant.RefreshToken], which never grants more than it did.
+     * @since 2.3.0
+     */
+    public suspend fun widen(scopes: Set<String>): Boolean {
+        val isWidening = scopes.all(Texts::isScope) && settings.grant !is Grant.RefreshToken
+        val seat = seat(isReported = true).takeIf { isWidening }
+        return seat?.run { holder.widen(scopes, pair) } == true
+    }
 
     /**
      * Returns the scopes the server granted with the token the source holds, which may be fewer than

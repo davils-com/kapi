@@ -105,6 +105,21 @@ class OAuthLifetimeTest : FunSpec({
         }
     }
 
+    test("a token can be looked at without asking for one") {
+        val clock = TestTimeSource()
+        val tokens = once(clock) { granted("t2") }
+
+        tokens.withTokens { source ->
+            source.heldToken() shouldBe null
+            tokens.requests.size shouldBe 0
+            source.token()
+            source.heldToken() shouldBe Secret("t1")
+            clock += 299.seconds
+            source.heldToken() shouldBe null
+        }
+        tokens.requests.size shouldBe 1
+    }
+
     context("a lifetime no longer than the leeway") {
         test("keeps the token for half of it") {
             requestsOf(expiresIn = "30", wait = 14.seconds) shouldBe 1

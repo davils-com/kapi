@@ -63,6 +63,13 @@ public object OAuthViolationCodes {
     public val SCOPE_INVALID: ViolationCode = ViolationCode("kapi.client.oauth.scope-invalid")
 
     /**
+     * The resource is no absolute URI without a fragment (RFC 8707 §2).
+     *
+     * @since 2.3.0
+     */
+    public val RESOURCE_INVALID: ViolationCode = ViolationCode("kapi.client.oauth.resource-invalid")
+
+    /**
      * A time is negative, zero where it must not be, or infinite.
      *
      * @since 1.0.0

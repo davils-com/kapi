@@ -793,6 +793,45 @@ public final class com/davils/kapi/runtime/client/dpop/DpopsKt {
 	public static final fun dpopProofs (Lcom/davils/krypt/primitive/Crypto;Lcom/davils/krypt/jose/JoseKey$Private;Lcom/davils/krypt/primitive/key/PublicKey;Lcom/davils/krypt/jose/jws/JwsAlgorithm;)Lcom/davils/kapi/runtime/client/dpop/DpopProofs;
 }
 
+public final class com/davils/kapi/runtime/client/oauth/AuthenticationChallenge {
+	public static final field Companion Lcom/davils/kapi/runtime/client/oauth/AuthenticationChallenge$Companion;
+	public final fun getError ()Ljava/lang/String;
+	public final fun getParameters ()Ljava/util/Map;
+	public final fun getResourceMetadata ()Ljava/lang/String;
+	public final fun getScheme ()Ljava/lang/String;
+	public final fun getScopes ()Ljava/util/Set;
+	public final fun isOf (Ljava/lang/String;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/client/oauth/AuthenticationChallenge$Companion {
+	public final fun of (Lcom/davils/kapi/runtime/core/response/Headers;)Ljava/util/List;
+}
+
+public final class com/davils/kapi/runtime/client/oauth/AuthorizationDiscoveriesKt {
+	public static final fun authorizationDiscovery (Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/runtime/client/oauth/AuthorizationDiscovery;
+	public static synthetic fun authorizationDiscovery$default (Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/runtime/client/oauth/AuthorizationDiscovery;
+}
+
+public final class com/davils/kapi/runtime/client/oauth/AuthorizationDiscovery : com/davils/kore/core/validation/Validatable {
+	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun register (Lcom/davils/kapi/runtime/client/oauth/ServerMetadata;Lcom/davils/kapi/runtime/client/oauth/ClientRegistration;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun resource (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun resource$default (Lcom/davils/kapi/runtime/client/oauth/AuthorizationDiscovery;Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun server (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/runtime/client/oauth/AuthorizationDiscoveryBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun setDestinations (Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;)V
+	public final fun setTimeout-LRDsOJo (J)V
+}
+
 public abstract interface class com/davils/kapi/runtime/client/oauth/AuthorizationRedirect {
 	public abstract fun authorize (Lcom/davils/kapi/runtime/client/oauth/AuthorizationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -861,6 +900,19 @@ public final class com/davils/kapi/runtime/client/oauth/ClientAuthentication$Sec
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/runtime/client/oauth/ClientRegistration {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;ZLjava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ZLjava/util/Set;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRedirectUris ()Ljava/util/List;
+	public final fun getScopes ()Ljava/util/Set;
+	public final fun getSoftwareId ()Ljava/lang/String;
+	public final fun getSoftwareVersion ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public final fun isNative ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kapi/runtime/client/oauth/DeviceAuthorization {
 	public final fun getExpiresIn-UwyO8pc ()J
 	public final fun getUserCode ()Ljava/lang/String;
@@ -874,11 +926,24 @@ public abstract interface class com/davils/kapi/runtime/client/oauth/DevicePromp
 }
 
 public final class com/davils/kapi/runtime/client/oauth/Discovery : java/lang/Enum {
+	public static final field Any Lcom/davils/kapi/runtime/client/oauth/Discovery;
 	public static final field OAuth Lcom/davils/kapi/runtime/client/oauth/Discovery;
 	public static final field OpenIdConnect Lcom/davils/kapi/runtime/client/oauth/Discovery;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/runtime/client/oauth/Discovery;
 	public static fun values ()[Lcom/davils/kapi/runtime/client/oauth/Discovery;
+}
+
+public final class com/davils/kapi/runtime/client/oauth/DiscoveryFailure : java/lang/Enum {
+	public static final field Malformed Lcom/davils/kapi/runtime/client/oauth/DiscoveryFailure;
+	public static final field Mismatched Lcom/davils/kapi/runtime/client/oauth/DiscoveryFailure;
+	public static final field Missing Lcom/davils/kapi/runtime/client/oauth/DiscoveryFailure;
+	public static final field Refused Lcom/davils/kapi/runtime/client/oauth/DiscoveryFailure;
+	public static final field Unreachable Lcom/davils/kapi/runtime/client/oauth/DiscoveryFailure;
+	public static final field Unregistered Lcom/davils/kapi/runtime/client/oauth/DiscoveryFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/runtime/client/oauth/DiscoveryFailure;
+	public static fun values ()[Lcom/davils/kapi/runtime/client/oauth/DiscoveryFailure;
 }
 
 public abstract interface class com/davils/kapi/runtime/client/oauth/Grant {
@@ -976,11 +1041,13 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthSettings : com/davi
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMaxSubjects ()I
 	public final fun getMetadataLifetime-UwyO8pc ()J
+	public final fun getResource ()Ljava/lang/String;
 	public final fun getRevocationUrl ()Ljava/lang/String;
 	public final fun getScopes ()Ljava/util/Set;
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
 	public final fun getTimeout-UwyO8pc ()J
 	public final fun getTokenUrl ()Ljava/lang/String;
+	public final fun isPkceRequired ()Z
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 }
@@ -1004,11 +1071,13 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthSettingsBuilder : c
 	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMaxSubjects ()I
 	public final fun getMetadataLifetime-UwyO8pc ()J
+	public final fun getResource ()Ljava/lang/String;
 	public final fun getRevocationUrl ()Ljava/lang/String;
 	public final fun getScopes ()Ljava/util/Set;
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
 	public final fun getTimeout-UwyO8pc ()J
 	public final fun getTokenUrl ()Ljava/lang/String;
+	public final fun isPkceRequired ()Z
 	public final fun setAuthentication (Lcom/davils/kapi/runtime/client/oauth/ClientAuthentication;)V
 	public final fun setAuthorizationUrl (Ljava/lang/String;)V
 	public final fun setClientId (Ljava/lang/String;)V
@@ -1024,6 +1093,8 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthSettingsBuilder : c
 	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setMaxSubjects (I)V
 	public final fun setMetadataLifetime-LRDsOJo (J)V
+	public final fun setPkceRequired (Z)V
+	public final fun setResource (Ljava/lang/String;)V
 	public final fun setRevocationUrl (Ljava/lang/String;)V
 	public final fun setScopes (Ljava/util/Set;)V
 	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
@@ -1042,11 +1113,13 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthTokens : com/davils
 	public final fun getGrant ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getSettings ()Lcom/davils/kapi/runtime/client/oauth/OAuthSettings;
 	public final fun grantedScopes (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun heldToken (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun metadata (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun refresh (Lcom/davils/kapi/runtime/core/security/Secret;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun revoke (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun toString ()Ljava/lang/String;
 	public fun token (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun widen (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/davils/kapi/runtime/client/oauth/OAuthViolationCodes {
@@ -1056,6 +1129,7 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthViolationCodes {
 	public final fun getGRANT_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getLIMIT_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getREDIRECTS_FOLLOWED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getRESOURCE_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSCOPE_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTIME_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getURL_INVALID-J_S2PC0 ()Ljava/lang/String;
@@ -1063,6 +1137,27 @@ public final class com/davils/kapi/runtime/client/oauth/OAuthViolationCodes {
 
 public final class com/davils/kapi/runtime/client/oauth/OAuthsKt {
 	public static final fun oauthTokens (Lio/ktor/client/HttpClient;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/runtime/client/oauth/OAuthTokens;
+}
+
+public final class com/davils/kapi/runtime/client/oauth/RegisteredClient {
+	public fun <init> (Ljava/lang/String;Lcom/davils/kapi/runtime/client/oauth/ClientAuthentication;Lkotlin/time/Instant;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/davils/kapi/runtime/client/oauth/ClientAuthentication;Lkotlin/time/Instant;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthentication ()Lcom/davils/kapi/runtime/client/oauth/ClientAuthentication;
+	public final fun getClientId ()Ljava/lang/String;
+	public final fun getExpiresAt ()Lkotlin/time/Instant;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/runtime/client/oauth/ResourceMetadata {
+	public final fun getAuthorizationServers ()Ljava/util/List;
+	public final fun getDocumentation ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getResource ()Ljava/lang/String;
+	public final fun getScopes ()Ljava/util/Set;
+	public final fun isDpopRequired ()Z
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kapi/runtime/client/oauth/Revocation : java/lang/Enum {
@@ -1080,8 +1175,11 @@ public final class com/davils/kapi/runtime/client/oauth/ServerMetadata {
 	public final fun getCodeChallengeMethods ()Ljava/util/List;
 	public final fun getDeviceAuthorizationEndpoint ()Ljava/lang/String;
 	public final fun getIssuer ()Ljava/lang/String;
+	public final fun getRegistrationEndpoint ()Ljava/lang/String;
 	public final fun getRevocationEndpoint ()Ljava/lang/String;
+	public final fun getScopes ()Ljava/util/Set;
 	public final fun getTokenEndpoint ()Ljava/lang/String;
+	public final fun isClientMetadataSupported ()Z
 	public final fun isIssuerReturned ()Z
 	public fun toString ()Ljava/lang/String;
 }

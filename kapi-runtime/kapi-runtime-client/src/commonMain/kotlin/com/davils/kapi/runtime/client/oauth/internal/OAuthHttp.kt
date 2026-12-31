@@ -18,8 +18,8 @@ package com.davils.kapi.runtime.client.oauth.internal
 
 import com.davils.kapi.runtime.client.internal.Destinations
 import com.davils.kapi.runtime.client.internal.ResponseBody
-import com.davils.kapi.runtime.client.oauth.OAuthSettings
 import com.davils.kapi.runtime.core.codec.form.FormUrlEncoding
+import com.davils.kapi.runtime.core.destination.DestinationPolicy
 import com.davils.kapi.runtime.core.response.headersOf
 import com.davils.kore.core.failure.attempted
 import io.ktor.client.HttpClient
@@ -37,6 +37,8 @@ import io.ktor.util.toMap
 import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.readByteArray
+import kotlinx.serialization.json.JsonObject
+import kotlin.time.Duration
 
 private const val LIMIT: Long = 64L * 1_024
 
@@ -48,8 +50,12 @@ private const val DESTINATION: String = "destination refused"
 
 private const val JSON: String = "application/json"
 
-internal class OAuthHttp(private val http: HttpClient, private val settings: OAuthSettings) {
-    private val destinations: Destinations = Destinations(settings.destinations)
+internal class OAuthHttp(
+    private val http: HttpClient,
+    destinations: DestinationPolicy,
+    private val timeout: Duration,
+) {
+    private val destinations: Destinations = Destinations(destinations)
 
     suspend fun post(url: String, fields: List<Pair<String, String>>, headers: List<Pair<String, String>>): Reply =
         exchanged(url) {
@@ -57,6 +63,11 @@ internal class OAuthHttp(private val http: HttpClient, private val settings: OAu
             headers.forEach { [name, value] -> this.headers.append(name = name, value = value) }
             setBody(TextContent(FormUrlEncoding.encode(fields), ContentType.Application.FormUrlEncoded))
         }
+
+    suspend fun post(url: String, content: JsonObject): Reply = exchanged(url) {
+        method = HttpMethod.Post
+        setBody(TextContent(content.toString(), ContentType.Application.Json))
+    }
 
     suspend fun get(url: String): Reply = exchanged(url) { method = HttpMethod.Get }
 
@@ -66,7 +77,7 @@ internal class OAuthHttp(private val http: HttpClient, private val settings: OAu
     }
 
     private suspend fun sent(url: String, configure: HttpRequestBuilder.() -> Unit): Reply {
-        val result = withTimeoutOrNull(settings.timeout) {
+        val result = withTimeoutOrNull(timeout) {
             attempted {
                 val statement = http.prepareRequest {
                     url(url)

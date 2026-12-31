@@ -52,6 +52,10 @@ private const val SLOW_DOWN: String = "slow_down"
 
 private const val NO_ENDPOINT: String = "no endpoint"
 
+private const val RESOURCE: String = "resource"
+
+private const val NO_PKCE: String = "no code challenge"
+
 private const val NOT_AUTHORIZED: String = "not authorized"
 
 private const val EXPIRED: String = "expired"
@@ -80,71 +84,75 @@ internal class Grants(
     private val discoverer: Discoverer,
     private val post: EndpointPost,
 ) {
-    private val scope: List<Pair<String, String>> =
-        listOfNotNull((SCOPE to settings.scopes.joinToString(" ")).takeIf { settings.scopes.isNotEmpty() })
+    private val resource: List<Pair<String, String>> =
+        listOfNotNull(settings.resource?.let { identifier -> RESOURCE to identifier })
 
     suspend fun obtain(asking: Asking): Answer {
         val url = discoverer.tokenUrl() ?: return Answer.Refused(NO_ENDPOINT, isPassing = true)
         return when (val grant = asking.grant) {
             Grant.ClientCredentials -> {
-                endpoint.request(url, listOf(GRANT_TYPE to grant.name) + scope)
+                endpoint.request(url, listOf(GRANT_TYPE to grant.name) + scopeOf(asking) + resource)
             }
 
             is Grant.RefreshToken -> {
                 val fields = listOf(GRANT_TYPE to grant.name, REFRESH_TOKEN to grant.token.reveal())
-                endpoint.request(url, fields + narrowed(asking.granted))
+                endpoint.request(url, fields + narrowed(asking) + resource)
             }
 
             is Grant.AuthorizationCode -> {
-                authorized(url = url, grant = grant, attendance = asking.attendance)
+                val refused = Answer.Refused(NO_PKCE).takeUnless { isPkceUsable() }
+                refused ?: authorized(url = url, grant = grant, asking = asking)
             }
 
             is Grant.DeviceCode -> {
-                deviceAuthorized(url = url, grant = grant, attendance = asking.attendance)
+                deviceAuthorized(url = url, grant = grant, asking = asking)
             }
 
             is Grant.TokenExchange -> {
-                exchanged(url = url, grant = grant, pair = asking.pair)
+                exchanged(url = url, grant = grant, asking = asking)
             }
         }
     }
 
-    private fun narrowed(granted: Set<String>?): List<Pair<String, String>> {
+    private suspend fun isPkceUsable(): Boolean {
+        if (!settings.isPkceRequired) return true
+        return Pkce.METHOD in discoverer.metadata()?.codeChallengeMethods.orEmpty()
+    }
+
+    private fun scopeOf(asking: Asking): List<Pair<String, String>> =
+        listOfNotNull((SCOPE to asking.scopes.joinToString(" ")).takeIf { asking.scopes.isNotEmpty() })
+
+    private fun narrowed(asking: Asking): List<Pair<String, String>> {
         val asked = settings.scopes.takeIf { settings.grant is Grant.RefreshToken }.orEmpty()
-        val names = asked.filter { name -> granted == null || name in granted }
+        val names = asked.filter { name -> asking.granted == null || name in asking.granted }
         return listOfNotNull((SCOPE to names.joinToString(" ")).takeIf { names.isNotEmpty() })
     }
 
-    private suspend fun authorized(url: String, grant: Grant.AuthorizationCode, attendance: Attendance): Answer {
+    private suspend fun authorized(url: String, grant: Grant.AuthorizationCode, asking: Asking): Answer {
         val pkce = Pkce.create(settings.crypto)
-        val code = codeOf(grant = grant, pkce = pkce, attendance = attendance) ?: return Answer.Refused(NOT_AUTHORIZED)
+        val code = codeOf(grant = grant, pkce = pkce, asking = asking) ?: return Answer.Refused(NOT_AUTHORIZED)
         val fields = listOf(
             GRANT_TYPE to grant.name,
             CODE to code.reveal(),
             REDIRECT_URI to grant.redirectUri,
             CODE_VERIFIER to pkce.verifier,
         )
-        return endpoint.request(url, fields)
+        return endpoint.request(url, fields + resource)
     }
 
-    private suspend fun codeOf(grant: Grant.AuthorizationCode, pkce: Pkce, attendance: Attendance): Secret? {
+    private suspend fun codeOf(grant: Grant.AuthorizationCode, pkce: Pkce, asking: Asking): Secret? {
         val authorization = discoverer.authorizationUrl() ?: return null
         val state = OAuthJson.random(settings.crypto)
-        val target = authorizationUrlOf(endpoint = authorization, grant = grant, pkce = pkce, state = state)
+        val fields = fieldsOf(grant = grant, pkce = pkce, state = state) + scopeOf(asking) + resource
+        val target = withQuery(authorization, fields)
         val request = AuthorizationRequest(url = target, state = state, redirectUri = grant.redirectUri)
         val isIssuerReturned = settings.issuer.isNotEmpty() && discoverer.metadata()?.isIssuerReturned != false
-        val response = attendance.interactive(longestSignIn) { grant.redirect.authorize(request) }
+        val response = asking.attendance.interactive(longestSignIn) { grant.redirect.authorize(request) }
         return response?.takeIf { found -> isAuthentic(found, state, isIssuerReturned) }?.code
     }
 
-    private fun authorizationUrlOf(
-        endpoint: String,
-        grant: Grant.AuthorizationCode,
-        pkce: Pkce,
-        state: String,
-    ): String {
-        val builder = URLBuilder(endpoint)
-        val parameters = listOf(
+    private fun fieldsOf(grant: Grant.AuthorizationCode, pkce: Pkce, state: String): List<Pair<String, String>> =
+        listOf(
             "response_type" to CODE,
             CLIENT_ID to settings.clientId,
             REDIRECT_URI to grant.redirectUri,
@@ -152,7 +160,10 @@ internal class Grants(
             "code_challenge" to pkce.challenge,
             "code_challenge_method" to Pkce.METHOD,
         )
-        (parameters + scope).forEach { [name, value] -> builder.parameters.append(name = name, value = value) }
+
+    private fun withQuery(endpoint: String, fields: List<Pair<String, String>>): String {
+        val builder = URLBuilder(endpoint)
+        fields.forEach { [name, value] -> builder.parameters.append(name = name, value = value) }
         return builder.buildString()
     }
 
@@ -163,35 +174,33 @@ internal class Grants(
         return isState && (isIssuerMissing || issuer == settings.issuer)
     }
 
-    private suspend fun deviceAuthorized(url: String, grant: Grant.DeviceCode, attendance: Attendance): Answer {
-        val [response, authorization] = shownOf(grant, attendance) ?: return Answer.Refused(NOT_AUTHORIZED)
+    private suspend fun deviceAuthorized(url: String, grant: Grant.DeviceCode, asking: Asking): Answer {
+        val [response, authorization] = shownOf(grant, asking) ?: return Answer.Refused(NOT_AUTHORIZED)
         return polled(
             url = url,
             grant = grant,
             response = response,
             authorization = authorization,
-            attendance = attendance,
+            attendance = asking.attendance,
         )
     }
 
-    private suspend fun shownOf(
-        grant: Grant.DeviceCode,
-        attendance: Attendance,
-    ): Pair<DeviceResponse, DeviceAuthorization>? {
-        val posted = discoverer.deviceUrl()?.let { found -> post.post(url = found, fields = scope, isProven = false) }
+    private suspend fun shownOf(grant: Grant.DeviceCode, asking: Asking): Pair<DeviceResponse, DeviceAuthorization>? {
+        val fields = scopeOf(asking) + resource
+        val posted = discoverer.deviceUrl()?.let { found -> post.post(url = found, fields = fields, isProven = false) }
         val reply = (posted as? Reply.Answered)?.takeIf { found -> found.status == OK }
         val response = reply?.let { found -> DeviceResponse.of(found.content) }
         val authorization = response?.let(::authorizationOf) ?: return null
-        return attendance.interactive(longestSignIn) {
+        return asking.attendance.interactive(longestSignIn) {
             grant.prompt.show(authorization)
             response to authorization
         }
     }
 
     private fun authorizationOf(response: DeviceResponse): DeviceAuthorization? {
-        val complete = response.verificationUriComplete?.takeIf(::isPage)
+        val complete = response.verificationUriComplete?.takeIf(Texts::isProtectedPage)
         val expiresIn = OAuthJson.seconds(value = response.expiresIn, most = MOST_DEVICE_SECONDS)?.seconds
-        val isUsable = isPage(response.verificationUri) && response.deviceCode.isNotEmpty()
+        val isUsable = Texts.isProtectedPage(response.verificationUri) && response.deviceCode.isNotEmpty()
         val lifetime = expiresIn?.takeIf { isUsable } ?: return null
         return DeviceAuthorization(
             userCode = response.userCode,
@@ -199,12 +208,6 @@ internal class Grants(
             verificationUriComplete = complete,
             expiresIn = lifetime,
         )
-    }
-
-    private fun isPage(url: String): Boolean {
-        val query = url.substringAfter(delimiter = '?', missingDelimiterValue = "")
-        val isQueryVisible = query.all { char -> char in '!'..'~' && char != '#' }
-        return isQueryVisible && Texts.isProtectedUrl(url.substringBefore('?'))
     }
 
     private suspend fun polled(
@@ -219,7 +222,7 @@ internal class Grants(
         var interval = maxOf(a = asked, b = grant.minimumInterval)
         var answer: Answer = Answer.Refused(EXPIRED)
         var isPolling = true
-        val fields = listOf(GRANT_TYPE to grant.name, DEVICE_CODE to response.deviceCode)
+        val fields = listOf(GRANT_TYPE to grant.name, DEVICE_CODE to response.deviceCode) + resource
         while (isPolling && deadline.hasNotPassedNow()) {
             val isAttended = attendance.interactive(Duration.INFINITE) {
                 delay(minOf(a = interval, b = -deadline.elapsedNow()))
@@ -240,14 +243,15 @@ internal class Grants(
         return doubled.coerceAtMost(maxOf(a = interval, b = longestInterval))
     }
 
-    private suspend fun exchanged(url: String, grant: Grant.TokenExchange, pair: ExchangePair?): Answer {
-        val token = pair?.subject ?: return Answer.Refused(NO_SUBJECT)
+    private suspend fun exchanged(url: String, grant: Grant.TokenExchange, asking: Asking): Answer {
+        val pair = asking.pair ?: return Answer.Refused(NO_SUBJECT)
+        val token = pair.subject
         val actor = pair.actor
         val optional = listOf(
             "actor_token" to actor?.reveal(),
             "actor_token_type" to grant.actorTokenType?.takeIf { actor != null },
             "audience" to grant.audience,
-            "resource" to grant.resource,
+            RESOURCE to (grant.resource ?: settings.resource),
             "requested_token_type" to grant.requestedTokenType,
         )
         val present = optional.mapNotNull { [name, value] -> value?.let { found -> name to found } }
@@ -256,7 +260,7 @@ internal class Grants(
             add("subject_token" to token.reveal())
             add("subject_token_type" to grant.subjectTokenType)
             addAll(present)
-            addAll(scope)
+            addAll(scopeOf(asking))
         }
         return endpoint.request(url, fields)
     }
