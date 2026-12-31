@@ -1030,6 +1030,24 @@
             }
         },
         {
+            "id": "rfc:7591",
+            "reviewedOn": "2026-12-31",
+            "note": "Reviewed for kapi 2.3.0: a public client asks with token_endpoint_auth_method none, a server may answer with a secret and its method, and client_secret_expires_at of 0 means never. An answer with 200 instead of 201 and one that leaves the expiry of a secret out are accepted. No software statement and no management by RFC 7592. The errata 7782 and 7969 are only reported and bind the server or an example; 8557 is rejected.",
+            "snapshot": {
+                "title": "OAuth 2.0 Dynamic Client Registration Protocol",
+                "status": "PROPOSED STANDARD",
+                "published": "July 2015",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "7782": "REPORTED",
+                    "7969": "REPORTED",
+                    "8557": "REJECTED"
+                }
+            }
+        },
+        {
             "id": "rfc:7617",
             "reviewedOn": "2026-11-23",
             "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",

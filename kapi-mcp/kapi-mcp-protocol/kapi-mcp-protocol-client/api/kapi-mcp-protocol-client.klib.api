@@ -1,0 +1,115 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-mcp-protocol-client>
+final enum class com.davils.kapi.mcp.protocol.client/NegotiationMode : kotlin/Enum<com.davils.kapi.mcp.protocol.client/NegotiationMode> { // com.davils.kapi.mcp.protocol.client/NegotiationMode|null[0]
+    enum entry Automatic // com.davils.kapi.mcp.protocol.client/NegotiationMode.Automatic|null[0]
+    enum entry Handshake // com.davils.kapi.mcp.protocol.client/NegotiationMode.Handshake|null[0]
+    enum entry Stateless // com.davils.kapi.mcp.protocol.client/NegotiationMode.Stateless|null[0]
+
+    final val entries // com.davils.kapi.mcp.protocol.client/NegotiationMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.mcp.protocol.client/NegotiationMode> // com.davils.kapi.mcp.protocol.client/NegotiationMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.mcp.protocol.client/NegotiationMode // com.davils.kapi.mcp.protocol.client/NegotiationMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.mcp.protocol.client/NegotiationMode> // com.davils.kapi.mcp.protocol.client/NegotiationMode.values|values#static(){}[0]
+}
+
+abstract interface <#A: kotlin/Any> com.davils.kapi.mcp.protocol.client/Outlet { // com.davils.kapi.mcp.protocol.client/Outlet|null[0]
+    abstract fun isHandshakeLikely(#A?): kotlin/Boolean // com.davils.kapi.mcp.protocol.client/Outlet.isHandshakeLikely|isHandshakeLikely(1:0?){}[0]
+    abstract suspend fun send(com.davils.kapi.mcp.protocol.core.message/Message): #A? // com.davils.kapi.mcp.protocol.client/Outlet.send|send(com.davils.kapi.mcp.protocol.core.message.Message){}[0]
+}
+
+abstract interface com.davils.kapi.mcp.protocol.client/Desk { // com.davils.kapi.mcp.protocol.client/Desk|null[0]
+    abstract suspend fun answer(com.davils.kapi.mcp.protocol.core.message/Message.Request): com.davils.kore.core.outcome/Outcome<kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.core.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.client/Desk.answer|answer(com.davils.kapi.mcp.protocol.core.message.Message.Request){}[0]
+    abstract suspend fun heed(com.davils.kapi.mcp.protocol.core.message/Message.Notification) // com.davils.kapi.mcp.protocol.client/Desk.heed|heed(com.davils.kapi.mcp.protocol.core.message.Message.Notification){}[0]
+}
+
+sealed interface <#A: out kotlin/Any> com.davils.kapi.mcp.protocol.client/AskFailure { // com.davils.kapi.mcp.protocol.client/AskFailure|null[0]
+    final class <#A1: out kotlin/Any> Undelivered : com.davils.kapi.mcp.protocol.client/AskFailure<#A1> { // com.davils.kapi.mcp.protocol.client/AskFailure.Undelivered|null[0]
+        constructor <init>(#A1) // com.davils.kapi.mcp.protocol.client/AskFailure.Undelivered.<init>|<init>(1:0){}[0]
+
+        final val cause // com.davils.kapi.mcp.protocol.client/AskFailure.Undelivered.cause|{}cause[0]
+            final fun <get-cause>(): #A1 // com.davils.kapi.mcp.protocol.client/AskFailure.Undelivered.cause.<get-cause>|<get-cause>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.client/AskFailure.Undelivered.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.client/AskFailure.Undelivered.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.client/AskFailure.Undelivered.toString|toString(){}[0]
+    }
+
+    final class Refused : com.davils.kapi.mcp.protocol.client/AskFailure<kotlin/Nothing> { // com.davils.kapi.mcp.protocol.client/AskFailure.Refused|null[0]
+        constructor <init>(com.davils.kapi.mcp.protocol.core.message/ProtocolFailure) // com.davils.kapi.mcp.protocol.client/AskFailure.Refused.<init>|<init>(com.davils.kapi.mcp.protocol.core.message.ProtocolFailure){}[0]
+
+        final val failure // com.davils.kapi.mcp.protocol.client/AskFailure.Refused.failure|{}failure[0]
+            final fun <get-failure>(): com.davils.kapi.mcp.protocol.core.message/ProtocolFailure // com.davils.kapi.mcp.protocol.client/AskFailure.Refused.failure.<get-failure>|<get-failure>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.client/AskFailure.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.client/AskFailure.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.client/AskFailure.Refused.toString|toString(){}[0]
+    }
+
+    final object Closed : com.davils.kapi.mcp.protocol.client/AskFailure<kotlin/Nothing> { // com.davils.kapi.mcp.protocol.client/AskFailure.Closed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.client/AskFailure.Closed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.client/AskFailure.Closed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.client/AskFailure.Closed.toString|toString(){}[0]
+    }
+
+    final object TimedOut : com.davils.kapi.mcp.protocol.client/AskFailure<kotlin/Nothing> { // com.davils.kapi.mcp.protocol.client/AskFailure.TimedOut|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.client/AskFailure.TimedOut.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.client/AskFailure.TimedOut.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.client/AskFailure.TimedOut.toString|toString(){}[0]
+    }
+
+    final object Unusable : com.davils.kapi.mcp.protocol.client/AskFailure<kotlin/Nothing> { // com.davils.kapi.mcp.protocol.client/AskFailure.Unusable|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.client/AskFailure.Unusable.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.client/AskFailure.Unusable.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.client/AskFailure.Unusable.toString|toString(){}[0]
+    }
+}
+
+final class <#A: kotlin/Any> com.davils.kapi.mcp.protocol.client/Conversation { // com.davils.kapi.mcp.protocol.client/Conversation|null[0]
+    constructor <init>(com.davils.kapi.mcp.protocol.client/ClientProfile, com.davils.kapi.mcp.protocol.client/Desk, com.davils.kapi.mcp.protocol.client/Outlet<#A>, kotlin.coroutines/CoroutineContext = ...) // com.davils.kapi.mcp.protocol.client/Conversation.<init>|<init>(com.davils.kapi.mcp.protocol.client.ClientProfile;com.davils.kapi.mcp.protocol.client.Desk;com.davils.kapi.mcp.protocol.client.Outlet<1:0>;kotlin.coroutines.CoroutineContext){}[0]
+
+    final val version // com.davils.kapi.mcp.protocol.client/Conversation.version|{}version[0]
+        final fun <get-version>(): kotlin/String? // com.davils.kapi.mcp.protocol.client/Conversation.version.<get-version>|<get-version>(){}[0]
+
+    final suspend fun ask(kotlin/String, kotlinx.serialization.json/JsonObject, kotlin.time/Duration, com.davils.kapi.mcp.core.call/ProgressSink? = ...): com.davils.kore.core.outcome/Outcome<kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.client/AskFailure<#A>> // com.davils.kapi.mcp.protocol.client/Conversation.ask|ask(kotlin.String;kotlinx.serialization.json.JsonObject;kotlin.time.Duration;com.davils.kapi.mcp.core.call.ProgressSink?){}[0]
+    final suspend fun close() // com.davils.kapi.mcp.protocol.client/Conversation.close|close(){}[0]
+    final suspend fun open(): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.protocol.client/ServerIntroduction, com.davils.kapi.mcp.protocol.client/AskFailure<#A>> // com.davils.kapi.mcp.protocol.client/Conversation.open|open(){}[0]
+    final suspend fun receive(com.davils.kapi.mcp.protocol.core.message/Message) // com.davils.kapi.mcp.protocol.client/Conversation.receive|receive(com.davils.kapi.mcp.protocol.core.message.Message){}[0]
+}
+
+final class com.davils.kapi.mcp.protocol.client/ClientProfile { // com.davils.kapi.mcp.protocol.client/ClientProfile|null[0]
+    constructor <init>(com.davils.kapi.mcp.protocol.core/Party, kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.client/NegotiationMode, kotlin.time/Duration, kotlin.time/Duration) // com.davils.kapi.mcp.protocol.client/ClientProfile.<init>|<init>(com.davils.kapi.mcp.protocol.core.Party;kotlinx.serialization.json.JsonObject;com.davils.kapi.mcp.protocol.client.NegotiationMode;kotlin.time.Duration;kotlin.time.Duration){}[0]
+
+    final val capabilities // com.davils.kapi.mcp.protocol.client/ClientProfile.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.client/ClientProfile.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val client // com.davils.kapi.mcp.protocol.client/ClientProfile.client|{}client[0]
+        final fun <get-client>(): com.davils.kapi.mcp.protocol.core/Party // com.davils.kapi.mcp.protocol.client/ClientProfile.client.<get-client>|<get-client>(){}[0]
+    final val mode // com.davils.kapi.mcp.protocol.client/ClientProfile.mode|{}mode[0]
+        final fun <get-mode>(): com.davils.kapi.mcp.protocol.client/NegotiationMode // com.davils.kapi.mcp.protocol.client/ClientProfile.mode.<get-mode>|<get-mode>(){}[0]
+    final val openTimeout // com.davils.kapi.mcp.protocol.client/ClientProfile.openTimeout|{}openTimeout[0]
+        final fun <get-openTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.protocol.client/ClientProfile.openTimeout.<get-openTimeout>|<get-openTimeout>(){}[0]
+    final val probeTimeout // com.davils.kapi.mcp.protocol.client/ClientProfile.probeTimeout|{}probeTimeout[0]
+        final fun <get-probeTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.protocol.client/ClientProfile.probeTimeout.<get-probeTimeout>|<get-probeTimeout>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.client/ClientProfile.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.protocol.client/ServerIntroduction { // com.davils.kapi.mcp.protocol.client/ServerIntroduction|null[0]
+    constructor <init>(kotlin/String, com.davils.kapi.mcp.protocol.core/Party?, kotlinx.serialization.json/JsonObject, kotlin/String?) // com.davils.kapi.mcp.protocol.client/ServerIntroduction.<init>|<init>(kotlin.String;com.davils.kapi.mcp.protocol.core.Party?;kotlinx.serialization.json.JsonObject;kotlin.String?){}[0]
+
+    final val capabilities // com.davils.kapi.mcp.protocol.client/ServerIntroduction.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.client/ServerIntroduction.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val instructions // com.davils.kapi.mcp.protocol.client/ServerIntroduction.instructions|{}instructions[0]
+        final fun <get-instructions>(): kotlin/String? // com.davils.kapi.mcp.protocol.client/ServerIntroduction.instructions.<get-instructions>|<get-instructions>(){}[0]
+    final val server // com.davils.kapi.mcp.protocol.client/ServerIntroduction.server|{}server[0]
+        final fun <get-server>(): com.davils.kapi.mcp.protocol.core/Party? // com.davils.kapi.mcp.protocol.client/ServerIntroduction.server.<get-server>|<get-server>(){}[0]
+    final val version // com.davils.kapi.mcp.protocol.client/ServerIntroduction.version|{}version[0]
+        final fun <get-version>(): kotlin/String // com.davils.kapi.mcp.protocol.client/ServerIntroduction.version.<get-version>|<get-version>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.client/ServerIntroduction.toString|toString(){}[0]
+}

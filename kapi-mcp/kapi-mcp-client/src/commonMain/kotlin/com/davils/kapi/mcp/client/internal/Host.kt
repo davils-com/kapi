@@ -1,0 +1,147 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kapi.mcp.client.internal
+
+import com.davils.kapi.mcp.client.ConnectionMode
+import com.davils.kapi.mcp.client.ConnectionSettings
+import com.davils.kapi.mcp.client.RemoteFailure
+import com.davils.kapi.mcp.client.ServerDetails
+import com.davils.kapi.mcp.client.event.ConnectionEvent
+import com.davils.kapi.mcp.protocol.client.ClientProfile
+import com.davils.kapi.mcp.protocol.client.Desk
+import com.davils.kapi.mcp.protocol.client.NegotiationMode
+import com.davils.kapi.mcp.protocol.client.ServerIntroduction
+import com.davils.kapi.mcp.protocol.core.Party
+import com.davils.kapi.mcp.protocol.core.ProtocolVersions
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.map
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+
+@OptIn(DavilsInternal::class, ExperimentalAtomicApi::class)
+internal class Host(
+    private val settings: ConnectionSettings,
+    private val parts: HostParts,
+    private val desk: Desk,
+    private val carriers: () -> Carrier,
+) {
+    private val turn: Mutex = Mutex()
+
+    private val current: AtomicReference<Opened?> = AtomicReference(null)
+
+    private val settled: AtomicReference<NegotiationMode?> = AtomicReference(null)
+
+    private val closed: AtomicBoolean = AtomicBoolean(false)
+
+    val isClosed: Boolean get() = closed.load()
+
+    private val asked: NegotiationMode = when (settings.mode) {
+        ConnectionMode.Automatic -> NegotiationMode.Automatic
+        ConnectionMode.Stateless -> NegotiationMode.Stateless
+        ConnectionMode.Handshake -> NegotiationMode.Handshake
+    }
+
+    suspend fun opened(): Outcome<Opened, Setback> = held() ?: turn.withLock { held() ?: opening() }
+
+    fun lose(talk: Talk) {
+        val open = current.load()?.takeIf { found -> found.talk === talk } ?: return
+        val isDropped = current.compareAndSet(expectedValue = open, newValue = null)
+        if (isDropped) parts.events.emit { ConnectionEvent.Lost(settings.name) }
+    }
+
+    suspend fun close() {
+        val isFirst = closed.compareAndSet(expectedValue = false, newValue = true)
+        if (isFirst) parts.events.emit { ConnectionEvent.Closed(settings.name) }
+        drop()
+    }
+
+    private suspend fun drop() {
+        val open = current.exchange(null) ?: return
+        open.talk.close()
+    }
+
+    private fun held(): Outcome<Opened, Setback>? = current.load()?.let { open -> Outcome.Success(open) }
+
+    private suspend fun opening(): Outcome<Opened, Setback> {
+        if (isClosed) return Outcome.Failure(Setback(RemoteFailure.Closed))
+        return when (val outcome = parts.gate.passing(::attempted)) {
+            is Outcome.Success -> kept(outcome.value)
+            is Outcome.Failure -> missed(outcome)
+        }
+    }
+
+    private fun missed(outcome: Outcome.Failure<Setback>): Outcome<Opened, Setback> {
+        parts.events.emit { ConnectionEvent.NotOpened(settings.name, outcome.failure.failure) }
+        return outcome
+    }
+
+    private suspend fun kept(opened: Opened): Outcome<Opened, Setback> {
+        val version = opened.details.protocolVersion
+        val isStateless = version == ProtocolVersions.STATELESS
+        settled.store(NegotiationMode.Stateless.takeIf { isStateless } ?: NegotiationMode.Handshake)
+        current.store(opened)
+        if (isClosed) {
+            drop()
+            return Outcome.Failure(Setback(RemoteFailure.Closed))
+        }
+        parts.events.emit { ConnectionEvent.Opened(server = settings.name, protocolVersion = version) }
+        return Outcome.Success(opened)
+    }
+
+    private suspend fun attempted(): Outcome<Opened, Setback> {
+        val mode = settled.exchange(null) ?: asked
+        val talk = Talk(
+            profile = profileOf(mode),
+            desk = desk,
+            context = settings.context,
+            carrier = carriers(),
+            lost = ::lose,
+        )
+        var isOpen = false
+        try {
+            val outcome = talk.open().map { introduction -> Opened(talk, detailsOf(introduction)) }
+            isOpen = outcome is Outcome.Success
+            return outcome
+        } finally {
+            if (!isOpen) withContext(NonCancellable) { talk.close() }
+        }
+    }
+
+    private suspend fun detailsOf(introduction: ServerIntroduction): ServerDetails = ServerDetails(
+        protocolVersion = introduction.version,
+        name = introduction.server?.name,
+        title = introduction.server?.title,
+        version = introduction.server?.version,
+        instructions = introduction.instructions?.let { text -> parts.guard.instructions(text) },
+        capabilities = introduction.capabilities,
+    )
+
+    private fun profileOf(mode: NegotiationMode): ClientProfile = ClientProfile(
+        client = Party(name = settings.clientName, version = settings.clientVersion, title = settings.clientTitle),
+        capabilities = JsonObject(emptyMap()),
+        mode = mode,
+        probeTimeout = settings.probeTimeout,
+        openTimeout = settings.openTimeout,
+    )
+}

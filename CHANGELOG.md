@@ -27,7 +27,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request, binds sessions to their principal and publishes the metadata of a protected resource (RFC 9728).
   `lineServer` offers it over standard input and output, and `localCaller` runs the operations of a server as tools
   inside its process with all their checks.
-- `kapi-mcp-protocol-core` and `kapi-mcp-protocol-server`, the internal seam to the official Kotlin SDK of the protocol.
+- **`kapi-mcp-client`**: `connection(http, server)` uses the tools, resources and prompts of a foreign server in the
+  version 2026-07-28 and in those that begin with a handshake, and `Connection.contribution` offers them in a catalog.
+  It logs in with OAuth 2.0 and finds what it needs for that by itself, keeps a fingerprint of every definition and
+  refuses what a server changed until it is approved. `ServerLine` carries the same over a line of the application.
+- `AuthorizationDiscovery` finds the authorization server of a protected resource (RFC 9728, RFC 8414) and registers
+  clients (RFC 7591), `AuthenticationChallenge` reads `WWW-Authenticate`, `OAuthSettings.resource` names the audience of
+  a token (RFC 8707), and `OAuthTokens.heldToken` and `OAuthTokens.widen` read a token without a request and ask for
+  more scopes.
+- `kapi-mcp-protocol-core`, `kapi-mcp-protocol-server` and `kapi-mcp-protocol-client`, the internal seam to the official
+  Kotlin SDK of the protocol.
 - **`kapi-mcp-operation`**: `contribution("pets") { operations(PetstoreTools.tools, api) }` turns such descriptions into
   tools that call the API through an `ApiClient` with credentials of the application. `jsonSchemas()` checks arguments
   and results with `kapi-spec-schema`.

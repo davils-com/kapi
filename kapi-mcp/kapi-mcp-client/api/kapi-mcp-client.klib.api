@@ -1,0 +1,724 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-mcp-client>
+final enum class com.davils.kapi.mcp.client.event/LoginStep : kotlin/Enum<com.davils.kapi.mcp.client.event/LoginStep> { // com.davils.kapi.mcp.client.event/LoginStep|null[0]
+    enum entry Client // com.davils.kapi.mcp.client.event/LoginStep.Client|null[0]
+    enum entry Issuer // com.davils.kapi.mcp.client.event/LoginStep.Issuer|null[0]
+    enum entry Metadata // com.davils.kapi.mcp.client.event/LoginStep.Metadata|null[0]
+    enum entry Resource // com.davils.kapi.mcp.client.event/LoginStep.Resource|null[0]
+    enum entry Token // com.davils.kapi.mcp.client.event/LoginStep.Token|null[0]
+
+    final val entries // com.davils.kapi.mcp.client.event/LoginStep.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.mcp.client.event/LoginStep> // com.davils.kapi.mcp.client.event/LoginStep.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.mcp.client.event/LoginStep // com.davils.kapi.mcp.client.event/LoginStep.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.mcp.client.event/LoginStep> // com.davils.kapi.mcp.client.event/LoginStep.values|values#static(){}[0]
+}
+
+final enum class com.davils.kapi.mcp.client.event/StoreKind : kotlin/Enum<com.davils.kapi.mcp.client.event/StoreKind> { // com.davils.kapi.mcp.client.event/StoreKind|null[0]
+    enum entry Logins // com.davils.kapi.mcp.client.event/StoreKind.Logins|null[0]
+    enum entry Pins // com.davils.kapi.mcp.client.event/StoreKind.Pins|null[0]
+    enum entry Secrets // com.davils.kapi.mcp.client.event/StoreKind.Secrets|null[0]
+
+    final val entries // com.davils.kapi.mcp.client.event/StoreKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.mcp.client.event/StoreKind> // com.davils.kapi.mcp.client.event/StoreKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.mcp.client.event/StoreKind // com.davils.kapi.mcp.client.event/StoreKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.mcp.client.event/StoreKind> // com.davils.kapi.mcp.client.event/StoreKind.values|values#static(){}[0]
+}
+
+final enum class com.davils.kapi.mcp.client.pin/PinTrust : kotlin/Enum<com.davils.kapi.mcp.client.pin/PinTrust> { // com.davils.kapi.mcp.client.pin/PinTrust|null[0]
+    enum entry Additions // com.davils.kapi.mcp.client.pin/PinTrust.Additions|null[0]
+    enum entry Everything // com.davils.kapi.mcp.client.pin/PinTrust.Everything|null[0]
+    enum entry FirstUse // com.davils.kapi.mcp.client.pin/PinTrust.FirstUse|null[0]
+    enum entry Nothing // com.davils.kapi.mcp.client.pin/PinTrust.Nothing|null[0]
+
+    final val entries // com.davils.kapi.mcp.client.pin/PinTrust.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.mcp.client.pin/PinTrust> // com.davils.kapi.mcp.client.pin/PinTrust.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.mcp.client.pin/PinTrust // com.davils.kapi.mcp.client.pin/PinTrust.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.mcp.client.pin/PinTrust> // com.davils.kapi.mcp.client.pin/PinTrust.values|values#static(){}[0]
+}
+
+final enum class com.davils.kapi.mcp.client/ConnectionMode : kotlin/Enum<com.davils.kapi.mcp.client/ConnectionMode> { // com.davils.kapi.mcp.client/ConnectionMode|null[0]
+    enum entry Automatic // com.davils.kapi.mcp.client/ConnectionMode.Automatic|null[0]
+    enum entry Handshake // com.davils.kapi.mcp.client/ConnectionMode.Handshake|null[0]
+    enum entry Stateless // com.davils.kapi.mcp.client/ConnectionMode.Stateless|null[0]
+
+    final val entries // com.davils.kapi.mcp.client/ConnectionMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.mcp.client/ConnectionMode> // com.davils.kapi.mcp.client/ConnectionMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.mcp.client/ConnectionMode // com.davils.kapi.mcp.client/ConnectionMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.mcp.client/ConnectionMode> // com.davils.kapi.mcp.client/ConnectionMode.values|values#static(){}[0]
+}
+
+final enum class com.davils.kapi.mcp.client/DefinitionKind : kotlin/Enum<com.davils.kapi.mcp.client/DefinitionKind> { // com.davils.kapi.mcp.client/DefinitionKind|null[0]
+    enum entry Instructions // com.davils.kapi.mcp.client/DefinitionKind.Instructions|null[0]
+    enum entry Prompt // com.davils.kapi.mcp.client/DefinitionKind.Prompt|null[0]
+    enum entry Resource // com.davils.kapi.mcp.client/DefinitionKind.Resource|null[0]
+    enum entry Template // com.davils.kapi.mcp.client/DefinitionKind.Template|null[0]
+    enum entry Tool // com.davils.kapi.mcp.client/DefinitionKind.Tool|null[0]
+
+    final val entries // com.davils.kapi.mcp.client/DefinitionKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.mcp.client/DefinitionKind> // com.davils.kapi.mcp.client/DefinitionKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.mcp.client/DefinitionKind // com.davils.kapi.mcp.client/DefinitionKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.mcp.client/DefinitionKind> // com.davils.kapi.mcp.client/DefinitionKind.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kapi.mcp.client.login/IssuerChoice { // com.davils.kapi.mcp.client.login/IssuerChoice|null[0]
+    abstract suspend fun choose(kotlin.collections/List<kotlin/String>): kotlin/String? // com.davils.kapi.mcp.client.login/IssuerChoice.choose|choose(kotlin.collections.List<kotlin.String>){}[0]
+}
+
+abstract fun interface com.davils.kapi.mcp.client.pin/DefinitionReviewer { // com.davils.kapi.mcp.client.pin/DefinitionReviewer|null[0]
+    abstract suspend fun review(com.davils.kapi.mcp.client.pin/DefinitionReview): kotlin.collections/Collection<com.davils.kapi.mcp.client.pin/DefinitionChange> // com.davils.kapi.mcp.client.pin/DefinitionReviewer.review|review(com.davils.kapi.mcp.client.pin.DefinitionReview){}[0]
+}
+
+abstract fun interface com.davils.kapi.mcp.client/SecretSource { // com.davils.kapi.mcp.client/SecretSource|null[0]
+    abstract suspend fun secret(kotlin/String): com.davils.kapi.runtime.core.security/Secret? // com.davils.kapi.mcp.client/SecretSource.secret|secret(kotlin.String){}[0]
+}
+
+abstract interface com.davils.kapi.mcp.client.login/LoginStore { // com.davils.kapi.mcp.client.login/LoginStore|null[0]
+    abstract suspend fun forget(kotlin/String) // com.davils.kapi.mcp.client.login/LoginStore.forget|forget(kotlin.String){}[0]
+    abstract suspend fun load(kotlin/String): com.davils.kapi.mcp.client.login/SavedLogin? // com.davils.kapi.mcp.client.login/LoginStore.load|load(kotlin.String){}[0]
+    abstract suspend fun save(kotlin/String, com.davils.kapi.mcp.client.login/SavedLogin) // com.davils.kapi.mcp.client.login/LoginStore.save|save(kotlin.String;com.davils.kapi.mcp.client.login.SavedLogin){}[0]
+}
+
+abstract interface com.davils.kapi.mcp.client.pin/PinStore { // com.davils.kapi.mcp.client.pin/PinStore|null[0]
+    abstract suspend fun load(kotlin/String): com.davils.kapi.mcp.client.pin/PinBook? // com.davils.kapi.mcp.client.pin/PinStore.load|load(kotlin.String){}[0]
+    abstract suspend fun save(kotlin/String, com.davils.kapi.mcp.client.pin/PinBook) // com.davils.kapi.mcp.client.pin/PinStore.save|save(kotlin.String;com.davils.kapi.mcp.client.pin.PinBook){}[0]
+}
+
+abstract interface com.davils.kapi.mcp.client/LineReceiver { // com.davils.kapi.mcp.client/LineReceiver|null[0]
+    abstract suspend fun ended() // com.davils.kapi.mcp.client/LineReceiver.ended|ended(){}[0]
+    abstract suspend fun receive(kotlin/String) // com.davils.kapi.mcp.client/LineReceiver.receive|receive(kotlin.String){}[0]
+}
+
+abstract interface com.davils.kapi.mcp.client/ServerLine { // com.davils.kapi.mcp.client/ServerLine|null[0]
+    abstract suspend fun close() // com.davils.kapi.mcp.client/ServerLine.close|close(){}[0]
+    abstract suspend fun open(com.davils.kapi.mcp.client/LineReceiver): com.davils.kapi.mcp.client/RemoteFailure? // com.davils.kapi.mcp.client/ServerLine.open|open(com.davils.kapi.mcp.client.LineReceiver){}[0]
+    abstract suspend fun send(kotlin/String): com.davils.kapi.mcp.client/RemoteFailure? // com.davils.kapi.mcp.client/ServerLine.send|send(kotlin.String){}[0]
+}
+
+sealed interface com.davils.kapi.mcp.client.event/ConnectionEvent : com.davils.konfetti.core/Event { // com.davils.kapi.mcp.client.event/ConnectionEvent|null[0]
+    abstract val server // com.davils.kapi.mcp.client.event/ConnectionEvent.server|{}server[0]
+        abstract fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.server.<get-server>|<get-server>(){}[0]
+
+    final class Blocked : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked|null[0]
+        final val isNew // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.isNew|{}isNew[0]
+            final fun <get-isNew>(): kotlin/Boolean // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.isNew.<get-isNew>|<get-isNew>(){}[0]
+        final val kind // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kapi.mcp.client/DefinitionKind // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.kind.<get-kind>|<get-kind>(){}[0]
+        final val name // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.name.<get-name>|<get-name>(){}[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.server.<get-server>|<get-server>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.toString|toString(){}[0]
+    }
+
+    final class Closed : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.Closed|null[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.Closed.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Closed.server.<get-server>|<get-server>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Closed.toString|toString(){}[0]
+    }
+
+    final class LeftOut : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut|null[0]
+        final val kind // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kapi.mcp.client/DefinitionKind // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.kind.<get-kind>|<get-kind>(){}[0]
+        final val name // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.name.<get-name>|<get-name>(){}[0]
+        final val reason // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.reason.<get-reason>|<get-reason>(){}[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.server.<get-server>|<get-server>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LeftOut.toString|toString(){}[0]
+    }
+
+    final class LoggedIn : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.LoggedIn|null[0]
+        final val issuer // com.davils.kapi.mcp.client.event/ConnectionEvent.LoggedIn.issuer|{}issuer[0]
+            final fun <get-issuer>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LoggedIn.issuer.<get-issuer>|<get-issuer>(){}[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.LoggedIn.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LoggedIn.server.<get-server>|<get-server>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LoggedIn.toString|toString(){}[0]
+    }
+
+    final class LoginFailed : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.LoginFailed|null[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.LoginFailed.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LoginFailed.server.<get-server>|<get-server>(){}[0]
+        final val step // com.davils.kapi.mcp.client.event/ConnectionEvent.LoginFailed.step|{}step[0]
+            final fun <get-step>(): com.davils.kapi.mcp.client.event/LoginStep // com.davils.kapi.mcp.client.event/ConnectionEvent.LoginFailed.step.<get-step>|<get-step>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.LoginFailed.toString|toString(){}[0]
+    }
+
+    final class Lost : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.Lost|null[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.Lost.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Lost.server.<get-server>|<get-server>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Lost.toString|toString(){}[0]
+    }
+
+    final class NotOpened : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.NotOpened|null[0]
+        final val failure // com.davils.kapi.mcp.client.event/ConnectionEvent.NotOpened.failure|{}failure[0]
+            final fun <get-failure>(): com.davils.kapi.mcp.client/RemoteFailure // com.davils.kapi.mcp.client.event/ConnectionEvent.NotOpened.failure.<get-failure>|<get-failure>(){}[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.NotOpened.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.NotOpened.server.<get-server>|<get-server>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.NotOpened.toString|toString(){}[0]
+    }
+
+    final class Opened : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.Opened|null[0]
+        final val protocolVersion // com.davils.kapi.mcp.client.event/ConnectionEvent.Opened.protocolVersion|{}protocolVersion[0]
+            final fun <get-protocolVersion>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Opened.protocolVersion.<get-protocolVersion>|<get-protocolVersion>(){}[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.Opened.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Opened.server.<get-server>|<get-server>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Opened.toString|toString(){}[0]
+    }
+
+    final class StoreFailed : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.StoreFailed|null[0]
+        final val failureType // com.davils.kapi.mcp.client.event/ConnectionEvent.StoreFailed.failureType|{}failureType[0]
+            final fun <get-failureType>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.StoreFailed.failureType.<get-failureType>|<get-failureType>(){}[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.StoreFailed.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.StoreFailed.server.<get-server>|<get-server>(){}[0]
+        final val store // com.davils.kapi.mcp.client.event/ConnectionEvent.StoreFailed.store|{}store[0]
+            final fun <get-store>(): com.davils.kapi.mcp.client.event/StoreKind // com.davils.kapi.mcp.client.event/ConnectionEvent.StoreFailed.store.<get-store>|<get-store>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.StoreFailed.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure|null[0]
+    final class Blocked : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Blocked|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.mcp.client/RemoteFailure.Blocked.<init>|<init>(kotlin.String){}[0]
+
+        final val name // com.davils.kapi.mcp.client/RemoteFailure.Blocked.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Blocked.name.<get-name>|<get-name>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Blocked.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Blocked.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Blocked.toString|toString(){}[0]
+    }
+
+    final class Forbidden : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Forbidden|null[0]
+        constructor <init>(kotlin.collections/Set<kotlin/String> = ...) // com.davils.kapi.mcp.client/RemoteFailure.Forbidden.<init>|<init>(kotlin.collections.Set<kotlin.String>){}[0]
+
+        final val scopes // com.davils.kapi.mcp.client/RemoteFailure.Forbidden.scopes|{}scopes[0]
+            final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.mcp.client/RemoteFailure.Forbidden.scopes.<get-scopes>|<get-scopes>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Forbidden.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Forbidden.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Forbidden.toString|toString(){}[0]
+    }
+
+    final class LoginRequired : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.LoginRequired|null[0]
+        constructor <init>(kotlin.collections/Set<kotlin/String> = ...) // com.davils.kapi.mcp.client/RemoteFailure.LoginRequired.<init>|<init>(kotlin.collections.Set<kotlin.String>){}[0]
+
+        final val scopes // com.davils.kapi.mcp.client/RemoteFailure.LoginRequired.scopes|{}scopes[0]
+            final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.mcp.client/RemoteFailure.LoginRequired.scopes.<get-scopes>|<get-scopes>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.LoginRequired.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.LoginRequired.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.LoginRequired.toString|toString(){}[0]
+    }
+
+    final class Malformed : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Malformed|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.mcp.client/RemoteFailure.Malformed.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // com.davils.kapi.mcp.client/RemoteFailure.Malformed.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Malformed.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Malformed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Malformed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Malformed.toString|toString(){}[0]
+    }
+
+    final class NotOffered : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.NotOffered|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.mcp.client/RemoteFailure.NotOffered.<init>|<init>(kotlin.String){}[0]
+
+        final val name // com.davils.kapi.mcp.client/RemoteFailure.NotOffered.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.NotOffered.name.<get-name>|<get-name>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.NotOffered.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.NotOffered.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.NotOffered.toString|toString(){}[0]
+    }
+
+    final class Refused : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Refused|null[0]
+        constructor <init>(kotlin/Int, kotlin/String, kotlinx.serialization.json/JsonElement? = ...) // com.davils.kapi.mcp.client/RemoteFailure.Refused.<init>|<init>(kotlin.Int;kotlin.String;kotlinx.serialization.json.JsonElement?){}[0]
+
+        final val code // com.davils.kapi.mcp.client/RemoteFailure.Refused.code|{}code[0]
+            final fun <get-code>(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Refused.code.<get-code>|<get-code>(){}[0]
+        final val data // com.davils.kapi.mcp.client/RemoteFailure.Refused.data|{}data[0]
+            final fun <get-data>(): kotlinx.serialization.json/JsonElement? // com.davils.kapi.mcp.client/RemoteFailure.Refused.data.<get-data>|<get-data>(){}[0]
+        final val message // com.davils.kapi.mcp.client/RemoteFailure.Refused.message|{}message[0]
+            final fun <get-message>(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Refused.message.<get-message>|<get-message>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Refused.toString|toString(){}[0]
+    }
+
+    final class Rejected : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Rejected|null[0]
+        constructor <init>(kotlin/Int) // com.davils.kapi.mcp.client/RemoteFailure.Rejected.<init>|<init>(kotlin.Int){}[0]
+
+        final val status // com.davils.kapi.mcp.client/RemoteFailure.Rejected.status|{}status[0]
+            final fun <get-status>(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Rejected.status.<get-status>|<get-status>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Rejected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Rejected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Rejected.toString|toString(){}[0]
+    }
+
+    final class SecretMissing : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.SecretMissing|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.mcp.client/RemoteFailure.SecretMissing.<init>|<init>(kotlin.String){}[0]
+
+        final val name // com.davils.kapi.mcp.client/RemoteFailure.SecretMissing.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.SecretMissing.name.<get-name>|<get-name>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.SecretMissing.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.SecretMissing.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.SecretMissing.toString|toString(){}[0]
+    }
+
+    final class Unreachable : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Unreachable|null[0]
+        constructor <init>(kotlin/String) // com.davils.kapi.mcp.client/RemoteFailure.Unreachable.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // com.davils.kapi.mcp.client/RemoteFailure.Unreachable.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Unreachable.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Unreachable.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Unreachable.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Unreachable.toString|toString(){}[0]
+    }
+
+    final object Closed : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Closed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Closed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Closed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Closed.toString|toString(){}[0]
+    }
+
+    final object TimedOut : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.TimedOut|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.TimedOut.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.TimedOut.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.TimedOut.toString|toString(){}[0]
+    }
+
+    final object Unsupported : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Unsupported|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Unsupported.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Unsupported.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Unsupported.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.client.login/LoginSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.client.login/LoginSettings|null[0]
+    final val clientMetadataUrl // com.davils.kapi.mcp.client.login/LoginSettings.clientMetadataUrl|{}clientMetadataUrl[0]
+        final fun <get-clientMetadataUrl>(): kotlin/String? // com.davils.kapi.mcp.client.login/LoginSettings.clientMetadataUrl.<get-clientMetadataUrl>|<get-clientMetadataUrl>(){}[0]
+    final val clients // com.davils.kapi.mcp.client.login/LoginSettings.clients|{}clients[0]
+        final fun <get-clients>(): kotlin.collections/Map<kotlin/String, com.davils.kapi.runtime.client.oauth/RegisteredClient> // com.davils.kapi.mcp.client.login/LoginSettings.clients.<get-clients>|<get-clients>(){}[0]
+    final val crypto // com.davils.kapi.mcp.client.login/LoginSettings.crypto|{}crypto[0]
+        final fun <get-crypto>(): com.davils.krypt.primitive/Crypto // com.davils.kapi.mcp.client.login/LoginSettings.crypto.<get-crypto>|<get-crypto>(){}[0]
+    final val destinations // com.davils.kapi.mcp.client.login/LoginSettings.destinations|{}destinations[0]
+        final fun <get-destinations>(): com.davils.kapi.runtime.core.destination/DestinationPolicy // com.davils.kapi.mcp.client.login/LoginSettings.destinations.<get-destinations>|<get-destinations>(){}[0]
+    final val dpop // com.davils.kapi.mcp.client.login/LoginSettings.dpop|{}dpop[0]
+        final fun <get-dpop>(): com.davils.kapi.runtime.client.dpop/DpopProofs? // com.davils.kapi.mcp.client.login/LoginSettings.dpop.<get-dpop>|<get-dpop>(){}[0]
+    final val grant // com.davils.kapi.mcp.client.login/LoginSettings.grant|{}grant[0]
+        final fun <get-grant>(): com.davils.kapi.runtime.client.oauth/Grant? // com.davils.kapi.mcp.client.login/LoginSettings.grant.<get-grant>|<get-grant>(){}[0]
+    final val isLasting // com.davils.kapi.mcp.client.login/LoginSettings.isLasting|{}isLasting[0]
+        final fun <get-isLasting>(): kotlin/Boolean // com.davils.kapi.mcp.client.login/LoginSettings.isLasting.<get-isLasting>|<get-isLasting>(){}[0]
+    final val isNative // com.davils.kapi.mcp.client.login/LoginSettings.isNative|{}isNative[0]
+        final fun <get-isNative>(): kotlin/Boolean // com.davils.kapi.mcp.client.login/LoginSettings.isNative.<get-isNative>|<get-isNative>(){}[0]
+    final val isRegistrationAllowed // com.davils.kapi.mcp.client.login/LoginSettings.isRegistrationAllowed|{}isRegistrationAllowed[0]
+        final fun <get-isRegistrationAllowed>(): kotlin/Boolean // com.davils.kapi.mcp.client.login/LoginSettings.isRegistrationAllowed.<get-isRegistrationAllowed>|<get-isRegistrationAllowed>(){}[0]
+    final val issuerChoice // com.davils.kapi.mcp.client.login/LoginSettings.issuerChoice|{}issuerChoice[0]
+        final fun <get-issuerChoice>(): com.davils.kapi.mcp.client.login/IssuerChoice // com.davils.kapi.mcp.client.login/LoginSettings.issuerChoice.<get-issuerChoice>|<get-issuerChoice>(){}[0]
+    final val maxAttempts // com.davils.kapi.mcp.client.login/LoginSettings.maxAttempts|{}maxAttempts[0]
+        final fun <get-maxAttempts>(): kotlin/Int // com.davils.kapi.mcp.client.login/LoginSettings.maxAttempts.<get-maxAttempts>|<get-maxAttempts>(){}[0]
+    final val scopes // com.davils.kapi.mcp.client.login/LoginSettings.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.mcp.client.login/LoginSettings.scopes.<get-scopes>|<get-scopes>(){}[0]
+    final val store // com.davils.kapi.mcp.client.login/LoginSettings.store|{}store[0]
+        final fun <get-store>(): com.davils.kapi.mcp.client.login/LoginStore? // com.davils.kapi.mcp.client.login/LoginSettings.store.<get-store>|<get-store>(){}[0]
+    final val timeout // com.davils.kapi.mcp.client.login/LoginSettings.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client.login/LoginSettings.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.client.login/LoginSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.login/LoginSettings.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.login/LoginSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.client.login/LoginSettings> { // com.davils.kapi.mcp.client.login/LoginSettingsBuilder|null[0]
+    final var clientMetadataUrl // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.clientMetadataUrl|{}clientMetadataUrl[0]
+        final fun <get-clientMetadataUrl>(): kotlin/String? // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.clientMetadataUrl.<get-clientMetadataUrl>|<get-clientMetadataUrl>(){}[0]
+        final fun <set-clientMetadataUrl>(kotlin/String?) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.clientMetadataUrl.<set-clientMetadataUrl>|<set-clientMetadataUrl>(kotlin.String?){}[0]
+    final var crypto // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.crypto|{}crypto[0]
+        final fun <get-crypto>(): com.davils.krypt.primitive/Crypto // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.crypto.<get-crypto>|<get-crypto>(){}[0]
+        final fun <set-crypto>(com.davils.krypt.primitive/Crypto) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.crypto.<set-crypto>|<set-crypto>(com.davils.krypt.primitive.Crypto){}[0]
+    final var destinations // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.destinations|{}destinations[0]
+        final fun <get-destinations>(): com.davils.kapi.runtime.core.destination/DestinationPolicy // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.destinations.<get-destinations>|<get-destinations>(){}[0]
+        final fun <set-destinations>(com.davils.kapi.runtime.core.destination/DestinationPolicy) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.destinations.<set-destinations>|<set-destinations>(com.davils.kapi.runtime.core.destination.DestinationPolicy){}[0]
+    final var dpop // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.dpop|{}dpop[0]
+        final fun <get-dpop>(): com.davils.kapi.runtime.client.dpop/DpopProofs? // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.dpop.<get-dpop>|<get-dpop>(){}[0]
+        final fun <set-dpop>(com.davils.kapi.runtime.client.dpop/DpopProofs?) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.dpop.<set-dpop>|<set-dpop>(com.davils.kapi.runtime.client.dpop.DpopProofs?){}[0]
+    final var grant // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.grant|{}grant[0]
+        final fun <get-grant>(): com.davils.kapi.runtime.client.oauth/Grant? // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.grant.<get-grant>|<get-grant>(){}[0]
+        final fun <set-grant>(com.davils.kapi.runtime.client.oauth/Grant?) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.grant.<set-grant>|<set-grant>(com.davils.kapi.runtime.client.oauth.Grant?){}[0]
+    final var isLasting // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isLasting|{}isLasting[0]
+        final fun <get-isLasting>(): kotlin/Boolean // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isLasting.<get-isLasting>|<get-isLasting>(){}[0]
+        final fun <set-isLasting>(kotlin/Boolean) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isLasting.<set-isLasting>|<set-isLasting>(kotlin.Boolean){}[0]
+    final var isNative // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isNative|{}isNative[0]
+        final fun <get-isNative>(): kotlin/Boolean // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isNative.<get-isNative>|<get-isNative>(){}[0]
+        final fun <set-isNative>(kotlin/Boolean) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isNative.<set-isNative>|<set-isNative>(kotlin.Boolean){}[0]
+    final var isRegistrationAllowed // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isRegistrationAllowed|{}isRegistrationAllowed[0]
+        final fun <get-isRegistrationAllowed>(): kotlin/Boolean // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isRegistrationAllowed.<get-isRegistrationAllowed>|<get-isRegistrationAllowed>(){}[0]
+        final fun <set-isRegistrationAllowed>(kotlin/Boolean) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.isRegistrationAllowed.<set-isRegistrationAllowed>|<set-isRegistrationAllowed>(kotlin.Boolean){}[0]
+    final var issuerChoice // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.issuerChoice|{}issuerChoice[0]
+        final fun <get-issuerChoice>(): com.davils.kapi.mcp.client.login/IssuerChoice? // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.issuerChoice.<get-issuerChoice>|<get-issuerChoice>(){}[0]
+        final fun <set-issuerChoice>(com.davils.kapi.mcp.client.login/IssuerChoice?) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.issuerChoice.<set-issuerChoice>|<set-issuerChoice>(com.davils.kapi.mcp.client.login.IssuerChoice?){}[0]
+    final var maxAttempts // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.maxAttempts|{}maxAttempts[0]
+        final fun <get-maxAttempts>(): kotlin/Int // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.maxAttempts.<get-maxAttempts>|<get-maxAttempts>(){}[0]
+        final fun <set-maxAttempts>(kotlin/Int) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.maxAttempts.<set-maxAttempts>|<set-maxAttempts>(kotlin.Int){}[0]
+    final var scopes // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.scopes.<get-scopes>|<get-scopes>(){}[0]
+        final fun <set-scopes>(kotlin.collections/Set<kotlin/String>) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.scopes.<set-scopes>|<set-scopes>(kotlin.collections.Set<kotlin.String>){}[0]
+    final var store // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.store|{}store[0]
+        final fun <get-store>(): com.davils.kapi.mcp.client.login/LoginStore? // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.store.<get-store>|<get-store>(){}[0]
+        final fun <set-store>(com.davils.kapi.mcp.client.login/LoginStore?) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.store.<set-store>|<set-store>(com.davils.kapi.mcp.client.login.LoginStore?){}[0]
+    final var timeout // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
+        final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+
+    final fun client(kotlin/String, com.davils.kapi.runtime.client.oauth/RegisteredClient) // com.davils.kapi.mcp.client.login/LoginSettingsBuilder.client|client(kotlin.String;com.davils.kapi.runtime.client.oauth.RegisteredClient){}[0]
+}
+
+final class com.davils.kapi.mcp.client.login/SavedLogin { // com.davils.kapi.mcp.client.login/SavedLogin|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, com.davils.kapi.runtime.client.oauth/RegisteredClient, com.davils.kapi.runtime.core.security/Secret?, kotlin.collections/Set<kotlin/String> = ...) // com.davils.kapi.mcp.client.login/SavedLogin.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;com.davils.kapi.runtime.client.oauth.RegisteredClient;com.davils.kapi.runtime.core.security.Secret?;kotlin.collections.Set<kotlin.String>){}[0]
+
+    final val address // com.davils.kapi.mcp.client.login/SavedLogin.address|{}address[0]
+        final fun <get-address>(): kotlin/String // com.davils.kapi.mcp.client.login/SavedLogin.address.<get-address>|<get-address>(){}[0]
+    final val client // com.davils.kapi.mcp.client.login/SavedLogin.client|{}client[0]
+        final fun <get-client>(): com.davils.kapi.runtime.client.oauth/RegisteredClient // com.davils.kapi.mcp.client.login/SavedLogin.client.<get-client>|<get-client>(){}[0]
+    final val issuer // com.davils.kapi.mcp.client.login/SavedLogin.issuer|{}issuer[0]
+        final fun <get-issuer>(): kotlin/String // com.davils.kapi.mcp.client.login/SavedLogin.issuer.<get-issuer>|<get-issuer>(){}[0]
+    final val refreshToken // com.davils.kapi.mcp.client.login/SavedLogin.refreshToken|{}refreshToken[0]
+        final fun <get-refreshToken>(): com.davils.kapi.runtime.core.security/Secret? // com.davils.kapi.mcp.client.login/SavedLogin.refreshToken.<get-refreshToken>|<get-refreshToken>(){}[0]
+    final val resource // com.davils.kapi.mcp.client.login/SavedLogin.resource|{}resource[0]
+        final fun <get-resource>(): kotlin/String // com.davils.kapi.mcp.client.login/SavedLogin.resource.<get-resource>|<get-resource>(){}[0]
+    final val scopes // com.davils.kapi.mcp.client.login/SavedLogin.scopes|{}scopes[0]
+        final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.mcp.client.login/SavedLogin.scopes.<get-scopes>|<get-scopes>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client.login/SavedLogin.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client.login/SavedLogin.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.login/SavedLogin.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.pin/DefinitionChange { // com.davils.kapi.mcp.client.pin/DefinitionChange|null[0]
+    final val approved // com.davils.kapi.mcp.client.pin/DefinitionChange.approved|{}approved[0]
+        final fun <get-approved>(): com.davils.kapi.mcp.client.pin/Pin? // com.davils.kapi.mcp.client.pin/DefinitionChange.approved.<get-approved>|<get-approved>(){}[0]
+    final val offered // com.davils.kapi.mcp.client.pin/DefinitionChange.offered|{}offered[0]
+        final fun <get-offered>(): com.davils.kapi.mcp.client.pin/Pin // com.davils.kapi.mcp.client.pin/DefinitionChange.offered.<get-offered>|<get-offered>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.pin/DefinitionChange.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.pin/DefinitionReview { // com.davils.kapi.mcp.client.pin/DefinitionReview|null[0]
+    final val changes // com.davils.kapi.mcp.client.pin/DefinitionReview.changes|{}changes[0]
+        final fun <get-changes>(): kotlin.collections/List<com.davils.kapi.mcp.client.pin/DefinitionChange> // com.davils.kapi.mcp.client.pin/DefinitionReview.changes.<get-changes>|<get-changes>(){}[0]
+    final val server // com.davils.kapi.mcp.client.pin/DefinitionReview.server|{}server[0]
+        final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.pin/DefinitionReview.server.<get-server>|<get-server>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.pin/DefinitionReview.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.pin/MemoryPinStore : com.davils.kapi.mcp.client.pin/PinStore { // com.davils.kapi.mcp.client.pin/MemoryPinStore|null[0]
+    constructor <init>() // com.davils.kapi.mcp.client.pin/MemoryPinStore.<init>|<init>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.pin/MemoryPinStore.toString|toString(){}[0]
+    final suspend fun load(kotlin/String): com.davils.kapi.mcp.client.pin/PinBook? // com.davils.kapi.mcp.client.pin/MemoryPinStore.load|load(kotlin.String){}[0]
+    final suspend fun save(kotlin/String, com.davils.kapi.mcp.client.pin/PinBook) // com.davils.kapi.mcp.client.pin/MemoryPinStore.save|save(kotlin.String;com.davils.kapi.mcp.client.pin.PinBook){}[0]
+}
+
+final class com.davils.kapi.mcp.client.pin/Pin { // com.davils.kapi.mcp.client.pin/Pin|null[0]
+    constructor <init>(com.davils.kapi.mcp.client/DefinitionKind, kotlin/String, kotlin/String, kotlinx.serialization.json/JsonObject) // com.davils.kapi.mcp.client.pin/Pin.<init>|<init>(com.davils.kapi.mcp.client.DefinitionKind;kotlin.String;kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+
+    final val definition // com.davils.kapi.mcp.client.pin/Pin.definition|{}definition[0]
+        final fun <get-definition>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.client.pin/Pin.definition.<get-definition>|<get-definition>(){}[0]
+    final val fingerprint // com.davils.kapi.mcp.client.pin/Pin.fingerprint|{}fingerprint[0]
+        final fun <get-fingerprint>(): kotlin/String // com.davils.kapi.mcp.client.pin/Pin.fingerprint.<get-fingerprint>|<get-fingerprint>(){}[0]
+    final val kind // com.davils.kapi.mcp.client.pin/Pin.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kapi.mcp.client/DefinitionKind // com.davils.kapi.mcp.client.pin/Pin.kind.<get-kind>|<get-kind>(){}[0]
+    final val name // com.davils.kapi.mcp.client.pin/Pin.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.client.pin/Pin.name.<get-name>|<get-name>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client.pin/Pin.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client.pin/Pin.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.pin/Pin.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.pin/PinBook { // com.davils.kapi.mcp.client.pin/PinBook|null[0]
+    constructor <init>(kotlin.collections/Set<com.davils.kapi.mcp.client/DefinitionKind>, kotlin.collections/List<com.davils.kapi.mcp.client.pin/Pin>) // com.davils.kapi.mcp.client.pin/PinBook.<init>|<init>(kotlin.collections.Set<com.davils.kapi.mcp.client.DefinitionKind>;kotlin.collections.List<com.davils.kapi.mcp.client.pin.Pin>){}[0]
+
+    final val pins // com.davils.kapi.mcp.client.pin/PinBook.pins|{}pins[0]
+        final fun <get-pins>(): kotlin.collections/List<com.davils.kapi.mcp.client.pin/Pin> // com.davils.kapi.mcp.client.pin/PinBook.pins.<get-pins>|<get-pins>(){}[0]
+    final val seen // com.davils.kapi.mcp.client.pin/PinBook.seen|{}seen[0]
+        final fun <get-seen>(): kotlin.collections/Set<com.davils.kapi.mcp.client/DefinitionKind> // com.davils.kapi.mcp.client.pin/PinBook.seen.<get-seen>|<get-seen>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client.pin/PinBook.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client.pin/PinBook.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.pin/PinBook.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.pin/PinSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.client.pin/PinSettings|null[0]
+    final val ignoredMembers // com.davils.kapi.mcp.client.pin/PinSettings.ignoredMembers|{}ignoredMembers[0]
+        final fun <get-ignoredMembers>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.mcp.client.pin/PinSettings.ignoredMembers.<get-ignoredMembers>|<get-ignoredMembers>(){}[0]
+    final val kinds // com.davils.kapi.mcp.client.pin/PinSettings.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin.collections/Set<com.davils.kapi.mcp.client/DefinitionKind> // com.davils.kapi.mcp.client.pin/PinSettings.kinds.<get-kinds>|<get-kinds>(){}[0]
+    final val reviewer // com.davils.kapi.mcp.client.pin/PinSettings.reviewer|{}reviewer[0]
+        final fun <get-reviewer>(): com.davils.kapi.mcp.client.pin/DefinitionReviewer? // com.davils.kapi.mcp.client.pin/PinSettings.reviewer.<get-reviewer>|<get-reviewer>(){}[0]
+    final val store // com.davils.kapi.mcp.client.pin/PinSettings.store|{}store[0]
+        final fun <get-store>(): com.davils.kapi.mcp.client.pin/PinStore // com.davils.kapi.mcp.client.pin/PinSettings.store.<get-store>|<get-store>(){}[0]
+    final val trust // com.davils.kapi.mcp.client.pin/PinSettings.trust|{}trust[0]
+        final fun <get-trust>(): com.davils.kapi.mcp.client.pin/PinTrust // com.davils.kapi.mcp.client.pin/PinSettings.trust.<get-trust>|<get-trust>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.client.pin/PinSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.pin/PinSettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.client.pin/PinSettings.Companion|null[0]
+        final val DEFAULT_KINDS // com.davils.kapi.mcp.client.pin/PinSettings.Companion.DEFAULT_KINDS|{}DEFAULT_KINDS[0]
+            final fun <get-DEFAULT_KINDS>(): kotlin.collections/Set<com.davils.kapi.mcp.client/DefinitionKind> // com.davils.kapi.mcp.client.pin/PinSettings.Companion.DEFAULT_KINDS.<get-DEFAULT_KINDS>|<get-DEFAULT_KINDS>(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.client.pin/PinSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.client.pin/PinSettings> { // com.davils.kapi.mcp.client.pin/PinSettingsBuilder|null[0]
+    final var ignoredMembers // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.ignoredMembers|{}ignoredMembers[0]
+        final fun <get-ignoredMembers>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.ignoredMembers.<get-ignoredMembers>|<get-ignoredMembers>(){}[0]
+        final fun <set-ignoredMembers>(kotlin.collections/Set<kotlin/String>) // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.ignoredMembers.<set-ignoredMembers>|<set-ignoredMembers>(kotlin.collections.Set<kotlin.String>){}[0]
+    final var kinds // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.kinds|{}kinds[0]
+        final fun <get-kinds>(): kotlin.collections/Set<com.davils.kapi.mcp.client/DefinitionKind> // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.kinds.<get-kinds>|<get-kinds>(){}[0]
+        final fun <set-kinds>(kotlin.collections/Set<com.davils.kapi.mcp.client/DefinitionKind>) // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.kinds.<set-kinds>|<set-kinds>(kotlin.collections.Set<com.davils.kapi.mcp.client.DefinitionKind>){}[0]
+    final var reviewer // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.reviewer|{}reviewer[0]
+        final fun <get-reviewer>(): com.davils.kapi.mcp.client.pin/DefinitionReviewer? // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.reviewer.<get-reviewer>|<get-reviewer>(){}[0]
+        final fun <set-reviewer>(com.davils.kapi.mcp.client.pin/DefinitionReviewer?) // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.reviewer.<set-reviewer>|<set-reviewer>(com.davils.kapi.mcp.client.pin.DefinitionReviewer?){}[0]
+    final var store // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.store|{}store[0]
+        final fun <get-store>(): com.davils.kapi.mcp.client.pin/PinStore // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.store.<get-store>|<get-store>(){}[0]
+        final fun <set-store>(com.davils.kapi.mcp.client.pin/PinStore) // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.store.<set-store>|<set-store>(com.davils.kapi.mcp.client.pin.PinStore){}[0]
+    final var trust // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.trust|{}trust[0]
+        final fun <get-trust>(): com.davils.kapi.mcp.client.pin/PinTrust // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.trust.<get-trust>|<get-trust>(){}[0]
+        final fun <set-trust>(com.davils.kapi.mcp.client.pin/PinTrust) // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.trust.<set-trust>|<set-trust>(com.davils.kapi.mcp.client.pin.PinTrust){}[0]
+}
+
+final class com.davils.kapi.mcp.client/Connection { // com.davils.kapi.mcp.client/Connection|null[0]
+    final val changes // com.davils.kapi.mcp.client/Connection.changes|{}changes[0]
+        final fun <get-changes>(): kotlinx.coroutines.flow/SharedFlow<com.davils.kapi.mcp.client/DefinitionKind> // com.davils.kapi.mcp.client/Connection.changes.<get-changes>|<get-changes>(){}[0]
+    final val settings // com.davils.kapi.mcp.client/Connection.settings|{}settings[0]
+        final fun <get-settings>(): com.davils.kapi.mcp.client/ConnectionSettings // com.davils.kapi.mcp.client/Connection.settings.<get-settings>|<get-settings>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client/Connection.toString|toString(){}[0]
+    final suspend fun call(kotlin/String, kotlinx.serialization.json/JsonObject = ..., com.davils.kapi.mcp.core.call/CallContext = ...): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core.reply/ToolReply, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.call|call(kotlin.String;kotlinx.serialization.json.JsonObject;com.davils.kapi.mcp.core.call.CallContext){}[0]
+    final suspend fun close() // com.davils.kapi.mcp.client/Connection.close|close(){}[0]
+    final suspend fun complete(com.davils.kapi.mcp.core.catalog/CompletionQuery, com.davils.kapi.mcp.core.call/CallContext = ...): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core.completion/Completion, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.complete|complete(com.davils.kapi.mcp.core.catalog.CompletionQuery;com.davils.kapi.mcp.core.call.CallContext){}[0]
+    final suspend fun contribution(kotlin/String, kotlin/Function1<com.davils.kapi.mcp.core/ContributionBuilder, kotlin/Unit> = ...): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core/Contribution, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.contribution|contribution(kotlin.String;kotlin.Function1<com.davils.kapi.mcp.core.ContributionBuilder,kotlin.Unit>){}[0]
+    final suspend fun logOut(): kotlin/Boolean // com.davils.kapi.mcp.client/Connection.logOut|logOut(){}[0]
+    final suspend fun open(): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.client/ServerDetails, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.open|open(){}[0]
+    final suspend fun prompts(): com.davils.kore.core.outcome/Outcome<kotlin.collections/List<com.davils.kapi.mcp.core.prompt/Prompt>, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.prompts|prompts(){}[0]
+    final suspend fun read(kotlin/String, com.davils.kapi.mcp.core.call/CallContext = ...): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core.reply/ResourceReply, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.read|read(kotlin.String;com.davils.kapi.mcp.core.call.CallContext){}[0]
+    final suspend fun refresh() // com.davils.kapi.mcp.client/Connection.refresh|refresh(){}[0]
+    final suspend fun render(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String> = ..., com.davils.kapi.mcp.core.call/CallContext = ...): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core.reply/PromptReply, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.render|render(kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>;com.davils.kapi.mcp.core.call.CallContext){}[0]
+    final suspend fun resources(): com.davils.kore.core.outcome/Outcome<kotlin.collections/List<com.davils.kapi.mcp.core.resource/Resource>, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.resources|resources(){}[0]
+    final suspend fun templates(): com.davils.kore.core.outcome/Outcome<kotlin.collections/List<com.davils.kapi.mcp.core.resource/ResourceTemplate>, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.templates|templates(){}[0]
+    final suspend fun tools(): com.davils.kore.core.outcome/Outcome<kotlin.collections/List<com.davils.kapi.mcp.core.tool/Tool>, com.davils.kapi.mcp.client/RemoteFailure> // com.davils.kapi.mcp.client/Connection.tools|tools(){}[0]
+}
+
+final class com.davils.kapi.mcp.client/ConnectionLimits : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.client/ConnectionLimits|null[0]
+    final val maxEntries // com.davils.kapi.mcp.client/ConnectionLimits.maxEntries|{}maxEntries[0]
+        final fun <get-maxEntries>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimits.maxEntries.<get-maxEntries>|<get-maxEntries>(){}[0]
+    final val maxKeptResources // com.davils.kapi.mcp.client/ConnectionLimits.maxKeptResources|{}maxKeptResources[0]
+        final fun <get-maxKeptResources>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimits.maxKeptResources.<get-maxKeptResources>|<get-maxKeptResources>(){}[0]
+    final val maxMessageBytes // com.davils.kapi.mcp.client/ConnectionLimits.maxMessageBytes|{}maxMessageBytes[0]
+        final fun <get-maxMessageBytes>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimits.maxMessageBytes.<get-maxMessageBytes>|<get-maxMessageBytes>(){}[0]
+    final val maxPages // com.davils.kapi.mcp.client/ConnectionLimits.maxPages|{}maxPages[0]
+        final fun <get-maxPages>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimits.maxPages.<get-maxPages>|<get-maxPages>(){}[0]
+    final val maxRepeats // com.davils.kapi.mcp.client/ConnectionLimits.maxRepeats|{}maxRepeats[0]
+        final fun <get-maxRepeats>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimits.maxRepeats.<get-maxRepeats>|<get-maxRepeats>(){}[0]
+    final val maxResumptions // com.davils.kapi.mcp.client/ConnectionLimits.maxResumptions|{}maxResumptions[0]
+        final fun <get-maxResumptions>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimits.maxResumptions.<get-maxResumptions>|<get-maxResumptions>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.client/ConnectionLimits.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client/ConnectionLimits.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client/ConnectionLimitsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.client/ConnectionLimits> { // com.davils.kapi.mcp.client/ConnectionLimitsBuilder|null[0]
+    final var maxEntries // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxEntries|{}maxEntries[0]
+        final fun <get-maxEntries>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxEntries.<get-maxEntries>|<get-maxEntries>(){}[0]
+        final fun <set-maxEntries>(kotlin/Int) // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxEntries.<set-maxEntries>|<set-maxEntries>(kotlin.Int){}[0]
+    final var maxKeptResources // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxKeptResources|{}maxKeptResources[0]
+        final fun <get-maxKeptResources>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxKeptResources.<get-maxKeptResources>|<get-maxKeptResources>(){}[0]
+        final fun <set-maxKeptResources>(kotlin/Int) // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxKeptResources.<set-maxKeptResources>|<set-maxKeptResources>(kotlin.Int){}[0]
+    final var maxMessageBytes // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxMessageBytes|{}maxMessageBytes[0]
+        final fun <get-maxMessageBytes>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxMessageBytes.<get-maxMessageBytes>|<get-maxMessageBytes>(){}[0]
+        final fun <set-maxMessageBytes>(kotlin/Int) // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxMessageBytes.<set-maxMessageBytes>|<set-maxMessageBytes>(kotlin.Int){}[0]
+    final var maxPages // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxPages|{}maxPages[0]
+        final fun <get-maxPages>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxPages.<get-maxPages>|<get-maxPages>(){}[0]
+        final fun <set-maxPages>(kotlin/Int) // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxPages.<set-maxPages>|<set-maxPages>(kotlin.Int){}[0]
+    final var maxRepeats // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxRepeats|{}maxRepeats[0]
+        final fun <get-maxRepeats>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxRepeats.<get-maxRepeats>|<get-maxRepeats>(){}[0]
+        final fun <set-maxRepeats>(kotlin/Int) // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxRepeats.<set-maxRepeats>|<set-maxRepeats>(kotlin.Int){}[0]
+    final var maxResumptions // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxResumptions|{}maxResumptions[0]
+        final fun <get-maxResumptions>(): kotlin/Int // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxResumptions.<get-maxResumptions>|<get-maxResumptions>(){}[0]
+        final fun <set-maxResumptions>(kotlin/Int) // com.davils.kapi.mcp.client/ConnectionLimitsBuilder.maxResumptions.<set-maxResumptions>|<set-maxResumptions>(kotlin.Int){}[0]
+}
+
+final class com.davils.kapi.mcp.client/ConnectionSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.client/ConnectionSettings|null[0]
+    final val callTimeout // com.davils.kapi.mcp.client/ConnectionSettings.callTimeout|{}callTimeout[0]
+        final fun <get-callTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettings.callTimeout.<get-callTimeout>|<get-callTimeout>(){}[0]
+    final val clientName // com.davils.kapi.mcp.client/ConnectionSettings.clientName|{}clientName[0]
+        final fun <get-clientName>(): kotlin/String // com.davils.kapi.mcp.client/ConnectionSettings.clientName.<get-clientName>|<get-clientName>(){}[0]
+    final val clientTitle // com.davils.kapi.mcp.client/ConnectionSettings.clientTitle|{}clientTitle[0]
+        final fun <get-clientTitle>(): kotlin/String? // com.davils.kapi.mcp.client/ConnectionSettings.clientTitle.<get-clientTitle>|<get-clientTitle>(){}[0]
+    final val clientVersion // com.davils.kapi.mcp.client/ConnectionSettings.clientVersion|{}clientVersion[0]
+        final fun <get-clientVersion>(): kotlin/String // com.davils.kapi.mcp.client/ConnectionSettings.clientVersion.<get-clientVersion>|<get-clientVersion>(){}[0]
+    final val closeTimeout // com.davils.kapi.mcp.client/ConnectionSettings.closeTimeout|{}closeTimeout[0]
+        final fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettings.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
+    final val codecs // com.davils.kapi.mcp.client/ConnectionSettings.codecs|{}codecs[0]
+        final fun <get-codecs>(): com.davils.kapi.runtime.core.codec/Codecs // com.davils.kapi.mcp.client/ConnectionSettings.codecs.<get-codecs>|<get-codecs>(){}[0]
+    final val context // com.davils.kapi.mcp.client/ConnectionSettings.context|{}context[0]
+        final fun <get-context>(): kotlin.coroutines/CoroutineContext // com.davils.kapi.mcp.client/ConnectionSettings.context.<get-context>|<get-context>(){}[0]
+    final val destinations // com.davils.kapi.mcp.client/ConnectionSettings.destinations|{}destinations[0]
+        final fun <get-destinations>(): com.davils.kapi.runtime.core.destination/DestinationPolicy // com.davils.kapi.mcp.client/ConnectionSettings.destinations.<get-destinations>|<get-destinations>(){}[0]
+    final val events // com.davils.kapi.mcp.client/ConnectionSettings.events|{}events[0]
+        final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kapi.mcp.client/ConnectionSettings.events.<get-events>|<get-events>(){}[0]
+    final val isTrusted // com.davils.kapi.mcp.client/ConnectionSettings.isTrusted|{}isTrusted[0]
+        final fun <get-isTrusted>(): kotlin/Boolean // com.davils.kapi.mcp.client/ConnectionSettings.isTrusted.<get-isTrusted>|<get-isTrusted>(){}[0]
+    final val limits // com.davils.kapi.mcp.client/ConnectionSettings.limits|{}limits[0]
+        final fun <get-limits>(): com.davils.kapi.mcp.client/ConnectionLimits // com.davils.kapi.mcp.client/ConnectionSettings.limits.<get-limits>|<get-limits>(){}[0]
+    final val login // com.davils.kapi.mcp.client/ConnectionSettings.login|{}login[0]
+        final fun <get-login>(): com.davils.kapi.mcp.client.login/LoginSettings? // com.davils.kapi.mcp.client/ConnectionSettings.login.<get-login>|<get-login>(){}[0]
+    final val mode // com.davils.kapi.mcp.client/ConnectionSettings.mode|{}mode[0]
+        final fun <get-mode>(): com.davils.kapi.mcp.client/ConnectionMode // com.davils.kapi.mcp.client/ConnectionSettings.mode.<get-mode>|<get-mode>(){}[0]
+    final val name // com.davils.kapi.mcp.client/ConnectionSettings.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.client/ConnectionSettings.name.<get-name>|<get-name>(){}[0]
+    final val openTimeout // com.davils.kapi.mcp.client/ConnectionSettings.openTimeout|{}openTimeout[0]
+        final fun <get-openTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettings.openTimeout.<get-openTimeout>|<get-openTimeout>(){}[0]
+    final val pins // com.davils.kapi.mcp.client/ConnectionSettings.pins|{}pins[0]
+        final fun <get-pins>(): com.davils.kapi.mcp.client.pin/PinSettings // com.davils.kapi.mcp.client/ConnectionSettings.pins.<get-pins>|<get-pins>(){}[0]
+    final val probeTimeout // com.davils.kapi.mcp.client/ConnectionSettings.probeTimeout|{}probeTimeout[0]
+        final fun <get-probeTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettings.probeTimeout.<get-probeTimeout>|<get-probeTimeout>(){}[0]
+    final val secrets // com.davils.kapi.mcp.client/ConnectionSettings.secrets|{}secrets[0]
+        final fun <get-secrets>(): com.davils.kapi.mcp.client/SecretSource? // com.davils.kapi.mcp.client/ConnectionSettings.secrets.<get-secrets>|<get-secrets>(){}[0]
+    final val timeSource // com.davils.kapi.mcp.client/ConnectionSettings.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kapi.mcp.client/ConnectionSettings.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+    final val timeout // com.davils.kapi.mcp.client/ConnectionSettings.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettings.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.client/ConnectionSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client/ConnectionSettings.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client/ConnectionSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.client/ConnectionSettings> { // com.davils.kapi.mcp.client/ConnectionSettingsBuilder|null[0]
+    final var callTimeout // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.callTimeout|{}callTimeout[0]
+        final fun <get-callTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.callTimeout.<get-callTimeout>|<get-callTimeout>(){}[0]
+        final fun <set-callTimeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.callTimeout.<set-callTimeout>|<set-callTimeout>(kotlin.time.Duration){}[0]
+    final var clientName // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientName|{}clientName[0]
+        final fun <get-clientName>(): kotlin/String // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientName.<get-clientName>|<get-clientName>(){}[0]
+        final fun <set-clientName>(kotlin/String) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientName.<set-clientName>|<set-clientName>(kotlin.String){}[0]
+    final var clientTitle // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientTitle|{}clientTitle[0]
+        final fun <get-clientTitle>(): kotlin/String? // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientTitle.<get-clientTitle>|<get-clientTitle>(){}[0]
+        final fun <set-clientTitle>(kotlin/String?) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientTitle.<set-clientTitle>|<set-clientTitle>(kotlin.String?){}[0]
+    final var clientVersion // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientVersion|{}clientVersion[0]
+        final fun <get-clientVersion>(): kotlin/String // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientVersion.<get-clientVersion>|<get-clientVersion>(){}[0]
+        final fun <set-clientVersion>(kotlin/String) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.clientVersion.<set-clientVersion>|<set-clientVersion>(kotlin.String){}[0]
+    final var closeTimeout // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.closeTimeout|{}closeTimeout[0]
+        final fun <get-closeTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.closeTimeout.<get-closeTimeout>|<get-closeTimeout>(){}[0]
+        final fun <set-closeTimeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.closeTimeout.<set-closeTimeout>|<set-closeTimeout>(kotlin.time.Duration){}[0]
+    final var codecs // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.codecs|{}codecs[0]
+        final fun <get-codecs>(): com.davils.kapi.runtime.core.codec/Codecs // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.codecs.<get-codecs>|<get-codecs>(){}[0]
+        final fun <set-codecs>(com.davils.kapi.runtime.core.codec/Codecs) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.codecs.<set-codecs>|<set-codecs>(com.davils.kapi.runtime.core.codec.Codecs){}[0]
+    final var context // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.context|{}context[0]
+        final fun <get-context>(): kotlin.coroutines/CoroutineContext // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.context.<get-context>|<get-context>(){}[0]
+        final fun <set-context>(kotlin.coroutines/CoroutineContext) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.context.<set-context>|<set-context>(kotlin.coroutines.CoroutineContext){}[0]
+    final var destinations // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.destinations|{}destinations[0]
+        final fun <get-destinations>(): com.davils.kapi.runtime.core.destination/DestinationPolicy // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.destinations.<get-destinations>|<get-destinations>(){}[0]
+        final fun <set-destinations>(com.davils.kapi.runtime.core.destination/DestinationPolicy) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.destinations.<set-destinations>|<set-destinations>(com.davils.kapi.runtime.core.destination.DestinationPolicy){}[0]
+    final var events // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.events|{}events[0]
+        final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.events.<get-events>|<get-events>(){}[0]
+        final fun <set-events>(com.davils.konfetti.core/EventBus?) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.events.<set-events>|<set-events>(com.davils.konfetti.core.EventBus?){}[0]
+    final var isTrusted // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.isTrusted|{}isTrusted[0]
+        final fun <get-isTrusted>(): kotlin/Boolean // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.isTrusted.<get-isTrusted>|<get-isTrusted>(){}[0]
+        final fun <set-isTrusted>(kotlin/Boolean) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.isTrusted.<set-isTrusted>|<set-isTrusted>(kotlin.Boolean){}[0]
+    final var mode // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.mode|{}mode[0]
+        final fun <get-mode>(): com.davils.kapi.mcp.client/ConnectionMode // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.mode.<get-mode>|<get-mode>(){}[0]
+        final fun <set-mode>(com.davils.kapi.mcp.client/ConnectionMode) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.mode.<set-mode>|<set-mode>(com.davils.kapi.mcp.client.ConnectionMode){}[0]
+    final var openTimeout // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.openTimeout|{}openTimeout[0]
+        final fun <get-openTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.openTimeout.<get-openTimeout>|<get-openTimeout>(){}[0]
+        final fun <set-openTimeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.openTimeout.<set-openTimeout>|<set-openTimeout>(kotlin.time.Duration){}[0]
+    final var probeTimeout // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.probeTimeout|{}probeTimeout[0]
+        final fun <get-probeTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.probeTimeout.<get-probeTimeout>|<get-probeTimeout>(){}[0]
+        final fun <set-probeTimeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.probeTimeout.<set-probeTimeout>|<set-probeTimeout>(kotlin.time.Duration){}[0]
+    final var secrets // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.secrets|{}secrets[0]
+        final fun <get-secrets>(): com.davils.kapi.mcp.client/SecretSource? // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.secrets.<get-secrets>|<get-secrets>(){}[0]
+        final fun <set-secrets>(com.davils.kapi.mcp.client/SecretSource?) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.secrets.<set-secrets>|<set-secrets>(com.davils.kapi.mcp.client.SecretSource?){}[0]
+    final var timeSource // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+        final fun <set-timeSource>(kotlin.time/TimeSource.WithComparableMarks) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.timeSource.<set-timeSource>|<set-timeSource>(kotlin.time.TimeSource.WithComparableMarks){}[0]
+    final var timeout // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
+        final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+
+    final fun calls(kotlin/Function1<com.davils.kapi.runtime.client/ClientSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.calls|calls(kotlin.Function1<com.davils.kapi.runtime.client.ClientSettingsBuilder,kotlin.Unit>){}[0]
+    final fun limits(kotlin/Function1<com.davils.kapi.mcp.client/ConnectionLimitsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.limits|limits(kotlin.Function1<com.davils.kapi.mcp.client.ConnectionLimitsBuilder,kotlin.Unit>){}[0]
+    final fun login(kotlin/Function1<com.davils.kapi.mcp.client.login/LoginSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.login|login(kotlin.Function1<com.davils.kapi.mcp.client.login.LoginSettingsBuilder,kotlin.Unit>){}[0]
+    final fun pins(kotlin/Function1<com.davils.kapi.mcp.client.pin/PinSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.pins|pins(kotlin.Function1<com.davils.kapi.mcp.client.pin.PinSettingsBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kapi.mcp.client/RemoteFailureException : kotlin/RuntimeException { // com.davils.kapi.mcp.client/RemoteFailureException|null[0]
+    constructor <init>(com.davils.kapi.mcp.client/RemoteFailure) // com.davils.kapi.mcp.client/RemoteFailureException.<init>|<init>(com.davils.kapi.mcp.client.RemoteFailure){}[0]
+
+    final val failure // com.davils.kapi.mcp.client/RemoteFailureException.failure|{}failure[0]
+        final fun <get-failure>(): com.davils.kapi.mcp.client/RemoteFailure // com.davils.kapi.mcp.client/RemoteFailureException.failure.<get-failure>|<get-failure>(){}[0]
+}
+
+final class com.davils.kapi.mcp.client/ServerDetails { // com.davils.kapi.mcp.client/ServerDetails|null[0]
+    final val capabilities // com.davils.kapi.mcp.client/ServerDetails.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.client/ServerDetails.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val instructions // com.davils.kapi.mcp.client/ServerDetails.instructions|{}instructions[0]
+        final fun <get-instructions>(): kotlin/String? // com.davils.kapi.mcp.client/ServerDetails.instructions.<get-instructions>|<get-instructions>(){}[0]
+    final val name // com.davils.kapi.mcp.client/ServerDetails.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // com.davils.kapi.mcp.client/ServerDetails.name.<get-name>|<get-name>(){}[0]
+    final val protocolVersion // com.davils.kapi.mcp.client/ServerDetails.protocolVersion|{}protocolVersion[0]
+        final fun <get-protocolVersion>(): kotlin/String // com.davils.kapi.mcp.client/ServerDetails.protocolVersion.<get-protocolVersion>|<get-protocolVersion>(){}[0]
+    final val title // com.davils.kapi.mcp.client/ServerDetails.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // com.davils.kapi.mcp.client/ServerDetails.title.<get-title>|<get-title>(){}[0]
+    final val version // com.davils.kapi.mcp.client/ServerDetails.version|{}version[0]
+        final fun <get-version>(): kotlin/String? // com.davils.kapi.mcp.client/ServerDetails.version.<get-version>|<get-version>(){}[0]
+
+    final fun offers(com.davils.kapi.mcp.client/DefinitionKind): kotlin/Boolean // com.davils.kapi.mcp.client/ServerDetails.offers|offers(com.davils.kapi.mcp.client.DefinitionKind){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client/ServerDetails.toString|toString(){}[0]
+}
+
+final object com.davils.kapi.mcp.client.event/ConnectionTopics { // com.davils.kapi.mcp.client.event/ConnectionTopics|null[0]
+    final val EVENTS // com.davils.kapi.mcp.client.event/ConnectionTopics.EVENTS|{}EVENTS[0]
+        final fun <get-EVENTS>(): com.davils.konfetti.core/TopicKey<com.davils.kapi.mcp.client.event/ConnectionEvent> // com.davils.kapi.mcp.client.event/ConnectionTopics.EVENTS.<get-EVENTS>|<get-EVENTS>(){}[0]
+}
+
+final object com.davils.kapi.mcp.client/ConnectionViolationCodes { // com.davils.kapi.mcp.client/ConnectionViolationCodes|null[0]
+    final val ENDPOINT_UNSUPPORTED // com.davils.kapi.mcp.client/ConnectionViolationCodes.ENDPOINT_UNSUPPORTED|{}ENDPOINT_UNSUPPORTED[0]
+        final fun <get-ENDPOINT_UNSUPPORTED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.mcp.client/ConnectionViolationCodes.ENDPOINT_UNSUPPORTED.<get-ENDPOINT_UNSUPPORTED>|<get-ENDPOINT_UNSUPPORTED>(){}[0]
+    final val GRANT_MISSING // com.davils.kapi.mcp.client/ConnectionViolationCodes.GRANT_MISSING|{}GRANT_MISSING[0]
+        final fun <get-GRANT_MISSING>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.mcp.client/ConnectionViolationCodes.GRANT_MISSING.<get-GRANT_MISSING>|<get-GRANT_MISSING>(){}[0]
+    final val HEADER_RESERVED // com.davils.kapi.mcp.client/ConnectionViolationCodes.HEADER_RESERVED|{}HEADER_RESERVED[0]
+        final fun <get-HEADER_RESERVED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.mcp.client/ConnectionViolationCodes.HEADER_RESERVED.<get-HEADER_RESERVED>|<get-HEADER_RESERVED>(){}[0]
+    final val HTTP_ONLY // com.davils.kapi.mcp.client/ConnectionViolationCodes.HTTP_ONLY|{}HTTP_ONLY[0]
+        final fun <get-HTTP_ONLY>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.mcp.client/ConnectionViolationCodes.HTTP_ONLY.<get-HTTP_ONLY>|<get-HTTP_ONLY>(){}[0]
+    final val SECRETS_MISSING // com.davils.kapi.mcp.client/ConnectionViolationCodes.SECRETS_MISSING|{}SECRETS_MISSING[0]
+        final fun <get-SECRETS_MISSING>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.mcp.client/ConnectionViolationCodes.SECRETS_MISSING.<get-SECRETS_MISSING>|<get-SECRETS_MISSING>(){}[0]
+}
+
+final fun com.davils.kapi.mcp.client/connection(com.davils.kapi.mcp.client/ServerLine, kotlin/String, kotlin/Function1<com.davils.kapi.mcp.client/ConnectionSettingsBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.client/Connection // com.davils.kapi.mcp.client/connection|connection(com.davils.kapi.mcp.client.ServerLine;kotlin.String;kotlin.Function1<com.davils.kapi.mcp.client.ConnectionSettingsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kapi.mcp.client/connection(io.ktor.client/HttpClient, com.davils.kapi.mcp.core.remote/RemoteServer, kotlin/Function1<com.davils.kapi.mcp.client/ConnectionSettingsBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.client/Connection // com.davils.kapi.mcp.client/connection|connection(io.ktor.client.HttpClient;com.davils.kapi.mcp.core.remote.RemoteServer;kotlin.Function1<com.davils.kapi.mcp.client.ConnectionSettingsBuilder,kotlin.Unit>){}[0]

@@ -1,0 +1,533 @@
+public final class com/davils/kapi/mcp/client/Connection {
+	public final fun call (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun call$default (Lcom/davils/kapi/mcp/client/Connection;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun complete (Lcom/davils/kapi/mcp/core/catalog/CompletionQuery;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun complete$default (Lcom/davils/kapi/mcp/client/Connection;Lcom/davils/kapi/mcp/core/catalog/CompletionQuery;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun contribution (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun contribution$default (Lcom/davils/kapi/mcp/client/Connection;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getChanges ()Lkotlinx/coroutines/flow/SharedFlow;
+	public final fun getSettings ()Lcom/davils/kapi/mcp/client/ConnectionSettings;
+	public final fun logOut (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun open (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun prompts (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun read (Ljava/lang/String;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun read$default (Lcom/davils/kapi/mcp/client/Connection;Ljava/lang/String;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun refresh (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun render (Ljava/lang/String;Ljava/util/Map;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun render$default (Lcom/davils/kapi/mcp/client/Connection;Ljava/lang/String;Ljava/util/Map;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun resources (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun templates (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public final fun tools (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/client/ConnectionLimits : com/davils/kore/core/validation/Validatable {
+	public final fun getMaxEntries ()I
+	public final fun getMaxKeptResources ()I
+	public final fun getMaxMessageBytes ()I
+	public final fun getMaxPages ()I
+	public final fun getMaxRepeats ()I
+	public final fun getMaxResumptions ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/client/ConnectionLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getMaxEntries ()I
+	public final fun getMaxKeptResources ()I
+	public final fun getMaxMessageBytes ()I
+	public final fun getMaxPages ()I
+	public final fun getMaxRepeats ()I
+	public final fun getMaxResumptions ()I
+	public final fun setMaxEntries (I)V
+	public final fun setMaxKeptResources (I)V
+	public final fun setMaxMessageBytes (I)V
+	public final fun setMaxPages (I)V
+	public final fun setMaxRepeats (I)V
+	public final fun setMaxResumptions (I)V
+}
+
+public final class com/davils/kapi/mcp/client/ConnectionMode : java/lang/Enum {
+	public static final field Automatic Lcom/davils/kapi/mcp/client/ConnectionMode;
+	public static final field Handshake Lcom/davils/kapi/mcp/client/ConnectionMode;
+	public static final field Stateless Lcom/davils/kapi/mcp/client/ConnectionMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/client/ConnectionMode;
+	public static fun values ()[Lcom/davils/kapi/mcp/client/ConnectionMode;
+}
+
+public final class com/davils/kapi/mcp/client/ConnectionSettings : com/davils/kore/core/validation/Validatable {
+	public final fun getCallTimeout-UwyO8pc ()J
+	public final fun getClientName ()Ljava/lang/String;
+	public final fun getClientTitle ()Ljava/lang/String;
+	public final fun getClientVersion ()Ljava/lang/String;
+	public final fun getCloseTimeout-UwyO8pc ()J
+	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getLimits ()Lcom/davils/kapi/mcp/client/ConnectionLimits;
+	public final fun getLogin ()Lcom/davils/kapi/mcp/client/login/LoginSettings;
+	public final fun getMode ()Lcom/davils/kapi/mcp/client/ConnectionMode;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOpenTimeout-UwyO8pc ()J
+	public final fun getPins ()Lcom/davils/kapi/mcp/client/pin/PinSettings;
+	public final fun getProbeTimeout-UwyO8pc ()J
+	public final fun getSecrets ()Lcom/davils/kapi/mcp/client/SecretSource;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun isTrusted ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/client/ConnectionSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun calls (Lkotlin/jvm/functions/Function1;)V
+	public final fun getCallTimeout-UwyO8pc ()J
+	public final fun getClientName ()Ljava/lang/String;
+	public final fun getClientTitle ()Ljava/lang/String;
+	public final fun getClientVersion ()Ljava/lang/String;
+	public final fun getCloseTimeout-UwyO8pc ()J
+	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
+	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getMode ()Lcom/davils/kapi/mcp/client/ConnectionMode;
+	public final fun getOpenTimeout-UwyO8pc ()J
+	public final fun getProbeTimeout-UwyO8pc ()J
+	public final fun getSecrets ()Lcom/davils/kapi/mcp/client/SecretSource;
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun isTrusted ()Z
+	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun login (Lkotlin/jvm/functions/Function1;)V
+	public final fun pins (Lkotlin/jvm/functions/Function1;)V
+	public final fun setCallTimeout-LRDsOJo (J)V
+	public final fun setClientName (Ljava/lang/String;)V
+	public final fun setClientTitle (Ljava/lang/String;)V
+	public final fun setClientVersion (Ljava/lang/String;)V
+	public final fun setCloseTimeout-LRDsOJo (J)V
+	public final fun setCodecs (Lcom/davils/kapi/runtime/core/codec/Codecs;)V
+	public final fun setContext (Lkotlin/coroutines/CoroutineContext;)V
+	public final fun setDestinations (Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;)V
+	public final fun setEvents (Lcom/davils/konfetti/core/EventBus;)V
+	public final fun setMode (Lcom/davils/kapi/mcp/client/ConnectionMode;)V
+	public final fun setOpenTimeout-LRDsOJo (J)V
+	public final fun setProbeTimeout-LRDsOJo (J)V
+	public final fun setSecrets (Lcom/davils/kapi/mcp/client/SecretSource;)V
+	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
+	public final fun setTimeout-LRDsOJo (J)V
+	public final fun setTrusted (Z)V
+}
+
+public final class com/davils/kapi/mcp/client/ConnectionViolationCodes {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/client/ConnectionViolationCodes;
+	public final fun getENDPOINT_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getGRANT_MISSING-J_S2PC0 ()Ljava/lang/String;
+	public final fun getHEADER_RESERVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getHTTP_ONLY-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSECRETS_MISSING-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/ConnectionsKt {
+	public static final fun connection (Lcom/davils/kapi/mcp/client/ServerLine;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/client/Connection;
+	public static final fun connection (Lio/ktor/client/HttpClient;Lcom/davils/kapi/mcp/core/remote/RemoteServer;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/client/Connection;
+	public static synthetic fun connection$default (Lcom/davils/kapi/mcp/client/ServerLine;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/client/Connection;
+	public static synthetic fun connection$default (Lio/ktor/client/HttpClient;Lcom/davils/kapi/mcp/core/remote/RemoteServer;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/client/Connection;
+}
+
+public final class com/davils/kapi/mcp/client/DefinitionKind : java/lang/Enum {
+	public static final field Instructions Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public static final field Prompt Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public static final field Resource Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public static final field Template Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public static final field Tool Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public static fun values ()[Lcom/davils/kapi/mcp/client/DefinitionKind;
+}
+
+public abstract interface class com/davils/kapi/mcp/client/LineReceiver {
+	public abstract fun ended (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun receive (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kapi/mcp/client/RemoteFailure {
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$Blocked : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$Closed : com/davils/kapi/mcp/client/RemoteFailure {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/client/RemoteFailure$Closed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$Forbidden : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScopes ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$LoginRequired : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getScopes ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$Malformed : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$NotOffered : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$Refused : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> (ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public synthetic fun <init> (ILjava/lang/String;Lkotlinx/serialization/json/JsonElement;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCode ()I
+	public final fun getData ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$Rejected : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getStatus ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$SecretMissing : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$TimedOut : com/davils/kapi/mcp/client/RemoteFailure {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/client/RemoteFailure$TimedOut;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$Unreachable : com/davils/kapi/mcp/client/RemoteFailure {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailure$Unsupported : com/davils/kapi/mcp/client/RemoteFailure {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/client/RemoteFailure$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/RemoteFailureException : java/lang/RuntimeException {
+	public fun <init> (Lcom/davils/kapi/mcp/client/RemoteFailure;)V
+	public final fun getFailure ()Lcom/davils/kapi/mcp/client/RemoteFailure;
+}
+
+public abstract interface class com/davils/kapi/mcp/client/SecretSource {
+	public abstract fun secret (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/client/ServerDetails {
+	public final fun getCapabilities ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getInstructions ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getProtocolVersion ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun offers (Lcom/davils/kapi/mcp/client/DefinitionKind;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/client/ServerLine {
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun open (Lcom/davils/kapi/mcp/client/LineReceiver;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun send (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class com/davils/kapi/mcp/client/event/ConnectionEvent : com/davils/konfetti/core/Event {
+	public abstract fun getServer ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$Blocked : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public final fun getKind ()Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public final fun getName ()Ljava/lang/String;
+	public fun getServer ()Ljava/lang/String;
+	public final fun isNew ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$Closed : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$LeftOut : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public final fun getKind ()Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$LoggedIn : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public final fun getIssuer ()Ljava/lang/String;
+	public fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$LoginFailed : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public fun getServer ()Ljava/lang/String;
+	public final fun getStep ()Lcom/davils/kapi/mcp/client/event/LoginStep;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$Lost : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$NotOpened : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public final fun getFailure ()Lcom/davils/kapi/mcp/client/RemoteFailure;
+	public fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$Opened : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public final fun getProtocolVersion ()Ljava/lang/String;
+	public fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$StoreFailed : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public final fun getFailureType ()Ljava/lang/String;
+	public fun getServer ()Ljava/lang/String;
+	public final fun getStore ()Lcom/davils/kapi/mcp/client/event/StoreKind;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionTopics {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/client/event/ConnectionTopics;
+	public final fun getEVENTS ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kapi/mcp/client/event/LoginStep : java/lang/Enum {
+	public static final field Client Lcom/davils/kapi/mcp/client/event/LoginStep;
+	public static final field Issuer Lcom/davils/kapi/mcp/client/event/LoginStep;
+	public static final field Metadata Lcom/davils/kapi/mcp/client/event/LoginStep;
+	public static final field Resource Lcom/davils/kapi/mcp/client/event/LoginStep;
+	public static final field Token Lcom/davils/kapi/mcp/client/event/LoginStep;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/client/event/LoginStep;
+	public static fun values ()[Lcom/davils/kapi/mcp/client/event/LoginStep;
+}
+
+public final class com/davils/kapi/mcp/client/event/StoreKind : java/lang/Enum {
+	public static final field Logins Lcom/davils/kapi/mcp/client/event/StoreKind;
+	public static final field Pins Lcom/davils/kapi/mcp/client/event/StoreKind;
+	public static final field Secrets Lcom/davils/kapi/mcp/client/event/StoreKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/client/event/StoreKind;
+	public static fun values ()[Lcom/davils/kapi/mcp/client/event/StoreKind;
+}
+
+public abstract interface class com/davils/kapi/mcp/client/login/IssuerChoice {
+	public abstract fun choose (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/client/login/LoginSettings : com/davils/kore/core/validation/Validatable {
+	public final fun getClientMetadataUrl ()Ljava/lang/String;
+	public final fun getClients ()Ljava/util/Map;
+	public final fun getCrypto ()Lcom/davils/krypt/primitive/Crypto;
+	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
+	public final fun getDpop ()Lcom/davils/kapi/runtime/client/dpop/DpopProofs;
+	public final fun getGrant ()Lcom/davils/kapi/runtime/client/oauth/Grant;
+	public final fun getIssuerChoice ()Lcom/davils/kapi/mcp/client/login/IssuerChoice;
+	public final fun getMaxAttempts ()I
+	public final fun getScopes ()Ljava/util/Set;
+	public final fun getStore ()Lcom/davils/kapi/mcp/client/login/LoginStore;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun isLasting ()Z
+	public final fun isNative ()Z
+	public final fun isRegistrationAllowed ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/client/login/LoginSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun client (Ljava/lang/String;Lcom/davils/kapi/runtime/client/oauth/RegisteredClient;)V
+	public final fun getClientMetadataUrl ()Ljava/lang/String;
+	public final fun getCrypto ()Lcom/davils/krypt/primitive/Crypto;
+	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
+	public final fun getDpop ()Lcom/davils/kapi/runtime/client/dpop/DpopProofs;
+	public final fun getGrant ()Lcom/davils/kapi/runtime/client/oauth/Grant;
+	public final fun getIssuerChoice ()Lcom/davils/kapi/mcp/client/login/IssuerChoice;
+	public final fun getMaxAttempts ()I
+	public final fun getScopes ()Ljava/util/Set;
+	public final fun getStore ()Lcom/davils/kapi/mcp/client/login/LoginStore;
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun isLasting ()Z
+	public final fun isNative ()Z
+	public final fun isRegistrationAllowed ()Z
+	public final fun setClientMetadataUrl (Ljava/lang/String;)V
+	public final fun setCrypto (Lcom/davils/krypt/primitive/Crypto;)V
+	public final fun setDestinations (Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;)V
+	public final fun setDpop (Lcom/davils/kapi/runtime/client/dpop/DpopProofs;)V
+	public final fun setGrant (Lcom/davils/kapi/runtime/client/oauth/Grant;)V
+	public final fun setIssuerChoice (Lcom/davils/kapi/mcp/client/login/IssuerChoice;)V
+	public final fun setLasting (Z)V
+	public final fun setMaxAttempts (I)V
+	public final fun setNative (Z)V
+	public final fun setRegistrationAllowed (Z)V
+	public final fun setScopes (Ljava/util/Set;)V
+	public final fun setStore (Lcom/davils/kapi/mcp/client/login/LoginStore;)V
+	public final fun setTimeout-LRDsOJo (J)V
+}
+
+public abstract interface class com/davils/kapi/mcp/client/login/LoginStore {
+	public abstract fun forget (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun load (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun save (Ljava/lang/String;Lcom/davils/kapi/mcp/client/login/SavedLogin;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/client/login/SavedLogin {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kapi/runtime/client/oauth/RegisteredClient;Lcom/davils/kapi/runtime/core/security/Secret;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/davils/kapi/runtime/client/oauth/RegisteredClient;Lcom/davils/kapi/runtime/core/security/Secret;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getClient ()Lcom/davils/kapi/runtime/client/oauth/RegisteredClient;
+	public final fun getIssuer ()Ljava/lang/String;
+	public final fun getRefreshToken ()Lcom/davils/kapi/runtime/core/security/Secret;
+	public final fun getResource ()Ljava/lang/String;
+	public final fun getScopes ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/pin/DefinitionChange {
+	public final fun getApproved ()Lcom/davils/kapi/mcp/client/pin/Pin;
+	public final fun getOffered ()Lcom/davils/kapi/mcp/client/pin/Pin;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/pin/DefinitionReview {
+	public final fun getChanges ()Ljava/util/List;
+	public final fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kapi/mcp/client/pin/DefinitionReviewer {
+	public abstract fun review (Lcom/davils/kapi/mcp/client/pin/DefinitionReview;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/client/pin/MemoryPinStore : com/davils/kapi/mcp/client/pin/PinStore {
+	public fun <init> ()V
+	public fun load (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun save (Ljava/lang/String;Lcom/davils/kapi/mcp/client/pin/PinBook;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/pin/Pin {
+	public fun <init> (Lcom/davils/kapi/mcp/client/DefinitionKind;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefinition ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getFingerprint ()Ljava/lang/String;
+	public final fun getKind ()Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/pin/PinBook {
+	public fun <init> (Ljava/util/Set;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPins ()Ljava/util/List;
+	public final fun getSeen ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/pin/PinSettings : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/client/pin/PinSettings$Companion;
+	public final fun getIgnoredMembers ()Ljava/util/Set;
+	public final fun getKinds ()Ljava/util/Set;
+	public final fun getReviewer ()Lcom/davils/kapi/mcp/client/pin/DefinitionReviewer;
+	public final fun getStore ()Lcom/davils/kapi/mcp/client/pin/PinStore;
+	public final fun getTrust ()Lcom/davils/kapi/mcp/client/pin/PinTrust;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/client/pin/PinSettings$Companion {
+	public final fun getDEFAULT_KINDS ()Ljava/util/Set;
+}
+
+public final class com/davils/kapi/mcp/client/pin/PinSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getIgnoredMembers ()Ljava/util/Set;
+	public final fun getKinds ()Ljava/util/Set;
+	public final fun getReviewer ()Lcom/davils/kapi/mcp/client/pin/DefinitionReviewer;
+	public final fun getStore ()Lcom/davils/kapi/mcp/client/pin/PinStore;
+	public final fun getTrust ()Lcom/davils/kapi/mcp/client/pin/PinTrust;
+	public final fun setIgnoredMembers (Ljava/util/Set;)V
+	public final fun setKinds (Ljava/util/Set;)V
+	public final fun setReviewer (Lcom/davils/kapi/mcp/client/pin/DefinitionReviewer;)V
+	public final fun setStore (Lcom/davils/kapi/mcp/client/pin/PinStore;)V
+	public final fun setTrust (Lcom/davils/kapi/mcp/client/pin/PinTrust;)V
+}
+
+public abstract interface class com/davils/kapi/mcp/client/pin/PinStore {
+	public abstract fun load (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun save (Ljava/lang/String;Lcom/davils/kapi/mcp/client/pin/PinBook;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/client/pin/PinTrust : java/lang/Enum {
+	public static final field Additions Lcom/davils/kapi/mcp/client/pin/PinTrust;
+	public static final field Everything Lcom/davils/kapi/mcp/client/pin/PinTrust;
+	public static final field FirstUse Lcom/davils/kapi/mcp/client/pin/PinTrust;
+	public static final field Nothing Lcom/davils/kapi/mcp/client/pin/PinTrust;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/client/pin/PinTrust;
+	public static fun values ()[Lcom/davils/kapi/mcp/client/pin/PinTrust;
+}
+

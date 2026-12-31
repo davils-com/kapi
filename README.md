@@ -30,14 +30,15 @@ enterprise and critical infrastructure. It is published under the [Apache Licens
 | `kapi-mcp-core` | `com.davils:kapi-mcp-core` | Tools, resources and prompts for the Model Context Protocol, contributed by applications and plugins, and the catalog that checks, approves, audits and runs them |
 | `kapi-mcp-operation` | `com.davils:kapi-mcp-operation` | Tools and resources made of the operations of an OpenAPI document, which the generator describes and which call the API through a client of the application |
 | `kapi-mcp-server` | `com.davils:kapi-mcp-server` | Offers a catalog over HTTP and over standard input and output, and runs the operations of a server as tools inside its process |
-| `kapi-mcp-protocol-core`, `kapi-mcp-protocol-server` | `com.davils:kapi-mcp-protocol-core`, `com.davils:kapi-mcp-protocol-server` | What the modules above share: the messages of the protocol and the seam to the official Kotlin SDK. Internal, never named by an application |
+| `kapi-mcp-client` | `com.davils:kapi-mcp-client` | Connects to foreign servers over HTTP or a line of the application, logs in with OAuth 2.0, holds what a server offers to what was approved, and offers it in a catalog |
+| `kapi-mcp-protocol-core`, `kapi-mcp-protocol-server`, `kapi-mcp-protocol-client` | `com.davils:kapi-mcp-protocol-core`, `com.davils:kapi-mcp-protocol-server`, `com.davils:kapi-mcp-protocol-client` | What the modules above share: the messages of the protocol and the seam to the official Kotlin SDK. Internal, never named by an application |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
 
 The readers and the client runtime are Kotlin Multiplatform for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
 `mingwX64`, written for Kotlin 2.5 or newer; generated models and clients run on every one of them. The server runtime,
 `kapi-runtime-server-ipc` and `kapi-mcp-server` run on `jvm` and the three native targets, there on the CIO engine of
-Ktor, but not on WebAssembly, which Ktor does not serve. `kapi-runtime-server-tls`, the generator and the Gradle plugin need the JVM and
-JDK 25; the plugin needs Gradle 9.9 or newer. Every module is a named Java module on the JVM, such as
+Ktor, but not on WebAssembly, which Ktor does not serve. `kapi-runtime-server-tls`, the generator and the Gradle plugin
+need the JVM and JDK 25; the plugin needs Gradle 9.9 or newer. Every module is a named Java module on the JVM, such as
 `com.davils.kapi.runtime.client`. The native targets link `krypt-primitive`, which needs `libcrypto` of OpenSSL 3 at run
 time.
 
@@ -266,6 +267,45 @@ catalog.add(contribution("pets") { operations(PetstoreTools.tools, local) })
 
 `lineServer(catalog, profile).serve(input, output)` offers the same catalog over standard input and output, for a client
 that starts its servers itself. Nothing else may write to standard output then.
+
+### Using the tools of other servers
+
+`connection` talks to a foreign server of the Model Context Protocol, in the version 2026-07-28 or, if the server is
+older, after a handshake. The first question opens it, and every answer is an `Outcome` with a `RemoteFailure`:
+
+```kotlin
+val http = HttpClient(CIO) { followRedirects = false }
+val server = remoteServer("issues") { endpoint = RemoteEndpoint.Http("https://mcp.example.com/mcp") }
+
+val issues = connection(http, server) {
+    clientName = "my-app"
+    clientVersion = "1.4.0"
+    login {
+        grant = Grant.AuthorizationCode(redirectUri = "http://127.0.0.1:8085/callback", redirect = browser)
+        store = keychain
+    }
+    pins {
+        store = approvals
+        reviewer = DefinitionReviewer { review -> askThePerson(review.changes) }
+    }
+}
+
+issues.contribution("issues").onSuccess { offered -> catalog.add(offered) }
+```
+
+The contribution stands in the catalog next to the tools of the application, under the same approvals, interceptors and
+audit. The hints of a foreign tool do not count unless `isTrusted` is set, so every call needs an approval by default.
+
+- **What was approved is what runs.** The connection keeps a fingerprint of every tool and prompt and of the
+  instructions. What a server changes later is left out and refused until the `DefinitionReviewer` approves it.
+  `PinTrust` says what needs no review; by default that is only what the server offers the first time.
+- **Logging in needs no settings per server.** The connection finds the authorization server (RFC 9728 and RFC 8414),
+  introduces the application by `clientMetadataUrl`, by a client the application registered or, if it may, by
+  registering one, asks for tokens for this server only (RFC 8707) and asks for more scopes when a tool needs them.
+- **Only public hosts over `https` by default.** A server on the machine or in the own network needs `destinations` that
+  name it.
+
+`connection(line, name)` talks over a `ServerLine` of the application instead of HTTP.
 
 ## Calling an API
 

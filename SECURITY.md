@@ -75,6 +75,12 @@ generated server receives and every response, event and frame a generated client
   a session can use it. `HandshakeMode.Stateless` and `HandshakeMode.Refused` keep none.
 - **Tools over standard input and output.** `lineServer` checks no credential: whoever starts the process talks to it, and
   every call runs as the principal the application names.
+- **Foreign servers of the Model Context Protocol.** A connection holds the tools, prompts and instructions of a server
+  to what was approved, but by default it accepts what the server offers the first time; `PinTrust.Nothing` has a
+  reviewer decide about that too. A pin covers what a server says, not what it does: a tool can answer something else
+  tomorrow under the same definition. Pins and logins last only as long as the process unless the application brings a
+  `PinStore` and a `LoginStore`; a `LoginStore` keeps tokens and has to encrypt them. A connection without a `reviewer`
+  refuses every change.
 - **The SDK of the Model Context Protocol.** kapi builds on the official Kotlin SDK, which has not reached 1.0. kapi reads
   every message itself before the SDK sees it, with limits of its own, and turns the logger of the SDK off for the whole
   process, because it writes messages and session ids.
