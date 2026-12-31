@@ -18,11 +18,15 @@ public final class com/davils/kapi/mcp/core/ContributionBuilder : com/davils/kor
 	public final fun getInstructions ()Ljava/lang/String;
 	public final fun getNamespace ()Ljava/lang/String;
 	public final fun intercept (Lcom/davils/kapi/mcp/core/call/CallInterceptor;)V
+	public final fun prompt (Lcom/davils/kapi/mcp/core/prompt/Prompt;)V
 	public final fun prompt (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun resource (Lcom/davils/kapi/mcp/core/resource/Resource;)V
 	public final fun resource (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun server (Lcom/davils/kapi/mcp/core/remote/RemoteServer;)V
 	public final fun server (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun setHasTrustedHints (Z)V
 	public final fun setInstructions (Ljava/lang/String;)V
+	public final fun template (Lcom/davils/kapi/mcp/core/resource/ResourceTemplate;)V
 	public final fun template (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun tool (Lcom/davils/kapi/mcp/core/tool/Tool;)V
 	public final fun tool (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
@@ -162,6 +166,7 @@ public final class com/davils/kapi/mcp/core/call/CallContext : com/davils/kore/c
 	public final fun getDepth ()I
 	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getState ()Lkotlinx/serialization/json/JsonElement;
+	public final fun isProgressWanted ()Z
 	public final fun nested ()Lcom/davils/kapi/mcp/core/call/CallContext;
 	public final fun progress (DLjava/lang/Double;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun progress$default (Lcom/davils/kapi/mcp/core/call/CallContext;DLjava/lang/Double;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
@@ -788,6 +793,10 @@ public final class com/davils/kapi/mcp/core/prompt/PromptRequest {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/mcp/core/prompt/PromptsKt {
+	public static final fun prompt (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/prompt/Prompt;
+}
+
 public abstract interface class com/davils/kapi/mcp/core/remote/RemoteEndpoint {
 }
 
@@ -835,6 +844,10 @@ public final class com/davils/kapi/mcp/core/remote/RemoteServerBuilder : com/dav
 	public final fun setDescription (Ljava/lang/String;)V
 	public final fun setEndpoint (Lcom/davils/kapi/mcp/core/remote/RemoteEndpoint;)V
 	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class com/davils/kapi/mcp/core/remote/RemoteServersKt {
+	public static final fun remoteServer (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/remote/RemoteServer;
 }
 
 public abstract interface class com/davils/kapi/mcp/core/reply/InputAnswer {
@@ -1022,6 +1035,11 @@ public final class com/davils/kapi/mcp/core/resource/ResourceTemplate : com/davi
 	public final fun getDefinition ()Lcom/davils/kapi/mcp/core/resource/TemplateDefinition;
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/core/resource/ResourcesKt {
+	public static final fun resource (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/resource/Resource;
+	public static final fun resourceTemplate (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/resource/ResourceTemplate;
 }
 
 public final class com/davils/kapi/mcp/core/resource/TemplateBuilder : com/davils/kore/core/dsl/ValidatingBuilder {

@@ -77,6 +77,13 @@ public class CallContext internal constructor(builder: CallContextBuilder) : Val
 
     private val sink: ProgressSink? = builder.sink
 
+    /**
+     * Whether somebody takes the progress of the call. Without one, [progress] does nothing.
+     *
+     * @since 2.3.0
+     */
+    public val isProgressWanted: Boolean get() = sink != null
+
     override fun ValidationScope.validate() {
         hasSize(::metadata, metadata)
         state?.let { value -> hasSize(::state, value) }

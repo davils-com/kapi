@@ -24,11 +24,16 @@ import com.davils.kapi.mcp.core.content.Icon
 import com.davils.kapi.mcp.core.content.IconTheme
 import com.davils.kapi.mcp.core.fixture.arguments
 import com.davils.kapi.mcp.core.fixture.objectSchema
+import com.davils.kapi.mcp.core.prompt.prompt
 import com.davils.kapi.mcp.core.remote.RemoteEndpoint
+import com.davils.kapi.mcp.core.remote.remoteServer
 import com.davils.kapi.mcp.core.reply.PromptMessage
 import com.davils.kapi.mcp.core.reply.PromptResult
+import com.davils.kapi.mcp.core.reply.ResourceMissing
 import com.davils.kapi.mcp.core.reply.ResourceResult
 import com.davils.kapi.mcp.core.reply.ToolResult
+import com.davils.kapi.mcp.core.resource.resource
+import com.davils.kapi.mcp.core.resource.resourceTemplate
 import com.davils.kapi.mcp.core.tool.tool
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.core.validation.violation.ViolationCode
@@ -147,6 +152,27 @@ class ContributionTest : FunSpec({
             """ResourceTemplate(TemplateDefinition("file:///{+path}"))""",
             "Prompt(review)",
         )
+    }
+
+    test("takes what was declared on its own") {
+        val list = resource(uri = "notes://all", name = "all") { read { ResourceMissing } }
+        val note = resourceTemplate(uriTemplate = "notes://{id}", name = "one") { read { ResourceMissing } }
+        val summary = prompt("sum") { render { PromptResult(emptyList()) } }
+        val elsewhere = remoteServer(GITHUB) { endpoint = RemoteEndpoint.Http("https://mcp.example.com/mcp") }
+
+        val notes = contribution("notes") {
+            resource(list)
+            template(note)
+            prompt(summary)
+            server(elsewhere)
+        }
+
+        notes.servers shouldBe listOf(elsewhere)
+        notes.resources shouldBe listOf(list)
+        notes.templates shouldBe listOf(note)
+        notes.prompts shouldBe listOf(summary)
+        shouldThrow<ValidationException> { resource(uri = "notes://all", name = "all") {} }
+        shouldThrow<ValidationException> { remoteServer(GITHUB) {} }
     }
 
     test("a tool that says nothing about itself counts as destructive") {

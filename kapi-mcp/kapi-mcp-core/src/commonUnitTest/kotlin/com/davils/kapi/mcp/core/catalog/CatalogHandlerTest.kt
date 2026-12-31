@@ -117,6 +117,7 @@ class CatalogHandlerTest : FunSpec({
         val contexts = listOf(listening, failing, CallContext.EMPTY)
         contexts.map { context -> catalog.call(READ, arguments(), context).text() } shouldContainExactly
             List(contexts.size) { DONE }
+        contexts.map(CallContext::isProgressWanted) shouldContainExactly listOf(true, true, false)
         reports shouldContainExactly listOf("1.0 of 2.0: half")
     }
 

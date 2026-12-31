@@ -114,6 +114,17 @@ public class ContributionBuilder internal constructor(public val namespace: Stri
     }
 
     /**
+     * Adds a resource that is there already, such as one [com.davils.kapi.mcp.core.resource.resource] made.
+     *
+     * @param resource the resource.
+     * @since 2.3.0
+     */
+    public fun resource(resource: Resource) {
+        checkOpen()
+        resources += resource
+    }
+
+    /**
      * Declares a template of resources.
      *
      * @param uriTemplate see [com.davils.kapi.mcp.core.resource.TemplateDefinition.uriTemplate].
@@ -124,6 +135,17 @@ public class ContributionBuilder internal constructor(public val namespace: Stri
     public fun template(uriTemplate: String, name: String, block: TemplateBuilder.() -> Unit) {
         val builder = TemplateBuilder(uriTemplate, name)
         collect(target = templates, builder = builder, property = Contribution::templates, block = block)
+    }
+
+    /**
+     * Adds a template that is there already, such as one [com.davils.kapi.mcp.core.resource.resourceTemplate] made.
+     *
+     * @param template the template.
+     * @since 2.3.0
+     */
+    public fun template(template: ResourceTemplate) {
+        checkOpen()
+        templates += template
     }
 
     /**
@@ -138,6 +160,17 @@ public class ContributionBuilder internal constructor(public val namespace: Stri
     }
 
     /**
+     * Adds a prompt that is there already, such as one [com.davils.kapi.mcp.core.prompt.prompt] made.
+     *
+     * @param prompt the prompt.
+     * @since 2.3.0
+     */
+    public fun prompt(prompt: Prompt) {
+        checkOpen()
+        prompts += prompt
+    }
+
+    /**
      * Declares a foreign server the application should connect.
      *
      * @param name see [RemoteServer.name].
@@ -146,6 +179,17 @@ public class ContributionBuilder internal constructor(public val namespace: Stri
      */
     public fun server(name: String, block: RemoteServerBuilder.() -> Unit) {
         collect(target = servers, builder = RemoteServerBuilder(name), property = Contribution::servers, block = block)
+    }
+
+    /**
+     * Adds a server elsewhere.
+     *
+     * @param server the server.
+     * @since 2.3.0
+     */
+    public fun server(server: RemoteServer) {
+        checkOpen()
+        servers += server
     }
 
     /**
