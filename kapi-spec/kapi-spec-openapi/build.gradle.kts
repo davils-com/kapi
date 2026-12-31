@@ -28,6 +28,7 @@ kreate {
 
 dependencies {
     commonMainApi(project(":kapi-spec:kapi-spec-core"))
+    commonMainApi(libs.kotlinx.serialization.json)
     commonMainImplementation(project(":kapi-spec:kapi-spec-schema"))
     commonMainImplementation(project(":kapi-runtime:kapi-runtime-core"))
 }

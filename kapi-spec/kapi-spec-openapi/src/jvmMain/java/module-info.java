@@ -21,11 +21,13 @@
 @SuppressWarnings("module")
 module com.davils.kapi.spec.openapi {
     requires transitive kotlin.stdlib;
+    requires transitive kotlinx.serialization.json;
     requires transitive com.davils.kapi.spec.core;
     requires com.davils.kapi.spec.schema;
     requires com.davils.kapi.runtime.core;
 
     exports com.davils.kapi.spec.openapi;
+    exports com.davils.kapi.spec.openapi.export;
     exports com.davils.kapi.spec.openapi.model.component;
     exports com.davils.kapi.spec.openapi.model.content;
     exports com.davils.kapi.spec.openapi.model.info;

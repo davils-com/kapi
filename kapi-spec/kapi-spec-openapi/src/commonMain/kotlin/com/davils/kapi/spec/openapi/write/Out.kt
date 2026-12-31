@@ -60,8 +60,10 @@ internal class Out(private val edition: Edition) {
 
     fun build(element: Element): YamlNode {
         if (edition.isComplete) writeExtensions(element)
-        return yamlMapping(entries)
+        return build()
     }
+
+    fun build(): YamlNode = yamlMapping(entries)
 
     private fun writeExtensions(element: Element) {
         element.extensions.entries.forEach { [name, value] -> node(name.value, Nodes.of(value)) }

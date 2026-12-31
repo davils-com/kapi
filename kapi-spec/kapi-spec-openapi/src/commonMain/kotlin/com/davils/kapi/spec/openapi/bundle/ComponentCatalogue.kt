@@ -27,6 +27,7 @@ import com.davils.kapi.spec.core.model.Reference
 import com.davils.kapi.spec.core.model.Target
 import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.openapi.model.component.Components
+import com.davils.kapi.spec.openapi.model.schema.Schema
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinitionBuilder
 import com.davils.kapi.spec.openapi.read.reference.ReferenceKind
@@ -62,6 +63,11 @@ internal class ComponentCatalogue(private val document: Document) {
     }
 
     fun contentOf(name: ComponentName): Referable<Element> = contents.getValue(name.key)
+
+    fun schemaOf(name: ComponentName): Schema? {
+        val content = contentOf(name) as? Referable.Inline
+        return content?.value as? Schema
+    }
 
     fun nameOf(kind: ReferenceKind, name: String): ComponentName? = names[targetOf(kind, name)]
 

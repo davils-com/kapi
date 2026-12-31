@@ -35,6 +35,8 @@ internal val bothBreak: Pair<Impact, Impact> = Impact.Breaking to Impact.Breakin
 
 internal val noneBreaks: Pair<Impact, Impact> = Impact.NonBreaking to Impact.NonBreaking
 
+internal val bothInformed: Pair<Impact, Impact> = Impact.Info to Impact.Info
+
 internal fun ruleOf(change: Change): String = change.code.value.removePrefix(PREFIX)
 
 internal suspend fun documentOf(body: String): Document = reading31(body.lines()).readable()

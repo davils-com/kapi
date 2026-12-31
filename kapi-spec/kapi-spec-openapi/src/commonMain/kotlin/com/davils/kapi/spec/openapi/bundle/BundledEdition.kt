@@ -21,7 +21,6 @@ package com.davils.kapi.spec.openapi.bundle
 import com.davils.kapi.spec.core.diagnostic.Location
 import com.davils.kapi.spec.core.model.Reference
 import com.davils.kapi.spec.core.model.Target
-import com.davils.kapi.spec.core.model.UriResolution
 import com.davils.kapi.spec.openapi.Document
 import com.davils.kapi.spec.openapi.VersionFamily
 import com.davils.kapi.spec.openapi.model.path.PathItem
@@ -40,6 +39,8 @@ internal class BundledEdition(
     private val catalogue: ComponentCatalogue,
     private val refuse: (message: String, location: Location?) -> Unit,
 ) : Edition {
+    private val mapped: MappedTargets = MappedTargets(document, catalogue.place)
+
     private val requested: OrderedSet<String> = OrderedSet()
 
     private val pending: ArrayDeque<ComponentName> = ArrayDeque()
@@ -81,7 +82,7 @@ internal class BundledEdition(
     override fun targetOf(schema: SchemaDefinition, text: String): String {
         val declared = catalogue.nameOf(ReferenceKind.Schema, text)
         declared?.let(::use)
-        val name = declared ?: mappedBy(schema, text)?.let { target -> located(target, schema.location) }
+        val name = declared ?: mapped.of(schema, text)?.let { target -> located(target, schema.location) }
         if (name != null) return name.reference
         refuse("The discriminator maps to ${SafeText.quoted(text)}, which is no schema", schema.location)
         return text
@@ -102,14 +103,5 @@ internal class BundledEdition(
         val name = catalogue.nameOf(target) ?: element?.let { found -> catalogue.hoisted(target, found) }
         name?.let(::use)
         return name
-    }
-
-    private fun mappedBy(schema: SchemaDefinition, text: String): Target? {
-        val place = schema.location?.document ?: catalogue.place
-        val self = document.self?.takeIf { place == catalogue.place }
-        val base = self?.let { written -> UriResolution.selfOf(place, written) } ?: place
-        val reference = UriResolution.parse(text) ?: return null
-        val target = UriResolution.target(base, reference)
-        return target?.let { found -> Target(place.takeIf { found.document == base } ?: found.document, found.pointer) }
     }
 }

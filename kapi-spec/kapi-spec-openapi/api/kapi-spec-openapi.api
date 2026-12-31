@@ -78,6 +78,14 @@ public final class com/davils/kapi/spec/openapi/CompatibilityCodes {
 	public final fun getSERVER_ADDED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_REMOVED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSERVER_VARIABLE_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_ADDED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_ADDRESS_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_ARGUMENT_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_ARGUMENT_HIDDEN-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_ARGUMENT_OPENED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_EFFECTS_CHANGED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_REMOVED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_RENAMED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_CHANGED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_NARROWED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_WIDENED-J_S2PC0 ()Ljava/lang/String;
@@ -343,6 +351,36 @@ public final class com/davils/kapi/spec/openapi/VersionFamily : java/lang/Enum {
 	public final fun isAtLeast (Lcom/davils/kapi/spec/openapi/VersionFamily;)Z
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/spec/openapi/VersionFamily;
 	public static fun values ()[Lcom/davils/kapi/spec/openapi/VersionFamily;
+}
+
+public final class com/davils/kapi/spec/openapi/export/ExportRefusal {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLocation ()Lcom/davils/kapi/spec/core/diagnostic/Location;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/spec/openapi/export/ExportedSchema {
+	public final fun getContent ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getDefinitions ()Ljava/util/List;
+	public final fun getRefusals ()Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/spec/openapi/export/SchemaExport {
+	public fun <init> (Lcom/davils/kapi/spec/openapi/Document;)V
+	public final fun definitions (Lcom/davils/kapi/spec/openapi/export/SchemaUse;)Lkotlinx/serialization/json/JsonObject;
+	public final fun write (Lcom/davils/kapi/spec/openapi/model/schema/Schema;Lcom/davils/kapi/spec/openapi/export/SchemaUse;)Lcom/davils/kapi/spec/openapi/export/ExportedSchema;
+}
+
+public final class com/davils/kapi/spec/openapi/export/SchemaUse : java/lang/Enum {
+	public static final field Input Lcom/davils/kapi/spec/openapi/export/SchemaUse;
+	public static final field Output Lcom/davils/kapi/spec/openapi/export/SchemaUse;
+	public static final field Patch Lcom/davils/kapi/spec/openapi/export/SchemaUse;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/spec/openapi/export/SchemaUse;
+	public static fun values ()[Lcom/davils/kapi/spec/openapi/export/SchemaUse;
 }
 
 public final class com/davils/kapi/spec/openapi/model/component/Components : com/davils/kapi/spec/core/model/Element {

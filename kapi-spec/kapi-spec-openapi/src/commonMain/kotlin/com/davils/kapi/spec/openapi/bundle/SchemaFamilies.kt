@@ -19,7 +19,6 @@
 package com.davils.kapi.spec.openapi.bundle
 
 import com.davils.kapi.spec.core.collection.KeyedMap
-import com.davils.kapi.spec.core.model.Referable
 import com.davils.kapi.spec.core.model.Target
 import com.davils.kapi.spec.openapi.model.schema.SchemaDefinition
 import com.davils.kapi.spec.openapi.read.reference.ReferenceKind
@@ -55,8 +54,5 @@ internal class SchemaFamilies(private val catalogue: ComponentCatalogue) {
         return references.map { reference -> reference.target }
     }
 
-    private fun definitionOf(name: ComponentName): SchemaDefinition? {
-        val content = catalogue.contentOf(name) as? Referable.Inline
-        return content?.value as? SchemaDefinition
-    }
+    private fun definitionOf(name: ComponentName): SchemaDefinition? = catalogue.schemaOf(name) as? SchemaDefinition
 }

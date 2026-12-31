@@ -6,6 +6,18 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kapi-spec-openapi>
+final enum class com.davils.kapi.spec.openapi.export/SchemaUse : kotlin/Enum<com.davils.kapi.spec.openapi.export/SchemaUse> { // com.davils.kapi.spec.openapi.export/SchemaUse|null[0]
+    enum entry Input // com.davils.kapi.spec.openapi.export/SchemaUse.Input|null[0]
+    enum entry Output // com.davils.kapi.spec.openapi.export/SchemaUse.Output|null[0]
+    enum entry Patch // com.davils.kapi.spec.openapi.export/SchemaUse.Patch|null[0]
+
+    final val entries // com.davils.kapi.spec.openapi.export/SchemaUse.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.spec.openapi.export/SchemaUse> // com.davils.kapi.spec.openapi.export/SchemaUse.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.spec.openapi.export/SchemaUse // com.davils.kapi.spec.openapi.export/SchemaUse.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.spec.openapi.export/SchemaUse> // com.davils.kapi.spec.openapi.export/SchemaUse.values|values#static(){}[0]
+}
+
 final enum class com.davils.kapi.spec.openapi.model.parameter/ParameterPlacement : kotlin/Enum<com.davils.kapi.spec.openapi.model.parameter/ParameterPlacement> { // com.davils.kapi.spec.openapi.model.parameter/ParameterPlacement|null[0]
     enum entry Cookie // com.davils.kapi.spec.openapi.model.parameter/ParameterPlacement.Cookie|null[0]
     enum entry Header // com.davils.kapi.spec.openapi.model.parameter/ParameterPlacement.Header|null[0]
@@ -209,6 +221,35 @@ sealed interface com.davils.kapi.spec.openapi/Reading { // com.davils.kapi.spec.
         final fun hashCode(): kotlin/Int // com.davils.kapi.spec.openapi/Reading.Read.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.kapi.spec.openapi/Reading.Read.toString|toString(){}[0]
     }
+}
+
+final class com.davils.kapi.spec.openapi.export/ExportRefusal { // com.davils.kapi.spec.openapi.export/ExportRefusal|null[0]
+    final val location // com.davils.kapi.spec.openapi.export/ExportRefusal.location|{}location[0]
+        final fun <get-location>(): com.davils.kapi.spec.core.diagnostic/Location? // com.davils.kapi.spec.openapi.export/ExportRefusal.location.<get-location>|<get-location>(){}[0]
+    final val message // com.davils.kapi.spec.openapi.export/ExportRefusal.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.davils.kapi.spec.openapi.export/ExportRefusal.message.<get-message>|<get-message>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.spec.openapi.export/ExportRefusal.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.spec.openapi.export/ExportRefusal.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.spec.openapi.export/ExportRefusal.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.spec.openapi.export/ExportedSchema { // com.davils.kapi.spec.openapi.export/ExportedSchema|null[0]
+    final val content // com.davils.kapi.spec.openapi.export/ExportedSchema.content|{}content[0]
+        final fun <get-content>(): kotlinx.serialization.json/JsonElement // com.davils.kapi.spec.openapi.export/ExportedSchema.content.<get-content>|<get-content>(){}[0]
+    final val definitions // com.davils.kapi.spec.openapi.export/ExportedSchema.definitions|{}definitions[0]
+        final fun <get-definitions>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.spec.openapi.export/ExportedSchema.definitions.<get-definitions>|<get-definitions>(){}[0]
+    final val refusals // com.davils.kapi.spec.openapi.export/ExportedSchema.refusals|{}refusals[0]
+        final fun <get-refusals>(): kotlin.collections/List<com.davils.kapi.spec.openapi.export/ExportRefusal> // com.davils.kapi.spec.openapi.export/ExportedSchema.refusals.<get-refusals>|<get-refusals>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.spec.openapi.export/ExportedSchema.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.spec.openapi.export/SchemaExport { // com.davils.kapi.spec.openapi.export/SchemaExport|null[0]
+    constructor <init>(com.davils.kapi.spec.openapi/Document) // com.davils.kapi.spec.openapi.export/SchemaExport.<init>|<init>(com.davils.kapi.spec.openapi.Document){}[0]
+
+    final fun definitions(com.davils.kapi.spec.openapi.export/SchemaUse): kotlinx.serialization.json/JsonObject // com.davils.kapi.spec.openapi.export/SchemaExport.definitions|definitions(com.davils.kapi.spec.openapi.export.SchemaUse){}[0]
+    final fun write(com.davils.kapi.spec.openapi.model.schema/Schema, com.davils.kapi.spec.openapi.export/SchemaUse): com.davils.kapi.spec.openapi.export/ExportedSchema // com.davils.kapi.spec.openapi.export/SchemaExport.write|write(com.davils.kapi.spec.openapi.model.schema.Schema;com.davils.kapi.spec.openapi.export.SchemaUse){}[0]
 }
 
 final class com.davils.kapi.spec.openapi.model.component/Components : com.davils.kapi.spec.core.model/Element { // com.davils.kapi.spec.openapi.model.component/Components|null[0]
@@ -1656,6 +1697,22 @@ final object com.davils.kapi.spec.openapi/CompatibilityCodes { // com.davils.kap
         final fun <get-SERVER_REMOVED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.SERVER_REMOVED.<get-SERVER_REMOVED>|<get-SERVER_REMOVED>(){}[0]
     final val SERVER_VARIABLE_CHANGED // com.davils.kapi.spec.openapi/CompatibilityCodes.SERVER_VARIABLE_CHANGED|{}SERVER_VARIABLE_CHANGED[0]
         final fun <get-SERVER_VARIABLE_CHANGED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.SERVER_VARIABLE_CHANGED.<get-SERVER_VARIABLE_CHANGED>|<get-SERVER_VARIABLE_CHANGED>(){}[0]
+    final val TOOL_ADDED // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ADDED|{}TOOL_ADDED[0]
+        final fun <get-TOOL_ADDED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ADDED.<get-TOOL_ADDED>|<get-TOOL_ADDED>(){}[0]
+    final val TOOL_ADDRESS_CHANGED // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ADDRESS_CHANGED|{}TOOL_ADDRESS_CHANGED[0]
+        final fun <get-TOOL_ADDRESS_CHANGED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ADDRESS_CHANGED.<get-TOOL_ADDRESS_CHANGED>|<get-TOOL_ADDRESS_CHANGED>(){}[0]
+    final val TOOL_ARGUMENT_CHANGED // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ARGUMENT_CHANGED|{}TOOL_ARGUMENT_CHANGED[0]
+        final fun <get-TOOL_ARGUMENT_CHANGED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ARGUMENT_CHANGED.<get-TOOL_ARGUMENT_CHANGED>|<get-TOOL_ARGUMENT_CHANGED>(){}[0]
+    final val TOOL_ARGUMENT_HIDDEN // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ARGUMENT_HIDDEN|{}TOOL_ARGUMENT_HIDDEN[0]
+        final fun <get-TOOL_ARGUMENT_HIDDEN>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ARGUMENT_HIDDEN.<get-TOOL_ARGUMENT_HIDDEN>|<get-TOOL_ARGUMENT_HIDDEN>(){}[0]
+    final val TOOL_ARGUMENT_OPENED // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ARGUMENT_OPENED|{}TOOL_ARGUMENT_OPENED[0]
+        final fun <get-TOOL_ARGUMENT_OPENED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_ARGUMENT_OPENED.<get-TOOL_ARGUMENT_OPENED>|<get-TOOL_ARGUMENT_OPENED>(){}[0]
+    final val TOOL_EFFECTS_CHANGED // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_EFFECTS_CHANGED|{}TOOL_EFFECTS_CHANGED[0]
+        final fun <get-TOOL_EFFECTS_CHANGED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_EFFECTS_CHANGED.<get-TOOL_EFFECTS_CHANGED>|<get-TOOL_EFFECTS_CHANGED>(){}[0]
+    final val TOOL_REMOVED // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_REMOVED|{}TOOL_REMOVED[0]
+        final fun <get-TOOL_REMOVED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_REMOVED.<get-TOOL_REMOVED>|<get-TOOL_REMOVED>(){}[0]
+    final val TOOL_RENAMED // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_RENAMED|{}TOOL_RENAMED[0]
+        final fun <get-TOOL_RENAMED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TOOL_RENAMED.<get-TOOL_RENAMED>|<get-TOOL_RENAMED>(){}[0]
     final val TYPE_CHANGED // com.davils.kapi.spec.openapi/CompatibilityCodes.TYPE_CHANGED|{}TYPE_CHANGED[0]
         final fun <get-TYPE_CHANGED>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.spec.openapi/CompatibilityCodes.TYPE_CHANGED.<get-TYPE_CHANGED>|<get-TYPE_CHANGED>(){}[0]
     final val TYPE_NARROWED // com.davils.kapi.spec.openapi/CompatibilityCodes.TYPE_NARROWED|{}TYPE_NARROWED[0]

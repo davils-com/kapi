@@ -66,6 +66,7 @@ internal class OperationComparison(
         deprecated(name, operations)
         identity(name, operations)
         criticality(name, operations)
+        ToolComparison.compare(context = context, name = name, operations = operations)
         servers.operation(name = name, paths = paths, operations = operations)
         parameters.compare(name = name, paths = paths, operations = operations)
         contents.request(name, operations)

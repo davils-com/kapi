@@ -108,6 +108,63 @@ public object CompatibilityCodes {
     public val OPERATION_CRITICALITY: ViolationCode = code("operation-criticality")
 
     /**
+     * An operation marked with `x-kapi-mcp` is no tool of the Model Context Protocol any more; breaking for clients.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_REMOVED: ViolationCode = code("tool-removed")
+
+    /**
+     * An operation becomes a tool of the Model Context Protocol; information only.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_ADDED: ViolationCode = code("tool-added")
+
+    /**
+     * A tool has another name; breaking for clients, which call it by its name.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_RENAMED: ViolationCode = code("tool-renamed")
+
+    /**
+     * A tool becomes a resource, a resource becomes a tool or a resource has another URI; breaking for clients.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_ADDRESS_CHANGED: ViolationCode = code("tool-address-changed")
+
+    /**
+     * A tool declares other hints or another approval; information only.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_EFFECTS_CHANGED: ViolationCode = code("tool-effects-changed")
+
+    /**
+     * A tool no longer takes an argument, for it is hidden or has a fixed value; breaking for clients that send it.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_ARGUMENT_HIDDEN: ViolationCode = code("tool-argument-hidden")
+
+    /**
+     * A tool takes an argument it did not take before. It is breaking for clients when the argument had a fixed value,
+     * which nobody sends now, and information only when it was hidden.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_ARGUMENT_OPENED: ViolationCode = code("tool-argument-opened")
+
+    /**
+     * A tool sends another fixed value for an argument; information only.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_ARGUMENT_CHANGED: ViolationCode = code("tool-argument-changed")
+
+    /**
      * A webhook or one of its operations is removed; breaking for clients that wait for it.
      *
      * @since 2.1.0
@@ -629,6 +686,14 @@ public object CompatibilityCodes {
         OPERATION_ID_CHANGED,
         OPERATION_DEPRECATED,
         OPERATION_CRITICALITY,
+        TOOL_REMOVED,
+        TOOL_ADDED,
+        TOOL_RENAMED,
+        TOOL_ADDRESS_CHANGED,
+        TOOL_EFFECTS_CHANGED,
+        TOOL_ARGUMENT_HIDDEN,
+        TOOL_ARGUMENT_OPENED,
+        TOOL_ARGUMENT_CHANGED,
         WEBHOOK_REMOVED,
         WEBHOOK_ADDED,
         CALLBACK_REMOVED,
