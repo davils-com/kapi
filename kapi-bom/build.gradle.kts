@@ -46,6 +46,7 @@ dependencies {
         api(project(":kapi-mcp:kapi-mcp-server"))
         api(project(":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-client"))
         api(project(":kapi-mcp:kapi-mcp-client"))
+        api(project(":kapi-mcp:kapi-mcp-client-process"))
         api(project(":kapi-codegen:kapi-codegen-core"))
         api(project(":kapi-codegen:kapi-codegen-gradle"))
     }

@@ -1,0 +1,101 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-mcp-client-process>
+abstract fun interface com.davils.kapi.mcp.client.process/ProgramLog { // com.davils.kapi.mcp.client.process/ProgramLog|null[0]
+    abstract fun log(com.davils.kapi.mcp.client.process/ProgramLogEntry) // com.davils.kapi.mcp.client.process/ProgramLog.log|log(com.davils.kapi.mcp.client.process.ProgramLogEntry){}[0]
+}
+
+final class com.davils.kapi.mcp.client.process/ProcessLineSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.client.process/ProcessLineSettings|null[0]
+    final val environment // com.davils.kapi.mcp.client.process/ProcessLineSettings.environment|{}environment[0]
+        final fun <get-environment>(): com.davils.knot.environment/Environment // com.davils.kapi.mcp.client.process/ProcessLineSettings.environment.<get-environment>|<get-environment>(){}[0]
+    final val exitGrace // com.davils.kapi.mcp.client.process/ProcessLineSettings.exitGrace|{}exitGrace[0]
+        final fun <get-exitGrace>(): kotlin.time/Duration // com.davils.kapi.mcp.client.process/ProcessLineSettings.exitGrace.<get-exitGrace>|<get-exitGrace>(){}[0]
+    final val isSearched // com.davils.kapi.mcp.client.process/ProcessLineSettings.isSearched|{}isSearched[0]
+        final fun <get-isSearched>(): kotlin/Boolean // com.davils.kapi.mcp.client.process/ProcessLineSettings.isSearched.<get-isSearched>|<get-isSearched>(){}[0]
+    final val lifetime // com.davils.kapi.mcp.client.process/ProcessLineSettings.lifetime|{}lifetime[0]
+        final fun <get-lifetime>(): kotlin.time/Duration // com.davils.kapi.mcp.client.process/ProcessLineSettings.lifetime.<get-lifetime>|<get-lifetime>(){}[0]
+    final val log // com.davils.kapi.mcp.client.process/ProcessLineSettings.log|{}log[0]
+        final fun <get-log>(): com.davils.kapi.mcp.client.process/ProgramLog? // com.davils.kapi.mcp.client.process/ProcessLineSettings.log.<get-log>|<get-log>(){}[0]
+    final val maxLogLength // com.davils.kapi.mcp.client.process/ProcessLineSettings.maxLogLength|{}maxLogLength[0]
+        final fun <get-maxLogLength>(): kotlin/Int // com.davils.kapi.mcp.client.process/ProcessLineSettings.maxLogLength.<get-maxLogLength>|<get-maxLogLength>(){}[0]
+    final val maxLogLines // com.davils.kapi.mcp.client.process/ProcessLineSettings.maxLogLines|{}maxLogLines[0]
+        final fun <get-maxLogLines>(): kotlin/Int // com.davils.kapi.mcp.client.process/ProcessLineSettings.maxLogLines.<get-maxLogLines>|<get-maxLogLines>(){}[0]
+    final val maxMessageBytes // com.davils.kapi.mcp.client.process/ProcessLineSettings.maxMessageBytes|{}maxMessageBytes[0]
+        final fun <get-maxMessageBytes>(): kotlin/Int // com.davils.kapi.mcp.client.process/ProcessLineSettings.maxMessageBytes.<get-maxMessageBytes>|<get-maxMessageBytes>(){}[0]
+    final val maxStarts // com.davils.kapi.mcp.client.process/ProcessLineSettings.maxStarts|{}maxStarts[0]
+        final fun <get-maxStarts>(): kotlin/Int // com.davils.kapi.mcp.client.process/ProcessLineSettings.maxStarts.<get-maxStarts>|<get-maxStarts>(){}[0]
+    final val secrets // com.davils.kapi.mcp.client.process/ProcessLineSettings.secrets|{}secrets[0]
+        final fun <get-secrets>(): com.davils.kapi.mcp.client/SecretSource? // com.davils.kapi.mcp.client.process/ProcessLineSettings.secrets.<get-secrets>|<get-secrets>(){}[0]
+    final val startPeriod // com.davils.kapi.mcp.client.process/ProcessLineSettings.startPeriod|{}startPeriod[0]
+        final fun <get-startPeriod>(): kotlin.time/Duration // com.davils.kapi.mcp.client.process/ProcessLineSettings.startPeriod.<get-startPeriod>|<get-startPeriod>(){}[0]
+    final val timeSource // com.davils.kapi.mcp.client.process/ProcessLineSettings.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kapi.mcp.client.process/ProcessLineSettings.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.client.process/ProcessLineSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.process/ProcessLineSettings.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.client.process/ProcessLineSettings> { // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder|null[0]
+    final var environment // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.environment|{}environment[0]
+        final fun <get-environment>(): com.davils.knot.environment/Environment // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.environment.<get-environment>|<get-environment>(){}[0]
+        final fun <set-environment>(com.davils.knot.environment/Environment) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.environment.<set-environment>|<set-environment>(com.davils.knot.environment.Environment){}[0]
+    final var exitGrace // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.exitGrace|{}exitGrace[0]
+        final fun <get-exitGrace>(): kotlin.time/Duration // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.exitGrace.<get-exitGrace>|<get-exitGrace>(){}[0]
+        final fun <set-exitGrace>(kotlin.time/Duration) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.exitGrace.<set-exitGrace>|<set-exitGrace>(kotlin.time.Duration){}[0]
+    final var isSearched // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.isSearched|{}isSearched[0]
+        final fun <get-isSearched>(): kotlin/Boolean // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.isSearched.<get-isSearched>|<get-isSearched>(){}[0]
+        final fun <set-isSearched>(kotlin/Boolean) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.isSearched.<set-isSearched>|<set-isSearched>(kotlin.Boolean){}[0]
+    final var lifetime // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.lifetime|{}lifetime[0]
+        final fun <get-lifetime>(): kotlin.time/Duration // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.lifetime.<get-lifetime>|<get-lifetime>(){}[0]
+        final fun <set-lifetime>(kotlin.time/Duration) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.lifetime.<set-lifetime>|<set-lifetime>(kotlin.time.Duration){}[0]
+    final var log // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.log|{}log[0]
+        final fun <get-log>(): com.davils.kapi.mcp.client.process/ProgramLog? // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.log.<get-log>|<get-log>(){}[0]
+        final fun <set-log>(com.davils.kapi.mcp.client.process/ProgramLog?) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.log.<set-log>|<set-log>(com.davils.kapi.mcp.client.process.ProgramLog?){}[0]
+    final var maxLogLength // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxLogLength|{}maxLogLength[0]
+        final fun <get-maxLogLength>(): kotlin/Int // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxLogLength.<get-maxLogLength>|<get-maxLogLength>(){}[0]
+        final fun <set-maxLogLength>(kotlin/Int) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxLogLength.<set-maxLogLength>|<set-maxLogLength>(kotlin.Int){}[0]
+    final var maxLogLines // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxLogLines|{}maxLogLines[0]
+        final fun <get-maxLogLines>(): kotlin/Int // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxLogLines.<get-maxLogLines>|<get-maxLogLines>(){}[0]
+        final fun <set-maxLogLines>(kotlin/Int) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxLogLines.<set-maxLogLines>|<set-maxLogLines>(kotlin.Int){}[0]
+    final var maxMessageBytes // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxMessageBytes|{}maxMessageBytes[0]
+        final fun <get-maxMessageBytes>(): kotlin/Int // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxMessageBytes.<get-maxMessageBytes>|<get-maxMessageBytes>(){}[0]
+        final fun <set-maxMessageBytes>(kotlin/Int) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxMessageBytes.<set-maxMessageBytes>|<set-maxMessageBytes>(kotlin.Int){}[0]
+    final var maxStarts // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxStarts|{}maxStarts[0]
+        final fun <get-maxStarts>(): kotlin/Int // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxStarts.<get-maxStarts>|<get-maxStarts>(){}[0]
+        final fun <set-maxStarts>(kotlin/Int) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.maxStarts.<set-maxStarts>|<set-maxStarts>(kotlin.Int){}[0]
+    final var secrets // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.secrets|{}secrets[0]
+        final fun <get-secrets>(): com.davils.kapi.mcp.client/SecretSource? // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.secrets.<get-secrets>|<get-secrets>(){}[0]
+        final fun <set-secrets>(com.davils.kapi.mcp.client/SecretSource?) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.secrets.<set-secrets>|<set-secrets>(com.davils.kapi.mcp.client.SecretSource?){}[0]
+    final var startPeriod // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.startPeriod|{}startPeriod[0]
+        final fun <get-startPeriod>(): kotlin.time/Duration // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.startPeriod.<get-startPeriod>|<get-startPeriod>(){}[0]
+        final fun <set-startPeriod>(kotlin.time/Duration) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.startPeriod.<set-startPeriod>|<set-startPeriod>(kotlin.time.Duration){}[0]
+    final var timeSource // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.timeSource|{}timeSource[0]
+        final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
+        final fun <set-timeSource>(kotlin.time/TimeSource.WithComparableMarks) // com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder.timeSource.<set-timeSource>|<set-timeSource>(kotlin.time.TimeSource.WithComparableMarks){}[0]
+}
+
+final class com.davils.kapi.mcp.client.process/ProgramLogEntry { // com.davils.kapi.mcp.client.process/ProgramLogEntry|null[0]
+    final val skipped // com.davils.kapi.mcp.client.process/ProgramLogEntry.skipped|{}skipped[0]
+        final fun <get-skipped>(): kotlin/Long // com.davils.kapi.mcp.client.process/ProgramLogEntry.skipped.<get-skipped>|<get-skipped>(){}[0]
+    final val text // com.davils.kapi.mcp.client.process/ProgramLogEntry.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.kapi.mcp.client.process/ProgramLogEntry.text.<get-text>|<get-text>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.process/ProgramLogEntry.toString|toString(){}[0]
+}
+
+final object com.davils.kapi.mcp.client.process/ProcessLineViolationCodes { // com.davils.kapi.mcp.client.process/ProcessLineViolationCodes|null[0]
+    final val NO_PROGRAM // com.davils.kapi.mcp.client.process/ProcessLineViolationCodes.NO_PROGRAM|{}NO_PROGRAM[0]
+        final fun <get-NO_PROGRAM>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.mcp.client.process/ProcessLineViolationCodes.NO_PROGRAM.<get-NO_PROGRAM>|<get-NO_PROGRAM>(){}[0]
+    final val PATH_NOT_ABSOLUTE // com.davils.kapi.mcp.client.process/ProcessLineViolationCodes.PATH_NOT_ABSOLUTE|{}PATH_NOT_ABSOLUTE[0]
+        final fun <get-PATH_NOT_ABSOLUTE>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.mcp.client.process/ProcessLineViolationCodes.PATH_NOT_ABSOLUTE.<get-PATH_NOT_ABSOLUTE>|<get-PATH_NOT_ABSOLUTE>(){}[0]
+    final val SECRETS_MISSING // com.davils.kapi.mcp.client.process/ProcessLineViolationCodes.SECRETS_MISSING|{}SECRETS_MISSING[0]
+        final fun <get-SECRETS_MISSING>(): com.davils.kore.core.validation.violation/ViolationCode // com.davils.kapi.mcp.client.process/ProcessLineViolationCodes.SECRETS_MISSING.<get-SECRETS_MISSING>|<get-SECRETS_MISSING>(){}[0]
+}
+
+final fun com.davils.kapi.mcp.client.process/connection(com.davils.knot.process/ProcessLauncher, kotlinx.coroutines/CoroutineScope, com.davils.kapi.mcp.core.remote/RemoteServer, kotlin/Function1<com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder, kotlin/Unit> = ..., kotlin/Function1<com.davils.kapi.mcp.client/ConnectionSettingsBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.client/Connection // com.davils.kapi.mcp.client.process/connection|connection(com.davils.knot.process.ProcessLauncher;kotlinx.coroutines.CoroutineScope;com.davils.kapi.mcp.core.remote.RemoteServer;kotlin.Function1<com.davils.kapi.mcp.client.process.ProcessLineSettingsBuilder,kotlin.Unit>;kotlin.Function1<com.davils.kapi.mcp.client.ConnectionSettingsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kapi.mcp.client.process/processLine(com.davils.knot.process/ProcessLauncher, kotlinx.coroutines/CoroutineScope, com.davils.kapi.mcp.core.remote/RemoteEndpoint.Process, kotlin/Function1<com.davils.kapi.mcp.client.process/ProcessLineSettingsBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.client/ServerLine // com.davils.kapi.mcp.client.process/processLine|processLine(com.davils.knot.process.ProcessLauncher;kotlinx.coroutines.CoroutineScope;com.davils.kapi.mcp.core.remote.RemoteEndpoint.Process;kotlin.Function1<com.davils.kapi.mcp.client.process.ProcessLineSettingsBuilder,kotlin.Unit>){}[0]

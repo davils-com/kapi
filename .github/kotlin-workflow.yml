@@ -46,6 +46,7 @@ check:
       - ":kapi-mcp:kapi-mcp-server:clean"
       - ":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-client:clean"
       - ":kapi-mcp:kapi-mcp-client:clean"
+      - ":kapi-mcp:kapi-mcp-client-process:clean"
       - ":kapi-codegen:kapi-codegen-core:clean"
       - ":kapi-codegen:kapi-codegen-gradle:clean"
     tasks:
@@ -69,6 +70,7 @@ check:
       - ":kapi-mcp:kapi-mcp-server:jvmJar"
       - ":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-client:jvmJar"
       - ":kapi-mcp:kapi-mcp-client:jvmJar"
+      - ":kapi-mcp:kapi-mcp-client-process:jvmJar"
       - ":kapi-codegen:kapi-codegen-core:jar"
       - ":kapi-codegen:kapi-codegen-gradle:jar"
     artifacts:
@@ -92,6 +94,7 @@ check:
       - "kapi-mcp/kapi-mcp-server/build/libs/*.jar"
       - "kapi-mcp/kapi-mcp-protocol/kapi-mcp-protocol-client/build/libs/*.jar"
       - "kapi-mcp/kapi-mcp-client/build/libs/*.jar"
+      - "kapi-mcp/kapi-mcp-client-process/build/libs/*.jar"
       - "kapi-codegen/kapi-codegen-core/build/libs/*.jar"
       - "kapi-codegen/kapi-codegen-gradle/build/libs/*.jar"
 
@@ -157,6 +160,7 @@ publish:
     - ":kapi-mcp:kapi-mcp-server:publishAllPublicationsToDavilsRepository"
     - ":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-client:publishAllPublicationsToDavilsRepository"
     - ":kapi-mcp:kapi-mcp-client:publishAllPublicationsToDavilsRepository"
+    - ":kapi-mcp:kapi-mcp-client-process:publishAllPublicationsToDavilsRepository"
     - ":kapi-codegen:kapi-codegen-core:publishAllPublicationsToDavilsRepository"
     - ":kapi-codegen:kapi-codegen-gradle:publishAllPublicationsToDavilsRepository"
     - ":kapi-bom:publishAllPublicationsToDavilsRepository"
@@ -503,6 +507,21 @@ release:
       - path: com/davils/kapi-mcp-client
         artifact: kapi-mcp-client
         task: ":kapi-mcp:kapi-mcp-client:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-client-process-jvm
+        artifact: kapi-mcp-client-process-jvm
+        task: ":kapi-mcp:kapi-mcp-client-process:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-client-process-linuxx64
+        artifact: kapi-mcp-client-process-linuxx64
+        task: ":kapi-mcp:kapi-mcp-client-process:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-client-process-macosarm64
+        artifact: kapi-mcp-client-process-macosarm64
+        task: ":kapi-mcp:kapi-mcp-client-process:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-client-process-mingwx64
+        artifact: kapi-mcp-client-process-mingwx64
+        task: ":kapi-mcp:kapi-mcp-client-process:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-client-process
+        artifact: kapi-mcp-client-process
+        task: ":kapi-mcp:kapi-mcp-client-process:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kapi-codegen-core
         artifact: kapi-codegen-core
         task: ":kapi-codegen:kapi-codegen-core:publishMavenPublicationToDavilsRepository"
@@ -556,6 +575,8 @@ release:
       - "kapi-mcp/kapi-mcp-protocol/kapi-mcp-protocol-client/build/libs/*.klib"
       - "kapi-mcp/kapi-mcp-client/build/libs/*.jar"
       - "kapi-mcp/kapi-mcp-client/build/libs/*.klib"
+      - "kapi-mcp/kapi-mcp-client-process/build/libs/*.jar"
+      - "kapi-mcp/kapi-mcp-client-process/build/libs/*.klib"
       - "kapi-codegen/kapi-codegen-core/build/libs/*.jar"
       - "kapi-codegen/kapi-codegen-gradle/build/libs/*.jar"
   github-release:

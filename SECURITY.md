@@ -81,6 +81,14 @@ generated server receives and every response, event and frame a generated client
   tomorrow under the same definition. Pins and logins last only as long as the process unless the application brings a
   `PinStore` and a `LoginStore`; a `LoginStore` keeps tokens and has to encrypt them. A connection without a `reviewer`
   refuses every change.
+- **Servers that are programs on the own machine.** `kapi-mcp-client-process` starts what the application names, with the
+  rights of the application: there is no sandbox, and pins and approvals hold only what the program offers, not what it
+  does by itself. A `RemoteServer` from a file, a page or a plugin is a command somebody else wrote, so show the program
+  and its arguments to a person and ask before a connection uses it. By default the program sees no variable of the
+  application and is named by an absolute path; `isSearched` finds whatever stands first on the `PATH`. A secret for it
+  goes into `secretVariables`, never into its arguments, which other users of the machine can read; the variables of a
+  process are readable for the same user. What it writes to its standard error is text of the program and may hold
+  secrets.
 - **The SDK of the Model Context Protocol.** kapi builds on the official Kotlin SDK, which has not reached 1.0. kapi reads
   every message itself before the SDK sees it, with limits of its own, and turns the logger of the SDK off for the whole
   process, because it writes messages and session ids.

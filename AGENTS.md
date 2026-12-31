@@ -39,6 +39,7 @@ critical infrastructure, with security and correctness first.
 | `kapi-mcp/kapi-mcp-server` | `com.davils:kapi-mcp-server` | `endpoint`, the `Routes` that offer a `Catalog` over HTTP in every version of the protocol, with sessions, origins and the metadata of RFC 9728; `lineServer` for standard input and output; `localCaller`, which runs operations of an `ApiServer` as tools inside the process. No type of the SDK shows in it |
 | `kapi-mcp/kapi-mcp-protocol/kapi-mcp-protocol-client` | `com.davils:kapi-mcp-protocol-client` | The only module that touches the client SDK: it asks one question, or holds the session of a handshake, over a carrier of kapi and hands every answer back as JSON. Everything is `@DavilsInternal` |
 | `kapi-mcp/kapi-mcp-client` | `com.davils:kapi-mcp-client` | `connection` to a foreign server over HTTP, on the `ApiClient`, or over a `ServerLine` of the application: lists, calls, resources and prompts in every version of the protocol, the login with OAuth 2.0, the pins that hold a server to what was approved, and `Connection.contribution`, which offers it in a `Catalog`. No type of the SDK shows in it |
+| `kapi-mcp/kapi-mcp-client-process` | `com.davils:kapi-mcp-client-process` | `connection(launcher, scope, server)` and `processLine`, the `ServerLine` to a server that is a program on this machine, on `knot-process`: its command and variables, its messages line by line, its standard error for a `ProgramLog`, how often it may be started, and its end with everything it started |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module and of the `-jvm` artifact of the multiplatform ones for Maven; `kapiBomCheck` compares the POM with the modules |
 | `build-logic` | - | One convention plugin per concern, composed by `kapi.kotlin-library` for a library module on every target, `kapi.server-library` for a module on the JVM and Kotlin/Native without WebAssembly, `kapi.jvm-library` for a module only the JVM offers, `kapi.gradle-plugin` for the Gradle plugin, `kapi.bom` for the BOM and `kapi.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
@@ -65,7 +66,8 @@ Every module of `kapi-spec` and `kapi-runtime-core`, `kapi-runtime-client`, `kap
 `kapi-mcp-client` are Kotlin Multiplatform with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`.
 `kapi-runtime-server`, `kapi-runtime-server-ipc`, `kapi-mcp-protocol-server` and `kapi-mcp-server` are Kotlin
 Multiplatform with `jvm` and the three native targets but without WebAssembly, because Ktor serves no WebAssembly; a
-native server runs on the CIO engine of Ktor. `kapi-runtime-server-tls` and the modules of `kapi-codegen` are for the
+native server runs on the CIO engine of Ktor. `kapi-mcp-client-process` has the same targets, because `knot-process`
+has them and WebAssembly starts no programs. `kapi-runtime-server-tls` and the modules of `kapi-codegen` are for the
 JVM only, because `krypt-tls` and the generator are. The Wasm tests run under Node.js; the native tests run on the host
 they are built for, so a macOS host runs those of `macosArm64` and compiles those of the other native targets.
 
@@ -233,8 +235,8 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
 ## Build
 
 - A library module applies exactly one plugin, `id("kapi.kotlin-library")`, `id("kapi.serialization-library")` for a
-  multiplatform module with `@Serializable` types, `id("kapi.server-library")` for a module of the server on the JVM
-  and Kotlin/Native or, for a module only the JVM offers, `id("kapi.jvm-library")` or
+  multiplatform module with `@Serializable` types, `id("kapi.server-library")` for a module on the JVM
+  and Kotlin/Native without WebAssembly or, for a module only the JVM offers, `id("kapi.jvm-library")` or
   `id("kapi.jvm-serialization-library")`, and declares nothing but its description and its dependencies; the Gradle plugin applies
   `id("kapi.gradle-plugin")` and declares its `gradlePlugin { }` block and the Gradle API and TestKit for its tests
   as well, and the BOM applies `id("kapi.bom")`. The Gradle plugin is compiled against the Kotlin that Gradle embeds
@@ -266,7 +268,7 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   | `kapi.changelog` | The changelog check |
   | `kapi.license-header` | The license header check |
   | `kapi.serialization` | The kotlinx.serialization compiler plugin, composed by `kapi.serialization-library`, `kapi.server-library` and `kapi.jvm-serialization-library` |
-  | `kapi.server-library` | A multiplatform module of the server on the JVM and Kotlin/Native without WebAssembly, with serialization |
+  | `kapi.server-library` | A multiplatform module on the JVM and Kotlin/Native without WebAssembly, such as those of the server, with serialization |
   | `kapi.gradle-plugin` | `java-gradle-plugin` on top of `kapi.jvm-library`, for `kapi-codegen-gradle`; its content inspection covers only `runtimeClasspath`, what the plugin ships, because the Kotlin Gradle plugin it compiles and tests against is never shipped (advisories, trust and confusion still cover every class path) |
   | `kapi.bom` | The Java platform of the BOM, its publication and its check |
 

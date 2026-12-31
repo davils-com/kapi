@@ -114,6 +114,7 @@ kreate {
                 ":kapi-mcp:kapi-mcp-server",
                 ":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-client",
                 ":kapi-mcp:kapi-mcp-client",
+                ":kapi-mcp:kapi-mcp-client-process",
                 ":kapi-codegen:kapi-codegen-core",
                 ":kapi-codegen:kapi-codegen-gradle",
             )

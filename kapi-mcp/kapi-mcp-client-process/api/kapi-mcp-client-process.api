@@ -1,0 +1,69 @@
+public final class com/davils/kapi/mcp/client/process/ProcessLineSettings : com/davils/kore/core/validation/Validatable {
+	public final fun getEnvironment ()Lcom/davils/knot/environment/Environment;
+	public final fun getExitGrace-UwyO8pc ()J
+	public final fun getLifetime-UwyO8pc ()J
+	public final fun getLog ()Lcom/davils/kapi/mcp/client/process/ProgramLog;
+	public final fun getMaxLogLength ()I
+	public final fun getMaxLogLines ()I
+	public final fun getMaxMessageBytes ()I
+	public final fun getMaxStarts ()I
+	public final fun getSecrets ()Lcom/davils/kapi/mcp/client/SecretSource;
+	public final fun getStartPeriod-UwyO8pc ()J
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun isSearched ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/client/process/ProcessLineSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getEnvironment ()Lcom/davils/knot/environment/Environment;
+	public final fun getExitGrace-UwyO8pc ()J
+	public final fun getLifetime-UwyO8pc ()J
+	public final fun getLog ()Lcom/davils/kapi/mcp/client/process/ProgramLog;
+	public final fun getMaxLogLength ()I
+	public final fun getMaxLogLines ()I
+	public final fun getMaxMessageBytes ()I
+	public final fun getMaxStarts ()I
+	public final fun getSecrets ()Lcom/davils/kapi/mcp/client/SecretSource;
+	public final fun getStartPeriod-UwyO8pc ()J
+	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
+	public final fun isSearched ()Z
+	public final fun setEnvironment (Lcom/davils/knot/environment/Environment;)V
+	public final fun setExitGrace-LRDsOJo (J)V
+	public final fun setLifetime-LRDsOJo (J)V
+	public final fun setLog (Lcom/davils/kapi/mcp/client/process/ProgramLog;)V
+	public final fun setMaxLogLength (I)V
+	public final fun setMaxLogLines (I)V
+	public final fun setMaxMessageBytes (I)V
+	public final fun setMaxStarts (I)V
+	public final fun setSearched (Z)V
+	public final fun setSecrets (Lcom/davils/kapi/mcp/client/SecretSource;)V
+	public final fun setStartPeriod-LRDsOJo (J)V
+	public final fun setTimeSource (Lkotlin/time/TimeSource$WithComparableMarks;)V
+}
+
+public final class com/davils/kapi/mcp/client/process/ProcessLineViolationCodes {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/client/process/ProcessLineViolationCodes;
+	public final fun getNO_PROGRAM-J_S2PC0 ()Ljava/lang/String;
+	public final fun getPATH_NOT_ABSOLUTE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getSECRETS_MISSING-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/process/ProcessLinesKt {
+	public static final fun connection (Lcom/davils/knot/process/ProcessLauncher;Lkotlinx/coroutines/CoroutineScope;Lcom/davils/kapi/mcp/core/remote/RemoteServer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/client/Connection;
+	public static synthetic fun connection$default (Lcom/davils/knot/process/ProcessLauncher;Lkotlinx/coroutines/CoroutineScope;Lcom/davils/kapi/mcp/core/remote/RemoteServer;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/client/Connection;
+	public static final fun processLine (Lcom/davils/knot/process/ProcessLauncher;Lkotlinx/coroutines/CoroutineScope;Lcom/davils/kapi/mcp/core/remote/RemoteEndpoint$Process;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/client/ServerLine;
+	public static synthetic fun processLine$default (Lcom/davils/knot/process/ProcessLauncher;Lkotlinx/coroutines/CoroutineScope;Lcom/davils/kapi/mcp/core/remote/RemoteEndpoint$Process;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/client/ServerLine;
+}
+
+public abstract interface class com/davils/kapi/mcp/client/process/ProgramLog {
+	public abstract fun log (Lcom/davils/kapi/mcp/client/process/ProgramLogEntry;)V
+}
+
+public final class com/davils/kapi/mcp/client/process/ProgramLogEntry {
+	public final fun getSkipped ()J
+	public final fun getText ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+

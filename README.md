@@ -31,14 +31,16 @@ enterprise and critical infrastructure. It is published under the [Apache Licens
 | `kapi-mcp-operation` | `com.davils:kapi-mcp-operation` | Tools and resources made of the operations of an OpenAPI document, which the generator describes and which call the API through a client of the application |
 | `kapi-mcp-server` | `com.davils:kapi-mcp-server` | Offers a catalog over HTTP and over standard input and output, and runs the operations of a server as tools inside its process |
 | `kapi-mcp-client` | `com.davils:kapi-mcp-client` | Connects to foreign servers over HTTP or a line of the application, logs in with OAuth 2.0, holds what a server offers to what was approved, and offers it in a catalog |
+| `kapi-mcp-client-process` | `com.davils:kapi-mcp-client-process` | Starts foreign servers that are programs on the own machine with knot, talks to them over their standard streams and ends them with the connection |
 | `kapi-mcp-protocol-core`, `kapi-mcp-protocol-server`, `kapi-mcp-protocol-client` | `com.davils:kapi-mcp-protocol-core`, `com.davils:kapi-mcp-protocol-server`, `com.davils:kapi-mcp-protocol-client` | What the modules above share: the messages of the protocol and the seam to the official Kotlin SDK. Internal, never named by an application |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
 
 The readers and the client runtime are Kotlin Multiplatform for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
 `mingwX64`, written for Kotlin 2.5 or newer; generated models and clients run on every one of them. The server runtime,
 `kapi-runtime-server-ipc` and `kapi-mcp-server` run on `jvm` and the three native targets, there on the CIO engine of
-Ktor, but not on WebAssembly, which Ktor does not serve. `kapi-runtime-server-tls`, the generator and the Gradle plugin
-need the JVM and JDK 25; the plugin needs Gradle 9.9 or newer. Every module is a named Java module on the JVM, such as
+Ktor, but not on WebAssembly, which Ktor does not serve. `kapi-mcp-client-process` has the same targets, because
+WebAssembly starts no programs. `kapi-runtime-server-tls`, the generator and the Gradle plugin need the JVM and JDK 25;
+the plugin needs Gradle 9.9 or newer. Every module is a named Java module on the JVM, such as
 `com.davils.kapi.runtime.client`. The native targets link `krypt-primitive`, which needs `libcrypto` of OpenSSL 3 at run
 time.
 
@@ -305,7 +307,28 @@ audit. The hints of a foreign tool do not count unless `isTrusted` is set, so ev
 - **Only public hosts over `https` by default.** A server on the machine or in the own network needs `destinations` that
   name it.
 
-`connection(line, name)` talks over a `ServerLine` of the application instead of HTTP.
+Many servers are programs on the own machine that talk over their standard streams. `kapi-mcp-client-process` starts
+them with `knot-process`:
+
+```kotlin
+val launcher = processLauncher(scope, Dispatchers.IO) { name = "mcp" }
+val server = remoteServer("files") {
+    endpoint = RemoteEndpoint.Process("/usr/bin/files-server", arguments = listOf("--root", "/srv"))
+}
+
+val watched: ProcessLineSettingsBuilder.() -> Unit = {
+    environment = environment(Environment.SYSTEM) { filter { include("PATH", "HOME") } }
+    log = ProgramLog { entry -> logger.info { entry.text } }
+}
+val files = connection(launcher, scope, server, line = watched) { clientName = "my-app" }
+```
+
+The first question starts the program, a program that ended is started again with the next one, and `close` ends it with
+everything it started. It sees no variable of the application that `environment` does not name, and its executable is an
+absolute path unless `isSearched` is set. **The program runs with the rights of the application**, whatever its tools
+say, so show a command from a file or a plugin to a person and ask before you use it.
+
+`connection(line, name)` talks over a `ServerLine` of the application instead.
 
 ## Calling an API
 
