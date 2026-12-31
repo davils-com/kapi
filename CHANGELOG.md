@@ -22,13 +22,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   operations of a document marked with `x-kapi-mcp` become tools and resources of the Model Context Protocol.
   `toolSelection` offers every operation that only reads, or all of them. It generates common Kotlin, needs no other
   artifact and leaves the output unchanged when it is off.
+- **`kapi-mcp-server`**: `endpoint(catalog, profile)` offers a catalog over HTTP as `Routes`, in the version 2026-07-28
+  and in those that begin with a handshake, behind the limits and authorizers of the server. It checks the origin of a
+  request, binds sessions to their principal and publishes the metadata of a protected resource (RFC 9728).
+  `lineServer` offers it over standard input and output, and `localCaller` runs the operations of a server as tools
+  inside its process with all their checks.
+- `kapi-mcp-protocol` and `kapi-mcp-protocol-server`, the internal seam to the official Kotlin SDK of the protocol.
 - **`kapi-mcp-operation`**: `contribution("pets") { operations(PetstoreTools.tools, api) }` turns such descriptions into
   tools that call the API through an `ApiClient` with credentials of the application. `jsonSchemas()` checks arguments
   and results with `kapi-spec-schema`.
 - `codegen.tool.unsupported`, `codegen.tool.omitted`, `codegen.tool.description`, `codegen.tool.sensitive`,
   `codegen.tool.argument` and `codegen.tool.output`, for what the generator refuses or warns about in a tool.
+- `Catalog.toolFor` finds the definition of one tool as a caller sees it.
+- `Operation.withResourceMetadata(url)` names the metadata of a protected resource in the challenges of an operation.
 - The comparison of two documents reports `tool-removed`, `tool-added`, `tool-renamed`, `tool-address-changed`,
   `tool-effects-changed`, `tool-argument-hidden`, `tool-argument-opened` and `tool-argument-changed`.
+
+### Security
+
+- The build tool `ws` for the Wasm tests is raised to 8.23.4, which fixes four vulnerabilities of high severity. No
+  published artifact contains it.
 
 ## 2.2.0 - 2026-12-29
 

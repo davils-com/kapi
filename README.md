@@ -29,12 +29,14 @@ enterprise and critical infrastructure. It is published under the [Apache Licens
 | `kapi-codegen-gradle` | `com.davils:kapi-codegen-gradle` | The Gradle plugin `com.davils.kapi`: generation in an isolated worker, lint, compatibility checks and SARIF reports |
 | `kapi-mcp-core` | `com.davils:kapi-mcp-core` | Tools, resources and prompts for the Model Context Protocol, contributed by applications and plugins, and the catalog that checks, approves, audits and runs them |
 | `kapi-mcp-operation` | `com.davils:kapi-mcp-operation` | Tools and resources made of the operations of an OpenAPI document, which the generator describes and which call the API through a client of the application |
+| `kapi-mcp-server` | `com.davils:kapi-mcp-server` | Offers a catalog over HTTP and over standard input and output, and runs the operations of a server as tools inside its process |
+| `kapi-mcp-protocol`, `kapi-mcp-protocol-server` | `com.davils:kapi-mcp-protocol`, `com.davils:kapi-mcp-protocol-server` | What the modules above share: the messages of the protocol and the seam to the official Kotlin SDK. Internal, never named by an application |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
 
 The readers and the client runtime are Kotlin Multiplatform for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
-`mingwX64`, written for Kotlin 2.5 or newer; generated models and clients run on every one of them. The server runtime
-and `kapi-runtime-server-ipc` run on `jvm` and the three native targets, there on the CIO engine of Ktor, but not on
-WebAssembly, which Ktor does not serve. `kapi-runtime-server-tls`, the generator and the Gradle plugin need the JVM and
+`mingwX64`, written for Kotlin 2.5 or newer; generated models and clients run on every one of them. The server runtime,
+`kapi-runtime-server-ipc` and `kapi-mcp-server` run on `jvm` and the three native targets, there on the CIO engine of
+Ktor, but not on WebAssembly, which Ktor does not serve. `kapi-runtime-server-tls`, the generator and the Gradle plugin need the JVM and
 JDK 25; the plugin needs Gradle 9.9 or newer. Every module is a named Java module on the JVM, such as
 `com.davils.kapi.runtime.client`. The native targets link `krypt-primitive`, which needs `libcrypto` of OpenSSL 3 at run
 time.
@@ -231,6 +233,39 @@ val catalog = catalog(jsonSchemas()) {
 }
 catalog.add(contribution("pets") { operations(PetstoreTools.tools, api) })
 ```
+
+### Serving tools
+
+`endpoint` offers a catalog over HTTP. It is mounted like any other `Routes`, at the root of the server, so every request
+passes the limits, the rate limit, the admission and the authorizers of the application first:
+
+```kotlin
+val tools = endpoint(catalog, serverProfile(name = "petstore", version = "1.0")) {
+    security(SchemeUse("tools", CredentialSource.Bearer, setOf("tools:use")))
+    resource("https://api.example.com/mcp") { authorizationServer("https://login.example.com") }
+}
+
+install(Kapi) { authorizer("tools", toolTokens) }
+routing { mount(tools) }
+```
+
+The endpoint speaks the version 2026-07-28, which needs no session, and the versions before it, which begin with a
+handshake. `handshakes` keeps sessions for those (`Sessions`, the default), answers each of their requests alone
+(`Stateless`) or refuses them (`Refused`). A session belongs to the principal that began it, is counted, expires and
+keeps only so many events for a client that comes back. A request from a web page is refused unless its origin is the
+own one or listed in `origins`. With `resource` the endpoint publishes the metadata of RFC 9728 and names it in its
+challenges, so a client learns where to get a token.
+
+Tools made of the operations of the same server need no request over the network. `localCaller` runs them in the
+process, with every check they have over HTTP and with the credential of the caller, never with one of the application:
+
+```kotlin
+val local = localCaller(server, petRoutes(service)) { scheme("petstoreAuth", via = "tools") }
+catalog.add(contribution("pets") { operations(PetstoreTools.tools, local) })
+```
+
+`lineServer(catalog, profile).serve(input, output)` offers the same catalog over standard input and output, for a client
+that starts its servers itself. Nothing else may write to standard output then.
 
 ## Calling an API
 
