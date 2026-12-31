@@ -23,5 +23,5 @@ private const val SDK: String = "io.modelcontextprotocol."
 
 internal class SelectiveLoggerFactory(private val others: KLoggerFactory) : KLoggerFactory {
     override fun logger(name: String): KLogger =
-        SilentLogger(name).takeIf { name.startsWith(SDK) } ?: others.logger(name)
+        SilentLogger(name).takeIf { name.startsWith(SDK) || name in packagelessLoggers } ?: others.logger(name)
 }

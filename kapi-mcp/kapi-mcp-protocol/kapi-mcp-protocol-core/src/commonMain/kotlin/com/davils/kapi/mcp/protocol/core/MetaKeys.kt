@@ -73,4 +73,11 @@ public object MetaKeys {
      * @since 2.3.0
      */
     public const val PROGRESS: String = "progressToken"
+
+    /**
+     * How many servers a call has passed through, so that a circle of servers ends.
+     *
+     * @since 2.3.0
+     */
+    public const val DEPTH: String = "com.davils.kapi/depth"
 }

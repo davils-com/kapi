@@ -21,6 +21,7 @@ package com.davils.kapi.mcp.protocol.server.internal
 import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.Party
 import com.davils.kapi.mcp.protocol.core.ProtocolVersions
+import com.davils.kapi.mcp.protocol.core.json.ExactNumbers
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kapi.mcp.protocol.server.Introduction
@@ -65,7 +66,7 @@ internal class Sessions(private val service: Service, private val outlet: Outlet
         val served = attempted { service.serve(message, client) }
         return when (val outcome = served.getOrElse { Outcome.Failure(ProtocolFailure.INTERNAL) }) {
             is Outcome.Success -> {
-                GetTaskPayloadResult(outcome.value)
+                GetTaskPayloadResult(ExactNumbers.of(outcome.value))
             }
 
             is Outcome.Failure -> {

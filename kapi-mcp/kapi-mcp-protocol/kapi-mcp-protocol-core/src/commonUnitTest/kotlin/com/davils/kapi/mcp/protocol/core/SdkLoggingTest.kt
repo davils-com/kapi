@@ -20,6 +20,7 @@ package com.davils.kapi.mcp.protocol.core
 
 import com.davils.kapi.mcp.protocol.core.internal.SelectiveLoggerFactory
 import com.davils.kapi.mcp.protocol.core.internal.SilentLogger
+import com.davils.kapi.mcp.protocol.core.internal.packagelessLoggers
 import com.davils.kore.core.annotation.DavilsInternal
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KLoggerFactory
@@ -45,6 +46,13 @@ class SdkLoggingTest : FunSpec({
         Level.entries.forEach { level -> silent.isLoggingEnabledFor(level, null) shouldBe false }
         silent.error { error("Nobody asks for it") }
         silent.at(Level.ERROR) { error("Nobody asks for it") }
+    }
+
+    test("a logger without a package is silent where the SDK has such ones") {
+        val factory = SelectiveLoggerFactory(others)
+        val names = listOf("Protocol", "Client", "serializers", "Main")
+        val silent = names.filter { name -> factory.logger(name) !== other }
+        silent.toSet() shouldBe packagelessLoggers
     }
 
     test("it is silenced once") {

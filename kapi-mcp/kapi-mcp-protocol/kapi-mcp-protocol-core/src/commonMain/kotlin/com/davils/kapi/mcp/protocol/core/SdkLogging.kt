@@ -34,6 +34,9 @@ public object SdkLogging {
      * Silences the loggers of the SDK, which it creates when its classes are first used, and leaves every other logger
      * of kotlin-logging as it is. Does nothing if they are silent already.
      *
+     * On WebAssembly a logger carries the name of its file without the package, so there a logger of any file named
+     * `Protocol.kt`, `Client.kt` or `serializers.kt` that is created afterwards is silent too.
+     *
      * @since 2.3.0
      */
     public fun silence() {

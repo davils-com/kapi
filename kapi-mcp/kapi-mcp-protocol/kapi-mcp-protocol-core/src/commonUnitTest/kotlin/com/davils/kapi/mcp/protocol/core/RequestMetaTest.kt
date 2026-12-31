@@ -18,6 +18,7 @@
 
 package com.davils.kapi.mcp.protocol.core
 
+import com.davils.kapi.mcp.core.ContributionLimits
 import com.davils.kapi.mcp.protocol.core.fixture.objectOf
 import com.davils.kapi.mcp.protocol.core.fixture.problem
 import com.davils.kapi.mcp.protocol.core.fixture.value
@@ -84,6 +85,17 @@ class RequestMetaTest : FunSpec({
     test("a title that is too long is left out") {
         val client = """{"name":"a","version":"1","title":"${"t".repeat(LONG)}"}"""
         metaOf(""""io.modelcontextprotocol/clientInfo":$client""").client shouldBe Party(name = "a", version = "1")
+    }
+
+    test("a request says how deep it is, and nonsense counts as the start") {
+        val deepest = ContributionLimits.MAX_CALL_DEPTH + 1
+        val expected = mapOf("2" to 2, "-1" to 0, "\"2\"" to 0, "{}" to 0, "1.5" to 0, "99999999999" to deepest)
+        expected.forEach { [value, depth] ->
+            val meta = metaOf(""""com.davils.kapi/depth":$value""")
+            meta.depth shouldBe depth
+            meta.metadata shouldBe objectOf("{}")
+        }
+        RequestMeta.of(objectOf("{}")).value().depth shouldBe 0
     }
 
     test("the versions are listed from the newest on") {

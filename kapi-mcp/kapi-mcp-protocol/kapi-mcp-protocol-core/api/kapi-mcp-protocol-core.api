@@ -1,6 +1,7 @@
 public final class com/davils/kapi/mcp/protocol/core/MetaKeys {
 	public static final field CLIENT_CAPABILITIES Ljava/lang/String;
 	public static final field CLIENT_INFO Ljava/lang/String;
+	public static final field DEPTH Ljava/lang/String;
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/MetaKeys;
 	public static final field PREFIX Ljava/lang/String;
 	public static final field PROGRESS Ljava/lang/String;
@@ -26,8 +27,12 @@ public final class com/davils/kapi/mcp/protocol/core/MethodNames {
 	public static final field LIST_TOOLS Ljava/lang/String;
 	public static final field PING Ljava/lang/String;
 	public static final field PROGRESS Ljava/lang/String;
+	public static final field PROMPTS_CHANGED Ljava/lang/String;
 	public static final field READ_RESOURCE Ljava/lang/String;
+	public static final field RESOURCES_CHANGED Ljava/lang/String;
+	public static final field RESOURCE_UPDATED Ljava/lang/String;
 	public static final field SUBSCRIBE Ljava/lang/String;
+	public static final field TOOLS_CHANGED Ljava/lang/String;
 	public static final field UNSUBSCRIBE Ljava/lang/String;
 }
 
@@ -62,6 +67,7 @@ public final class com/davils/kapi/mcp/protocol/core/RequestMeta {
 	public static final field Companion Lcom/davils/kapi/mcp/protocol/core/RequestMeta$Companion;
 	public final fun getCapabilities ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getClient ()Lcom/davils/kapi/mcp/protocol/core/Party;
+	public final fun getDepth ()I
 	public final fun getMetadata ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getProgressToken ()Lkotlinx/serialization/json/JsonPrimitive;
 	public final fun getVersion ()Ljava/lang/String;
@@ -121,11 +127,50 @@ public final class com/davils/kapi/mcp/protocol/core/json/DefinitionJson {
 	public final fun tool (Lcom/davils/kapi/mcp/core/catalog/Offer;)Lkotlinx/serialization/json/JsonObject;
 }
 
+public final class com/davils/kapi/mcp/protocol/core/json/DefinitionReader {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/DefinitionReader;
+	public final fun prompt (Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/core/completion/Completer;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun resource (Lkotlinx/serialization/json/JsonObject;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun template (Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/core/completion/Completer;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun tool (Lkotlinx/serialization/json/JsonObject;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/json/ExactNumbers {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/ExactNumbers;
+	public final fun of (Lkotlinx/serialization/json/JsonObject;)Lkotlinx/serialization/json/JsonObject;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/json/Freshness {
+	public static final field Companion Lcom/davils/kapi/mcp/protocol/core/json/Freshness$Companion;
+	public synthetic fun <init> (JZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getTimeToLive-UwyO8pc ()J
+	public fun hashCode ()I
+	public final fun isShared ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/json/Freshness$Companion {
+	public final fun of (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kapi/mcp/protocol/core/json/Freshness;
+}
+
 public final class com/davils/kapi/mcp/protocol/core/json/InputJson {
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/InputJson;
 	public final fun answerOrNull (Lkotlinx/serialization/json/JsonElement;)Lcom/davils/kapi/mcp/core/reply/InputAnswer;
 	public final fun modeOf (Lcom/davils/kapi/mcp/core/reply/InputRequest;)Ljava/lang/String;
 	public final fun write (Lcom/davils/kapi/mcp/core/reply/InputRequest;)Lkotlinx/serialization/json/JsonObject;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/json/ListPage {
+	public static final field Companion Lcom/davils/kapi/mcp/protocol/core/json/ListPage$Companion;
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getFreshness ()Lcom/davils/kapi/mcp/protocol/core/json/Freshness;
+	public final fun getNext ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/json/ListPage$Companion {
+	public final fun of (Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
 }
 
 public final class com/davils/kapi/mcp/protocol/core/json/ReplyJson {
@@ -134,6 +179,14 @@ public final class com/davils/kapi/mcp/protocol/core/json/ReplyJson {
 	public final fun prompt (Lcom/davils/kapi/mcp/core/reply/PromptResult;)Lkotlinx/serialization/json/JsonObject;
 	public final fun resource (Lcom/davils/kapi/mcp/core/reply/ResourceResult;)Lkotlinx/serialization/json/JsonObject;
 	public final fun tool (Lcom/davils/kapi/mcp/core/reply/ToolResult;)Lkotlinx/serialization/json/JsonObject;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/json/ReplyReader {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/ReplyReader;
+	public final fun completion (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun prompt (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun resource (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun tool (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 }
 
 public final class com/davils/kapi/mcp/protocol/core/message/ErrorCodes {

@@ -94,8 +94,8 @@ internal object SdkMessages {
         }
     }
 
-    fun resultOf(result: RequestResult): JsonObject =
-        McpJson.encodeToJsonElement(RequestResult.serializer(), result) as JsonObject
+    fun resultOf(result: RequestResult): JsonObject = (result as? GetTaskPayloadResult)?.json
+        ?: McpJson.encodeToJsonElement(RequestResult.serializer(), result) as JsonObject
 
     private fun failureOf(error: RPCError): ProtocolFailure = ProtocolFailure(error.code, error.message, error.data)
 

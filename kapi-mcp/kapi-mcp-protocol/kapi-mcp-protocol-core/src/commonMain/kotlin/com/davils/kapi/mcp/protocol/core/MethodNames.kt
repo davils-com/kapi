@@ -150,4 +150,32 @@ public object MethodNames {
      * @since 2.3.0
      */
     public const val CANCELLED: String = "notifications/cancelled"
+
+    /**
+     * Tells the client that the tools changed.
+     *
+     * @since 2.3.0
+     */
+    public const val TOOLS_CHANGED: String = "notifications/tools/list_changed"
+
+    /**
+     * Tells the client that the prompts changed.
+     *
+     * @since 2.3.0
+     */
+    public const val PROMPTS_CHANGED: String = "notifications/prompts/list_changed"
+
+    /**
+     * Tells the client that the resources or their templates changed.
+     *
+     * @since 2.3.0
+     */
+    public const val RESOURCES_CHANGED: String = "notifications/resources/list_changed"
+
+    /**
+     * Tells the client that the contents of a resource changed.
+     *
+     * @since 2.3.0
+     */
+    public const val RESOURCE_UPDATED: String = "notifications/resources/updated"
 }

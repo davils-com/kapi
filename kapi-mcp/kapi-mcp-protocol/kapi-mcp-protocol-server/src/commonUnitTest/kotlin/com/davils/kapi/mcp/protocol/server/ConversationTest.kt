@@ -117,6 +117,20 @@ class ConversationTest : FunSpec({
             }
         }
 
+        test("gets every number as it is written") {
+            val exact = objectOf("""{"price":1.50,"id":12345678901234567890.123456789}""")
+            talking(service = { _, _ -> Outcome.Success(exact) }) {
+                askStateless(METHOD)
+                val stateless = answer().outcome.value()
+                stateless["price"]?.toString() shouldBe "1.50"
+                stateless["id"]?.toString() shouldBe "12345678901234567890.123456789"
+
+                greet()
+                ask(METHOD)
+                answer().outcome.value() shouldBe exact
+            }
+        }
+
         test("may keep to itself who it is") {
             val seen = CompletableDeferred<ClientLine>()
             val service = Service { _, client ->

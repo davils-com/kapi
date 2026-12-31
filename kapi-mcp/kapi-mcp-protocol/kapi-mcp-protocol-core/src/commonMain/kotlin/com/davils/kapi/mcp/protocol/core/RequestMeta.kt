@@ -16,6 +16,7 @@
 
 package com.davils.kapi.mcp.protocol.core
 
+import com.davils.kapi.mcp.protocol.core.internal.Depth
 import com.davils.kapi.mcp.protocol.core.internal.Members
 import com.davils.kapi.mcp.protocol.core.internal.Rule
 import com.davils.kapi.mcp.protocol.core.internal.textOrNull
@@ -62,6 +63,13 @@ public class RequestMeta private constructor(meta: JsonObject) {
     public val progressToken: JsonPrimitive? = meta[MetaKeys.PROGRESS] as? JsonPrimitive
 
     /**
+     * How many servers the call has passed through before; at most one more than a call may pass through.
+     *
+     * @since 2.3.0
+     */
+    public val depth: Int = Depth.of(meta[MetaKeys.DEPTH])
+
+    /**
      * Every member the protocol does not define.
      *
      * @since 2.3.0
@@ -77,6 +85,8 @@ public class RequestMeta private constructor(meta: JsonObject) {
      */
     public companion object {
         private val EMPTY: JsonObject = JsonObject(emptyMap())
+
+        private val own: Set<String> = setOf(MetaKeys.PROGRESS, MetaKeys.DEPTH)
 
         private val paramRules: List<Rule> = listOf(
             Rule.member(name = Members.META, message = "must be an object") { meta -> meta is JsonObject },
@@ -118,6 +128,6 @@ public class RequestMeta private constructor(meta: JsonObject) {
                 ?: Outcome.Success(RequestMeta(meta))
         }
 
-        private fun isForeign(name: String): Boolean = !name.startsWith(MetaKeys.PREFIX) && name != MetaKeys.PROGRESS
+        private fun isForeign(name: String): Boolean = !name.startsWith(MetaKeys.PREFIX) && name !in own
     }
 }

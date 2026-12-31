@@ -18,16 +18,43 @@ package com.davils.kapi.mcp.protocol.core.internal
 
 import com.davils.kapi.mcp.core.content.Icon
 import com.davils.kapi.mcp.core.content.IconTheme
+import com.davils.kore.core.failure.isolated
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
+private const val SOURCE: String = "src"
+
+private const val SIZES: String = "sizes"
+
+private const val THEME: String = "theme"
+
 internal object IconJson {
     fun write(icon: Icon): JsonObject = buildJsonObject {
-        text(name = "src", value = icon.uri)
+        text(name = SOURCE, value = icon.uri)
         text(name = Members.MEDIA_TYPE, value = icon.mediaType)
-        filled("sizes", icon.sizes.map(::JsonPrimitive))
-        text(name = "theme", value = icon.theme?.let(::nameOf))
+        filled(SIZES, icon.sizes.map(::JsonPrimitive))
+        text(name = THEME, value = icon.theme?.let(::nameOf))
+    }
+
+    fun read(members: JsonObject): List<Icon> {
+        val entries = (members[Members.ICONS] as? JsonArray).orEmpty()
+        return entries.mapNotNull { entry -> (entry as? JsonObject)?.let(::iconOrNull) }
+    }
+
+    private fun iconOrNull(members: JsonObject): Icon? {
+        val sizes = (members[SIZES] as? JsonArray).orEmpty()
+        val theme = Reading.textOrNull(members, THEME)
+        val icon = isolated {
+            Icon(
+                uri = Reading.textIn(members, SOURCE),
+                mediaType = Reading.textOrNull(members, Members.MEDIA_TYPE),
+                sizes = sizes.mapNotNull { size -> size.textOrNull() },
+                theme = IconTheme.entries.firstOrNull { entry -> nameOf(entry) == theme },
+            )
+        }
+        return icon.getOrNull()
     }
 
     private fun nameOf(theme: IconTheme): String = when (theme) {
