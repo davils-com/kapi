@@ -80,6 +80,7 @@ internal class EndpointOperations(
     )
 
     suspend fun close() {
+        methods.subscriptions?.end()
         handshakes.close()
         scope.coroutineContext.cancelChildren()
     }

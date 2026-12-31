@@ -42,7 +42,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlin.coroutines.EmptyCoroutineContext
 
 internal class LineTalk(
-    methods: Methods,
+    private val methods: Methods,
     introductions: Introductions,
     private val settings: LineServerSettings,
     private val writer: LineWriter,
@@ -53,11 +53,14 @@ internal class LineTalk(
 
     private val running = MutableStateFlow<Set<JsonPrimitive>>(emptySet())
 
+    private val watch: SessionWatch? = methods.subscriptions?.watch(settings.context, writer::write)
+
     private val flight: Flight = Flight(
         principal = settings.principal,
         origin = settings.principal
             ?.let { user -> LocalOrigin.Vouched(user, settings.scopes) }
             ?: EmptyCoroutineContext,
+        watch = watch,
     )
 
     private val conversation: Conversation = Conversation(
@@ -75,8 +78,10 @@ internal class LineTalk(
                 heard(line.content)
                 line = next(lines)
             }
+            methods.subscriptions?.end()
             withTimeoutOrNull(settings.drainTimeout) { running.first(Set<JsonPrimitive>::isEmpty) }
         } finally {
+            watch?.close()
             withContext(NonCancellable) { conversation.close() }
         }
     }

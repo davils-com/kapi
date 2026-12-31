@@ -11,6 +11,7 @@ public final class com/davils/kapi/mcp/protocol/core/MetaKeys {
 }
 
 public final class com/davils/kapi/mcp/protocol/core/MethodNames {
+	public static final field ACKNOWLEDGED Ljava/lang/String;
 	public static final field CALL_TOOL Ljava/lang/String;
 	public static final field CANCELLED Ljava/lang/String;
 	public static final field COMPLETE Ljava/lang/String;
@@ -209,6 +210,13 @@ public final class com/davils/kapi/mcp/protocol/core/json/ResultTypes {
 	public static final field MEMBER Ljava/lang/String;
 }
 
+public final class com/davils/kapi/mcp/protocol/core/json/SubscriptionJson {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/SubscriptionJson;
+	public final fun read (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun stamped (Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonPrimitive;)Lkotlinx/serialization/json/JsonObject;
+	public final fun write (Lcom/davils/kapi/mcp/protocol/core/request/SubscriptionFilter;)Lkotlinx/serialization/json/JsonObject;
+}
+
 public final class com/davils/kapi/mcp/protocol/core/message/ErrorCodes {
 	public static final field HEADER_MISMATCH I
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/message/ErrorCodes;
@@ -299,6 +307,15 @@ public final class com/davils/kapi/mcp/protocol/core/request/PromptParams {
 	public fun <init> (Ljava/lang/String;Ljava/util/Map;)V
 	public final fun getArguments ()Ljava/util/Map;
 	public final fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/request/SubscriptionFilter {
+	public fun <init> (Ljava/util/Set;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLists ()Ljava/util/Set;
+	public final fun getResources ()Ljava/util/List;
+	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 

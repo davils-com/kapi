@@ -79,6 +79,9 @@ generated server receives and every response, event and frame a generated client
   encrypted, bound to the caller, the call and `QuestionSettings.timeout`, but within that time a caller can send it
   more than once. A handler therefore changes nothing before it asked. An approval is taken only once, and only by the
   server that asked for it: with several servers behind one address, lead a caller back to the same one.
+- **Clients that listen for changes.** Each of them keeps an answer open. `SubscriptionSettings` limits them, for each
+  principal and all together; without `security` every caller is the same and one of them can take every place. A client
+  hears only of what its caller sees, but that a list changed tells when something was added or removed.
 - **Tools over standard input and output.** `lineServer` checks no credential: whoever starts the process talks to it, and
   every call runs as the principal the application names.
 - **Foreign servers of the Model Context Protocol.** A connection holds the tools, prompts and instructions of a server

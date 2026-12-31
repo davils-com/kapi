@@ -40,6 +40,9 @@ public class ServerProfileBuilder internal constructor(
     internal var questions: QuestionSettings = QuestionSettingsBuilder().build()
         private set
 
+    internal var subscriptions: SubscriptionSettings = SubscriptionSettingsBuilder().build()
+        private set
+
     /**
      * See [ServerProfile.title]; `null` by default.
      *
@@ -127,6 +130,21 @@ public class ServerProfileBuilder internal constructor(
     public fun questions(block: QuestionSettingsBuilder.() -> Unit) {
         val declared = nested(builder = QuestionSettingsBuilder(), property = ServerProfile::questions, block = block)
         declared?.let { found -> questions = found }
+    }
+
+    /**
+     * Declares how the server tells its clients that something changed.
+     *
+     * @param block the settings.
+     * @since 2.3.0
+     */
+    public fun subscriptions(block: SubscriptionSettingsBuilder.() -> Unit) {
+        val declared = nested(
+            builder = SubscriptionSettingsBuilder(),
+            property = ServerProfile::subscriptions,
+            block = block,
+        )
+        declared?.let { found -> subscriptions = found }
     }
 
     override fun assemble(): ServerProfile = ServerProfile(this)

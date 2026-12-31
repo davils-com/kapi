@@ -56,8 +56,9 @@ public class Endpoint internal constructor(
     override val operations: List<Operation> = served.all
 
     /**
-     * Ends every session and cancels what runs in it. Clients learn that their session is gone with their next
-     * request. The endpoint still serves requests afterwards, so a server stops taking them first.
+     * Ends every session and cancels what runs in it, and ends the answers to clients that listen for changes. Clients
+     * learn that their session is gone with their next request. The endpoint still serves requests afterwards, but lets
+     * nobody listen anymore, so a server stops taking them first.
      *
      * @since 2.3.0
      */

@@ -110,6 +110,13 @@ public object MethodNames {
     public const val LISTEN: String = "subscriptions/listen"
 
     /**
+     * Tells which changes a server agrees to tell of, before anything else of a subscription.
+     *
+     * @since 2.3.0
+     */
+    public const val ACKNOWLEDGED: String = "notifications/subscriptions/acknowledged"
+
+    /**
      * Lists the prompts.
      *
      * @since 2.3.0

@@ -74,6 +74,11 @@ internal class Replies(private val heartbeat: Duration?) {
     }
 
     private companion object {
-        val streamed: Set<String> = setOf(MethodNames.CALL_TOOL, MethodNames.READ_RESOURCE, MethodNames.GET_PROMPT)
+        val streamed: Set<String> = setOf(
+            MethodNames.CALL_TOOL,
+            MethodNames.READ_RESOURCE,
+            MethodNames.GET_PROMPT,
+            MethodNames.LISTEN,
+        )
     }
 }

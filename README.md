@@ -273,6 +273,11 @@ val profile = serverProfile(name = "petstore", version = "1.0") {
 }
 ```
 
+Clients that want to know when something changes learn it: which tools, resources and prompts there are, as their caller
+sees them, and the contents of a resource that declares `updates`. A client of the version 2026-07-28 listens in an
+answer that stays open, an older one in the stream of its session. `subscriptions` of the profile limits how many listen
+and how often they hear something, or turns it off.
+
 Tools made of the operations of the same server need no request over the network. `localCaller` runs them in the
 process, with every check they have over HTTP and with the credential of the caller, never with one of the application:
 

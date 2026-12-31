@@ -28,6 +28,7 @@ import com.davils.kapi.mcp.server.ServerProfile
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.principal.Principal
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 internal class Introductions(private val catalog: Catalog, private val profile: ServerProfile) {
     private val server: Party = Party(
@@ -37,13 +38,19 @@ internal class Introductions(private val catalog: Catalog, private val profile: 
         icons = profile.icons,
     )
 
-    val brief: Introduction = introductionOf(instructions = null)
+    private val isTelling: Boolean = profile.subscriptions.isEnabled
 
-    fun of(principal: Principal?): Introduction = introductionOf(instructionsFor(Caller(principal)))
+    val brief: Introduction = introductionOf(instructions = null, isTelling = isTelling)
 
-    private fun introductionOf(instructions: String?): Introduction = Introduction(
+    fun of(principal: Principal?): Introduction =
+        introductionOf(instructionsFor(Caller(principal)), isTelling = isTelling)
+
+    fun silent(principal: Principal?): Introduction =
+        introductionOf(instructionsFor(Caller(principal)), isTelling = false)
+
+    private fun introductionOf(instructions: String?, isTelling: Boolean): Introduction = Introduction(
         server = server,
-        capabilities = capabilities,
+        capabilities = telling.takeIf { isTelling } ?: capabilities,
         instructions = instructions,
         timeToLive = profile.timeToLive,
         isShared = profile.isShared,
@@ -65,5 +72,18 @@ internal class Introductions(private val catalog: Catalog, private val profile: 
         val capabilities: JsonObject = JsonObject(
             listOf("tools", "resources", "prompts", "completions").associateWith { JsonObject(emptyMap()) },
         )
+
+        const val LIST_CHANGED: String = "listChanged"
+
+        val telling: JsonObject = JsonObject(
+            capabilities +
+                mapOf(
+                    "tools" to flags(LIST_CHANGED),
+                    "resources" to flags(LIST_CHANGED, "subscribe"),
+                    "prompts" to flags(LIST_CHANGED),
+                ),
+        )
+
+        private fun flags(vararg names: String): JsonObject = JsonObject(names.associateWith { JsonPrimitive(true) })
     }
 }

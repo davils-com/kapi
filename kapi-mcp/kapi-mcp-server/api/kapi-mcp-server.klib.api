@@ -300,6 +300,8 @@ final class com.davils.kapi.mcp.server/ServerProfile : com.davils.kore.core.vali
         final fun <get-pageSize>(): kotlin/Int // com.davils.kapi.mcp.server/ServerProfile.pageSize.<get-pageSize>|<get-pageSize>(){}[0]
     final val questions // com.davils.kapi.mcp.server/ServerProfile.questions|{}questions[0]
         final fun <get-questions>(): com.davils.kapi.mcp.server/QuestionSettings // com.davils.kapi.mcp.server/ServerProfile.questions.<get-questions>|<get-questions>(){}[0]
+    final val subscriptions // com.davils.kapi.mcp.server/ServerProfile.subscriptions|{}subscriptions[0]
+        final fun <get-subscriptions>(): com.davils.kapi.mcp.server/SubscriptionSettings // com.davils.kapi.mcp.server/ServerProfile.subscriptions.<get-subscriptions>|<get-subscriptions>(){}[0]
     final val timeToLive // com.davils.kapi.mcp.server/ServerProfile.timeToLive|{}timeToLive[0]
         final fun <get-timeToLive>(): kotlin.time/Duration // com.davils.kapi.mcp.server/ServerProfile.timeToLive.<get-timeToLive>|<get-timeToLive>(){}[0]
     final val title // com.davils.kapi.mcp.server/ServerProfile.title|{}title[0]
@@ -338,6 +340,49 @@ final class com.davils.kapi.mcp.server/ServerProfileBuilder : com.davils.kore.co
 
     final fun icon(com.davils.kapi.mcp.core.content/Icon) // com.davils.kapi.mcp.server/ServerProfileBuilder.icon|icon(com.davils.kapi.mcp.core.content.Icon){}[0]
     final fun questions(kotlin/Function1<com.davils.kapi.mcp.server/QuestionSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.server/ServerProfileBuilder.questions|questions(kotlin.Function1<com.davils.kapi.mcp.server.QuestionSettingsBuilder,kotlin.Unit>){}[0]
+    final fun subscriptions(kotlin/Function1<com.davils.kapi.mcp.server/SubscriptionSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.server/ServerProfileBuilder.subscriptions|subscriptions(kotlin.Function1<com.davils.kapi.mcp.server.SubscriptionSettingsBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kapi.mcp.server/SubscriptionSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.server/SubscriptionSettings|null[0]
+    final val interval // com.davils.kapi.mcp.server/SubscriptionSettings.interval|{}interval[0]
+        final fun <get-interval>(): kotlin.time/Duration // com.davils.kapi.mcp.server/SubscriptionSettings.interval.<get-interval>|<get-interval>(){}[0]
+    final val isEnabled // com.davils.kapi.mcp.server/SubscriptionSettings.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // com.davils.kapi.mcp.server/SubscriptionSettings.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+    final val maxListeners // com.davils.kapi.mcp.server/SubscriptionSettings.maxListeners|{}maxListeners[0]
+        final fun <get-maxListeners>(): kotlin/Int // com.davils.kapi.mcp.server/SubscriptionSettings.maxListeners.<get-maxListeners>|<get-maxListeners>(){}[0]
+    final val maxListenersPerPrincipal // com.davils.kapi.mcp.server/SubscriptionSettings.maxListenersPerPrincipal|{}maxListenersPerPrincipal[0]
+        final fun <get-maxListenersPerPrincipal>(): kotlin/Int // com.davils.kapi.mcp.server/SubscriptionSettings.maxListenersPerPrincipal.<get-maxListenersPerPrincipal>|<get-maxListenersPerPrincipal>(){}[0]
+    final val maxResources // com.davils.kapi.mcp.server/SubscriptionSettings.maxResources|{}maxResources[0]
+        final fun <get-maxResources>(): kotlin/Int // com.davils.kapi.mcp.server/SubscriptionSettings.maxResources.<get-maxResources>|<get-maxResources>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.server/SubscriptionSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.server/SubscriptionSettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.server/SubscriptionSettings.Companion|null[0]
+        final const val MAX_LISTENERS // com.davils.kapi.mcp.server/SubscriptionSettings.Companion.MAX_LISTENERS|{}MAX_LISTENERS[0]
+            final fun <get-MAX_LISTENERS>(): kotlin/Int // com.davils.kapi.mcp.server/SubscriptionSettings.Companion.MAX_LISTENERS.<get-MAX_LISTENERS>|<get-MAX_LISTENERS>(){}[0]
+
+        final val MAX_INTERVAL // com.davils.kapi.mcp.server/SubscriptionSettings.Companion.MAX_INTERVAL|{}MAX_INTERVAL[0]
+            final fun <get-MAX_INTERVAL>(): kotlin.time/Duration // com.davils.kapi.mcp.server/SubscriptionSettings.Companion.MAX_INTERVAL.<get-MAX_INTERVAL>|<get-MAX_INTERVAL>(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.server/SubscriptionSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.server/SubscriptionSettings> { // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder|null[0]
+    final var interval // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.interval|{}interval[0]
+        final fun <get-interval>(): kotlin.time/Duration // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.interval.<get-interval>|<get-interval>(){}[0]
+        final fun <set-interval>(kotlin.time/Duration) // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.interval.<set-interval>|<set-interval>(kotlin.time.Duration){}[0]
+    final var isEnabled // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+        final fun <set-isEnabled>(kotlin/Boolean) // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.isEnabled.<set-isEnabled>|<set-isEnabled>(kotlin.Boolean){}[0]
+    final var maxListeners // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxListeners|{}maxListeners[0]
+        final fun <get-maxListeners>(): kotlin/Int // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxListeners.<get-maxListeners>|<get-maxListeners>(){}[0]
+        final fun <set-maxListeners>(kotlin/Int) // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxListeners.<set-maxListeners>|<set-maxListeners>(kotlin.Int){}[0]
+    final var maxListenersPerPrincipal // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxListenersPerPrincipal|{}maxListenersPerPrincipal[0]
+        final fun <get-maxListenersPerPrincipal>(): kotlin/Int // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxListenersPerPrincipal.<get-maxListenersPerPrincipal>|<get-maxListenersPerPrincipal>(){}[0]
+        final fun <set-maxListenersPerPrincipal>(kotlin/Int) // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxListenersPerPrincipal.<set-maxListenersPerPrincipal>|<set-maxListenersPerPrincipal>(kotlin.Int){}[0]
+    final var maxResources // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxResources|{}maxResources[0]
+        final fun <get-maxResources>(): kotlin/Int // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxResources.<get-maxResources>|<get-maxResources>(){}[0]
+        final fun <set-maxResources>(kotlin/Int) // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxResources.<set-maxResources>|<set-maxResources>(kotlin.Int){}[0]
 }
 
 final fun com.davils.kapi.mcp.server.endpoint/endpoint(com.davils.kapi.mcp.core.catalog/Catalog, com.davils.kapi.mcp.server/ServerProfile, kotlin/Function1<com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.server.endpoint/Endpoint // com.davils.kapi.mcp.server.endpoint/endpoint|endpoint(com.davils.kapi.mcp.core.catalog.Catalog;com.davils.kapi.mcp.server.ServerProfile;kotlin.Function1<com.davils.kapi.mcp.server.endpoint.EndpointSettingsBuilder,kotlin.Unit>){}[0]

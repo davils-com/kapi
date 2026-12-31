@@ -29,17 +29,19 @@ import com.davils.kapi.mcp.protocol.server.ClientLine
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.outcomeOf
-import com.davils.kore.core.principal.Principal
 import com.davils.kore.core.validation.report.ValidationException
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Duration
 
 internal class Inquiry(
     request: Message.Request,
     private val meta: RequestMeta,
-    principal: Principal?,
+    flight: Flight,
     private val client: ClientLine,
 ) {
+    val id: JsonPrimitive = request.id
+
     val method: String = request.method
 
     val params: JsonObject = request.params
@@ -48,8 +50,10 @@ internal class Inquiry(
 
     val isStateless: Boolean = client.version == ProtocolVersions.STATELESS
 
+    val watch: SessionWatch? = flight.watch.takeUnless { isStateless }
+
     val caller: Caller = Caller(
-        principal = principal,
+        principal = flight.principal,
         clientName = client.client?.name,
         clientVersion = client.client?.version,
     )
@@ -68,6 +72,10 @@ internal class Inquiry(
                 sink?.let(::onProgress)
             }
         }
+
+    suspend fun notify(method: String, params: JsonObject) {
+        client.notify(method, params)
+    }
 
     suspend fun elicit(params: JsonObject, timeout: Duration): Outcome<JsonObject, ProtocolFailure> =
         client.elicit(params, timeout)

@@ -16,6 +16,7 @@
 
 package com.davils.kapi.mcp.server.line
 
+import com.davils.kapi.mcp.server.fixture.Board
 import com.davils.kapi.mcp.server.fixture.COUNT
 import com.davils.kapi.mcp.server.fixture.ECHO
 import com.davils.kapi.mcp.server.fixture.HANDSHAKE
@@ -34,6 +35,7 @@ import com.davils.kapi.mcp.server.fixture.profile
 import com.davils.kapi.mcp.server.fixture.stateless
 import com.davils.kapi.mcp.server.fixture.text
 import com.davils.kapi.mcp.server.fixture.toolsOf
+import com.davils.kapi.mcp.server.serverProfile
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -178,6 +180,38 @@ class LineServerTest : FunSpec({
             lineServer(catalogOf(), profile).serve(input, pipe.output)
         }
         pipe.tries shouldBe 1
+    }
+
+    context("a client that listens") {
+        test("is told between the answers") {
+            val board = Board()
+            val listener = Listener("resources/updated") { board.told.complete(Unit) }
+            val lines = listOf(
+                handshake,
+                message("notifications/initialized", id = null),
+                message(method = "resources/subscribe", params = """{"uri":"note://b"}""", id = "2"),
+                message(method = CALL, params = """{"name":"b_touch"}""", id = "3"),
+            )
+            Buffer().use { input ->
+                lines.forEach { line -> input.writeString("$line\n") }
+                lineServer(catalogOf(board.contribution), profile).serve(input, listener.output)
+            }
+            listener.lines.count { line -> "touched" in line } shouldBe 1
+        }
+
+        test("hears nothing where the server tells of no changes") {
+            val silent = serverProfile(name = "notes", version = "1") { subscriptions { isEnabled = false } }
+            val listening = stateless(method = "subscriptions/listen", params = """{"notifications":{}}""")
+            val answers = written("$listening\n".encodeToByteArray(), lineServer(catalogOf(), silent))
+            answers.single().code() shouldBe METHOD_NOT_FOUND
+        }
+
+        test("does not keep the server from its end") {
+            val listening = stateless(method = "subscriptions/listen", params = """{"notifications":{}}""")
+            val answers = talk(listening.toString()) { drainTimeout = 10.seconds }
+            answers shouldHaveSize 2
+            answers.last().containsKey(RESULT) shouldBe true
+        }
     }
 
     context("the end of the input") {

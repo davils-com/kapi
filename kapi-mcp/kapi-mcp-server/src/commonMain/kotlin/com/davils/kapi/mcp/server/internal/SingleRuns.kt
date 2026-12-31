@@ -21,10 +21,12 @@ package com.davils.kapi.mcp.server.internal
 import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.server.Conversation
+import com.davils.kapi.mcp.protocol.server.Introduction
 import com.davils.kapi.mcp.protocol.server.Outlet
 import com.davils.kapi.mcp.server.endpoint.EndpointSettings
 import com.davils.kapi.runtime.server.reply.Reply
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.principal.Principal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -32,8 +34,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private val HANDOVER: Duration = 30.seconds
-
-private val introducing: Set<String> = setOf(MethodNames.DISCOVER, MethodNames.INITIALIZE)
 
 internal class SingleRuns(
     private val methods: Methods,
@@ -59,9 +59,14 @@ internal class SingleRuns(
         false -> run.answer()
     }
 
+    private fun introductionFor(method: String, principal: Principal?): Introduction {
+        val discovered = introductions.takeIf { method == MethodNames.DISCOVER }?.of(principal)
+        val greeted = introductions.takeIf { method == MethodNames.INITIALIZE }?.silent(principal)
+        return discovered ?: greeted ?: introductions.brief
+    }
+
     private fun conversationOf(message: Message.Request, flight: Flight, outlet: Outlet): Conversation = Conversation(
-        introduction = introductions.of(flight.principal).takeIf { message.method in introducing }
-            ?: introductions.brief,
+        introduction = introductionFor(message.method, flight.principal),
         service = { request, client -> methods.serve(request, client, flight) },
         outlet = outlet,
         context = settings.context,

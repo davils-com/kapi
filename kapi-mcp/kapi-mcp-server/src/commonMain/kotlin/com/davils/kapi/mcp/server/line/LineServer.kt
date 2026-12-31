@@ -38,12 +38,10 @@ import kotlinx.io.Source
  * @since 2.3.0
  */
 public class LineServer internal constructor(
-    catalog: Catalog,
-    profile: ServerProfile,
+    private val catalog: Catalog,
+    private val profile: ServerProfile,
     public val settings: LineServerSettings,
 ) {
-    private val methods: Methods = Methods(catalog, profile)
-
     private val introductions: Introductions = Introductions(catalog, profile)
 
     /**
@@ -58,7 +56,7 @@ public class LineServer internal constructor(
      */
     public suspend fun serve(input: Source, output: Sink) {
         val talk = LineTalk(
-            methods = methods,
+            methods = Methods(catalog, profile),
             introductions = introductions,
             settings = settings,
             writer = LineWriter(output, settings.blocking),

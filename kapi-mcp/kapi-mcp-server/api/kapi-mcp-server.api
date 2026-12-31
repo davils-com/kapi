@@ -33,6 +33,7 @@ public final class com/davils/kapi/mcp/server/ServerProfile : com/davils/kore/co
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPageSize ()I
 	public final fun getQuestions ()Lcom/davils/kapi/mcp/server/QuestionSettings;
+	public final fun getSubscriptions ()Lcom/davils/kapi/mcp/server/SubscriptionSettings;
 	public final fun getTimeToLive-UwyO8pc ()J
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
@@ -61,11 +62,42 @@ public final class com/davils/kapi/mcp/server/ServerProfileBuilder : com/davils/
 	public final fun setShared (Z)V
 	public final fun setTimeToLive-LRDsOJo (J)V
 	public final fun setTitle (Ljava/lang/String;)V
+	public final fun subscriptions (Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class com/davils/kapi/mcp/server/ServerProfilesKt {
 	public static final fun serverProfile (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/server/ServerProfile;
 	public static synthetic fun serverProfile$default (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/server/ServerProfile;
+}
+
+public final class com/davils/kapi/mcp/server/SubscriptionSettings : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/server/SubscriptionSettings$Companion;
+	public static final field MAX_LISTENERS I
+	public final fun getInterval-UwyO8pc ()J
+	public final fun getMaxListeners ()I
+	public final fun getMaxListenersPerPrincipal ()I
+	public final fun getMaxResources ()I
+	public final fun isEnabled ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/SubscriptionSettings$Companion {
+	public final fun getMAX_INTERVAL-UwyO8pc ()J
+}
+
+public final class com/davils/kapi/mcp/server/SubscriptionSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getInterval-UwyO8pc ()J
+	public final fun getMaxListeners ()I
+	public final fun getMaxListenersPerPrincipal ()I
+	public final fun getMaxResources ()I
+	public final fun isEnabled ()Z
+	public final fun setEnabled (Z)V
+	public final fun setInterval-LRDsOJo (J)V
+	public final fun setMaxListeners (I)V
+	public final fun setMaxListenersPerPrincipal (I)V
+	public final fun setMaxResources (I)V
 }
 
 public final class com/davils/kapi/mcp/server/endpoint/Endpoint : com/davils/kapi/runtime/server/operation/Routes {

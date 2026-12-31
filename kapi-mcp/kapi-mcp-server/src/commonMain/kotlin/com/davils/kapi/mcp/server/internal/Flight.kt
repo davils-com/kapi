@@ -19,4 +19,8 @@ package com.davils.kapi.mcp.server.internal
 import com.davils.kore.core.principal.Principal
 import kotlin.coroutines.CoroutineContext
 
-internal data class Flight(val principal: Principal?, val origin: CoroutineContext)
+internal data class Flight(
+    val principal: Principal?,
+    val origin: CoroutineContext,
+    val watch: SessionWatch? = null,
+)

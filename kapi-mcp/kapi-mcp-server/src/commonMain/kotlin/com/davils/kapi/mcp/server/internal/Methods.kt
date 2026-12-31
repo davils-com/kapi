@@ -33,36 +33,45 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
 internal class Methods(catalog: Catalog, profile: ServerProfile) {
+    val subscriptions: Subscriptions? =
+        Subscriptions(catalog, profile.subscriptions).takeIf { profile.subscriptions.isEnabled }
+
     private val freshness: Freshness = Freshness(profile)
 
     private val lists: Lists = Lists(catalog, profile, freshness)
 
     private val calls: Calls = Calls(catalog, freshness, AnyRounds(profile.questions))
 
-    private val handlers: Map<String, suspend (Inquiry) -> Outcome<JsonObject, ProtocolFailure>> = mapOf(
-        MethodNames.LIST_TOOLS to { inquiry -> lists.tools(inquiry) },
-        MethodNames.CALL_TOOL to calls::tool,
-        MethodNames.LIST_RESOURCES to { inquiry -> lists.resources(inquiry) },
-        MethodNames.LIST_TEMPLATES to { inquiry -> lists.templates(inquiry) },
-        MethodNames.READ_RESOURCE to calls::resource,
-        MethodNames.LIST_PROMPTS to { inquiry -> lists.prompts(inquiry) },
-        MethodNames.GET_PROMPT to calls::prompt,
-        MethodNames.COMPLETE to calls::completion,
+    private val shared: Map<String, Handler> = mapOf(
+        MethodNames.LIST_TOOLS to Handler { inquiry -> lists.tools(inquiry) },
+        MethodNames.CALL_TOOL to Handler(calls::tool),
+        MethodNames.LIST_RESOURCES to Handler { inquiry -> lists.resources(inquiry) },
+        MethodNames.LIST_TEMPLATES to Handler { inquiry -> lists.templates(inquiry) },
+        MethodNames.READ_RESOURCE to Handler(calls::resource),
+        MethodNames.LIST_PROMPTS to Handler { inquiry -> lists.prompts(inquiry) },
+        MethodNames.GET_PROMPT to Handler(calls::prompt),
+        MethodNames.COMPLETE to Handler(calls::completion),
     )
 
-    fun isKnown(method: String): Boolean = method in handlers || method == MethodNames.DISCOVER
+    private val stateless: Map<String, Handler> =
+        shared + subscriptions?.let { found -> mapOf(MethodNames.LISTEN to Handler(found::listen)) }.orEmpty()
+
+    fun isKnown(method: String): Boolean = method in stateless || method == MethodNames.DISCOVER
 
     suspend fun serve(
         request: Message.Request,
         client: ClientLine,
         flight: Flight,
-    ): Outcome<JsonObject, ProtocolFailure> {
-        val handler = handlers[request.method] ?: return Outcome.Failure(UNKNOWN)
-        return RequestMeta.of(request.params).flatMap { meta ->
-            withContext(flight.origin) {
-                handler(Inquiry(request = request, meta = meta, principal = flight.principal, client = client))
-            }
-        }
+    ): Outcome<JsonObject, ProtocolFailure> = RequestMeta.of(request.params).flatMap { meta ->
+        val inquiry = Inquiry(request = request, meta = meta, flight = flight, client = client)
+        inquiry.watch?.begin(inquiry.caller)
+        handlerOf(inquiry)?.let { handler -> withContext(flight.origin) { handler.handle(inquiry) } }
+            ?: Outcome.Failure(UNKNOWN)
+    }
+
+    private fun handlerOf(inquiry: Inquiry): Handler? {
+        val handlers = stateless.takeIf { inquiry.isStateless } ?: (shared + inquiry.watch?.handlers.orEmpty())
+        return handlers[inquiry.method]
     }
 
     companion object {

@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   answer the client comes back for, whose state is encrypted and bound to the caller, the call and a time, and in older
   ones over the open connection. `questions` of a `ServerProfile` sets the keys, the time and the number of rounds. An
   answer that is there within `EndpointSettings.streamAfter` is plain JSON instead of a stream.
+- A server tells its clients when the tools, resources or prompts their caller sees change, and when a resource with
+  `updates` does: over `subscriptions/listen` in the version 2026-07-28, and in older ones over the session with
+  `resources/subscribe`. `subscriptions` of a `ServerProfile` limits the listeners, their resources and how often they
+  are told. `Catalog.updatesOf` stays with a URI whose contribution is replaced or comes back.
 - **`kapi-mcp-client`**: `connection(http, server)` uses the tools, resources and prompts of a foreign server in the
   version 2026-07-28 and in those that begin with a handshake, and `Connection.contribution` offers them in a catalog.
   It logs in with OAuth 2.0 and finds what it needs for that by itself, keeps a fingerprint of every definition and

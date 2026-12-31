@@ -109,6 +109,13 @@ public class ServerProfile internal constructor(builder: ServerProfileBuilder) :
      */
     public val questions: QuestionSettings = builder.questions
 
+    /**
+     * How the server tells its clients that something changed.
+     *
+     * @since 2.3.0
+     */
+    public val subscriptions: SubscriptionSettings = builder.subscriptions
+
     override fun ValidationScope.validate() {
         notBlank(::name, name)
         maxLength(::name, name, ContributionLimits.MAX_TITLE_LENGTH)

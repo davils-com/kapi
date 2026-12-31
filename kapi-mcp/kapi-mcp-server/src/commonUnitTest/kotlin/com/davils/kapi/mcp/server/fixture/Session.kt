@@ -31,6 +31,17 @@ private const val ANSWER: String = "result"
 internal class Session private constructor(private val client: Visitor, val id: String) {
     suspend fun tell(message: JsonObject): Int = client.tell(message, id).status.value
 
+    suspend fun ask(method: String, params: String = "{}"): JsonObject =
+        answerOf(client.tell(message(method = method, params = params), id))
+
+    suspend fun <T> listen(block: suspend (ByteReadChannel) -> T): T {
+        val call = client.preparedGet {
+            accepting()
+            header(key = SESSION, value = id)
+        }
+        return call.execute { response -> block(response.bodyAsChannel()) }
+    }
+
     suspend fun <T> open(message: JsonObject, block: suspend (ByteReadChannel) -> T): T {
         val call = client.preparedPost {
             sending(message.toString())
