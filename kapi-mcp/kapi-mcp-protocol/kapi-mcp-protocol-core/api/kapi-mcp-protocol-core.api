@@ -153,7 +153,8 @@ public final class com/davils/kapi/mcp/protocol/core/json/DefinitionJson {
 public final class com/davils/kapi/mcp/protocol/core/json/DefinitionReader {
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/DefinitionReader;
 	public final fun prompt (Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/core/completion/Completer;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
-	public final fun resource (Lkotlinx/serialization/json/JsonObject;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun resource (Lkotlinx/serialization/json/JsonObject;Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
+	public static synthetic fun resource$default (Lcom/davils/kapi/mcp/protocol/core/json/DefinitionReader;Lkotlinx/serialization/json/JsonObject;Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun template (Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/core/completion/Completer;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun tool (Lkotlinx/serialization/json/JsonObject;Lkotlin/jvm/functions/Function2;)Lcom/davils/kore/core/outcome/Outcome;
 }
@@ -235,6 +236,7 @@ public final class com/davils/kapi/mcp/protocol/core/json/ResultTypes {
 
 public final class com/davils/kapi/mcp/protocol/core/json/SubscriptionJson {
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/SubscriptionJson;
+	public final fun idIn (Lkotlinx/serialization/json/JsonObject;)Lkotlinx/serialization/json/JsonPrimitive;
 	public final fun read (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun stamped (Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonPrimitive;)Lkotlinx/serialization/json/JsonObject;
 	public final fun write (Lcom/davils/kapi/mcp/protocol/core/request/SubscriptionFilter;)Lkotlinx/serialization/json/JsonObject;

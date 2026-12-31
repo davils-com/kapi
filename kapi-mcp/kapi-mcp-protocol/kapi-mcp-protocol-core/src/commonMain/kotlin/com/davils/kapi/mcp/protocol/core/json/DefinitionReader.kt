@@ -40,6 +40,7 @@ import com.davils.kapi.mcp.protocol.core.internal.Members
 import com.davils.kapi.mcp.protocol.core.internal.Reading
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -84,12 +85,14 @@ public object DefinitionReader {
      * Reads a resource.
      *
      * @param json the resource.
+     * @param updates emits whenever its contents changed, or `null` if its server does not tell.
      * @param read reads it at its server.
      * @return the resource, or why there is none.
      * @since 2.3.0
      */
     public fun resource(
         json: JsonObject,
+        updates: Flow<Unit>? = null,
         read: suspend (ResourceRequest) -> ResourceReply,
     ): Outcome<Resource, String> = Reading.of {
         resource(uri = Reading.textIn(json, Members.URI), name = Reading.textIn(json, Members.NAME)) {
@@ -97,6 +100,7 @@ public object DefinitionReader {
             description = Reading.textOrNull(json, Members.DESCRIPTION)
             mediaType = Reading.textOrNull(json, Members.MEDIA_TYPE)
             size = Reading.countIn(json, Members.SIZE)
+            this.updates = updates
             annotations = AnnotationsJson.read(json)
             metadata = Reading.metadataIn(json)
             IconJson.read(json).forEach(::icon)

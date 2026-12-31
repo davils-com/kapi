@@ -113,6 +113,18 @@ public object SubscriptionJson {
         return JsonObject(members + (Members.META to JsonObject(meta + (MetaKeys.SUBSCRIPTION_ID to id))))
     }
 
+    /**
+     * Reads which subscription a message belongs to.
+     *
+     * @param params the parameters of the message, which may come from an attacker.
+     * @return the id of the request that subscribed, or `null`.
+     * @since 2.3.0
+     */
+    public fun idIn(params: JsonObject): JsonPrimitive? {
+        val meta = params[Members.META] as? JsonObject
+        return meta?.get(MetaKeys.SUBSCRIPTION_ID) as? JsonPrimitive
+    }
+
     private fun JsonObjectBuilder.put(name: String, texts: List<String>) {
         if (texts.isNotEmpty()) put(name, JsonArray(texts.map(::JsonPrimitive)))
     }

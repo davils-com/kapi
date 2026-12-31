@@ -92,6 +92,19 @@ class SubscriptionJsonTest : FunSpec({
         named shouldBe objectOf("""{"_meta":{"io.modelcontextprotocol/subscriptionId":"2"}}""")
     }
 
+    test("the subscription of a message is read from what the message says about itself") {
+        listOf(JsonPrimitive(2), JsonPrimitive("2")).forEach { id ->
+            SubscriptionJson.idIn(SubscriptionJson.stamped(objectOf("{}"), id)) shouldBe id
+        }
+        val strange = listOf(
+            "{}",
+            """{"_meta":1}""",
+            """{"_meta":{}}""",
+            """{"_meta":{"io.modelcontextprotocol/subscriptionId":{}}}""",
+        )
+        strange.forEach { text -> SubscriptionJson.idIn(objectOf(text)) shouldBe null }
+    }
+
     test("a filter is a value and shows no resource") {
         val filter = filterOf(lists = setOf("a"), resources = listOf(URI))
         filter shouldBe filterOf(lists = setOf("a"), resources = listOf(URI))
