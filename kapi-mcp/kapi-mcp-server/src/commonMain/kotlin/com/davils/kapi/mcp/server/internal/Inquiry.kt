@@ -1,0 +1,62 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@file:OptIn(DavilsInternal::class)
+
+package com.davils.kapi.mcp.server.internal
+
+import com.davils.kapi.mcp.core.call.CallContext
+import com.davils.kapi.mcp.core.call.Caller
+import com.davils.kapi.mcp.core.call.callContext
+import com.davils.kapi.mcp.protocol.ProtocolVersions
+import com.davils.kapi.mcp.protocol.RequestMeta
+import com.davils.kapi.mcp.protocol.message.Message
+import com.davils.kapi.mcp.protocol.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.server.ClientLine
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.outcomeOf
+import com.davils.kore.core.principal.Principal
+import com.davils.kore.core.validation.report.ValidationException
+import kotlinx.serialization.json.JsonObject
+
+internal class Inquiry(
+    request: Message.Request,
+    private val meta: RequestMeta,
+    principal: Principal?,
+    private val client: ClientLine,
+) {
+    val params: JsonObject = request.params
+
+    val isStateless: Boolean = client.version == ProtocolVersions.STATELESS
+
+    val caller: Caller = Caller(
+        principal = principal,
+        clientName = client.client?.name,
+        clientVersion = client.client?.version,
+    )
+
+    fun context(): Outcome<CallContext, ProtocolFailure> = outcomeOf<ValidationException, _, _>(
+        failure = { _ -> ProtocolFailure.invalidParams("The metadata of the request is too large") },
+    ) {
+        val sink = meta.progressToken?.let { token -> ProgressNotes(client, token) }
+        callContext {
+            caller = this@Inquiry.caller
+            metadata = meta.metadata
+            sink?.let(::onProgress)
+        }
+    }
+}

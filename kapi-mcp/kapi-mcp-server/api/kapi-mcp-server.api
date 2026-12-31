@@ -1,0 +1,218 @@
+public final class com/davils/kapi/mcp/server/ServerProfile : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/server/ServerProfile$Companion;
+	public final fun getHasContributedInstructions ()Z
+	public final fun getIcons ()Ljava/util/List;
+	public final fun getInstructions ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPageSize ()I
+	public final fun getTimeToLive-UwyO8pc ()J
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun isShared ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/ServerProfile$Companion {
+	public final fun getMAX_TIME_TO_LIVE-UwyO8pc ()J
+}
+
+public final class com/davils/kapi/mcp/server/ServerProfileBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getHasContributedInstructions ()Z
+	public final fun getInstructions ()Ljava/lang/String;
+	public final fun getPageSize ()I
+	public final fun getTimeToLive-UwyO8pc ()J
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun icon (Lcom/davils/kapi/mcp/core/content/Icon;)V
+	public final fun isShared ()Z
+	public final fun setHasContributedInstructions (Z)V
+	public final fun setInstructions (Ljava/lang/String;)V
+	public final fun setPageSize (I)V
+	public final fun setShared (Z)V
+	public final fun setTimeToLive-LRDsOJo (J)V
+	public final fun setTitle (Ljava/lang/String;)V
+}
+
+public final class com/davils/kapi/mcp/server/ServerProfilesKt {
+	public static final fun serverProfile (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/server/ServerProfile;
+	public static synthetic fun serverProfile$default (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/server/ServerProfile;
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/Endpoint : com/davils/kapi/runtime/server/operation/Routes {
+	public final fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getOperations ()Ljava/util/List;
+	public final fun getSettings ()Lcom/davils/kapi/mcp/server/endpoint/EndpointSettings;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/EndpointSettings : com/davils/kore/core/validation/Validatable {
+	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getHandshakes ()Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;
+	public final fun getHeartbeat-FghU774 ()Lkotlin/time/Duration;
+	public final fun getHosts ()Ljava/util/Set;
+	public final fun getOperation ()Ljava/lang/String;
+	public final fun getOrigins ()Ljava/util/Set;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getRateLimit ()Lcom/davils/kapi/runtime/server/operation/OperationRateLimit;
+	public final fun getResource ()Lcom/davils/kapi/mcp/server/endpoint/ProtectedResource;
+	public final fun getSecurity ()Ljava/util/List;
+	public final fun getSessions ()Lcom/davils/kapi/mcp/server/endpoint/SessionLimits;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/EndpointSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getHandshakes ()Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;
+	public final fun getHeartbeat-FghU774 ()Lkotlin/time/Duration;
+	public final fun getHosts ()Ljava/util/Set;
+	public final fun getOperation ()Ljava/lang/String;
+	public final fun getOrigins ()Ljava/util/Set;
+	public final fun getPath ()Ljava/lang/String;
+	public final fun getRateLimit ()Lcom/davils/kapi/runtime/server/operation/OperationRateLimit;
+	public final fun resource (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun security ([Lcom/davils/kapi/runtime/server/operation/SchemeUse;)V
+	public final fun sessions (Lkotlin/jvm/functions/Function1;)V
+	public final fun setCodecs (Lcom/davils/kapi/runtime/core/codec/Codecs;)V
+	public final fun setContext (Lkotlin/coroutines/CoroutineContext;)V
+	public final fun setHandshakes (Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;)V
+	public final fun setHeartbeat-BwNAW2A (Lkotlin/time/Duration;)V
+	public final fun setHosts (Ljava/util/Set;)V
+	public final fun setOperation (Ljava/lang/String;)V
+	public final fun setOrigins (Ljava/util/Set;)V
+	public final fun setPath (Ljava/lang/String;)V
+	public final fun setRateLimit (Lcom/davils/kapi/runtime/server/operation/OperationRateLimit;)V
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/EndpointsKt {
+	public static final fun endpoint (Lcom/davils/kapi/mcp/core/catalog/Catalog;Lcom/davils/kapi/mcp/server/ServerProfile;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/server/endpoint/Endpoint;
+	public static synthetic fun endpoint$default (Lcom/davils/kapi/mcp/core/catalog/Catalog;Lcom/davils/kapi/mcp/server/ServerProfile;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/server/endpoint/Endpoint;
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/HandshakeMode : java/lang/Enum {
+	public static final field Refused Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;
+	public static final field Sessions Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;
+	public static final field Stateless Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;
+	public static fun values ()[Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/ProtectedResource : com/davils/kore/core/validation/Validatable {
+	public final fun getAuthorizationServers ()Ljava/util/List;
+	public final fun getDocumentation ()Ljava/lang/String;
+	public final fun getMetadataUrl ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getScopes ()Ljava/util/Set;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/ProtectedResourceBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun authorizationServer (Ljava/lang/String;)V
+	public final fun getDocumentation ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun scopes ([Ljava/lang/String;)V
+	public final fun setDocumentation (Ljava/lang/String;)V
+	public final fun setName (Ljava/lang/String;)V
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/SessionLimits : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/server/endpoint/SessionLimits$Companion;
+	public static final field MAX_EVENTS I
+	public static final field MAX_REPLAY_LENGTH I
+	public static final field MAX_SESSIONS I
+	public final fun getMaxEvents ()I
+	public final fun getMaxIdle-UwyO8pc ()J
+	public final fun getMaxReplayLength ()I
+	public final fun getMaxSessions ()I
+	public final fun getMaxSessionsPerPrincipal ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/SessionLimits$Companion {
+	public final fun getMAX_IDLE-UwyO8pc ()J
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/SessionLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getMaxEvents ()I
+	public final fun getMaxIdle-UwyO8pc ()J
+	public final fun getMaxReplayLength ()I
+	public final fun getMaxSessions ()I
+	public final fun getMaxSessionsPerPrincipal ()I
+	public final fun setMaxEvents (I)V
+	public final fun setMaxIdle-LRDsOJo (J)V
+	public final fun setMaxReplayLength (I)V
+	public final fun setMaxSessions (I)V
+	public final fun setMaxSessionsPerPrincipal (I)V
+}
+
+public final class com/davils/kapi/mcp/server/line/LineServer {
+	public final fun getSettings ()Lcom/davils/kapi/mcp/server/line/LineServerSettings;
+	public final fun serve (Lkotlinx/io/Source;Lkotlinx/io/Sink;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/server/line/LineServerSettings : com/davils/kore/core/validation/Validatable {
+	public final fun getBlocking ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getDrainTimeout-UwyO8pc ()J
+	public final fun getMaxLineBytes ()J
+	public final fun getPrincipal ()Lcom/davils/kore/core/principal/Principal;
+	public final fun getScopes ()Ljava/util/Set;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/line/LineServerSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getBlocking ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
+	public final fun getDrainTimeout-UwyO8pc ()J
+	public final fun getMaxLineBytes ()J
+	public final fun getPrincipal ()Lcom/davils/kore/core/principal/Principal;
+	public final fun getScopes ()Ljava/util/Set;
+	public final fun setBlocking (Lkotlinx/coroutines/CoroutineDispatcher;)V
+	public final fun setCodecs (Lcom/davils/kapi/runtime/core/codec/Codecs;)V
+	public final fun setContext (Lkotlin/coroutines/CoroutineContext;)V
+	public final fun setDrainTimeout-LRDsOJo (J)V
+	public final fun setMaxLineBytes (J)V
+	public final fun setPrincipal (Lcom/davils/kore/core/principal/Principal;)V
+	public final fun setScopes (Ljava/util/Set;)V
+}
+
+public final class com/davils/kapi/mcp/server/line/LineServersKt {
+	public static final fun lineServer (Lcom/davils/kapi/mcp/core/catalog/Catalog;Lcom/davils/kapi/mcp/server/ServerProfile;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/server/line/LineServer;
+	public static synthetic fun lineServer$default (Lcom/davils/kapi/mcp/core/catalog/Catalog;Lcom/davils/kapi/mcp/server/ServerProfile;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/server/line/LineServer;
+}
+
+public final class com/davils/kapi/mcp/server/operation/LocalCallerSettings : com/davils/kore/core/validation/Validatable {
+	public final fun getMaxAnswerBytes ()I
+	public final fun getSchemes ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/operation/LocalCallerSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getMaxAnswerBytes ()I
+	public final fun scheme (Ljava/lang/String;Ljava/lang/String;)V
+	public static synthetic fun scheme$default (Lcom/davils/kapi/mcp/server/operation/LocalCallerSettingsBuilder;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
+	public final fun setMaxAnswerBytes (I)V
+}
+
+public final class com/davils/kapi/mcp/server/operation/LocalCallersKt {
+	public static final fun localCaller (Lcom/davils/kapi/runtime/server/ApiServer;Lcom/davils/kapi/runtime/server/operation/Routes;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/operation/OperationCaller;
+	public static synthetic fun localCaller$default (Lcom/davils/kapi/runtime/server/ApiServer;Lcom/davils/kapi/runtime/server/operation/Routes;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/operation/OperationCaller;
+}
+

@@ -41,6 +41,9 @@ check:
       - ":kapi-runtime:kapi-runtime-testing:clean"
       - ":kapi-mcp:kapi-mcp-core:clean"
       - ":kapi-mcp:kapi-mcp-operation:clean"
+      - ":kapi-mcp:kapi-mcp-protocol:clean"
+      - ":kapi-mcp:kapi-mcp-protocol-server:clean"
+      - ":kapi-mcp:kapi-mcp-server:clean"
       - ":kapi-codegen:kapi-codegen-core:clean"
       - ":kapi-codegen:kapi-codegen-gradle:clean"
     tasks:
@@ -59,6 +62,9 @@ check:
       - ":kapi-runtime:kapi-runtime-testing:jvmJar"
       - ":kapi-mcp:kapi-mcp-core:jvmJar"
       - ":kapi-mcp:kapi-mcp-operation:jvmJar"
+      - ":kapi-mcp:kapi-mcp-protocol:jvmJar"
+      - ":kapi-mcp:kapi-mcp-protocol-server:jvmJar"
+      - ":kapi-mcp:kapi-mcp-server:jvmJar"
       - ":kapi-codegen:kapi-codegen-core:jar"
       - ":kapi-codegen:kapi-codegen-gradle:jar"
     artifacts:
@@ -77,6 +83,9 @@ check:
       - "kapi-runtime/kapi-runtime-testing/build/libs/*.jar"
       - "kapi-mcp/kapi-mcp-core/build/libs/*.jar"
       - "kapi-mcp/kapi-mcp-operation/build/libs/*.jar"
+      - "kapi-mcp/kapi-mcp-protocol/build/libs/*.jar"
+      - "kapi-mcp/kapi-mcp-protocol-server/build/libs/*.jar"
+      - "kapi-mcp/kapi-mcp-server/build/libs/*.jar"
       - "kapi-codegen/kapi-codegen-core/build/libs/*.jar"
       - "kapi-codegen/kapi-codegen-gradle/build/libs/*.jar"
 
@@ -137,6 +146,9 @@ publish:
     - ":kapi-runtime:kapi-runtime-testing:publishAllPublicationsToDavilsRepository"
     - ":kapi-mcp:kapi-mcp-core:publishAllPublicationsToDavilsRepository"
     - ":kapi-mcp:kapi-mcp-operation:publishAllPublicationsToDavilsRepository"
+    - ":kapi-mcp:kapi-mcp-protocol:publishAllPublicationsToDavilsRepository"
+    - ":kapi-mcp:kapi-mcp-protocol-server:publishAllPublicationsToDavilsRepository"
+    - ":kapi-mcp:kapi-mcp-server:publishAllPublicationsToDavilsRepository"
     - ":kapi-codegen:kapi-codegen-core:publishAllPublicationsToDavilsRepository"
     - ":kapi-codegen:kapi-codegen-gradle:publishAllPublicationsToDavilsRepository"
     - ":kapi-bom:publishAllPublicationsToDavilsRepository"
@@ -399,6 +411,54 @@ release:
       - path: com/davils/kapi-mcp-operation
         artifact: kapi-mcp-operation
         task: ":kapi-mcp:kapi-mcp-operation:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-jvm
+        artifact: kapi-mcp-protocol-jvm
+        task: ":kapi-mcp:kapi-mcp-protocol:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-wasm-js
+        artifact: kapi-mcp-protocol-wasm-js
+        task: ":kapi-mcp:kapi-mcp-protocol:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-linuxx64
+        artifact: kapi-mcp-protocol-linuxx64
+        task: ":kapi-mcp:kapi-mcp-protocol:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-macosarm64
+        artifact: kapi-mcp-protocol-macosarm64
+        task: ":kapi-mcp:kapi-mcp-protocol:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-mingwx64
+        artifact: kapi-mcp-protocol-mingwx64
+        task: ":kapi-mcp:kapi-mcp-protocol:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol
+        artifact: kapi-mcp-protocol
+        task: ":kapi-mcp:kapi-mcp-protocol:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-server-jvm
+        artifact: kapi-mcp-protocol-server-jvm
+        task: ":kapi-mcp:kapi-mcp-protocol-server:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-server-linuxx64
+        artifact: kapi-mcp-protocol-server-linuxx64
+        task: ":kapi-mcp:kapi-mcp-protocol-server:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-server-macosarm64
+        artifact: kapi-mcp-protocol-server-macosarm64
+        task: ":kapi-mcp:kapi-mcp-protocol-server:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-server-mingwx64
+        artifact: kapi-mcp-protocol-server-mingwx64
+        task: ":kapi-mcp:kapi-mcp-protocol-server:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-protocol-server
+        artifact: kapi-mcp-protocol-server
+        task: ":kapi-mcp:kapi-mcp-protocol-server:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-server-jvm
+        artifact: kapi-mcp-server-jvm
+        task: ":kapi-mcp:kapi-mcp-server:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-server-linuxx64
+        artifact: kapi-mcp-server-linuxx64
+        task: ":kapi-mcp:kapi-mcp-server:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-server-macosarm64
+        artifact: kapi-mcp-server-macosarm64
+        task: ":kapi-mcp:kapi-mcp-server:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-server-mingwx64
+        artifact: kapi-mcp-server-mingwx64
+        task: ":kapi-mcp:kapi-mcp-server:publishMingwX64PublicationToDavilsRepository"
+      - path: com/davils/kapi-mcp-server
+        artifact: kapi-mcp-server
+        task: ":kapi-mcp:kapi-mcp-server:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kapi-codegen-core
         artifact: kapi-codegen-core
         task: ":kapi-codegen:kapi-codegen-core:publishMavenPublicationToDavilsRepository"
@@ -442,6 +502,12 @@ release:
       - "kapi-mcp/kapi-mcp-core/build/libs/*.klib"
       - "kapi-mcp/kapi-mcp-operation/build/libs/*.jar"
       - "kapi-mcp/kapi-mcp-operation/build/libs/*.klib"
+      - "kapi-mcp/kapi-mcp-protocol/build/libs/*.jar"
+      - "kapi-mcp/kapi-mcp-protocol/build/libs/*.klib"
+      - "kapi-mcp/kapi-mcp-protocol-server/build/libs/*.jar"
+      - "kapi-mcp/kapi-mcp-protocol-server/build/libs/*.klib"
+      - "kapi-mcp/kapi-mcp-server/build/libs/*.jar"
+      - "kapi-mcp/kapi-mcp-server/build/libs/*.klib"
       - "kapi-codegen/kapi-codegen-core/build/libs/*.jar"
       - "kapi-codegen/kapi-codegen-gradle/build/libs/*.jar"
   github-release:

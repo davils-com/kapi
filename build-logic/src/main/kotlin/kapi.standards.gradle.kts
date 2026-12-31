@@ -261,11 +261,25 @@ kreate {
             rfc(8246) {
                 note = "The immutable Cache-Control extension of kapi-runtime-core."
             }
+            rfc(8707) {
+                note = "Resource indicators for OAuth 2.0: the resource an endpoint of kapi-mcp-server names, which is " +
+                    "the audience of its tokens."
+            }
             rfc(8725) {
                 note = "The JWT best current practice the JWT authorizer of kapi-runtime-server follows."
             }
             rfc(9525) {
                 note = "Service identity in TLS: the peer certificates the certificate authorizer checks."
+            }
+            rfc(9728) {
+                note = "OAuth 2.0 protected resource metadata: the document an endpoint of kapi-mcp-server publishes " +
+                    "and the resource_metadata parameter of its challenges."
+            }
+            document("Model Context Protocol 2026-07-28") {
+                note = "The protocol of kapi-mcp, with the versions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 " +
+                    "that begin with a handshake. Reviewed by hand every half a year, because its body publishes no " +
+                    "open data about its versions."
+                reviewEvery = Duration.ofDays(182)
             }
             document("ISO 8601") {
                 note = "Durations and dates: the timeouts of the x-kapi-timeout extension and the duration format. " +

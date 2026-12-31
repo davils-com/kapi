@@ -109,6 +109,9 @@ kreate {
                 ":kapi-runtime:kapi-runtime-testing",
                 ":kapi-mcp:kapi-mcp-core",
                 ":kapi-mcp:kapi-mcp-operation",
+                ":kapi-mcp:kapi-mcp-protocol",
+                ":kapi-mcp:kapi-mcp-protocol-server",
+                ":kapi-mcp:kapi-mcp-server",
                 ":kapi-codegen:kapi-codegen-core",
                 ":kapi-codegen:kapi-codegen-gradle",
             )

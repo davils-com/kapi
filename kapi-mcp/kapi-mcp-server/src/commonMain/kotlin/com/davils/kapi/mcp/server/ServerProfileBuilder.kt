@@ -1,0 +1,119 @@
+/*
+ * Copyright 2026 Davils
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.davils.kapi.mcp.server
+
+import com.davils.kapi.mcp.core.content.Icon
+import com.davils.kore.core.annotation.DavilsDsl
+import com.davils.kore.core.dsl.ValidatingBuilder
+import kotlin.time.Duration
+
+private const val DEFAULT_PAGE_SIZE: Int = 100
+
+/**
+ * Declares a [ServerProfile]. Not thread-safe; the profile it builds is.
+ *
+ * @since 2.3.0
+ */
+@DavilsDsl
+public class ServerProfileBuilder internal constructor(
+    internal val name: String,
+    internal val version: String,
+) : ValidatingBuilder<ServerProfile>() {
+    override val subject: String get() = "server profile"
+
+    internal val icons: MutableList<Icon> = mutableListOf()
+
+    /**
+     * See [ServerProfile.title]; `null` by default.
+     *
+     * @since 2.3.0
+     */
+    public var title: String? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerProfile.instructions]; `null` by default.
+     *
+     * @since 2.3.0
+     */
+    public var instructions: String? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerProfile.hasContributedInstructions]; `true` by default. A model reads these instructions, so a server
+     * that takes contributions of others may rather leave them out.
+     *
+     * @since 2.3.0
+     */
+    public var hasContributedInstructions: Boolean = true
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerProfile.pageSize]; 100 by default.
+     *
+     * @since 2.3.0
+     */
+    public var pageSize: Int = DEFAULT_PAGE_SIZE
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerProfile.timeToLive]; zero by default, so that a client asks every time.
+     *
+     * @since 2.3.0
+     */
+    public var timeToLive: Duration = Duration.ZERO
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ServerProfile.isShared]; `false` by default.
+     *
+     * @since 2.3.0
+     */
+    public var isShared: Boolean = false
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * Adds an icon.
+     *
+     * @param icon the icon.
+     * @since 2.3.0
+     */
+    public fun icon(icon: Icon) {
+        checkOpen()
+        icons += icon
+    }
+
+    override fun assemble(): ServerProfile = ServerProfile(this)
+}

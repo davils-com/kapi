@@ -14,6 +14,18 @@
             }
         },
         {
+            "id": "document:model-context-protocol-2026-07-28",
+            "reviewedOn": "2026-12-31",
+            "note": "Reviewed for kapi 2.3.0: the transports, the headers and their comparison with the message, versions and error codes, discovery, tools, resources, prompts, completion and progress of the server. Requests to the user, subscriptions and tasks are not implemented yet.",
+            "snapshot": {
+                "title": "document:model-context-protocol-2026-07-28",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
             "id": "draft:draft-bhutton-json-schema",
             "reviewedOn": "2026-11-23",
             "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
@@ -1239,6 +1251,22 @@
             }
         },
         {
+            "id": "rfc:8707",
+            "reviewedOn": "2026-12-31",
+            "note": "Reviewed for kapi 2.3.0: an endpoint names its resource as an absolute URL without a fragment, and its tokens are checked by the authorizer of the application for that audience.",
+            "snapshot": {
+                "title": "Resource Indicators for OAuth 2.0",
+                "status": "PROPOSED STANDARD",
+                "published": "February 2020",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "6810": "VERIFIED"
+                }
+            }
+        },
+        {
             "id": "rfc:8725",
             "reviewedOn": "2026-11-23",
             "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
@@ -1488,6 +1516,20 @@
                 "errata": {
                     "8869": "VERIFIED"
                 }
+            }
+        },
+        {
+            "id": "rfc:9728",
+            "reviewedOn": "2026-12-31",
+            "note": "Reviewed for kapi 2.3.0: the metadata is served at the well-known path with the path of the resource behind it, with resource, authorization_servers, scopes_supported, bearer_methods_supported, resource_name and resource_documentation, and challenges carry resource_metadata.",
+            "snapshot": {
+                "title": "OAuth 2.0 Protected Resource Metadata",
+                "status": "PROPOSED STANDARD",
+                "published": "April 2025",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
             }
         },
         {
