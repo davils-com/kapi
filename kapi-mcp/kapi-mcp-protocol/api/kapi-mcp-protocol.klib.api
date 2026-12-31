@@ -1,0 +1,315 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-mcp-protocol>
+sealed interface com.davils.kapi.mcp.protocol.message/Message { // com.davils.kapi.mcp.protocol.message/Message|null[0]
+    abstract fun toJson(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.message/Message.toJson|toJson(){}[0]
+
+    final class Answer : com.davils.kapi.mcp.protocol.message/Message { // com.davils.kapi.mcp.protocol.message/Message.Answer|null[0]
+        constructor <init>(kotlinx.serialization.json/JsonPrimitive, com.davils.kore.core.outcome/Outcome<kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.message/ProtocolFailure>) // com.davils.kapi.mcp.protocol.message/Message.Answer.<init>|<init>(kotlinx.serialization.json.JsonPrimitive;com.davils.kore.core.outcome.Outcome<kotlinx.serialization.json.JsonObject,com.davils.kapi.mcp.protocol.message.ProtocolFailure>){}[0]
+
+        final val id // com.davils.kapi.mcp.protocol.message/Message.Answer.id|{}id[0]
+            final fun <get-id>(): kotlinx.serialization.json/JsonPrimitive // com.davils.kapi.mcp.protocol.message/Message.Answer.id.<get-id>|<get-id>(){}[0]
+        final val outcome // com.davils.kapi.mcp.protocol.message/Message.Answer.outcome|{}outcome[0]
+            final fun <get-outcome>(): com.davils.kore.core.outcome/Outcome<kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.message/Message.Answer.outcome.<get-outcome>|<get-outcome>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.message/Message.Answer.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.message/Message.Answer.hashCode|hashCode(){}[0]
+        final fun toJson(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.message/Message.Answer.toJson|toJson(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.message/Message.Answer.toString|toString(){}[0]
+    }
+
+    final class Notification : com.davils.kapi.mcp.protocol.message/Message { // com.davils.kapi.mcp.protocol.message/Message.Notification|null[0]
+        constructor <init>(kotlin/String, kotlinx.serialization.json/JsonObject) // com.davils.kapi.mcp.protocol.message/Message.Notification.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+
+        final val method // com.davils.kapi.mcp.protocol.message/Message.Notification.method|{}method[0]
+            final fun <get-method>(): kotlin/String // com.davils.kapi.mcp.protocol.message/Message.Notification.method.<get-method>|<get-method>(){}[0]
+        final val params // com.davils.kapi.mcp.protocol.message/Message.Notification.params|{}params[0]
+            final fun <get-params>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.message/Message.Notification.params.<get-params>|<get-params>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.message/Message.Notification.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.message/Message.Notification.hashCode|hashCode(){}[0]
+        final fun toJson(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.message/Message.Notification.toJson|toJson(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.message/Message.Notification.toString|toString(){}[0]
+    }
+
+    final class Request : com.davils.kapi.mcp.protocol.message/Message { // com.davils.kapi.mcp.protocol.message/Message.Request|null[0]
+        constructor <init>(kotlinx.serialization.json/JsonPrimitive, kotlin/String, kotlinx.serialization.json/JsonObject) // com.davils.kapi.mcp.protocol.message/Message.Request.<init>|<init>(kotlinx.serialization.json.JsonPrimitive;kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+
+        final val id // com.davils.kapi.mcp.protocol.message/Message.Request.id|{}id[0]
+            final fun <get-id>(): kotlinx.serialization.json/JsonPrimitive // com.davils.kapi.mcp.protocol.message/Message.Request.id.<get-id>|<get-id>(){}[0]
+        final val method // com.davils.kapi.mcp.protocol.message/Message.Request.method|{}method[0]
+            final fun <get-method>(): kotlin/String // com.davils.kapi.mcp.protocol.message/Message.Request.method.<get-method>|<get-method>(){}[0]
+        final val params // com.davils.kapi.mcp.protocol.message/Message.Request.params|{}params[0]
+            final fun <get-params>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.message/Message.Request.params.<get-params>|<get-params>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.message/Message.Request.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.message/Message.Request.hashCode|hashCode(){}[0]
+        final fun toJson(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.message/Message.Request.toJson|toJson(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.message/Message.Request.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.protocol.header/ParameterHeader { // com.davils.kapi.mcp.protocol.header/ParameterHeader|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<kotlin/String>) // com.davils.kapi.mcp.protocol.header/ParameterHeader.<init>|<init>(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val name // com.davils.kapi.mcp.protocol.header/ParameterHeader.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.protocol.header/ParameterHeader.name.<get-name>|<get-name>(){}[0]
+    final val path // com.davils.kapi.mcp.protocol.header/ParameterHeader.path|{}path[0]
+        final fun <get-path>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.mcp.protocol.header/ParameterHeader.path.<get-path>|<get-path>(){}[0]
+
+    final fun matches(kotlin/String?, kotlinx.serialization.json/JsonObject): kotlin/Boolean // com.davils.kapi.mcp.protocol.header/ParameterHeader.matches|matches(kotlin.String?;kotlinx.serialization.json.JsonObject){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.header/ParameterHeader.toString|toString(){}[0]
+    final fun valueIn(kotlinx.serialization.json/JsonObject): kotlin/String? // com.davils.kapi.mcp.protocol.header/ParameterHeader.valueIn|valueIn(kotlinx.serialization.json.JsonObject){}[0]
+}
+
+final class com.davils.kapi.mcp.protocol.message/MessageReader { // com.davils.kapi.mcp.protocol.message/MessageReader|null[0]
+    constructor <init>(com.davils.kapi.runtime.core.codec/Codecs) // com.davils.kapi.mcp.protocol.message/MessageReader.<init>|<init>(com.davils.kapi.runtime.core.codec.Codecs){}[0]
+
+    final fun read(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.protocol.message/Message, com.davils.kapi.mcp.protocol.message/Message.Answer> // com.davils.kapi.mcp.protocol.message/MessageReader.read|read(kotlin.String){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.protocol.message/MessageReader.Companion|null[0]
+        final fun idOrNull(kotlinx.serialization.json/JsonElement): kotlinx.serialization.json/JsonPrimitive? // com.davils.kapi.mcp.protocol.message/MessageReader.Companion.idOrNull|idOrNull(kotlinx.serialization.json.JsonElement){}[0]
+        final fun isId(kotlinx.serialization.json/JsonElement): kotlin/Boolean // com.davils.kapi.mcp.protocol.message/MessageReader.Companion.isId|isId(kotlinx.serialization.json.JsonElement){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.protocol.message/ProtocolFailure { // com.davils.kapi.mcp.protocol.message/ProtocolFailure|null[0]
+    constructor <init>(kotlin/Int, kotlin/String, kotlinx.serialization.json/JsonElement? = ...) // com.davils.kapi.mcp.protocol.message/ProtocolFailure.<init>|<init>(kotlin.Int;kotlin.String;kotlinx.serialization.json.JsonElement?){}[0]
+
+    final val code // com.davils.kapi.mcp.protocol.message/ProtocolFailure.code|{}code[0]
+        final fun <get-code>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ProtocolFailure.code.<get-code>|<get-code>(){}[0]
+    final val data // com.davils.kapi.mcp.protocol.message/ProtocolFailure.data|{}data[0]
+        final fun <get-data>(): kotlinx.serialization.json/JsonElement? // com.davils.kapi.mcp.protocol.message/ProtocolFailure.data.<get-data>|<get-data>(){}[0]
+    final val message // com.davils.kapi.mcp.protocol.message/ProtocolFailure.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.davils.kapi.mcp.protocol.message/ProtocolFailure.message.<get-message>|<get-message>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol.message/ProtocolFailure.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ProtocolFailure.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.message/ProtocolFailure.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.protocol.message/ProtocolFailure.Companion|null[0]
+        final val INTERNAL // com.davils.kapi.mcp.protocol.message/ProtocolFailure.Companion.INTERNAL|{}INTERNAL[0]
+            final fun <get-INTERNAL>(): com.davils.kapi.mcp.protocol.message/ProtocolFailure // com.davils.kapi.mcp.protocol.message/ProtocolFailure.Companion.INTERNAL.<get-INTERNAL>|<get-INTERNAL>(){}[0]
+
+        final fun invalidParams(kotlin/String, kotlinx.serialization.json/JsonElement? = ...): com.davils.kapi.mcp.protocol.message/ProtocolFailure // com.davils.kapi.mcp.protocol.message/ProtocolFailure.Companion.invalidParams|invalidParams(kotlin.String;kotlinx.serialization.json.JsonElement?){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.protocol.request/PromptParams { // com.davils.kapi.mcp.protocol.request/PromptParams|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>) // com.davils.kapi.mcp.protocol.request/PromptParams.<init>|<init>(kotlin.String;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+    final val arguments // com.davils.kapi.mcp.protocol.request/PromptParams.arguments|{}arguments[0]
+        final fun <get-arguments>(): kotlin.collections/Map<kotlin/String, kotlin/String> // com.davils.kapi.mcp.protocol.request/PromptParams.arguments.<get-arguments>|<get-arguments>(){}[0]
+    final val name // com.davils.kapi.mcp.protocol.request/PromptParams.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.protocol.request/PromptParams.name.<get-name>|<get-name>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.request/PromptParams.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.protocol.request/ToolParams { // com.davils.kapi.mcp.protocol.request/ToolParams|null[0]
+    constructor <init>(kotlin/String, kotlinx.serialization.json/JsonObject) // com.davils.kapi.mcp.protocol.request/ToolParams.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+
+    final val arguments // com.davils.kapi.mcp.protocol.request/ToolParams.arguments|{}arguments[0]
+        final fun <get-arguments>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.request/ToolParams.arguments.<get-arguments>|<get-arguments>(){}[0]
+    final val name // com.davils.kapi.mcp.protocol.request/ToolParams.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.protocol.request/ToolParams.name.<get-name>|<get-name>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol.request/ToolParams.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.protocol/Party { // com.davils.kapi.mcp.protocol/Party|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String? = ..., kotlin.collections/List<com.davils.kapi.mcp.core.content/Icon> = ...) // com.davils.kapi.mcp.protocol/Party.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?;kotlin.collections.List<com.davils.kapi.mcp.core.content.Icon>){}[0]
+
+    final val icons // com.davils.kapi.mcp.protocol/Party.icons|{}icons[0]
+        final fun <get-icons>(): kotlin.collections/List<com.davils.kapi.mcp.core.content/Icon> // com.davils.kapi.mcp.protocol/Party.icons.<get-icons>|<get-icons>(){}[0]
+    final val name // com.davils.kapi.mcp.protocol/Party.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.protocol/Party.name.<get-name>|<get-name>(){}[0]
+    final val title // com.davils.kapi.mcp.protocol/Party.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // com.davils.kapi.mcp.protocol/Party.title.<get-title>|<get-title>(){}[0]
+    final val version // com.davils.kapi.mcp.protocol/Party.version|{}version[0]
+        final fun <get-version>(): kotlin/String // com.davils.kapi.mcp.protocol/Party.version.<get-version>|<get-version>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.protocol/Party.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.protocol/Party.hashCode|hashCode(){}[0]
+    final fun toJson(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol/Party.toJson|toJson(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol/Party.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.protocol/Party.Companion|null[0]
+        final fun ofOrNull(kotlinx.serialization.json/JsonElement): com.davils.kapi.mcp.protocol/Party? // com.davils.kapi.mcp.protocol/Party.Companion.ofOrNull|ofOrNull(kotlinx.serialization.json.JsonElement){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.protocol/RequestMeta { // com.davils.kapi.mcp.protocol/RequestMeta|null[0]
+    final val capabilities // com.davils.kapi.mcp.protocol/RequestMeta.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlinx.serialization.json/JsonObject? // com.davils.kapi.mcp.protocol/RequestMeta.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val client // com.davils.kapi.mcp.protocol/RequestMeta.client|{}client[0]
+        final fun <get-client>(): com.davils.kapi.mcp.protocol/Party? // com.davils.kapi.mcp.protocol/RequestMeta.client.<get-client>|<get-client>(){}[0]
+    final val metadata // com.davils.kapi.mcp.protocol/RequestMeta.metadata|{}metadata[0]
+        final fun <get-metadata>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol/RequestMeta.metadata.<get-metadata>|<get-metadata>(){}[0]
+    final val progressToken // com.davils.kapi.mcp.protocol/RequestMeta.progressToken|{}progressToken[0]
+        final fun <get-progressToken>(): kotlinx.serialization.json/JsonPrimitive? // com.davils.kapi.mcp.protocol/RequestMeta.progressToken.<get-progressToken>|<get-progressToken>(){}[0]
+    final val version // com.davils.kapi.mcp.protocol/RequestMeta.version|{}version[0]
+        final fun <get-version>(): kotlin/String? // com.davils.kapi.mcp.protocol/RequestMeta.version.<get-version>|<get-version>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.protocol/RequestMeta.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.protocol/RequestMeta.Companion|null[0]
+        final fun of(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.protocol/RequestMeta, com.davils.kapi.mcp.protocol.message/ProtocolFailure> // com.davils.kapi.mcp.protocol/RequestMeta.Companion.of|of(kotlinx.serialization.json.JsonObject){}[0]
+    }
+}
+
+final object com.davils.kapi.mcp.protocol.header/HeaderNames { // com.davils.kapi.mcp.protocol.header/HeaderNames|null[0]
+    final const val LAST_EVENT // com.davils.kapi.mcp.protocol.header/HeaderNames.LAST_EVENT|{}LAST_EVENT[0]
+        final fun <get-LAST_EVENT>(): kotlin/String // com.davils.kapi.mcp.protocol.header/HeaderNames.LAST_EVENT.<get-LAST_EVENT>|<get-LAST_EVENT>(){}[0]
+    final const val METHOD // com.davils.kapi.mcp.protocol.header/HeaderNames.METHOD|{}METHOD[0]
+        final fun <get-METHOD>(): kotlin/String // com.davils.kapi.mcp.protocol.header/HeaderNames.METHOD.<get-METHOD>|<get-METHOD>(){}[0]
+    final const val NAME // com.davils.kapi.mcp.protocol.header/HeaderNames.NAME|{}NAME[0]
+        final fun <get-NAME>(): kotlin/String // com.davils.kapi.mcp.protocol.header/HeaderNames.NAME.<get-NAME>|<get-NAME>(){}[0]
+    final const val PARAMETER_PREFIX // com.davils.kapi.mcp.protocol.header/HeaderNames.PARAMETER_PREFIX|{}PARAMETER_PREFIX[0]
+        final fun <get-PARAMETER_PREFIX>(): kotlin/String // com.davils.kapi.mcp.protocol.header/HeaderNames.PARAMETER_PREFIX.<get-PARAMETER_PREFIX>|<get-PARAMETER_PREFIX>(){}[0]
+    final const val SESSION // com.davils.kapi.mcp.protocol.header/HeaderNames.SESSION|{}SESSION[0]
+        final fun <get-SESSION>(): kotlin/String // com.davils.kapi.mcp.protocol.header/HeaderNames.SESSION.<get-SESSION>|<get-SESSION>(){}[0]
+    final const val VERSION // com.davils.kapi.mcp.protocol.header/HeaderNames.VERSION|{}VERSION[0]
+        final fun <get-VERSION>(): kotlin/String // com.davils.kapi.mcp.protocol.header/HeaderNames.VERSION.<get-VERSION>|<get-VERSION>(){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.header/HeaderText { // com.davils.kapi.mcp.protocol.header/HeaderText|null[0]
+    final fun decodeOrNull(kotlin/String): kotlin/String? // com.davils.kapi.mcp.protocol.header/HeaderText.decodeOrNull|decodeOrNull(kotlin.String){}[0]
+    final fun encode(kotlin/String): kotlin/String // com.davils.kapi.mcp.protocol.header/HeaderText.encode|encode(kotlin.String){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.header/ParameterHeaders { // com.davils.kapi.mcp.protocol.header/ParameterHeaders|null[0]
+    final fun of(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<kotlin.collections/List<com.davils.kapi.mcp.protocol.header/ParameterHeader>, kotlin/String> // com.davils.kapi.mcp.protocol.header/ParameterHeaders.of|of(kotlinx.serialization.json.JsonObject){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.json/ContentJson { // com.davils.kapi.mcp.protocol.json/ContentJson|null[0]
+    final fun write(com.davils.kapi.mcp.core.content/Content): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/ContentJson.write|write(com.davils.kapi.mcp.core.content.Content){}[0]
+    final fun write(com.davils.kapi.mcp.core.content/ResourceContents): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/ContentJson.write|write(com.davils.kapi.mcp.core.content.ResourceContents){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.json/DefinitionJson { // com.davils.kapi.mcp.protocol.json/DefinitionJson|null[0]
+    final fun prompt(com.davils.kapi.mcp.core.catalog/Offer<com.davils.kapi.mcp.core.prompt/PromptDefinition>): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/DefinitionJson.prompt|prompt(com.davils.kapi.mcp.core.catalog.Offer<com.davils.kapi.mcp.core.prompt.PromptDefinition>){}[0]
+    final fun resource(com.davils.kapi.mcp.core.catalog/Offer<com.davils.kapi.mcp.core.resource/ResourceDefinition>): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/DefinitionJson.resource|resource(com.davils.kapi.mcp.core.catalog.Offer<com.davils.kapi.mcp.core.resource.ResourceDefinition>){}[0]
+    final fun template(com.davils.kapi.mcp.core.catalog/Offer<com.davils.kapi.mcp.core.resource/TemplateDefinition>): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/DefinitionJson.template|template(com.davils.kapi.mcp.core.catalog.Offer<com.davils.kapi.mcp.core.resource.TemplateDefinition>){}[0]
+    final fun tool(com.davils.kapi.mcp.core.catalog/Offer<com.davils.kapi.mcp.core.tool/ToolDefinition>): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/DefinitionJson.tool|tool(com.davils.kapi.mcp.core.catalog.Offer<com.davils.kapi.mcp.core.tool.ToolDefinition>){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.json/InputJson { // com.davils.kapi.mcp.protocol.json/InputJson|null[0]
+    final fun answerOrNull(kotlinx.serialization.json/JsonElement): com.davils.kapi.mcp.core.reply/InputAnswer? // com.davils.kapi.mcp.protocol.json/InputJson.answerOrNull|answerOrNull(kotlinx.serialization.json.JsonElement){}[0]
+    final fun modeOf(com.davils.kapi.mcp.core.reply/InputRequest): kotlin/String // com.davils.kapi.mcp.protocol.json/InputJson.modeOf|modeOf(com.davils.kapi.mcp.core.reply.InputRequest){}[0]
+    final fun write(com.davils.kapi.mcp.core.reply/InputRequest): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/InputJson.write|write(com.davils.kapi.mcp.core.reply.InputRequest){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.json/ReplyJson { // com.davils.kapi.mcp.protocol.json/ReplyJson|null[0]
+    final fun completion(com.davils.kapi.mcp.core.completion/Completion): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/ReplyJson.completion|completion(com.davils.kapi.mcp.core.completion.Completion){}[0]
+    final fun prompt(com.davils.kapi.mcp.core.reply/PromptResult): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/ReplyJson.prompt|prompt(com.davils.kapi.mcp.core.reply.PromptResult){}[0]
+    final fun resource(com.davils.kapi.mcp.core.reply/ResourceResult): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/ReplyJson.resource|resource(com.davils.kapi.mcp.core.reply.ResourceResult){}[0]
+    final fun tool(com.davils.kapi.mcp.core.reply/ToolResult): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.json/ReplyJson.tool|tool(com.davils.kapi.mcp.core.reply.ToolResult){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.message/ErrorCodes { // com.davils.kapi.mcp.protocol.message/ErrorCodes|null[0]
+    final const val HEADER_MISMATCH // com.davils.kapi.mcp.protocol.message/ErrorCodes.HEADER_MISMATCH|{}HEADER_MISMATCH[0]
+        final fun <get-HEADER_MISMATCH>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ErrorCodes.HEADER_MISMATCH.<get-HEADER_MISMATCH>|<get-HEADER_MISMATCH>(){}[0]
+    final const val INTERNAL // com.davils.kapi.mcp.protocol.message/ErrorCodes.INTERNAL|{}INTERNAL[0]
+        final fun <get-INTERNAL>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ErrorCodes.INTERNAL.<get-INTERNAL>|<get-INTERNAL>(){}[0]
+    final const val INVALID_PARAMS // com.davils.kapi.mcp.protocol.message/ErrorCodes.INVALID_PARAMS|{}INVALID_PARAMS[0]
+        final fun <get-INVALID_PARAMS>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ErrorCodes.INVALID_PARAMS.<get-INVALID_PARAMS>|<get-INVALID_PARAMS>(){}[0]
+    final const val INVALID_REQUEST // com.davils.kapi.mcp.protocol.message/ErrorCodes.INVALID_REQUEST|{}INVALID_REQUEST[0]
+        final fun <get-INVALID_REQUEST>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ErrorCodes.INVALID_REQUEST.<get-INVALID_REQUEST>|<get-INVALID_REQUEST>(){}[0]
+    final const val METHOD_NOT_FOUND // com.davils.kapi.mcp.protocol.message/ErrorCodes.METHOD_NOT_FOUND|{}METHOD_NOT_FOUND[0]
+        final fun <get-METHOD_NOT_FOUND>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ErrorCodes.METHOD_NOT_FOUND.<get-METHOD_NOT_FOUND>|<get-METHOD_NOT_FOUND>(){}[0]
+    final const val MISSING_CAPABILITY // com.davils.kapi.mcp.protocol.message/ErrorCodes.MISSING_CAPABILITY|{}MISSING_CAPABILITY[0]
+        final fun <get-MISSING_CAPABILITY>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ErrorCodes.MISSING_CAPABILITY.<get-MISSING_CAPABILITY>|<get-MISSING_CAPABILITY>(){}[0]
+    final const val PARSE // com.davils.kapi.mcp.protocol.message/ErrorCodes.PARSE|{}PARSE[0]
+        final fun <get-PARSE>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ErrorCodes.PARSE.<get-PARSE>|<get-PARSE>(){}[0]
+    final const val UNSUPPORTED_VERSION // com.davils.kapi.mcp.protocol.message/ErrorCodes.UNSUPPORTED_VERSION|{}UNSUPPORTED_VERSION[0]
+        final fun <get-UNSUPPORTED_VERSION>(): kotlin/Int // com.davils.kapi.mcp.protocol.message/ErrorCodes.UNSUPPORTED_VERSION.<get-UNSUPPORTED_VERSION>|<get-UNSUPPORTED_VERSION>(){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.request/ParamsReader { // com.davils.kapi.mcp.protocol.request/ParamsReader|null[0]
+    final fun cancelledBy(com.davils.kapi.mcp.protocol.message/Message): kotlinx.serialization.json/JsonPrimitive? // com.davils.kapi.mcp.protocol.request/ParamsReader.cancelledBy|cancelledBy(com.davils.kapi.mcp.protocol.message.Message){}[0]
+    final fun completion(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core.catalog/CompletionQuery, com.davils.kapi.mcp.protocol.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.request/ParamsReader.completion|completion(kotlinx.serialization.json.JsonObject){}[0]
+    final fun cursor(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<kotlin/String?, com.davils.kapi.mcp.protocol.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.request/ParamsReader.cursor|cursor(kotlinx.serialization.json.JsonObject){}[0]
+    final fun prompt(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.protocol.request/PromptParams, com.davils.kapi.mcp.protocol.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.request/ParamsReader.prompt|prompt(kotlinx.serialization.json.JsonObject){}[0]
+    final fun tool(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.protocol.request/ToolParams, com.davils.kapi.mcp.protocol.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.request/ParamsReader.tool|tool(kotlinx.serialization.json.JsonObject){}[0]
+    final fun uri(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<kotlin/String, com.davils.kapi.mcp.protocol.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.request/ParamsReader.uri|uri(kotlinx.serialization.json.JsonObject){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol/MetaKeys { // com.davils.kapi.mcp.protocol/MetaKeys|null[0]
+    final const val CLIENT_CAPABILITIES // com.davils.kapi.mcp.protocol/MetaKeys.CLIENT_CAPABILITIES|{}CLIENT_CAPABILITIES[0]
+        final fun <get-CLIENT_CAPABILITIES>(): kotlin/String // com.davils.kapi.mcp.protocol/MetaKeys.CLIENT_CAPABILITIES.<get-CLIENT_CAPABILITIES>|<get-CLIENT_CAPABILITIES>(){}[0]
+    final const val CLIENT_INFO // com.davils.kapi.mcp.protocol/MetaKeys.CLIENT_INFO|{}CLIENT_INFO[0]
+        final fun <get-CLIENT_INFO>(): kotlin/String // com.davils.kapi.mcp.protocol/MetaKeys.CLIENT_INFO.<get-CLIENT_INFO>|<get-CLIENT_INFO>(){}[0]
+    final const val PREFIX // com.davils.kapi.mcp.protocol/MetaKeys.PREFIX|{}PREFIX[0]
+        final fun <get-PREFIX>(): kotlin/String // com.davils.kapi.mcp.protocol/MetaKeys.PREFIX.<get-PREFIX>|<get-PREFIX>(){}[0]
+    final const val PROGRESS // com.davils.kapi.mcp.protocol/MetaKeys.PROGRESS|{}PROGRESS[0]
+        final fun <get-PROGRESS>(): kotlin/String // com.davils.kapi.mcp.protocol/MetaKeys.PROGRESS.<get-PROGRESS>|<get-PROGRESS>(){}[0]
+    final const val PROTOCOL_VERSION // com.davils.kapi.mcp.protocol/MetaKeys.PROTOCOL_VERSION|{}PROTOCOL_VERSION[0]
+        final fun <get-PROTOCOL_VERSION>(): kotlin/String // com.davils.kapi.mcp.protocol/MetaKeys.PROTOCOL_VERSION.<get-PROTOCOL_VERSION>|<get-PROTOCOL_VERSION>(){}[0]
+    final const val SERVER_INFO // com.davils.kapi.mcp.protocol/MetaKeys.SERVER_INFO|{}SERVER_INFO[0]
+        final fun <get-SERVER_INFO>(): kotlin/String // com.davils.kapi.mcp.protocol/MetaKeys.SERVER_INFO.<get-SERVER_INFO>|<get-SERVER_INFO>(){}[0]
+    final const val SUBSCRIPTION_ID // com.davils.kapi.mcp.protocol/MetaKeys.SUBSCRIPTION_ID|{}SUBSCRIPTION_ID[0]
+        final fun <get-SUBSCRIPTION_ID>(): kotlin/String // com.davils.kapi.mcp.protocol/MetaKeys.SUBSCRIPTION_ID.<get-SUBSCRIPTION_ID>|<get-SUBSCRIPTION_ID>(){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol/MethodNames { // com.davils.kapi.mcp.protocol/MethodNames|null[0]
+    final const val CALL_TOOL // com.davils.kapi.mcp.protocol/MethodNames.CALL_TOOL|{}CALL_TOOL[0]
+        final fun <get-CALL_TOOL>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.CALL_TOOL.<get-CALL_TOOL>|<get-CALL_TOOL>(){}[0]
+    final const val CANCELLED // com.davils.kapi.mcp.protocol/MethodNames.CANCELLED|{}CANCELLED[0]
+        final fun <get-CANCELLED>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.CANCELLED.<get-CANCELLED>|<get-CANCELLED>(){}[0]
+    final const val COMPLETE // com.davils.kapi.mcp.protocol/MethodNames.COMPLETE|{}COMPLETE[0]
+        final fun <get-COMPLETE>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.COMPLETE.<get-COMPLETE>|<get-COMPLETE>(){}[0]
+    final const val DISCOVER // com.davils.kapi.mcp.protocol/MethodNames.DISCOVER|{}DISCOVER[0]
+        final fun <get-DISCOVER>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.DISCOVER.<get-DISCOVER>|<get-DISCOVER>(){}[0]
+    final const val ELICIT // com.davils.kapi.mcp.protocol/MethodNames.ELICIT|{}ELICIT[0]
+        final fun <get-ELICIT>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.ELICIT.<get-ELICIT>|<get-ELICIT>(){}[0]
+    final const val GET_PROMPT // com.davils.kapi.mcp.protocol/MethodNames.GET_PROMPT|{}GET_PROMPT[0]
+        final fun <get-GET_PROMPT>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.GET_PROMPT.<get-GET_PROMPT>|<get-GET_PROMPT>(){}[0]
+    final const val INITIALIZE // com.davils.kapi.mcp.protocol/MethodNames.INITIALIZE|{}INITIALIZE[0]
+        final fun <get-INITIALIZE>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.INITIALIZE.<get-INITIALIZE>|<get-INITIALIZE>(){}[0]
+    final const val INITIALIZED // com.davils.kapi.mcp.protocol/MethodNames.INITIALIZED|{}INITIALIZED[0]
+        final fun <get-INITIALIZED>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.INITIALIZED.<get-INITIALIZED>|<get-INITIALIZED>(){}[0]
+    final const val LISTEN // com.davils.kapi.mcp.protocol/MethodNames.LISTEN|{}LISTEN[0]
+        final fun <get-LISTEN>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.LISTEN.<get-LISTEN>|<get-LISTEN>(){}[0]
+    final const val LIST_PROMPTS // com.davils.kapi.mcp.protocol/MethodNames.LIST_PROMPTS|{}LIST_PROMPTS[0]
+        final fun <get-LIST_PROMPTS>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.LIST_PROMPTS.<get-LIST_PROMPTS>|<get-LIST_PROMPTS>(){}[0]
+    final const val LIST_RESOURCES // com.davils.kapi.mcp.protocol/MethodNames.LIST_RESOURCES|{}LIST_RESOURCES[0]
+        final fun <get-LIST_RESOURCES>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.LIST_RESOURCES.<get-LIST_RESOURCES>|<get-LIST_RESOURCES>(){}[0]
+    final const val LIST_TEMPLATES // com.davils.kapi.mcp.protocol/MethodNames.LIST_TEMPLATES|{}LIST_TEMPLATES[0]
+        final fun <get-LIST_TEMPLATES>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.LIST_TEMPLATES.<get-LIST_TEMPLATES>|<get-LIST_TEMPLATES>(){}[0]
+    final const val LIST_TOOLS // com.davils.kapi.mcp.protocol/MethodNames.LIST_TOOLS|{}LIST_TOOLS[0]
+        final fun <get-LIST_TOOLS>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.LIST_TOOLS.<get-LIST_TOOLS>|<get-LIST_TOOLS>(){}[0]
+    final const val PING // com.davils.kapi.mcp.protocol/MethodNames.PING|{}PING[0]
+        final fun <get-PING>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.PING.<get-PING>|<get-PING>(){}[0]
+    final const val PROGRESS // com.davils.kapi.mcp.protocol/MethodNames.PROGRESS|{}PROGRESS[0]
+        final fun <get-PROGRESS>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.PROGRESS.<get-PROGRESS>|<get-PROGRESS>(){}[0]
+    final const val READ_RESOURCE // com.davils.kapi.mcp.protocol/MethodNames.READ_RESOURCE|{}READ_RESOURCE[0]
+        final fun <get-READ_RESOURCE>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.READ_RESOURCE.<get-READ_RESOURCE>|<get-READ_RESOURCE>(){}[0]
+    final const val SUBSCRIBE // com.davils.kapi.mcp.protocol/MethodNames.SUBSCRIBE|{}SUBSCRIBE[0]
+        final fun <get-SUBSCRIBE>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.SUBSCRIBE.<get-SUBSCRIBE>|<get-SUBSCRIBE>(){}[0]
+    final const val UNSUBSCRIBE // com.davils.kapi.mcp.protocol/MethodNames.UNSUBSCRIBE|{}UNSUBSCRIBE[0]
+        final fun <get-UNSUBSCRIBE>(): kotlin/String // com.davils.kapi.mcp.protocol/MethodNames.UNSUBSCRIBE.<get-UNSUBSCRIBE>|<get-UNSUBSCRIBE>(){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol/ProtocolVersions { // com.davils.kapi.mcp.protocol/ProtocolVersions|null[0]
+    final const val HANDSHAKE // com.davils.kapi.mcp.protocol/ProtocolVersions.HANDSHAKE|{}HANDSHAKE[0]
+        final fun <get-HANDSHAKE>(): kotlin/String // com.davils.kapi.mcp.protocol/ProtocolVersions.HANDSHAKE.<get-HANDSHAKE>|<get-HANDSHAKE>(){}[0]
+    final const val STATELESS // com.davils.kapi.mcp.protocol/ProtocolVersions.STATELESS|{}STATELESS[0]
+        final fun <get-STATELESS>(): kotlin/String // com.davils.kapi.mcp.protocol/ProtocolVersions.STATELESS.<get-STATELESS>|<get-STATELESS>(){}[0]
+    final const val UNNAMED // com.davils.kapi.mcp.protocol/ProtocolVersions.UNNAMED|{}UNNAMED[0]
+        final fun <get-UNNAMED>(): kotlin/String // com.davils.kapi.mcp.protocol/ProtocolVersions.UNNAMED.<get-UNNAMED>|<get-UNNAMED>(){}[0]
+
+    final val all // com.davils.kapi.mcp.protocol/ProtocolVersions.all|{}all[0]
+        final fun <get-all>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.mcp.protocol/ProtocolVersions.all.<get-all>|<get-all>(){}[0]
+    final val handshakes // com.davils.kapi.mcp.protocol/ProtocolVersions.handshakes|{}handshakes[0]
+        final fun <get-handshakes>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.mcp.protocol/ProtocolVersions.handshakes.<get-handshakes>|<get-handshakes>(){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol/SdkLogging { // com.davils.kapi.mcp.protocol/SdkLogging|null[0]
+    final fun silence() // com.davils.kapi.mcp.protocol/SdkLogging.silence|silence(){}[0]
+}
