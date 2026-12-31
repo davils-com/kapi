@@ -42,7 +42,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 private const val NOTE: String = "note://a"
 
-private const val SECRET: String = "note://secret"
+private const val HIDDEN: String = "note://hidden"
 
 private const val BUSY: String = "note://busy"
 
@@ -65,7 +65,7 @@ private fun older(): Program {
     var isBusy = true
     return Program { asked ->
         val uri = textIn(asked.params, "uri")
-        val refused = mapOf(SECRET to INVALID_PARAMS, BUSY to INTERNAL.takeIf { isBusy })
+        val refused = mapOf(HIDDEN to INVALID_PARAMS, BUSY to INTERNAL.takeIf { isBusy })
         isBusy = isBusy && uri != BUSY
         val answers = mapOf(
             DISCOVER to asked.refusal(code = -32_601),
@@ -114,7 +114,7 @@ class OlderListeningTest : FunSpec({
     test("a resource an older server refuses is not listened to, and one it cannot take now is asked for again") {
         val program = older()
         val connection = program.connected { listening { hurry() } }
-        connection.listen(emptySet(), setOf(SECRET)).toList() shouldBe
+        connection.listen(emptySet(), setOf(HIDDEN)).toList() shouldBe
             listOf(ServerChange.Ended(RemoteFailure.Unsupported))
         connection.listen(emptySet(), setOf(BUSY)).heard { notes ->
             notes.receive().shouldBeInstanceOf<ServerChange.Interrupted>()
