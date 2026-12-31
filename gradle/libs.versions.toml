@@ -22,6 +22,11 @@ serialization = "1.13.0"
 # http: the engine-neutral client and the server of the runtime
 ktor = "3.6.3"
 
+# the Model Context Protocol: its official SDK, and the logging facade the SDK brings
+mcp-sdk = "0.17.0"
+kotlin-logging = "8.0.7"
+kotlinx-collections-immutable = "0.5.2"
+
 # code generation of kapi-codegen
 kotlinpoet = "2.5.0"
 
@@ -110,6 +115,12 @@ kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring"
 
 # serialization
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+
+# model context protocol
+mcp-sdk-client = { module = "io.modelcontextprotocol:kotlin-sdk-client", version.ref = "mcp-sdk" }
+mcp-sdk-server = { module = "io.modelcontextprotocol:kotlin-sdk-server", version.ref = "mcp-sdk" }
+kotlin-logging = { module = "io.github.oshai:kotlin-logging", version.ref = "kotlin-logging" }
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
 
 # code generation
 kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinpoet" }
