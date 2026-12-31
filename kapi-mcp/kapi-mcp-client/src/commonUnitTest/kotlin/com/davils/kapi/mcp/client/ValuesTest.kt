@@ -71,6 +71,8 @@ private fun failures(): List<RemoteFailure> = listOf(
     RemoteFailure.Blocked("tool"),
     RemoteFailure.TimedOut,
     RemoteFailure.Closed,
+    RemoteFailure.Unanswered,
+    RemoteFailure.Cancelled,
     RemoteFailure.Unsupported,
 )
 
@@ -117,6 +119,8 @@ class ValuesTest : FunSpec({
             "Blocked(\"tool\")",
             "TimedOut",
             "Closed",
+            "Unanswered",
+            "Cancelled",
             "Unsupported",
         )
     }

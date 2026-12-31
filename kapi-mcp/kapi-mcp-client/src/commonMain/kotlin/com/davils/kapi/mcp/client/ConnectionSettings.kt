@@ -17,6 +17,7 @@
 package com.davils.kapi.mcp.client
 
 import com.davils.kapi.mcp.client.internal.SettingsRules
+import com.davils.kapi.mcp.client.listening.ListeningSettings
 import com.davils.kapi.mcp.client.login.LoginSettings
 import com.davils.kapi.mcp.client.pin.PinSettings
 import com.davils.kapi.mcp.client.question.AnswerSettings
@@ -115,7 +116,7 @@ public class ConnectionSettings internal constructor(builder: ConnectionSettings
     public val openTimeout: Duration = builder.openTimeout
 
     /**
-     * How long the server may take to take notice that the connection is closed.
+     * How long the server may take to take notice that the connection is closed, or that a question was given up.
      *
      * @since 2.3.0
      */
@@ -148,6 +149,13 @@ public class ConnectionSettings internal constructor(builder: ConnectionSettings
      * @since 2.3.0
      */
     public val tasks: TaskTracking = builder.tasks
+
+    /**
+     * How the connection listens to what the server says by itself.
+     *
+     * @since 2.3.0
+     */
+    public val listening: ListeningSettings = builder.listening
 
     /**
      * How the connection logs in, or `null` if it does not.

@@ -16,6 +16,8 @@
 
 package com.davils.kapi.mcp.client
 
+import com.davils.kapi.mcp.client.listening.ListeningSettings
+import com.davils.kapi.mcp.client.listening.ListeningSettingsBuilder
 import com.davils.kapi.mcp.client.login.LoginSettings
 import com.davils.kapi.mcp.client.login.LoginSettingsBuilder
 import com.davils.kapi.mcp.client.pin.PinSettings
@@ -61,6 +63,9 @@ public class ConnectionSettingsBuilder internal constructor(
         private set
 
     internal var tasks: TaskTracking = TaskTrackingBuilder().build()
+        private set
+
+    internal var listening: ListeningSettings = ListeningSettingsBuilder().build()
         private set
 
     internal var login: LoginSettings? = null
@@ -312,6 +317,19 @@ public class ConnectionSettingsBuilder internal constructor(
         val builder = TaskTrackingBuilder()
         builder.configure()
         tasks = builder.build()
+    }
+
+    /**
+     * Declares how the connection listens to what the server says by itself.
+     *
+     * @param configure declares it.
+     * @since 2.3.0
+     */
+    public fun listening(configure: ListeningSettingsBuilder.() -> Unit) {
+        checkOpen()
+        val builder = ListeningSettingsBuilder()
+        builder.configure()
+        listening = builder.build()
     }
 
     /**

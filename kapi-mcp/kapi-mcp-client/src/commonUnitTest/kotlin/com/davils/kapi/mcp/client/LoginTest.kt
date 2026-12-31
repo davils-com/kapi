@@ -288,6 +288,12 @@ class LoginTest : FunSpec({
         authority.visits.last()[SCOPE] shouldBe READ_SCOPE
     }
 
+    test("a login lasts only where the server knows how") {
+        val authority = Authority(scopes = """"$READ_SCOPE"""")
+        siteOf(authority).connected({ asking(authority) }) { connection -> connection.open().value() }
+        authority.visits.single()[SCOPE] shouldBe READ_SCOPE
+    }
+
     test("a client that may not register does not") {
         val authority = Authority()
         val site = siteOf(authority)

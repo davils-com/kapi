@@ -25,6 +25,7 @@ import com.davils.kapi.mcp.protocol.core.message.MessageReader
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
+import kotlinx.coroutines.awaitCancellation
 
 private const val BROKEN: String = "The line to the server failed"
 
@@ -39,6 +40,11 @@ internal class LineCarrier(private val line: ServerLine, settings: ConnectionSet
     override suspend fun send(message: Message): Setback? = guarded { line.send(message.toJson().toString()) }
 
     override fun isHandshakeLikely(failure: Setback?): Boolean = failure == null
+
+    override suspend fun listen(opened: () -> Unit): Setback {
+        opened()
+        awaitCancellation()
+    }
 
     override suspend fun end() {
         val _ = attempted { line.close() }

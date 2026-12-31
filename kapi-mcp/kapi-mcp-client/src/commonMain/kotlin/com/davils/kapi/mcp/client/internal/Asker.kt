@@ -39,11 +39,14 @@ internal class Asker(settings: ConnectionSettings, private val host: Host, priva
     }
 
     suspend fun ask(question: Question): Outcome<JsonObject, RemoteFailure> {
-        val answer = when (question.isRepeatable) {
-            true -> repeats.execute { answered(question) }
-            false -> answered(question)
+        val answer = host.untilClosed {
+            when (question.isRepeatable) {
+                true -> repeats.execute { answered(question) }
+                false -> answered(question)
+            }
         }
-        return answer.mapFailure { setback -> RemoteFailure.Closed.takeIf { host.isClosed } ?: setback.failure }
+        val known = answer ?: Outcome.Failure(Setback(RemoteFailure.Closed))
+        return known.mapFailure { setback -> RemoteFailure.Closed.takeIf { host.isClosed } ?: setback.failure }
     }
 
     private suspend fun answered(question: Question): Outcome<JsonObject, Setback> {
@@ -52,12 +55,12 @@ internal class Asker(settings: ConnectionSettings, private val host: Host, priva
     }
 
     private suspend fun heard(question: Question): Outcome<JsonObject, Setback> = when (val open = host.opened()) {
-        is Outcome.Success -> asked(open.value.talk, question)
+        is Outcome.Success -> over(open.value.talk) { open.value.talk.ask(question) }
         is Outcome.Failure -> open
     }
 
-    private suspend fun asked(talk: Talk, question: Question): Outcome<JsonObject, Setback> {
-        val outcome = gate.passing { talk.ask(question) }
+    suspend fun <T : Any> over(talk: Talk, question: suspend () -> Outcome<T, Setback>): Outcome<T, Setback> {
+        val outcome = gate.passing(question)
         if (isSessionLost(outcome)) {
             host.lose(talk)
             talk.close()

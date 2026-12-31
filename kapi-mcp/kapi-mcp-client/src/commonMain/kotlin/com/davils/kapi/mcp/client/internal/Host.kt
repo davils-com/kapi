@@ -34,7 +34,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
@@ -51,9 +50,9 @@ internal class Host(
 
     private val settled: AtomicReference<NegotiationMode?> = AtomicReference(null)
 
-    private val closed: AtomicBoolean = AtomicBoolean(false)
+    private val ending: Ending = Ending()
 
-    val isClosed: Boolean get() = closed.load()
+    val isClosed: Boolean get() = ending.isHere
 
     private val asked: NegotiationMode = when (settings.mode) {
         ConnectionMode.Automatic -> NegotiationMode.Automatic
@@ -61,7 +60,12 @@ internal class Host(
         ConnectionMode.Handshake -> NegotiationMode.Handshake
     }
 
-    suspend fun opened(): Outcome<Opened, Setback> = held() ?: turn.withLock { held() ?: opening() }
+    suspend fun opened(): Outcome<Opened, Setback> {
+        val open = held() ?: untilClosed { turn.withLock { held() ?: opening() } }
+        return open ?: Outcome.Failure(Setback(RemoteFailure.Closed))
+    }
+
+    suspend fun <T : Any> untilClosed(question: suspend () -> T): T? = ending.orNull(question)
 
     fun lose(talk: Talk) {
         val open = current.load()?.takeIf { found -> found.talk === talk } ?: return
@@ -70,8 +74,7 @@ internal class Host(
     }
 
     suspend fun close() {
-        val isFirst = closed.compareAndSet(expectedValue = false, newValue = true)
-        if (isFirst) parts.events.emit { ConnectionEvent.Closed(settings.name) }
+        if (ending.come()) parts.events.emit { ConnectionEvent.Closed(settings.name) }
         drop()
     }
 
@@ -82,12 +85,9 @@ internal class Host(
 
     private fun held(): Outcome<Opened, Setback>? = current.load()?.let { open -> Outcome.Success(open) }
 
-    private suspend fun opening(): Outcome<Opened, Setback> {
-        if (isClosed) return Outcome.Failure(Setback(RemoteFailure.Closed))
-        return when (val outcome = parts.gate.passing(::attempted)) {
-            is Outcome.Success -> kept(outcome.value)
-            is Outcome.Failure -> missed(outcome)
-        }
+    private suspend fun opening(): Outcome<Opened, Setback> = when (val outcome = parts.gate.passing(::attempted)) {
+        is Outcome.Success -> kept(outcome.value)
+        is Outcome.Failure -> missed(outcome)
     }
 
     private fun missed(outcome: Outcome.Failure<Setback>): Outcome<Opened, Setback> {
@@ -101,7 +101,7 @@ internal class Host(
         settled.store(NegotiationMode.Stateless.takeIf { isStateless } ?: NegotiationMode.Handshake)
         current.store(opened)
         if (isClosed) {
-            drop()
+            withContext(NonCancellable) { drop() }
             return Outcome.Failure(Setback(RemoteFailure.Closed))
         }
         parts.events.emit { ConnectionEvent.Opened(server = settings.name, protocolVersion = version) }
@@ -115,6 +115,8 @@ internal class Host(
             desk = desk,
             context = settings.context,
             carrier = carriers(),
+            receipts = parts.receipts,
+            patience = settings.closeTimeout,
             lost = ::lose,
         )
         var isOpen = false

@@ -17,6 +17,8 @@
 package com.davils.kapi.mcp.client.internal
 
 import com.davils.kapi.mcp.client.DefinitionKind
+import com.davils.kapi.mcp.client.internal.listening.Receipts
+import com.davils.kapi.mcp.client.listening.ServerChange
 import com.davils.kapi.mcp.protocol.client.Desk
 import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.message.Message
@@ -29,26 +31,31 @@ import kotlinx.serialization.json.JsonObject
 @OptIn(DavilsInternal::class)
 internal class Reception(
     private val answerer: Answerer,
+    receipts: Receipts,
     remote: () -> Remote,
-    report: (DefinitionKind) -> Unit,
+    report: (ServerChange) -> Unit,
 ) : Desk {
     private val notices: Map<String, (JsonObject) -> Unit> = mapOf(
         MethodNames.TOOLS_CHANGED to { _ ->
             remote().tools.expire()
-            report(DefinitionKind.Tool)
+            report(ServerChange.Definitions(DefinitionKind.Tool))
         },
         MethodNames.PROMPTS_CHANGED to { _ ->
             remote().prompts.expire()
-            report(DefinitionKind.Prompt)
+            report(ServerChange.Definitions(DefinitionKind.Prompt))
         },
         MethodNames.RESOURCES_CHANGED to { _ ->
             remote().expireResources()
-            report(DefinitionKind.Resource)
-            report(DefinitionKind.Template)
+            report(ServerChange.Definitions(DefinitionKind.Resource))
+            report(ServerChange.Definitions(DefinitionKind.Template))
         },
         MethodNames.RESOURCE_UPDATED to { params ->
-            Replies.textIn(params, "uri")?.let { uri -> remote().expireResource(uri) }
+            Replies.textIn(params, "uri")?.let { uri ->
+                remote().expireResource(uri)
+                report(ServerChange.Contents(uri))
+            }
         },
+        MethodNames.ACKNOWLEDGED to receipts::arrived,
     )
 
     override suspend fun answer(request: Message.Request): Outcome<JsonObject, ProtocolFailure> =

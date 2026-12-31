@@ -17,19 +17,24 @@
 package com.davils.kapi.mcp.client.internal
 
 import com.davils.kapi.mcp.client.RemoteFailure
+import com.davils.kapi.mcp.client.internal.listening.Receipts
 import com.davils.kapi.mcp.protocol.client.AskFailure
 import com.davils.kapi.mcp.protocol.client.ClientProfile
 import com.davils.kapi.mcp.protocol.client.Conversation
 import com.davils.kapi.mcp.protocol.client.Desk
 import com.davils.kapi.mcp.protocol.client.ServerIntroduction
+import com.davils.kapi.mcp.protocol.core.MethodNames
+import com.davils.kapi.mcp.protocol.core.json.SubscriptionJson
 import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.SubscriptionFilter
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.mapFailure
 import kotlinx.serialization.json.JsonObject
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration
 
 private const val ENDED: String = "The server ended the connection"
 
@@ -41,12 +46,16 @@ internal class Talk(
     desk: Desk,
     context: CoroutineContext,
     private val carrier: Carrier,
+    private val receipts: Receipts,
+    patience: Duration,
     private val lost: (Talk) -> Unit,
 ) : Inlet {
+    private val ending: Ending = Ending()
+
     private val conversation: Conversation<Setback> = Conversation(
         profile = profile,
         desk = desk,
-        outlet = carrier,
+        outlet = NotingCarrier(carrier, receipts, patience),
         context = context,
     )
 
@@ -67,7 +76,19 @@ internal class Talk(
         return answer.mapFailure(::setbackOf)
     }
 
+    suspend fun listen(
+        filter: SubscriptionFilter,
+        timeout: Duration,
+        heard: (SubscriptionFilter) -> Unit,
+    ): Outcome<JsonObject, Setback> = receipts.awaiting(filter, heard) {
+        ask(Question(method = MethodNames.LISTEN, params = SubscriptionJson.write(filter), timeout = timeout))
+    }
+
+    suspend fun hear(opened: () -> Unit): Setback =
+        ending.orNull { carrier.listen(opened) } ?: setbackOf(AskFailure.Closed)
+
     suspend fun close() {
+        ending.come()
         conversation.close()
         carrier.end()
     }
@@ -78,6 +99,7 @@ internal class Talk(
 
     override suspend fun ended() {
         lost(this)
+        ending.come()
         conversation.close()
     }
 

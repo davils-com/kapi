@@ -19,6 +19,7 @@ package com.davils.kapi.mcp.client.internal
 import com.davils.kapi.mcp.client.RemoteFailure
 import com.davils.kapi.mcp.client.RemoteFailureException
 import com.davils.kapi.mcp.client.ServerDetails
+import com.davils.kapi.mcp.client.internal.listening.Offers
 import com.davils.kapi.mcp.core.catalog.CompletionQuery
 import com.davils.kapi.mcp.core.catalog.CompletionTarget
 import com.davils.kapi.mcp.core.completion.Completer
@@ -30,8 +31,14 @@ import com.davils.kapi.mcp.core.reply.ToolResult
 import com.davils.kapi.mcp.core.resource.ResourceRequest
 import com.davils.kapi.mcp.core.tool.ToolCall
 import com.davils.kore.core.outcome.getOrElse
+import kotlinx.coroutines.flow.Flow
 
-internal class Handlers(private val server: String, private val remote: Remote, private val passage: Passage) {
+internal class Handlers(
+    private val server: String,
+    private val remote: Remote,
+    private val passage: Passage,
+    private val updates: ((String) -> Flow<Unit>)?,
+) {
     suspend fun call(name: String, call: ToolCall): ToolReply {
         val outcome = remote.call(name = name, arguments = call.arguments, context = passage.nested(call.context))
         return outcome.getOrElse { failure -> ToolResult.failure(FailureTexts.of(server, failure)) }
@@ -49,6 +56,11 @@ internal class Handlers(private val server: String, private val remote: Remote, 
             context = passage.nested(request.context),
         )
         return outcome.getOrElse(::thrown)
+    }
+
+    fun updatesOf(uri: String, details: ServerDetails): Flow<Unit>? {
+        val areTold = Offers(details.capabilities).areResourcesTold
+        return updates?.takeIf { areTold }?.invoke(uri)
     }
 
     fun templateCompleter(uriTemplate: String, details: ServerDetails): Completer? =

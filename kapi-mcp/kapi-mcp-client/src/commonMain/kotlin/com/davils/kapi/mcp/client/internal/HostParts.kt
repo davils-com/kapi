@@ -17,6 +17,7 @@
 package com.davils.kapi.mcp.client.internal
 
 import com.davils.kapi.mcp.client.event.ConnectionEvent
+import com.davils.kapi.mcp.client.internal.listening.Receipts
 import com.davils.konfetti.core.publish.Emitter
 
 internal data class HostParts(
@@ -24,4 +25,5 @@ internal data class HostParts(
     val guard: Guard,
     val events: Emitter<ConnectionEvent>,
     val answerer: Answerer,
+    val receipts: Receipts,
 )

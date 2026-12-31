@@ -34,6 +34,8 @@ import com.davils.kore.core.outcome.map
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
@@ -60,6 +62,17 @@ internal class HttpCarrier(
     override fun isHandshakeLikely(failure: Setback?): Boolean {
         val rejected = failure?.failure as? RemoteFailure.Rejected
         return rejected?.status in clientErrors
+    }
+
+    override suspend fun listen(opened: () -> Unit): Setback {
+        val reader = AnswerReader(
+            request = unasked,
+            settings = settings,
+            hasSession = true,
+            opened = opened,
+            deliver = { message, _ -> inlet.load()?.receive(message) },
+        )
+        return exchanged(calls.listening(session.load()), reader) ?: Setback(RemoteFailure.Unsupported)
     }
 
     override suspend fun end() {
@@ -123,5 +136,7 @@ internal class HttpCarrier(
 
     private companion object {
         private val clientErrors: IntRange = 400..499
+
+        private val unasked: Message.Request = Message.Request(JsonNull, "listen", JsonObject(emptyMap()))
     }
 }

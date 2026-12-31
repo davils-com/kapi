@@ -152,6 +152,26 @@ public sealed interface ConnectionEvent : Event {
     }
 
     /**
+     * The connection hears what the server says by itself, because somebody listens.
+     *
+     * @since 2.3.0
+     */
+    public class Listening internal constructor(override val server: String) : ConnectionEvent {
+        override fun toString(): String = "Listening(${SafeText.text(server)})"
+    }
+
+    /**
+     * Somebody listens, but the connection does not hear the server. If the reason may pass, it tries again.
+     *
+     * @property failure why.
+     * @since 2.3.0
+     */
+    public class ListeningFailed internal constructor(override val server: String, public val failure: RemoteFailure) :
+        ConnectionEvent {
+        override fun toString(): String = "ListeningFailed(${SafeText.text(server)}, $failure)"
+    }
+
+    /**
      * A server asked for something before it finished a call. The event tells neither the question nor the answer.
      *
      * @property kind what it asked for.

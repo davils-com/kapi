@@ -236,6 +236,7 @@ class QuestionTest : FunSpec({
             """{"maxTokens":1,"messages":[$message]}""" to RemoteFailure.Unanswered,
             """{"maxTokens":0,"messages":[$message]}""" to RemoteFailure.Unsupported,
             """{"maxTokens":[],"messages":[$message]}""" to RemoteFailure.Unsupported,
+            """{"maxTokens":"a","messages":[$message]}""" to RemoteFailure.Unsupported,
             """{"maxTokens":1,"messages":[$message],"tools":[]}""" to RemoteFailure.Unsupported,
             """{"maxTokens":1,"messages":[1]}""" to RemoteFailure.Unsupported,
             """{"maxTokens":1}""" to RemoteFailure.Unsupported,

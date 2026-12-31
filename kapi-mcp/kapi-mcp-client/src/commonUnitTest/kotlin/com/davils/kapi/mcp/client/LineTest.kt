@@ -18,6 +18,7 @@ package com.davils.kapi.mcp.client
 
 import com.davils.kapi.mcp.client.fixture.Asked
 import com.davils.kapi.mcp.client.fixture.CALL
+import com.davils.kapi.mcp.client.fixture.CANCELLED
 import com.davils.kapi.mcp.client.fixture.DISCOVER
 import com.davils.kapi.mcp.client.fixture.DONE
 import com.davils.kapi.mcp.client.fixture.ECHO
@@ -35,12 +36,16 @@ import com.davils.kapi.mcp.client.fixture.toolNames
 import com.davils.kapi.mcp.client.fixture.value
 import com.davils.kapi.mcp.core.reply.ToolResult
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val CHANGED: String = """{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}"""
 
@@ -52,6 +57,20 @@ private suspend fun openingOf(line: ServerLine): RemoteFailure {
 }
 
 class LineTest : FunSpec({
+    test("a server that takes no messages any more keeps nobody waiting longer than the timeouts") {
+        val program = Program { asked ->
+            if (asked.method in setOf(CALL, CANCELLED)) awaitCancellation()
+            Program.answerOf(asked)
+        }
+        val connection = program.connected {
+            callTimeout = 50.milliseconds
+            closeTimeout = 50.milliseconds
+        }
+        withTimeout(10.seconds) { connection.call(ECHO).failure() shouldBe RemoteFailure.TimedOut }
+        program.methods() shouldContain CANCELLED
+        connection.close()
+    }
+
     test("a server is reached over a line of the application") {
         val program = Program { asked -> Program.answerOf(asked) }
         val connection = program.connected()

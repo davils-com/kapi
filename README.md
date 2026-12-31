@@ -350,6 +350,25 @@ A tool that is offered further in a catalog can hand the question on instead: wi
 with the name of the server. What a server goes on with as a task is followed until its result is there, `tasks` says
 for how long and how often, and a task nobody waits for any more is cancelled.
 
+A server may change what it offers while the application runs. `contributions` listens to it and gives a new
+contribution every time, so the catalog follows the server:
+
+```kotlin
+scope.launch {
+    issues.contributions("issues").collect { outcome ->
+        outcome.onSuccess { offered -> catalog.replace(offered) }
+    }
+}
+
+issues.listen(resources = setOf("issues://open")).collect { change ->
+    if (change is ServerChange.Contents) reload(change.uri)
+}
+```
+
+Everybody who listens shares one subscription at the server, which exists only while somebody does. A stream that breaks
+is opened again after a pause, and everything the connection knew counts as outdated then. `listening` sets the pauses,
+the most resources and how long a subscription lasts. What was approved still holds: a changed tool waits for its review.
+
 Many servers are programs on the own machine that talk over their standard streams. `kapi-mcp-client-process` starts
 them with `knot-process`:
 

@@ -48,6 +48,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ConnectionEvent.Asked` tells of every question.
 - A connection follows a call a server goes on with as a task to its result, answers its questions and cancels it when
   nobody waits for it any more. `tasks { }` sets how long and how often it asks, or turns it off.
+- A connection hears what a server says by itself: `Connection.listen` is a flow of `ServerChange`, and
+  `Connection.contributions` one of contributions, with which a catalog follows a server. It uses `subscriptions/listen`
+  in the version 2026-07-28, and the stream of the session and `resources/subscribe` in older ones. `listening { }` sets
+  the limits. A resource offered further in a catalog tells of its changes there as well.
 - **`kapi-mcp-client-process`**: `connection(launcher, scope, server)` uses a server that is a program on the own
   machine, over its standard streams. It starts the program with `knot-process` and only the
   variables it was given, limits its messages, its starts and what it writes to its standard error, and ends it with

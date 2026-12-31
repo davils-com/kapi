@@ -52,6 +52,8 @@ private const val TASK: String = "taskId"
 
 private const val POST: String = "POST"
 
+private const val GET: String = "GET"
+
 private const val NAME: String = "name"
 
 @OptIn(DavilsInternal::class)
@@ -88,8 +90,11 @@ internal class HttpCalls(
 
     suspend fun resumption(request: Message.Request, session: HttpSession, last: String): Outcome<Call, Setback> {
         val fields = sessionFields(session) + (HeaderNames.LAST_EVENT to last)
-        return call(Sending(operation = request.method, method = "GET", fields = fields, message = null))
+        return call(Sending(operation = request.method, method = GET, fields = fields, message = null))
     }
+
+    suspend fun listening(session: HttpSession?): Outcome<Call, Setback> =
+        call(Sending(operation = "listen", method = GET, fields = sessionFields(session), message = null))
 
     suspend fun farewell(session: HttpSession): Outcome<Call, Setback> =
         call(Sending(operation = "close", method = "DELETE", fields = sessionFields(session), message = null))

@@ -37,7 +37,8 @@ public interface ServerLine {
     public suspend fun open(receiver: LineReceiver): RemoteFailure?
 
     /**
-     * Sends a message. It may be called from several coroutines at once, and messages must not mix.
+     * Sends a message. It may be called from several coroutines at once, and messages must not mix. A call that is
+     * cancelled leaves no part of its message on the line: the message goes out as a whole or not at all.
      *
      * @param message the message, one JSON object without a line break.
      * @return why the message was not sent, or `null` if it was.

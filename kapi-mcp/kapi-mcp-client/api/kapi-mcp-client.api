@@ -6,8 +6,12 @@ public final class com/davils/kapi/mcp/client/Connection {
 	public static synthetic fun complete$default (Lcom/davils/kapi/mcp/client/Connection;Lcom/davils/kapi/mcp/core/catalog/CompletionQuery;Lcom/davils/kapi/mcp/core/call/CallContext;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun contribution (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun contribution$default (Lcom/davils/kapi/mcp/client/Connection;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun contributions (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun contributions$default (Lcom/davils/kapi/mcp/client/Connection;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public final fun getChanges ()Lkotlinx/coroutines/flow/SharedFlow;
 	public final fun getSettings ()Lcom/davils/kapi/mcp/client/ConnectionSettings;
+	public final fun listen (Ljava/util/Set;Ljava/util/Set;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun listen$default (Lcom/davils/kapi/mcp/client/Connection;Ljava/util/Set;Ljava/util/Set;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
 	public final fun logOut (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun open (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun prompts (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -70,6 +74,7 @@ public final class com/davils/kapi/mcp/client/ConnectionSettings : com/davils/ko
 	public final fun getDestinations ()Lcom/davils/kapi/runtime/core/destination/DestinationPolicy;
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
 	public final fun getLimits ()Lcom/davils/kapi/mcp/client/ConnectionLimits;
+	public final fun getListening ()Lcom/davils/kapi/mcp/client/listening/ListeningSettings;
 	public final fun getLogin ()Lcom/davils/kapi/mcp/client/login/LoginSettings;
 	public final fun getMode ()Lcom/davils/kapi/mcp/client/ConnectionMode;
 	public final fun getName ()Ljava/lang/String;
@@ -106,6 +111,7 @@ public final class com/davils/kapi/mcp/client/ConnectionSettingsBuilder : com/da
 	public final fun getTimeout-UwyO8pc ()J
 	public final fun isTrusted ()Z
 	public final fun limits (Lkotlin/jvm/functions/Function1;)V
+	public final fun listening (Lkotlin/jvm/functions/Function1;)V
 	public final fun login (Lkotlin/jvm/functions/Function1;)V
 	public final fun pins (Lkotlin/jvm/functions/Function1;)V
 	public final fun setCallTimeout-LRDsOJo (J)V
@@ -363,6 +369,17 @@ public final class com/davils/kapi/mcp/client/event/ConnectionEvent$LeftOut : co
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$Listening : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/event/ConnectionEvent$ListeningFailed : com/davils/kapi/mcp/client/event/ConnectionEvent {
+	public final fun getFailure ()Lcom/davils/kapi/mcp/client/RemoteFailure;
+	public fun getServer ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kapi/mcp/client/event/ConnectionEvent$LoggedIn : com/davils/kapi/mcp/client/event/ConnectionEvent {
 	public final fun getIssuer ()Ljava/lang/String;
 	public fun getServer ()Ljava/lang/String;
@@ -422,6 +439,81 @@ public final class com/davils/kapi/mcp/client/event/StoreKind : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/client/event/StoreKind;
 	public static fun values ()[Lcom/davils/kapi/mcp/client/event/StoreKind;
+}
+
+public final class com/davils/kapi/mcp/client/listening/ListeningSettings : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/client/listening/ListeningSettings$Companion;
+	public final fun getMaxAge-UwyO8pc ()J
+	public final fun getMaxPause-UwyO8pc ()J
+	public final fun getMaxResources ()I
+	public final fun getMinPause-UwyO8pc ()J
+	public final fun getSettle-UwyO8pc ()J
+	public final fun isEnabled ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/client/listening/ListeningSettings$Companion {
+	public final fun getMAX_AGE-UwyO8pc ()J
+	public final fun getMAX_SETTLE-UwyO8pc ()J
+}
+
+public final class com/davils/kapi/mcp/client/listening/ListeningSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getMaxAge-UwyO8pc ()J
+	public final fun getMaxPause-UwyO8pc ()J
+	public final fun getMaxResources ()I
+	public final fun getMinPause-UwyO8pc ()J
+	public final fun getSettle-UwyO8pc ()J
+	public final fun isEnabled ()Z
+	public final fun setEnabled (Z)V
+	public final fun setMaxAge-LRDsOJo (J)V
+	public final fun setMaxPause-LRDsOJo (J)V
+	public final fun setMaxResources (I)V
+	public final fun setMinPause-LRDsOJo (J)V
+	public final fun setSettle-LRDsOJo (J)V
+}
+
+public abstract interface class com/davils/kapi/mcp/client/listening/ServerChange {
+}
+
+public final class com/davils/kapi/mcp/client/listening/ServerChange$Contents : com/davils/kapi/mcp/client/listening/ServerChange {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/listening/ServerChange$Definitions : com/davils/kapi/mcp/client/listening/ServerChange {
+	public fun <init> (Lcom/davils/kapi/mcp/client/DefinitionKind;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKind ()Lcom/davils/kapi/mcp/client/DefinitionKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/listening/ServerChange$Ended : com/davils/kapi/mcp/client/listening/ServerChange {
+	public fun <init> (Lcom/davils/kapi/mcp/client/RemoteFailure;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kapi/mcp/client/RemoteFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/listening/ServerChange$Interrupted : com/davils/kapi/mcp/client/listening/ServerChange {
+	public fun <init> (Lcom/davils/kapi/mcp/client/RemoteFailure;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailure ()Lcom/davils/kapi/mcp/client/RemoteFailure;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/client/listening/ServerChange$Listening : com/davils/kapi/mcp/client/listening/ServerChange {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/client/listening/ServerChange$Listening;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class com/davils/kapi/mcp/client/login/IssuerChoice {

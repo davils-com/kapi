@@ -23,5 +23,7 @@ import com.davils.kore.core.annotation.DavilsInternal
 internal interface Carrier : Outlet<Setback> {
     suspend fun start(inlet: Inlet): Setback?
 
+    suspend fun listen(opened: () -> Unit): Setback
+
     suspend fun end()
 }

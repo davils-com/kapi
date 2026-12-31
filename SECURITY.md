@@ -100,6 +100,10 @@ generated server receives and every response, event and frame a generated client
   the machine and protects nothing. Without a handler none of this is offered. With `isPassingOn` a call takes answers
   and a state from its caller; a server of kapi encrypts that state, and an application that calls a connection itself
   has to protect it, because it names the task a call goes on with.
+- **What a foreign server says by itself.** That something changed is only a reason to ask again: a new definition goes
+  through the pins like every other one, and a server that says it all the time makes the connection ask at most once
+  per `ListeningSettings.settle` and list. A server that says nothing is not one where nothing changed; a subscription
+  is renewed after `maxAge` at the latest, and everything known counts as outdated then.
 - **Servers that are programs on the own machine.** `kapi-mcp-client-process` starts what the application names, with the
   rights of the application: there is no sandbox, and pins and approvals hold only what the program offers, not what it
   does by itself. A `RemoteServer` from a file, a page or a plugin is a command somebody else wrote, so show the program

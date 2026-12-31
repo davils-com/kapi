@@ -39,6 +39,7 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.outcome.map
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 
 @OptIn(DavilsInternal::class)
@@ -46,6 +47,7 @@ internal class Remote(
     private val settings: ConnectionSettings,
     parts: HostParts,
     host: Host,
+    updatesOf: ((String) -> Flow<Unit>)?,
     areHeadersSent: Boolean,
 ) {
     private val asker: Asker = Asker(settings, host, parts.gate)
@@ -67,7 +69,10 @@ internal class Remote(
         passage = passage,
     )
 
-    private val sources: Sources = Sources(Handlers(settings.name, this, passage), areHeadersSent)
+    private val sources: Sources = Sources(
+        handlers = Handlers(server = settings.name, remote = this, passage = passage, updates = updatesOf),
+        areHeadersSent = areHeadersSent,
+    )
 
     private val kept: KeptResources = KeptResources(settings.limits.maxKeptResources, settings.timeSource)
 

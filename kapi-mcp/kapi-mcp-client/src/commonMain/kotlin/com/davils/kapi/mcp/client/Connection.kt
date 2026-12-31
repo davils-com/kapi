@@ -21,6 +21,8 @@ import com.davils.kapi.mcp.client.internal.Opened
 import com.davils.kapi.mcp.client.internal.RemoteTool
 import com.davils.kapi.mcp.client.internal.Setback
 import com.davils.kapi.mcp.client.internal.Wiring
+import com.davils.kapi.mcp.client.internal.listening.Mirror
+import com.davils.kapi.mcp.client.listening.ServerChange
 import com.davils.kapi.mcp.core.Contribution
 import com.davils.kapi.mcp.core.ContributionBuilder
 import com.davils.kapi.mcp.core.call.CallContext
@@ -38,8 +40,10 @@ import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.outcome.map
 import com.davils.kore.core.outcome.mapFailure
 import com.davils.kore.core.validation.report.ValidationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.transform
 import kotlinx.serialization.json.JsonObject
 
 private val NOTHING: JsonObject = JsonObject(emptyMap())
@@ -57,8 +61,8 @@ private val NOTHING: JsonObject = JsonObject(emptyMap())
  * [PinSettings][com.davils.kapi.mcp.client.pin.PinSettings]. What a tool answers is data: an application that hands it
  * to a model has to expect that it tries to talk the model into something.
  *
- * Safe to use from several coroutines at once. The connection starts no coroutine of its own; it holds a session at the
- * server or a line to it until it is [closed][close].
+ * Safe to use from several coroutines at once. The connection holds a session at the server or a line to it until it is
+ * [closed][close], and runs a coroutine of its own only while somebody [listens][listen].
  *
  * @since 2.3.0
  */
@@ -73,7 +77,8 @@ public class Connection internal constructor(
 ) {
     /**
      * Tells when the server says that something it offers changed. The next question for it asks the server. Only what
-     * a server sends while the connection waits for an answer, or over a line, arrives here.
+     * a server sends while the connection waits for an answer, over a line or while somebody [listens][listen] arrives
+     * here.
      *
      * @since 2.3.0
      */
@@ -203,6 +208,50 @@ public class Connection internal constructor(
     }
 
     /**
+     * Listens to what the server says by itself, for as long as somebody collects the flow. Everybody who listens
+     * shares one subscription, and a connection that breaks is made again.
+     *
+     * The flow begins with [ServerChange.Listening] and says it again after every interruption, because what was
+     * asked before may be outdated then. It ends after [ServerChange.Ended], such as for a server that tells of
+     * nothing, and never fails. Whoever collects slowly misses no change, but is told once about several of the same.
+     *
+     * @param kinds the lists whose changes it tells, every one by default.
+     * @param resources the URIs of the resources whose changes it tells.
+     * @return the changes.
+     * @since 2.3.0
+     */
+    public fun listen(
+        kinds: Set<DefinitionKind> = DefinitionKind.entries.toSet(),
+        resources: Set<String> = emptySet(),
+    ): Flow<ServerChange> = wiring.hub.changes(kinds.toSet(), resources.toSet()).transform { changes ->
+        changes.forEach { change -> emit(change) }
+    }
+
+    /**
+     * Offers what [contribution] does, and does it again whenever the server says that it changed, for as long as
+     * somebody collects the flow. Hand every contribution to
+     * [Catalog.replace][com.davils.kapi.mcp.core.catalog.Catalog.replace] and the catalog follows the server.
+     *
+     * A failure says that the server cannot be asked or heard at the moment; the contribution before it still counts,
+     * and another one follows when the server is back. The flow ends when the connection does, when the server cannot
+     * be asked for good, and after the first contribution of a server that does not tell of changes. It leaves the
+     * catalog to its collector, so take the namespace out of it when it is no longer needed.
+     *
+     * @param namespace the namespace of the contributions.
+     * @param configure adds to every contribution, such as an interceptor.
+     * @return the contributions, or why there is none; it fails with a [ValidationException] if the namespace or what
+     * [configure] adds is not valid.
+     * @since 2.3.0
+     */
+    public fun contributions(
+        namespace: String,
+        configure: ContributionBuilder.() -> Unit = {},
+    ): Flow<Outcome<Contribution, RemoteFailure>> {
+        val mirror = Mirror(wiring.hub, settings.listening) { contribution(namespace, configure) }
+        return mirror.contributions()
+    }
+
+    /**
      * Forgets every list, every resource that was kept and every definition somebody declined, so that the next
      * question asks the server and, if there is one, the reviewer again.
      *
@@ -228,7 +277,11 @@ public class Connection internal constructor(
      * @since 2.3.0
      */
     public suspend fun close() {
-        wiring.host.close()
+        try {
+            wiring.host.close()
+        } finally {
+            wiring.hub.close()
+        }
     }
 
     override fun toString(): String = "Connection($settings)"

@@ -45,7 +45,9 @@ internal class Sources(private val handlers: Handlers, private val areHeadersSen
         method = MethodNames.LIST_RESOURCES,
         member = "resources",
         key = "uri",
-        read = { found -> DefinitionReader.resource(found.json, handlers::read) },
+        read = { found ->
+            DefinitionReader.resource(found.json, handlers.updatesOf(found.name, found.details), handlers::read)
+        },
     )
 
     val templates: Source<ResourceTemplate> = Source(

@@ -42,6 +42,8 @@ internal object Setbacks {
 
     fun isSuccess(status: Int): Boolean = status in success
 
+    fun isPassing(status: Int): Boolean = status in passing
+
     fun of(failure: CallFailure): Setback {
         val isMalformed = failure is CallFailure.TooLarge ||
             failure is CallFailure.Framing ||
@@ -59,7 +61,7 @@ internal object Setbacks {
         val isLost = status == NOT_FOUND && hasSession
         return refusalOrNull(answered)
             ?: Setback(RemoteFailure.Unreachable(SESSION), isSessionLost = true).takeIf { isLost }
-            ?: Setback(RemoteFailure.Rejected(status), isPassing = status in passing)
+            ?: Setback(RemoteFailure.Rejected(status), isPassing = isPassing(status))
     }
 
     fun isSettled(status: Int, hasSession: Boolean): Boolean =

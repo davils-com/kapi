@@ -100,6 +100,13 @@ class FailureTest : FunSpec({
             RemoteFailure.Rejected(status = 302)
     }
 
+    test("an answer with a status that says otherwise does not count") {
+        val site = Site.modern { on(CALL) { asked -> asked.result(DONE).copy(status = 500) } }
+        site.connected { connection ->
+            connection.call(ECHO).failure() shouldBe RemoteFailure.Rejected(status = 500)
+        }
+    }
+
     test("a refusal of the protocol is passed on, whatever its status") {
         STATUSES.forEach { code ->
             val site = Site.modern {

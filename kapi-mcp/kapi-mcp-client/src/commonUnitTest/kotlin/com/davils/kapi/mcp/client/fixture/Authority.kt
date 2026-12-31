@@ -38,7 +38,11 @@ internal const val AUTHORIZATION: String = "Authorization"
 
 internal const val READ_SCOPE: String = "notes:read"
 
-internal class Authority(private val more: String = "", private val isLasting: Boolean = true) : LoginStore {
+internal class Authority(
+    private val more: String = "",
+    private val isLasting: Boolean = true,
+    private val scopes: String = """"$READ_SCOPE","offline_access"""",
+) : LoginStore {
     val visits: MutableList<Map<String, String>> = mutableListOf()
 
     val accepted: MutableSet<String> = mutableSetOf()
@@ -89,5 +93,5 @@ internal class Authority(private val more: String = "", private val isLasting: B
         """{"issuer":"$ISSUER","authorization_endpoint":"$ISSUER/authorize","token_endpoint":"$TOKENS",""" +
             """"registration_endpoint":"$REGISTRATION","revocation_endpoint":"$REVOCATION",""" +
             """"response_types_supported":["code"],"code_challenge_methods_supported":["S256"],""" +
-            """"scopes_supported":["$READ_SCOPE","offline_access"]$more}"""
+            """"scopes_supported":[$scopes]$more}"""
 }

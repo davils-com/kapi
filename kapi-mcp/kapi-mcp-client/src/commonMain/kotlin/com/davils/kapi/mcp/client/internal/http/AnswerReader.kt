@@ -54,6 +54,7 @@ internal class AnswerReader(
     private val request: Message.Request,
     settings: ConnectionSettings,
     private val hasSession: Boolean,
+    private val opened: () -> Unit = {},
     private val deliver: suspend (Message, Headers) -> Unit,
 ) {
     private val messages: MessageReader = MessageReader(settings.codecs)
@@ -87,6 +88,7 @@ internal class AnswerReader(
                 },
             )
         }
+        if (events != null) opened()
     }
 
     suspend fun isDone(event: StreamEvent<ByteString>): Boolean {
