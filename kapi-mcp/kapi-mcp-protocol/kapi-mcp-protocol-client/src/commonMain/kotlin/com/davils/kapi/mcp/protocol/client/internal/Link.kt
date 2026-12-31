@@ -34,11 +34,14 @@ import io.modelcontextprotocol.kotlin.sdk.types.McpException
 import io.modelcontextprotocol.kotlin.sdk.types.McpJson
 import io.modelcontextprotocol.kotlin.sdk.types.Progress
 import io.modelcontextprotocol.kotlin.sdk.types.RequestResult
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.encodeToJsonElement
@@ -53,6 +56,8 @@ private val QUIET: RequestOptions = RequestOptions(timeout = Duration.INFINITE)
 @OptIn(ExperimentalAtomicApi::class)
 internal class Link<F : Any>(private val client: Client, private val wire: Wire<F>) {
     private val closed: AtomicBoolean = AtomicBoolean(false)
+
+    private val over: CompletableDeferred<Unit> = CompletableDeferred()
 
     val version: String? get() = client.protocolVersion
 
@@ -82,17 +87,31 @@ internal class Link<F : Any>(private val client: Client, private val wire: Wire<
 
     suspend fun close() {
         closed.store(true)
-        val _ = attempted { client.close() }
+        try {
+            val _ = attempted { client.close() }
+        } finally {
+            over.complete(Unit)
+        }
     }
 
     private suspend fun <T : Any> answered(timeout: Duration, question: suspend () -> T): Outcome<T, AskFailure<F>> {
-        val asked = attempted { withTimeoutOrNull(timeout) { question() } }
+        val asked = attempted { withTimeoutOrNull(timeout) { untilOver(question) } }
         return asked.fold(
             onSuccess = { answer ->
                 answer?.let { value -> Outcome.Success(value) } ?: Outcome.Failure(AskFailure.TimedOut)
             },
             onFailure = { failure -> Outcome.Failure(failureOf(failure)) },
         )
+    }
+
+    private suspend fun <T : Any> untilOver(question: suspend () -> T): T = coroutineScope {
+        val asked = async { question() }
+        val answer = select<T?> {
+            asked.onAwait { answer -> answer }
+            over.onAwait { null }
+        }
+        asked.cancel()
+        checkNotNull(answer) { "The conversation is over" }
     }
 
     private suspend fun relayed(

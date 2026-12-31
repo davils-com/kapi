@@ -361,6 +361,22 @@ class ConversationTest : FunSpec({
             peer.conversation.version shouldBe null
         }
 
+        test("ends a question that is still on its way") {
+            val asked = CompletableDeferred<Unit>()
+            val peer = Peer.modern {
+                asked.complete(Unit) shouldBe true
+                awaitCancellation()
+            }
+            peer.conversation.open().value()
+
+            coroutineScope {
+                val answer = async { peer.conversation.ask(METHOD, nothing, LONGEST) }
+                asked.await()
+                peer.conversation.close()
+                answer.await().failure() shouldBe AskFailure.Closed
+            }
+        }
+
         test("leaves nothing to ask or receive") {
             val peer = Peer()
 
