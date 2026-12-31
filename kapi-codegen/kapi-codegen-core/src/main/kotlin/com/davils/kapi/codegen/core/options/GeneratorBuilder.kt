@@ -72,5 +72,12 @@ public class GeneratorBuilder internal constructor() :
      */
     public var generatorVersion: String = "development"
 
+    /**
+     * Which operations [Artifact.Tools] turns into tools; only the ones marked with `x-kapi-mcp` by default.
+     *
+     * @since 2.3.0
+     */
+    public var toolSelection: ToolSelection = ToolSelection.Marked
+
     override fun assemble(): GeneratorOptions = GeneratorOptions(this)
 }

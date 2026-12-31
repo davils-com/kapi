@@ -16,6 +16,7 @@
 
 package com.davils.kapi.codegen.core.extension
 
+import com.davils.kapi.codegen.core.tool.ToolMarks
 import com.davils.kapi.spec.core.value.Value
 
 internal enum class ExtensionShape(val expectation: String, private val check: (Value) -> Boolean) {
@@ -39,6 +40,11 @@ internal enum class ExtensionShape(val expectation: String, private val check: (
         ExtensionValues::isRateLimit,
     ),
     Criticality("one of critical-plus, critical, sheddable-plus and sheddable", ExtensionValues::isCriticality),
+    Tool(
+        "true, false, the name of a tool or a mapping of name, title, description, as, uri, hints, approval, fixed " +
+            "and hidden",
+        ToolMarks::isMark,
+    ),
     ;
 
     fun accepts(value: Value): Boolean = check(value)

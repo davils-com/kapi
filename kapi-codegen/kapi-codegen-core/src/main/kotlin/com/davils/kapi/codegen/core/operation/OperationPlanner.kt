@@ -30,7 +30,6 @@ import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
 import com.davils.kapi.codegen.core.operation.plan.StreamKind
 import com.davils.kapi.codegen.core.options.Artifact
 import com.davils.kapi.codegen.core.options.GeneratorOptions
-import com.davils.kapi.codegen.core.pipeline.isTrue
 import com.davils.kapi.codegen.core.pipeline.valueOrNull
 import com.davils.kapi.spec.core.model.Element
 import com.davils.kapi.spec.core.value.ExtensionName
@@ -84,24 +83,6 @@ internal class OperationPlanner(
         val sorted = items.entries.sortedBy { [template, _] -> template.value }
         return sorted.flatMap { [template, item] -> operations(template, scope.document.resolve(item)) }
     }
-
-    fun nameOf(method: String, path: String, operation: Operation): String {
-        val fallback = method.lowercase() + " " + path
-        val declared = declaredName(operation) ?: fallback
-        return Identifiers.member(declared)
-    }
-
-    fun methodsOf(item: PathItem): List<Pair<String, Operation>> {
-        val standard = item.operations.entries.sortedBy { [method, _] -> method.ordinal }
-        val named = standard.map { [method, operation] -> method.keyword.uppercase() to operation }
-        val additional = item.additionalOperations.entries.sortedBy { [method, _] -> method }
-        val all = named + additional.map { [method, operation] -> method to operation }
-        return all.filterNot { [_, operation] -> isIgnored(operation) }
-    }
-
-    fun declaredName(operation: Operation): String? = text(operation, Keywords.NAME) ?: operation.operationId
-
-    fun isIgnored(operation: Operation): Boolean = operation.extensions.flag(Keywords.IGNORE).isTrue()
 
     fun planned(site: OperationSite): OperationPlan {
         val operation = site.operation
@@ -184,11 +165,11 @@ internal class OperationPlanner(
     }
 
     private fun operations(template: PathTemplate, item: PathItem): List<OperationPlan> {
-        val methods = methodsOf(item)
+        val methods = OperationNames.methodsOf(item)
         if (isServed) methods.forEach { [_, operation] -> auditPath(template, operation) }
         return methods.map { [method, operation] ->
             val site = OperationSite(
-                name = nameOf(method, template.value, operation),
+                name = OperationNames.nameOf(method, template.value, operation),
                 group = groups.of(item, operation, fallback = operation.tags.firstOrNull() ?: DEFAULT_GROUP),
                 path = template.value,
                 method = method,

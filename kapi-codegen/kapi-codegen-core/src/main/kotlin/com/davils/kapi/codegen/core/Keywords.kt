@@ -150,6 +150,23 @@ public object Keywords {
     public val CRITICALITY: ExtensionName = ExtensionName("x-kapi-criticality")
 
     /**
+     * `x-kapi-mcp`: whether an operation becomes a tool or a resource of the Model Context Protocol, and how a model
+     * sees it, for the artifact `Tools`.
+     *
+     * `true` and `false` decide it, a text also names the tool, and a mapping takes any of:
+     *
+     * - `name`, `title` and `description`, before the operation id, the summary and the description of the operation.
+     * - `as`: `tool` or `resource`; a resource is a `GET` with a `uri`, a template that names its required arguments.
+     * - `hints`: `readOnly`, `destructive`, `idempotent` and `openWorld`, before what the method says.
+     * - `approval`: with `true` every call needs an approval, whatever the policy of the application.
+     * - `fixed`: values by the names of their arguments, which are sent without the model seeing or changing them.
+     * - `hidden`: the names of optional arguments the model does not see.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL: ExtensionName = ExtensionName("x-kapi-mcp")
+
+    /**
      * Every extension keyword the generator reads.
      *
      * @since 1.0.0
@@ -170,5 +187,6 @@ public object Keywords {
         UPGRADE,
         RATE_LIMIT,
         CRITICALITY,
+        TOOL,
     )
 }

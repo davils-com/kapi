@@ -21,6 +21,7 @@ import com.davils.kapi.codegen.core.GeneratedFile
 import com.davils.kapi.codegen.core.GeneratedFileKind
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.options.Artifact
+import com.davils.kapi.codegen.core.options.ToolSelection
 import com.davils.kapi.codegen.core.options.Visibility
 import com.davils.kapi.spec.core.diagnostic.DocumentUri
 import com.davils.kapi.spec.core.source.Source
@@ -45,7 +46,10 @@ private val chosen: Map<String, Set<Artifact>> = mapOf(
     "hooks" to setOf(Artifact.Models, Artifact.Senders, Artifact.Receivers),
     "hostile" to Artifact.entries.toSet() - Artifact.Document,
     "document" to setOf(Artifact.Models, Artifact.Server, Artifact.Document),
+    "tools" to setOf(Artifact.Models, Artifact.Server, Artifact.Tools),
 )
+
+private val offered: Set<String> = setOf("hostile")
 
 internal object Golden {
     fun text(name: String): String {
@@ -62,6 +66,7 @@ internal object Golden {
             apiName = "Petstore"
             artifacts = chosen[name] ?: setOf(Artifact.Models, Artifact.Client)
             visibility = visible
+            toolSelection = ToolSelection.All.takeIf { name in offered } ?: ToolSelection.Marked
         }
         return generator.generate(read.document, read.sources).shouldBeInstanceOf<Generation.Generated>()
     }

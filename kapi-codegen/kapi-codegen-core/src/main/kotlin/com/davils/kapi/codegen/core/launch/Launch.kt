@@ -24,6 +24,7 @@ import com.davils.kapi.codegen.core.GeneratedFileKind
 import com.davils.kapi.codegen.core.GeneratedPlatform
 import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.options.Artifact
+import com.davils.kapi.codegen.core.options.ToolSelection
 import com.davils.kapi.codegen.core.options.Visibility
 import com.davils.kapi.spec.asyncapi.AsyncApi
 import com.davils.kapi.spec.core.compatibility.Change
@@ -100,10 +101,12 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
         val specification = request.specification.toAbsolutePath()
         val isOutside = !specification.normalize().startsWith(root)
         val isOverlaid = request.kind == LaunchKind.AsyncApi && request.overlays.isNotEmpty()
+        val isSelectionUnknown = ToolSelection.entries.none { known -> known.name == request.toolSelection }
         return listOfNotNull(
             "The artifacts ${unknown.joinToString()} are unknown".takeIf { unknown.isNotEmpty() },
             "An AsyncAPI document takes no overlays".takeIf { isOverlaid },
             "The visibility ${request.visibility} is unknown".takeIf { isVisibilityUnknown },
+            "The selection of tools ${request.toolSelection} is unknown".takeIf { isSelectionUnknown },
             "The document ${request.specification} lies outside its root $root".takeIf { isOutside },
         ).firstOrNull()
     }
@@ -131,6 +134,7 @@ internal class Launch(private val request: LaunchRequest, private val mode: Laun
                 apiName = request.apiName
                 typePrefix = request.typePrefix
                 artifacts = request.artifacts.map(Artifact::valueOf).toSet()
+                toolSelection = ToolSelection.valueOf(request.toolSelection)
                 visibility = Visibility.valueOf(request.visibility)
                 generatorVersion = version
             }

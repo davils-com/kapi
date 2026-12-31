@@ -28,7 +28,7 @@ internal const val UNMATCHED: String = "{type: string, pattern: '^[0-9]{4}$'}"
 internal suspend fun mockGenerationOf(lines: List<String>, configure: GeneratorBuilder.() -> Unit = {}): Generation {
     val reading = read(lines)
     val generator = generator {
-        artifacts = Artifact.entries.toSet()
+        artifacts = Artifact.entries.toSet() - Artifact.Tools
         configure()
     }
     return generator.generate(reading.document, reading.sources)

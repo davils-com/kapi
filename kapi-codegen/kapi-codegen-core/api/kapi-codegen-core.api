@@ -44,6 +44,12 @@ public final class com/davils/kapi/codegen/core/CodegenCodes {
 	public final fun getSCHEMA_OMITTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSCHEMA_UNCHECKED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getSCHEMA_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_ARGUMENT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_DESCRIPTION-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_OMITTED-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_OUTPUT-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_SENSITIVE-J_S2PC0 ()Ljava/lang/String;
+	public final fun getTOOL_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
 	public final fun getXML_UNSUPPORTED-J_S2PC0 ()Ljava/lang/String;
 }
 
@@ -134,6 +140,7 @@ public final class com/davils/kapi/codegen/core/Keywords {
 	public final fun getSENSITIVE-YOP81MM ()Ljava/lang/String;
 	public final fun getSTREAM-YOP81MM ()Ljava/lang/String;
 	public final fun getTIMEOUT-YOP81MM ()Ljava/lang/String;
+	public final fun getTOOL-YOP81MM ()Ljava/lang/String;
 	public final fun getTRI_STATE-YOP81MM ()Ljava/lang/String;
 	public final fun getTYPE-YOP81MM ()Ljava/lang/String;
 	public final fun getUPGRADE-YOP81MM ()Ljava/lang/String;
@@ -319,8 +326,10 @@ public final class com/davils/kapi/codegen/core/launch/LaunchRequest {
 	public final fun getRoot ()Ljava/nio/file/Path;
 	public final fun getSarif ()Ljava/nio/file/Path;
 	public final fun getSpecification ()Ljava/nio/file/Path;
+	public final fun getToolSelection ()Ljava/lang/String;
 	public final fun getTypePrefix ()Ljava/lang/String;
 	public final fun getVisibility ()Ljava/lang/String;
+	public final fun offering (Ljava/lang/String;)Lcom/davils/kapi/codegen/core/launch/LaunchRequest;
 	public fun toString ()Ljava/lang/String;
 	public final fun within (Ljava/nio/file/Path;)Lcom/davils/kapi/codegen/core/launch/LaunchRequest;
 }
@@ -355,6 +364,7 @@ public final class com/davils/kapi/codegen/core/options/Artifact : java/lang/Enu
 	public static final field Receivers Lcom/davils/kapi/codegen/core/options/Artifact;
 	public static final field Senders Lcom/davils/kapi/codegen/core/options/Artifact;
 	public static final field Server Lcom/davils/kapi/codegen/core/options/Artifact;
+	public static final field Tools Lcom/davils/kapi/codegen/core/options/Artifact;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/codegen/core/options/Artifact;
 	public static fun values ()[Lcom/davils/kapi/codegen/core/options/Artifact;
@@ -368,12 +378,14 @@ public final class com/davils/kapi/codegen/core/options/GeneratorBuilder : com/d
 	public final fun getGeneratorVersion ()Ljava/lang/String;
 	public final fun getPackageName ()Ljava/lang/String;
 	protected fun getSubject ()Ljava/lang/String;
+	public final fun getToolSelection ()Lcom/davils/kapi/codegen/core/options/ToolSelection;
 	public final fun getTypePrefix ()Ljava/lang/String;
 	public final fun getVisibility ()Lcom/davils/kapi/codegen/core/options/Visibility;
 	public final fun setApiName (Ljava/lang/String;)V
 	public final fun setArtifacts (Ljava/util/Set;)V
 	public final fun setGeneratorVersion (Ljava/lang/String;)V
 	public final fun setPackageName (Ljava/lang/String;)V
+	public final fun setToolSelection (Lcom/davils/kapi/codegen/core/options/ToolSelection;)V
 	public final fun setTypePrefix (Ljava/lang/String;)V
 	public final fun setVisibility (Lcom/davils/kapi/codegen/core/options/Visibility;)V
 }
@@ -383,6 +395,7 @@ public final class com/davils/kapi/codegen/core/options/GeneratorOptions : com/d
 	public final fun getArtifacts ()Ljava/util/Set;
 	public final fun getGeneratorVersion ()Ljava/lang/String;
 	public final fun getPackageName ()Ljava/lang/String;
+	public final fun getToolSelection ()Lcom/davils/kapi/codegen/core/options/ToolSelection;
 	public final fun getTypePrefix ()Ljava/lang/String;
 	public final fun getVisibility ()Lcom/davils/kapi/codegen/core/options/Visibility;
 	public fun toString ()Ljava/lang/String;
@@ -396,6 +409,15 @@ public final class com/davils/kapi/codegen/core/options/GeneratorViolationCodes 
 	public final fun getARTIFACT_MISSING-J_S2PC0 ()Ljava/lang/String;
 	public final fun getPACKAGE_INVALID-J_S2PC0 ()Ljava/lang/String;
 	public final fun getTYPE_PREFIX_INVALID-J_S2PC0 ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/codegen/core/options/ToolSelection : java/lang/Enum {
+	public static final field All Lcom/davils/kapi/codegen/core/options/ToolSelection;
+	public static final field Marked Lcom/davils/kapi/codegen/core/options/ToolSelection;
+	public static final field ReadOnly Lcom/davils/kapi/codegen/core/options/ToolSelection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/codegen/core/options/ToolSelection;
+	public static fun values ()[Lcom/davils/kapi/codegen/core/options/ToolSelection;
 }
 
 public final class com/davils/kapi/codegen/core/options/Visibility : java/lang/Enum {

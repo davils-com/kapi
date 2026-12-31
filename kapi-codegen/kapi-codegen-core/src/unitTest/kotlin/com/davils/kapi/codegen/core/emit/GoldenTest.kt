@@ -45,6 +45,7 @@ private val documents: List<String> = listOf(
     "patch",
     "details",
     "document",
+    "tools",
 )
 
 class GoldenTest : FunSpec({

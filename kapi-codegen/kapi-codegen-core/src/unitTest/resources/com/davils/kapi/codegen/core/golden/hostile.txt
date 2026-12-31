@@ -651,3 +651,67 @@ public object PetstoreSamples {
             aB = "string",
         )
 }
+===== com/example/petstore/tool/PetstoreTools.kt
+package com.example.petstore.tool
+
+import com.davils.kapi.mcp.operation.ArgumentPlace
+import com.davils.kapi.mcp.operation.OperationTools
+import com.davils.kapi.mcp.operation.OperationToolsBuilder
+import com.davils.kapi.mcp.operation.operationTools
+import com.davils.kapi.runtime.client.call.CredentialPlacement
+import com.davils.kapi.runtime.client.call.SecurityUse
+import com.davils.kapi.runtime.client.call.apiCall
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kapi.runtime.core.parameter.ParameterFormat
+import com.davils.kapi.runtime.core.parameter.ParameterStyle
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlin.String
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "hostile.yaml",
+)
+public object PetstoreTools {
+    public val tools: OperationTools = operationTools("Petstore", "1.0.0") { offer() }
+
+    private fun OperationToolsBuilder.offer() {
+        definitions(::definitions)
+        classTool()
+    }
+
+    private fun OperationToolsBuilder.classTool() {
+        val request = apiCall("class", "GET") {
+            idempotent()
+            accept(MediaRange.of("application/json; x=\"*/\""))
+            security(listOf(SecurityUse("key", CredentialPlacement.Header("X-Key\"); pwned(); (\""))))
+        }
+        tool("class", "/pets/{id}", request) {
+            title = "*/ val pwned = 1 /*"
+            description = "\"\"\" ${'$'}{pwned} \\u0041 \u2066"
+            hints {
+                isReadOnly = true
+            }
+            argument("id", ArgumentPlace.Path, ParameterFormat("id", ParameterStyle.Simple, false))
+            argument("x\"); val pwned = (\"", ArgumentPlace.Query, ParameterFormat("x\"); val pwned = (\"", ParameterStyle.Form, true))
+            argument("fun", ArgumentPlace.Header, ParameterFormat("fun", ParameterStyle.Simple, false))
+            argument("\u202Eevil\u2066", ArgumentPlace.Query, ParameterFormat("\u202Eevil\u2066", ParameterStyle.Form, true))
+            argument("${'$'}pwned", ArgumentPlace.Cookie, ParameterFormat("${'$'}pwned", ParameterStyle.Form, true))
+            input(
+                listOf(
+                    "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^\\\"\\\"\\\"\\\\${'$'}\\\\{pwned\\\\}\\\\\\\\${'$'}\",\"description\":\"*/\"},\"x\\\"); val pwned = (\\\"\":{\"type\":\"string\"},\"fun\":{\"type\":\"string\"},\"\u202Eevil\u2066\":{\"type\":\"string\"},\"${'$'}pwned\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false}",
+                ),
+            )
+            output(
+                listOf(
+                    "{\"type\":\"object\",\"${'$'}ref\":\"#/${'$'}defs/when\"}",
+                ),
+                listOf("when"),
+            )
+        }
+    }
+
+    private fun definitions(): List<String> = listOf(
+        "{\"input\":{},\"output\":{\"when\":{\"description\":\"*/ fun pwned() {} /*\",\"type\":\"object\",\"required\":[\"val\"],\"properties\":{\"val\":{\"type\":\"string\",\"enum\":[\"\\\"\\\"\\\"\",\"${'$'}{pwned}\",\"x*/y\",\"a\u202Eb\",\"c\\\\d\",\"fun\",\"VALUE\"]},\"it\":{\"type\":\"string\",\"minLength\":1,\"pattern\":\"\\\\${'$'}\\\\{pwned\\\\}|\\\"\\\"\\\"\"},\"\\\"pwned\\\"\":{\"type\":\"integer\",\"const\":3},\"a\\\\b\":{\"type\":\"string\"},\"class\":{\"${'$'}ref\":\"#/${'$'}defs/when\"}}}}}",
+    )
+}

@@ -77,6 +77,13 @@ public class GeneratorOptions internal constructor(builder: GeneratorBuilder) : 
      */
     public val generatorVersion: String = builder.generatorVersion
 
+    /**
+     * Which operations [Artifact.Tools] turns into tools.
+     *
+     * @since 2.3.0
+     */
+    public val toolSelection: ToolSelection = builder.toolSelection
+
     override fun ValidationScope.validate() {
         if (!Identifiers.isPackage(packageName)) {
             fail(

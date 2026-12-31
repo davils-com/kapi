@@ -52,6 +52,7 @@ import com.davils.kapi.codegen.core.options.GeneratorOptions
 import com.davils.kapi.codegen.core.sample.MockPlanner
 import com.davils.kapi.codegen.core.sample.SamplePlanner
 import com.davils.kapi.codegen.core.sample.Samples
+import com.davils.kapi.codegen.core.tool.ToolRun
 import com.davils.kapi.spec.core.source.SourceDocument
 import com.davils.kapi.spec.openapi.Document
 
@@ -65,18 +66,21 @@ internal class GenerationRun(
 ) {
     private val emitter: ModelEmitter = ModelEmitter(options)
 
+    private val isModelled: Boolean = Artifact.Models in options.artifacts
+
     fun run(document: Document, sources: List<SourceDocument>): Generation {
         val findings = Findings()
         ExtensionAudit(findings).audit(document)
         val table = NameTable(findings)
         val scope = PlanScope(
             document = document,
-            names = SchemaNames(options, table).name(document),
+            names = namesOf(document, table),
             findings = findings,
             table = table,
             catalogs = catalogs,
         )
         val planned = planned(scope)
+        val tools = ToolRun(options, scope).files()
         if (findings.hasErrors) return Generation.Refused(findings.sorted())
         val models = (planned.models + planned.patches).sortedBy(ModelPlan::name)
         val fields = fieldsOf(models)
@@ -87,6 +91,7 @@ internal class GenerationRun(
             addAll(sides)
             addAll(hooks)
             addAll(mocks(scope, planned))
+            addAll(tools)
         }
         FilePaths.audit(files, findings, CodegenCodes.NAME_COLLISION)
         val provenance = Provenances.of(options, sources, files)
@@ -99,8 +104,13 @@ internal class GenerationRun(
         return Generation.Refused(findings.sorted()).takeIf { findings.hasErrors } ?: generated
     }
 
+    private fun namesOf(document: Document, table: NameTable): Map<String, String> {
+        if (!isModelled) return emptyMap()
+        return SchemaNames(options, table).name(document)
+    }
+
     private fun planned(scope: PlanScope): Planned {
-        if (scope.findings.hasErrors) return Planned(emptyList(), emptyList())
+        if (scope.findings.hasErrors || !isModelled) return Planned(emptyList(), emptyList())
         val models = ModelPlanner(scope)
         models.plan()
         val planner = OperationPlanner(scope, options, models)

@@ -49,6 +49,7 @@ configurations.matching { configuration -> configuration.name == "unitTestImplem
     dependencies.add(project.dependencies.project(":kapi-runtime:kapi-runtime-client"))
     dependencies.add(project.dependencies.project(":kapi-runtime:kapi-runtime-server"))
     dependencies.add(project.dependencies.project(":kapi-runtime:kapi-runtime-xml"))
+    dependencies.add(project.dependencies.project(":kapi-mcp:kapi-mcp-operation"))
     dependencies.add(project.dependencies.create(libs.ktor.server.cio.get()))
     dependencies.add(project.dependencies.create(libs.ktor.client.cio.get()))
     dependencies.add(project.dependencies.create(libs.kotlin.compiler.embeddable.get()))

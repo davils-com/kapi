@@ -194,6 +194,48 @@ public object CodegenCodes {
     public val DOCUMENT_UNSUPPORTED: ViolationCode = code("document.unsupported")
 
     /**
+     * An operation marked with `x-kapi-mcp` that cannot be a tool, such as one that streams its answer.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_UNSUPPORTED: ViolationCode = code("tool.unsupported")
+
+    /**
+     * An operation the options select that cannot be a tool and is left out, or a document without any tool; a warning.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_OMITTED: ViolationCode = code("tool.omitted")
+
+    /**
+     * A tool without a description, by which a model decides when to use it; a warning.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_DESCRIPTION: ViolationCode = code("tool.description")
+
+    /**
+     * A tool whose answer holds a value marked with `x-kapi-sensitive`, which a model then sees; a warning.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_SENSITIVE: ViolationCode = code("tool.sensitive")
+
+    /**
+     * An argument of a tool with a name some models refuse; a warning.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_ARGUMENT: ViolationCode = code("tool.argument")
+
+    /**
+     * A tool that says nothing about its result, because the schema of it is too large; a warning.
+     *
+     * @since 2.3.0
+     */
+    public val TOOL_OUTPUT: ViolationCode = code("tool.output")
+
+    /**
      * Every code of the generator; codes are stable API.
      *
      * @since 1.0.0
@@ -222,6 +264,12 @@ public object CodegenCodes {
         PARAMETER_EMPTY_VALUE,
         OPERATION_SERVER,
         DOCUMENT_UNSUPPORTED,
+        TOOL_UNSUPPORTED,
+        TOOL_OMITTED,
+        TOOL_DESCRIPTION,
+        TOOL_SENSITIVE,
+        TOOL_ARGUMENT,
+        TOOL_OUTPUT,
     )
 
     private fun code(name: String): ViolationCode = ViolationCode("codegen.$name")

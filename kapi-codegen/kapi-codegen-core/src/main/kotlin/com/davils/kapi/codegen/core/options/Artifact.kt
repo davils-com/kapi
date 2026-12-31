@@ -75,4 +75,13 @@ public enum class Artifact {
      * @since 2.2.0
      */
     Document,
+
+    /**
+     * Tools of the Model Context Protocol, one per operation [ToolSelection] and the keyword `x-kapi-mcp` choose, as
+     * descriptions that `kapi-mcp-operation` turns into calls; common Kotlin, needs no other artifact, and only
+     * OpenAPI has it.
+     *
+     * @since 2.3.0
+     */
+    Tools,
 }

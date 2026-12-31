@@ -296,6 +296,23 @@ class LauncherTest : FunSpec({
         }
     }
 
+    context("a run for tools") {
+        test("turns the operations it selects into tools") {
+            val base = createTempDirectory(LAUNCH)
+            val request = requestIn(base, artifacts = setOf("Tools"))
+            val tools = base.resolve(COMMON).resolve("com/example/petstore/tool/PetstoreTools.kt")
+
+            Launcher.run(request.offering("All"))
+            tools.readText() shouldContain "operationTools(\"Petstore\""
+        }
+
+        test("fails before reading on an unknown selection") {
+            val request = requestIn(createTempDirectory(LAUNCH)).offering("Some")
+
+            Launcher.run(request).failures shouldContain "The selection of tools Some is unknown"
+        }
+    }
+
     context("a run that cannot generate") {
         test("fails before reading on an unknown visibility and on a document outside its root") {
             val base = createTempDirectory(LAUNCH)
@@ -403,6 +420,12 @@ class LauncherTest : FunSpec({
 
             Launcher.lint(request.within(base)).isAccepted shouldBe false
             request.sarif.readText() shouldContain """"uri": "api/petstore.yaml""""
+        }
+
+        test("keeps the selection of tools") {
+            val request = requestIn(createTempDirectory(LAUNCH)).offering("All")
+
+            request.within(Path.of("work")).toolSelection shouldBe "All"
         }
 
         test("is the same run in everything else") {

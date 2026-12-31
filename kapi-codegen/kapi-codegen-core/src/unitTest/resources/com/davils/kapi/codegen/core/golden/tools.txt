@@ -1,0 +1,750 @@
+===== com/example/petstore/model/PetstorePet.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml#/components/schemas/Pet",
+)
+public class PetstorePet(
+    @SerialName("id")
+    public val id: String,
+    @SerialName("name")
+    public val name: String,
+    @SerialName("nickname")
+    public val nickname: String? = null,
+    @SerialName("parent")
+    @NeverNull
+    public val parent: PetstorePet? = null,
+) : Validatable {
+    override fun ValidationScope.validate() {
+        if (Constraints.length(name) < 1) fail(::name, "must have at least 1 characters", ConstraintViolationCodes.MIN_LENGTH)
+        if (parent != null) {
+            within(::parent) { with(parent) { validate() } }
+        }
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(
+        id: String = this.id,
+        name: String = this.name,
+        nickname: String? = this.nickname,
+        parent: PetstorePet? = this.parent,
+    ): PetstorePet = PetstorePet(id = id, name = name, nickname = nickname, parent = parent)
+
+    override fun equals(other: Any?): Boolean = other is PetstorePet && listOf(this.id, this.name, this.nickname, this.parent) == listOf(other.id, other.name, other.nickname, other.parent)
+
+    override fun hashCode(): Int = listOf(this.id, this.name, this.nickname, this.parent).hashCode()
+
+    override fun toString(): String = "PetstorePet(" + "id=" + ShownText.of(this.id) + ", name=" + ShownText.of(this.name) + ", nickname=" + ShownText.of(this.nickname) + ", parent=" + this.parent + ")"
+}
+===== com/example/petstore/model/PetstorePetPatch.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.Patch
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.OptIn
+import kotlin.String
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@OptIn(ExperimentalSerializationApi::class)
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml#/components/schemas/Pet",
+)
+public class PetstorePetPatch(
+    @SerialName("name")
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    public val name: Patch<String> = Patch.Absent,
+    @SerialName("nickname")
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    public val nickname: Patch<String> = Patch.Absent,
+    @SerialName("secret")
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    public val secret: Patch<String> = Patch.Absent,
+    @SerialName("parent")
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    public val parent: Patch<PetstorePetPatch> = Patch.Absent,
+) : Validatable {
+    override fun ValidationScope.validate() {
+        if (name is Patch.Null) fail(::name, "must not be null", ConstraintViolationCodes.NOT_NULL)
+        if (name is Patch.Value) {
+            if (Constraints.length(name.value) < 1) fail(::name, "must have at least 1 characters", ConstraintViolationCodes.MIN_LENGTH)
+        }
+        if (parent is Patch.Value) {
+            within(::parent) { with(parent.value) { validate() } }
+        }
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(
+        name: Patch<String> = this.name,
+        nickname: Patch<String> = this.nickname,
+        secret: Patch<String> = this.secret,
+        parent: Patch<PetstorePetPatch> = this.parent,
+    ): PetstorePetPatch = PetstorePetPatch(name = name, nickname = nickname, secret = secret, parent = parent)
+
+    override fun equals(other: Any?): Boolean = other is PetstorePetPatch && listOf(this.name, this.nickname, this.secret, this.parent) == listOf(other.name, other.nickname, other.secret, other.parent)
+
+    override fun hashCode(): Int = listOf(this.name, this.nickname, this.secret, this.parent).hashCode()
+
+    override fun toString(): String = "PetstorePetPatch(" + "name=" + this.name + ", nickname=" + this.nickname + ", secret=" + this.secret + ", parent=" + this.parent + ")"
+}
+===== com/example/petstore/model/PetstorePetWrite.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.core.validation.Constraints
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml#/components/schemas/Pet",
+)
+public class PetstorePetWrite(
+    @SerialName("name")
+    public val name: String,
+    @SerialName("nickname")
+    public val nickname: String? = null,
+    @SerialName("secret")
+    @NeverNull
+    public val secret: String? = null,
+    @SerialName("parent")
+    @NeverNull
+    public val parent: PetstorePetWrite? = null,
+) : Validatable {
+    override fun ValidationScope.validate() {
+        if (Constraints.length(name) < 1) fail(::name, "must have at least 1 characters", ConstraintViolationCodes.MIN_LENGTH)
+        if (parent != null) {
+            within(::parent) { with(parent) { validate() } }
+        }
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(
+        name: String = this.name,
+        nickname: String? = this.nickname,
+        secret: String? = this.secret,
+        parent: PetstorePetWrite? = this.parent,
+    ): PetstorePetWrite = PetstorePetWrite(name = name, nickname = nickname, secret = secret, parent = parent)
+
+    override fun equals(other: Any?): Boolean = other is PetstorePetWrite && listOf(this.name, this.nickname, this.secret, this.parent) == listOf(other.name, other.nickname, other.secret, other.parent)
+
+    override fun hashCode(): Int = listOf(this.name, this.nickname, this.secret, this.parent).hashCode()
+
+    override fun toString(): String = "PetstorePetWrite(" + "name=" + ShownText.of(this.name) + ", nickname=" + ShownText.of(this.nickname) + ", secret=" + ShownText.of(this.secret) + ", parent=" + this.parent + ")"
+}
+===== com/example/petstore/model/PetstoreProblem.kt
+package com.example.petstore.model
+
+import com.davils.kapi.runtime.core.wire.NeverNull
+import com.davils.kapi.runtime.core.wire.ShownText
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.validation.Validatable
+import com.davils.kore.core.validation.ValidationScope
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml#/components/schemas/Problem",
+)
+public class PetstoreProblem(
+    @SerialName("title")
+    @NeverNull
+    public val title: String? = null,
+) : Validatable {
+    override fun ValidationScope.validate() {
+    }
+
+    /**
+     * Returns a copy of this value with the given properties replaced; every property not given keeps its value.
+     */
+    public fun copy(title: String? = this.title): PetstoreProblem = PetstoreProblem(title = title)
+
+    override fun equals(other: Any?): Boolean = other is PetstoreProblem && listOf(this.title) == listOf(other.title)
+
+    override fun hashCode(): Int = listOf(this.title).hashCode()
+
+    override fun toString(): String = "PetstoreProblem(" + "title=" + ShownText.of(this.title) + ")"
+}
+===== com/example/petstore/server/PetstoreDefaultRoutes.kt
+package com.example.petstore.server
+
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.parameter.ParameterFormat
+import com.davils.kapi.runtime.core.parameter.ParameterStyle
+import com.davils.kapi.runtime.core.validation.ConstraintViolationCodes
+import com.davils.kapi.runtime.server.operation.CredentialSource
+import com.davils.kapi.runtime.server.operation.Operation
+import com.davils.kapi.runtime.server.operation.Routes
+import com.davils.kapi.runtime.server.operation.SchemeUse
+import com.davils.kapi.runtime.server.reply.Reply
+import com.davils.kapi.runtime.server.reply.reply
+import com.davils.kapi.runtime.server.request.ParameterType
+import com.davils.kapi.runtime.server.request.Place
+import com.davils.kapi.runtime.server.request.Request
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.concurrency.Criticality
+import com.example.petstore.model.PetstorePet
+import com.example.petstore.model.PetstorePetPatch
+import com.example.petstore.model.PetstorePetWrite
+import com.example.petstore.model.PetstoreProblem
+import com.example.petstore.operation.PetstoreBookVisitResponse
+import com.example.petstore.operation.PetstoreChangePetResponse
+import com.example.petstore.operation.PetstoreCreatePetResponse
+import com.example.petstore.operation.PetstoreDropPetResponse
+import com.example.petstore.operation.PetstoreGetPetResponse
+import com.example.petstore.operation.PetstoreListPetsResponse
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlin.collections.List
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public class PetstoreDefaultRoutes(
+    private val service: PetstoreDefaultService,
+) : Routes {
+    override val operations: List<Operation> = listOf(
+        Operation(
+            name = "bookVisit",
+            method = "POST",
+            path = "/pets/{petId}/visits",
+            security = listOf(listOf(SchemeUse("key", CredentialSource.Header("X-Key"), setOf()))),
+            handler = ::bookVisit,
+        ),
+        Operation(
+            name = "changePet",
+            method = "PATCH",
+            path = "/pets/{petId}",
+            security = listOf(listOf(SchemeUse("key", CredentialSource.Header("X-Key"), setOf()))),
+            handler = ::changePet,
+        ),
+        Operation(
+            name = "createPet",
+            method = "POST",
+            path = "/pets",
+            security = listOf(listOf(SchemeUse("key", CredentialSource.Header("X-Key"), setOf()))),
+            criticality = Criticality.Critical,
+            handler = ::createPet,
+        ),
+        Operation(
+            name = "dropPet",
+            method = "DELETE",
+            path = "/pets/{petId}",
+            security = listOf(listOf(SchemeUse("key", CredentialSource.Header("X-Key"), setOf()))),
+            handler = ::dropPet,
+        ),
+        Operation(
+            name = "getPet",
+            method = "GET",
+            path = "/pets/{petId}",
+            security = listOf(),
+            handler = ::getPet,
+        ),
+        Operation(
+            name = "listPets",
+            method = "GET",
+            path = "/pets",
+            security = listOf(listOf(SchemeUse("key", CredentialSource.Header("X-Key"), setOf()))),
+            handler = ::listPets,
+        ),
+    )
+
+    private suspend fun bookVisit(request: Request): Reply {
+        val input = request.input()
+        val petId = input.value(Place.Path, ParameterFormat("petId", ParameterStyle.Simple, false), ParameterType(String.serializer(), true), true)
+        val channel = input.value(Place.Query, ParameterFormat("channel", ParameterStyle.Form, true), ParameterType(String.serializer(), true), true)
+        val urgent = input.value(Place.Query, ParameterFormat("urgent", ParameterStyle.Form, true), ParameterType(Boolean.serializer(), false), false)
+        val note = input.value(Place.Query, ParameterFormat("note", ParameterStyle.Form, true), ParameterType(String.serializer(), true), false)
+        val form = input.body(BookVisitForm.serializer(), true, listOf(MediaRange.of("application/x-www-form-urlencoded")))
+        if (!input.isValid || petId == null || channel == null || form == null) return input.refused()
+        return when (val response = service.bookVisit(petId = petId, channel = channel, urgent = urgent, note = note, day = form.day, reasons = form.reasons)) {
+            is PetstoreBookVisitResponse.Ok -> reply(200) {
+                bytes(MediaType.parse("text/plain"), response.content)
+            }
+        }
+    }
+
+    private suspend fun changePet(request: Request): Reply {
+        val input = request.input()
+        val petId = input.value(Place.Path, ParameterFormat("petId", ParameterStyle.Simple, false), ParameterType(String.serializer(), true), true)
+        val body = input.body(PetstorePetPatch.serializer(), false, listOf(MediaRange.of("application/merge-patch+json")))
+        if (!input.isValid || petId == null) return input.refused()
+        return when (val response = service.changePet(petId = petId, body = body)) {
+            is PetstoreChangePetResponse.NoContent -> reply(204)
+            is PetstoreChangePetResponse.Conflict -> reply(409) {
+                bytes(MediaType.parse("text/plain"), response.content)
+            }
+        }
+    }
+
+    private suspend fun createPet(request: Request): Reply {
+        val input = request.input()
+        val body = input.body(PetstorePetWrite.serializer(), true, listOf(MediaRange.of("application/json")))
+        if (!input.isValid || body == null) return input.refused()
+        return when (val response = service.createPet(body = body)) {
+            is PetstoreCreatePetResponse.Created -> reply(201) {
+                body(MediaType.parse("application/json"), PetstorePet.serializer(), response.body)
+            }
+        }
+    }
+
+    private suspend fun dropPet(request: Request): Reply {
+        val input = request.input()
+        val petId = input.value(Place.Path, ParameterFormat("petId", ParameterStyle.Simple, false), ParameterType(String.serializer(), true), true)
+        if (!input.isValid || petId == null) return input.refused()
+        return when (val response = service.dropPet(petId = petId)) {
+            is PetstoreDropPetResponse.NoContent -> reply(204)
+        }
+    }
+
+    private suspend fun getPet(request: Request): Reply {
+        val input = request.input()
+        val petId = input.value(Place.Path, ParameterFormat("petId", ParameterStyle.Simple, false), ParameterType(String.serializer(), true), true)
+        if (!input.isValid || petId == null) return input.refused()
+        return when (val response = service.getPet(petId = petId)) {
+            is PetstoreGetPetResponse.Ok -> reply(200) {
+                body(MediaType.parse("application/json"), PetstorePet.serializer(), response.body)
+            }
+            is PetstoreGetPetResponse.NotFound -> reply(404)
+        }
+    }
+
+    private suspend fun listPets(request: Request): Reply {
+        val input = request.input()
+        val limit = input.value(Place.Query, ParameterFormat("limit", ParameterStyle.Form, true), ParameterType(Int.serializer(), false), false, rule = {
+            if (it < 1L) fail("must be at least 1", ConstraintViolationCodes.MINIMUM)
+            if (it > 100L) fail("must be at most 100", ConstraintViolationCodes.MAXIMUM)
+        })
+        val tag = input.items(Place.Query, ParameterFormat("tag", ParameterStyle.Form, true), ParameterType(String.serializer(), true), false)
+        val trace = input.value(Place.Header, ParameterFormat("X-Trace", ParameterStyle.Simple, false), ParameterType(String.serializer(), true), false)
+        if (!input.isValid) return input.refused()
+        return when (val response = service.listPets(limit = limit, tag = tag, trace = trace)) {
+            is PetstoreListPetsResponse.Ok -> reply(200) {
+                body(MediaType.parse("application/json"), ListSerializer(PetstorePet.serializer()), response.body)
+            }
+            is PetstoreListPetsResponse.BadRequest -> reply(400) {
+                body(MediaType.parse("application/problem+json"), PetstoreProblem.serializer(), response.body)
+            }
+        }
+    }
+
+    @Serializable
+    private class BookVisitForm(
+        @SerialName("day")
+        val day: String,
+        @SerialName("reasons")
+        val reasons: List<String>? = null,
+    )
+}
+===== com/example/petstore/server/PetstoreDefaultService.kt
+package com.example.petstore.server
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstorePetPatch
+import com.example.petstore.model.PetstorePetWrite
+import com.example.petstore.operation.PetstoreBookVisitResponse
+import com.example.petstore.operation.PetstoreChangePetResponse
+import com.example.petstore.operation.PetstoreCreatePetResponse
+import com.example.petstore.operation.PetstoreDropPetResponse
+import com.example.petstore.operation.PetstoreGetPetResponse
+import com.example.petstore.operation.PetstoreListPetsResponse
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public interface PetstoreDefaultService {
+    /**
+     * Books a visit at the vet.
+     */
+    public suspend fun bookVisit(
+        petId: String,
+        channel: String,
+        day: String,
+        urgent: Boolean?,
+        note: String?,
+        reasons: List<String>?,
+    ): PetstoreBookVisitResponse
+
+    /**
+     * Changes a pet; a null takes the nickname away.
+     */
+    public suspend fun changePet(petId: String, body: PetstorePetPatch?): PetstoreChangePetResponse
+
+    /**
+     * Adds a pet to the store.
+     */
+    public suspend fun createPet(body: PetstorePetWrite): PetstoreCreatePetResponse
+
+    /**
+     * Never offered, for it is not marked.
+     */
+    public suspend fun dropPet(petId: String): PetstoreDropPetResponse
+
+    /**
+     * Reads a pet.
+     */
+    public suspend fun getPet(petId: String): PetstoreGetPetResponse
+
+    /**
+     * Lists pets
+     *
+     * Lists the pets of the store, "the oldest" first.
+     * Costs $5 per ${call}.
+     */
+    public suspend fun listPets(
+        limit: Int?,
+        tag: List<String>?,
+        trace: String?,
+    ): PetstoreListPetsResponse
+}
+===== com/example/petstore/operation/PetstoreBookVisitResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public sealed interface PetstoreBookVisitResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data class Ok(
+        public val content: ByteString,
+    ) : PetstoreBookVisitResponse
+}
+===== com/example/petstore/operation/PetstoreChangePetResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import kotlinx.io.bytestring.ByteString
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public sealed interface PetstoreChangePetResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data object NoContent : PetstoreChangePetResponse
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data class Conflict(
+        public val content: ByteString,
+    ) : PetstoreChangePetResponse
+}
+===== com/example/petstore/operation/PetstoreCreatePetResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstorePet
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public sealed interface PetstoreCreatePetResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data class Created(
+        public val body: PetstorePet,
+    ) : PetstoreCreatePetResponse
+}
+===== com/example/petstore/operation/PetstoreDropPetResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public sealed interface PetstoreDropPetResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data object NoContent : PetstoreDropPetResponse
+}
+===== com/example/petstore/operation/PetstoreGetPetResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstorePet
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public sealed interface PetstoreGetPetResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data class Ok(
+        public val body: PetstorePet,
+    ) : PetstoreGetPetResponse
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data object NotFound : PetstoreGetPetResponse
+}
+===== com/example/petstore/operation/PetstoreListPetsResponse.kt
+package com.example.petstore.operation
+
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.example.petstore.model.PetstorePet
+import com.example.petstore.model.PetstoreProblem
+import kotlin.collections.List
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public sealed interface PetstoreListPetsResponse {
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data class Ok(
+        public val body: List<PetstorePet>,
+    ) : PetstoreListPetsResponse
+
+    @DavilsGenerated(
+        by = "kapi",
+        from = "tools.yaml",
+    )
+    public data class BadRequest(
+        public val body: PetstoreProblem,
+    ) : PetstoreListPetsResponse
+}
+===== com/example/petstore/tool/PetstoreTools.kt
+package com.example.petstore.tool
+
+import com.davils.kapi.mcp.operation.ArgumentPlace
+import com.davils.kapi.mcp.operation.OperationTools
+import com.davils.kapi.mcp.operation.OperationToolsBuilder
+import com.davils.kapi.mcp.operation.operationTools
+import com.davils.kapi.runtime.client.call.CredentialPlacement
+import com.davils.kapi.runtime.client.call.SecurityUse
+import com.davils.kapi.runtime.client.call.apiCall
+import com.davils.kapi.runtime.core.negotiation.MediaRange
+import com.davils.kapi.runtime.core.negotiation.MediaType
+import com.davils.kapi.runtime.core.parameter.ParameterFormat
+import com.davils.kapi.runtime.core.parameter.ParameterStyle
+import com.davils.kore.core.`annotation`.DavilsGenerated
+import com.davils.kore.core.concurrency.Criticality
+import kotlin.String
+import kotlin.collections.List
+import kotlin.time.Duration.Companion.milliseconds
+
+@DavilsGenerated(
+    by = "kapi",
+    from = "tools.yaml",
+)
+public object PetstoreTools {
+    public val tools: OperationTools = operationTools("Petstore", "1.4.0") { offer() }
+
+    private fun OperationToolsBuilder.offer() {
+        definitions(::definitions)
+        listPetsTool()
+        createPetTool()
+        getPetTool()
+        changePetTool()
+        bookVisitTool()
+    }
+
+    private fun OperationToolsBuilder.listPetsTool() {
+        val request = apiCall("listPets", "GET") {
+            idempotent()
+            accept(MediaRange.of("application/json"))
+            accept(MediaRange.of("application/problem+json"))
+            security(listOf(SecurityUse("key", CredentialPlacement.Header("X-Key"))))
+        }
+        tool("listPets", "/pets", request) {
+            title = "Lists pets"
+            description = "Lists the pets of the store, \"the oldest\" first." + "\u000a" + "Costs ${'$'}5 per ${'$'}{call}."
+            isWrapped = true
+            hints {
+                isReadOnly = true
+            }
+            argument("limit", ArgumentPlace.Query, ParameterFormat("limit", ParameterStyle.Form, true))
+            argument("tag", ArgumentPlace.Query, ParameterFormat("tag", ParameterStyle.Form, true))
+            argument("trace", ArgumentPlace.Header, ParameterFormat("X-Trace", ParameterStyle.Simple, false))
+            input(
+                listOf(
+                    "{\"type\":\"object\",\"properties\":{\"limit\":{\"type\":\"integer\",\"format\":\"int32\",\"minimum\":1,\"maximum\":100,\"description\":\"How many pets at most\"},\"tag\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"trace\":{\"type\":\"string\"}},\"additionalProperties\":false}",
+                ),
+            )
+            output(
+                listOf(
+                    "{\"type\":\"object\",\"properties\":{\"result\":{\"type\":\"array\",\"items\":{\"${'$'}ref\":\"#/${'$'}defs/Pet\"}}},\"required\":[\"result\"]}",
+                ),
+                listOf("Pet"),
+            )
+        }
+    }
+
+    private fun OperationToolsBuilder.createPetTool() {
+        val request = apiCall("createPet", "POST") {
+            idempotent()
+            accept(MediaRange.of("application/json"))
+            security(listOf(SecurityUse("key", CredentialPlacement.Header("X-Key"))))
+            criticality = Criticality.Critical
+        }
+        tool("add_pet", "/pets", request) {
+            title = "Add a pet"
+            description = "Adds a pet to the store."
+            isApprovalRequired = true
+            hints {
+                isDestructive = false
+                isIdempotent = true
+                isOpenWorld = false
+            }
+            jsonBody("body", MediaType.parse("application/json"))
+            input(
+                listOf(
+                    "{\"type\":\"object\",\"properties\":{\"body\":{\"${'$'}ref\":\"#/${'$'}defs/Pet\",\"description\":\"The pet to add\"}},\"required\":[\"body\"],\"additionalProperties\":false}",
+                ),
+                listOf("Pet"),
+            )
+            output(
+                listOf(
+                    "{\"type\":\"object\",\"${'$'}ref\":\"#/${'$'}defs/Pet\"}",
+                ),
+                listOf("Pet"),
+            )
+        }
+    }
+
+    private fun OperationToolsBuilder.getPetTool() {
+        val request = apiCall("getPet", "GET") {
+            timeout(request = 2_000.milliseconds)
+            idempotent()
+            accept(MediaRange.of("application/json"))
+        }
+        tool("pet", "/pets/{petId}", request) {
+            description = "Reads a pet."
+            uri = "pets://{petId}"
+            mediaType = "application/json"
+            argument("petId", ArgumentPlace.Path, ParameterFormat("petId", ParameterStyle.Simple, false))
+        }
+    }
+
+    private fun OperationToolsBuilder.changePetTool() {
+        val request = apiCall("changePet", "PATCH") {
+            accept(MediaRange.of("text/plain"))
+            security(listOf(SecurityUse("key", CredentialPlacement.Header("X-Key"))))
+        }
+        tool("changePet", "/pets/{petId}", request) {
+            description = "Changes a pet; a null takes the nickname away."
+            argument("petId", ArgumentPlace.Path, ParameterFormat("petId", ParameterStyle.Simple, false))
+            jsonBody("body", MediaType.parse("application/merge-patch+json"))
+            input(
+                listOf(
+                    "{\"type\":\"object\",\"properties\":{\"petId\":{\"type\":\"string\"},\"body\":{\"${'$'}ref\":\"#/${'$'}defs/Pet+patch\"}},\"required\":[\"petId\"],\"additionalProperties\":false}",
+                ),
+                listOf("Pet+patch"),
+            )
+        }
+    }
+
+    private fun OperationToolsBuilder.bookVisitTool() {
+        val request = apiCall("bookVisit", "POST") {
+            accept(MediaRange.of("text/plain"))
+            security(listOf(SecurityUse("key", CredentialPlacement.Header("X-Key"))))
+        }
+        tool("bookVisit", "/pets/{petId}/visits", request) {
+            description = "Books a visit at the vet."
+            argument("petId", ArgumentPlace.Path, ParameterFormat("petId", ParameterStyle.Simple, false))
+            argument("channel", ArgumentPlace.Query, ParameterFormat("channel", ParameterStyle.Form, true))
+            argument("urgent", ArgumentPlace.Query, ParameterFormat("urgent", ParameterStyle.Form, true))
+            fixed("channel", "\"assistant\"")
+            fixed("urgent", "false")
+            formBody("body")
+            input(
+                listOf(
+                    "{\"type\":\"object\",\"properties\":{\"petId\":{\"type\":\"string\"},\"body\":{\"type\":\"object\",\"required\":[\"day\"],\"properties\":{\"day\":{\"type\":\"string\"},\"reasons\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}}},\"required\":[\"petId\",\"body\"],\"additionalProperties\":false}",
+                ),
+            )
+        }
+    }
+
+    private fun definitions(): List<String> = listOf(
+        "{\"input\":{\"Pet\":{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\",\"minLength\":1},\"nickname\":{\"type\":[\"string\",\"null\"]},\"secret\":{\"type\":\"string\"},\"parent\":{\"${'$'}ref\":\"#/${'$'}defs/Pet\"}}},\"Pet+patch\":{\"type\":\"object\",\"properties\":{\"name\":{\"anyOf\":[{\"type\":\"string\",\"minLength\":1},{\"type\":\"null\"}]},\"nickname\":{\"anyOf\":[{\"type\":[\"string\",\"null\"]},{\"type\":\"null\"}]},\"secret\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"parent\":{\"anyOf\":[{\"${'$'}ref\":\"#/${'$'}defs/Pet+patch\"},{\"type\":\"null\"}]}}}},\"output\":{\"Pet\":{\"type\":\"object\",\"required\":[\"id\",\"name\"],\"properties\":{\"id\":{\"type\":\"string\"},\"name\":{\"type\":\"string\",\"minLength\":1},\"nickname\":{\"type\":[\"string\",\"null\"]},\"parent\":{\"${'$'}ref\":\"#/${'$'}defs/Pet\"}}}}}",
+    )
+}

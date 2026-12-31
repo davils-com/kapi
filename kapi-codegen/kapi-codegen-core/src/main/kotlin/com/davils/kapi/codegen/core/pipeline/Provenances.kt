@@ -20,6 +20,7 @@ import com.davils.kapi.codegen.core.Fingerprint
 import com.davils.kapi.codegen.core.GeneratedFile
 import com.davils.kapi.codegen.core.GeneratedFileKind
 import com.davils.kapi.codegen.core.Provenance
+import com.davils.kapi.codegen.core.options.Artifact
 import com.davils.kapi.codegen.core.options.GeneratorOptions
 import com.davils.kapi.spec.core.source.SourceDocument
 import kotlinx.io.bytestring.ByteString
@@ -70,7 +71,8 @@ internal object Provenances {
             "artifacts=${artifacts.joinToString(",")}",
             "visibility=${options.visibility.name}",
         )
-        return lines.joinToString("\n")
+        val tools = "tools=${options.toolSelection.name}".takeIf { Artifact.Tools in options.artifacts }
+        return (lines + listOfNotNull(tools)).joinToString("\n")
     }
 
     private fun digestOf(text: String): String {

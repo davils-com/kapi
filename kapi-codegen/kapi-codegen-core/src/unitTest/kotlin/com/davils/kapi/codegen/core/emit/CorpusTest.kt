@@ -22,6 +22,7 @@ import com.davils.kapi.codegen.core.Generation
 import com.davils.kapi.codegen.core.fixture.KotlinCompilation
 import com.davils.kapi.codegen.core.fixture.KotlinStyle
 import com.davils.kapi.codegen.core.options.Artifact
+import com.davils.kapi.codegen.core.options.ToolSelection
 import com.davils.kapi.codegen.core.options.Visibility
 import com.davils.kapi.spec.openapi.OpenApi
 import com.davils.kapi.spec.openapi.Reading
@@ -56,6 +57,7 @@ private suspend fun generationOf(name: String, visible: Visibility = Visibility.
         packageName = "com.example.corpus"
         apiName = "Corpus"
         artifacts = Artifact.entries.toSet()
+        toolSelection = ToolSelection.All
         visibility = visible
     }
     return generator.generate(read.document, read.sources)

@@ -46,6 +46,8 @@ import java.nio.file.Path
  * @property breaking for whom a change must not break, `Clients`, `Providers` or `Both`; `Clients` by default.
  * @property project the folder of the root project, or `null` when the locations of the SARIF log are relative to
  * [root].
+ * @property toolSelection the name of the selection of the operations that become tools, `Marked`, `ReadOnly` or
+ * `All`; `Marked` by default.
  * @since 1.0.0
  */
 @DavilsInternal
@@ -69,6 +71,7 @@ public class LaunchRequest private constructor(
     public val baseline: Path?,
     public val breaking: String,
     public val project: Path?,
+    public val toolSelection: String,
 ) {
     /**
      * Creates a request whose locations are relative to [root].
@@ -114,6 +117,7 @@ public class LaunchRequest private constructor(
         baseline = baseline,
         breaking = breaking,
         project = null,
+        toolSelection = "Marked",
     )
 
     /**
@@ -123,7 +127,19 @@ public class LaunchRequest private constructor(
      * @return a copy of this request with [project].
      * @since 2.1.0
      */
-    public fun within(project: Path): LaunchRequest = LaunchRequest(
+    public fun within(project: Path): LaunchRequest = changed(project = project, toolSelection = toolSelection)
+
+    /**
+     * Chooses the operations that become tools of the Model Context Protocol, for the artifact `Tools`.
+     *
+     * @param toolSelection the name of the selection, `Marked`, `ReadOnly` or `All`.
+     * @return a copy of this request with [toolSelection].
+     * @since 2.3.0
+     */
+    public fun offering(toolSelection: String): LaunchRequest =
+        changed(project = project, toolSelection = toolSelection)
+
+    private fun changed(project: Path?, toolSelection: String): LaunchRequest = LaunchRequest(
         specification = specification,
         root = root,
         overlays = overlays,
@@ -143,6 +159,7 @@ public class LaunchRequest private constructor(
         baseline = baseline,
         breaking = breaking,
         project = project,
+        toolSelection = toolSelection,
     )
 
     override fun toString(): String = "LaunchRequest($kind, $specification, $packageName, $apiName, $artifacts)"

@@ -25,6 +25,7 @@ import com.davils.kapi.codegen.core.GeneratedFileKind
 import com.davils.kapi.codegen.core.GeneratedPlatform
 import com.davils.kapi.codegen.core.emit.Annotations
 import com.davils.kapi.codegen.core.emit.Sources
+import com.davils.kapi.codegen.core.emit.TextParts
 import com.davils.kapi.codegen.core.emit.Texts
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.options.GeneratorOptions
@@ -34,7 +35,6 @@ import com.davils.kapi.spec.openapi.OpenApi
 import com.davils.kapi.spec.openapi.model.path.Method
 import com.davils.kore.core.annotation.DavilsInternal
 import com.squareup.kotlinpoet.ClassName
-import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
@@ -49,8 +49,6 @@ private const val CONTENT: String = "content"
 private const val PATHS: String = "paths"
 
 private const val ADDITIONAL: String = "additionalOperations"
-
-private const val MOST_PART_LENGTH: Int = 16_384
 
 internal class DocumentEmitter(
     private val options: GeneratorOptions,
@@ -90,26 +88,11 @@ internal class DocumentEmitter(
     }
 
     private fun content(text: String): FunSpec {
-        val code = CodeBlock.builder()
-        code.add("return listOf(\n⇥")
-        partsOf(text).forEach { part -> code.add("%L,\n", Texts.exact(part)) }
-        code.add("⇤)\n")
         val function = FunSpec.builder(CONTENT)
         function.addModifiers(KModifier.PRIVATE)
         function.returns(LIST.parameterizedBy(STRING))
-        function.addCode(code.build())
+        function.addCode("return %L\n", TextParts.listed(text))
         return function.build()
-    }
-
-    private fun partsOf(text: String): List<String> = buildList {
-        var start = 0
-        while (start < text.length) {
-            val limit = minOf(a = start + MOST_PART_LENGTH, b = text.length)
-            val isSplit = text[limit - 1].isHighSurrogate()
-            val end = (limit - 1).takeIf { isSplit } ?: limit
-            add(text.substring(startIndex = start, endIndex = end))
-            start = end
-        }
     }
 
     private fun placeOf(operation: OperationPlan): JsonPointer {

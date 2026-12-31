@@ -53,8 +53,6 @@ private const val FORM: String = "application/x-www-form-urlencoded"
 
 private val fields: Set<ParameterPlacement> = setOf(ParameterPlacement.Header, ParameterPlacement.Cookie)
 
-private val owned: Set<String> = setOf("accept", "content-type", "authorization")
-
 internal class ParameterPlanner(private val scope: PlanScope, private val models: ModelPlanner) {
     private val types: ParameterTypes = ParameterTypes(scope)
 
@@ -68,13 +66,10 @@ internal class ParameterPlanner(private val scope: PlanScope, private val models
             parameter.placement == ParameterPlacement.QueryString
         }
         val strings = whole.mapNotNull { parameter -> queryString(context, parameter) }
-        val [ignored, kept] = single.partition(::isOwned)
+        val [ignored, kept] = single.partition(ReservedHeaders::isOwned)
         ignored.forEach(::ignore)
         return kept.map { parameter -> parameter(context, parameter) } + strings
     }
-
-    private fun isOwned(parameter: Parameter): Boolean =
-        parameter.placement == ParameterPlacement.Header && parameter.name.lowercase() in owned
 
     private fun queryString(context: String, parameter: Parameter): ParameterPlan? {
         val content = scope.contentOf(parameter.content).entries.singleOrNull()

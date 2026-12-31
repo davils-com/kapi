@@ -71,7 +71,7 @@ private val items: List<String> = listOf(
 
 private suspend fun kotlinOf(lines: List<String>): String {
     val reading = readWith(mapOf(shared to textOf(items)), lines)
-    val generator = generator { artifacts = Artifact.entries.toSet() - Artifact.Document }
+    val generator = generator { artifacts = Artifact.entries.toSet() - Artifact.Document - Artifact.Tools }
     val generation = generator.generate(reading.document, reading.sources)
     generation.diagnostics.shouldBeEmpty()
     val text = kotlinTextOf(generation).lines()

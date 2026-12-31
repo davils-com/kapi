@@ -1,0 +1,129 @@
+package com.example.petstore
+
+import com.davils.kapi.mcp.core.approval.ApprovalDecision
+import com.davils.kapi.mcp.core.approval.ApprovalGate
+import com.davils.kapi.mcp.core.approval.ApprovalPolicy
+import com.davils.kapi.mcp.core.call.CallOutcome
+import com.davils.kapi.mcp.core.catalog.Catalog
+import com.davils.kapi.mcp.core.catalog.catalog
+import com.davils.kapi.mcp.core.content.Content
+import com.davils.kapi.mcp.core.content.ResourceContents
+import com.davils.kapi.mcp.core.contribution
+import com.davils.kapi.mcp.core.reply.ResourceResult
+import com.davils.kapi.mcp.core.reply.ToolReply
+import com.davils.kapi.mcp.core.reply.ToolResult
+import com.davils.kapi.mcp.operation.operations
+import com.davils.kapi.mcp.operation.schema.jsonSchemas
+import com.davils.kapi.runtime.client.ApiClient
+import com.davils.kapi.runtime.core.wire.Patch
+import com.davils.kapi.runtime.server.mount
+import com.example.petstore.model.PetstorePet
+import com.example.petstore.model.PetstorePetPatch
+import com.example.petstore.model.PetstorePetWrite
+import com.example.petstore.model.PetstoreProblem
+import com.example.petstore.operation.PetstoreBookVisitResponse
+import com.example.petstore.operation.PetstoreChangePetResponse
+import com.example.petstore.operation.PetstoreCreatePetResponse
+import com.example.petstore.operation.PetstoreDropPetResponse
+import com.example.petstore.operation.PetstoreGetPetResponse
+import com.example.petstore.operation.PetstoreListPetsResponse
+import com.example.petstore.server.PetstoreDefaultRoutes
+import com.example.petstore.server.PetstoreDefaultService
+import com.example.petstore.tool.PetstoreTools
+import io.ktor.server.routing.Route
+import kotlinx.io.bytestring.encodeToByteString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+
+public class Scenario(private val client: ApiClient, base: String) {
+    private val asked: MutableList<String> = mutableListOf()
+
+    private val catalog: Catalog = catalog(jsonSchemas()) {
+        approvalPolicy = ApprovalPolicy.NEVER
+        approvalGate = ApprovalGate { request ->
+            asked += request.tool.name
+            ApprovalDecision.Approved("the test")
+        }
+    }
+
+    public suspend fun run(): List<String> {
+        catalog.add(contribution("pets") { operations(PetstoreTools.tools, client) })
+        return listOf(
+            catalog.snapshot.tools.joinToString { offer -> offer.name + " " + offer.definition.hints },
+            called("listPets", """{"limit":2,"tag":["a","b"],"trace":"t-1"}"""),
+            called("listPets", """{"limit":99}"""),
+            called("listPets", """{"limit":101}"""),
+            called("add_pet", """{"body":{"name":"Rex","secret":"s"}}"""),
+            called("add_pet", """{"body":{"name":"Rex","id":"7","parent":{"name":""}}}"""),
+            called("changePet", """{"petId":"7","body":{"nickname":null}}"""),
+            called("changePet", """{"petId":"gone","body":{"name":"Max"}}"""),
+            called("bookVisit", """{"petId":"a b","body":{"day":"monday","reasons":["x","y"]}}"""),
+            called("bookVisit", """{"petId":"7","urgent":true,"body":{"day":"monday"}}"""),
+            called("dropPet", """{"petId":"7"}"""),
+            read("pets://7"),
+            read("pets://gone"),
+            asked.toString(),
+        )
+    }
+
+    private suspend fun called(tool: String, arguments: String): String {
+        val outcome = catalog.call("pets_$tool", Json.parseToJsonElement(arguments).jsonObject)
+        return when (outcome) {
+            is CallOutcome.Answered -> shown(outcome.reply)
+            is CallOutcome.Invalid -> outcome.problems.joinToString()
+            else -> outcome.toString()
+        }
+    }
+
+    private fun shown(reply: ToolReply): String {
+        val result = reply as ToolResult
+        val texts = result.content.map { content -> (content as Content.Text).text }
+        return "error=${result.isError} structured=${result.structured} $texts"
+    }
+
+    private suspend fun read(uri: String): String = when (val outcome = catalog.read(uri)) {
+        is CallOutcome.Answered -> (outcome.reply as ResourceResult).contents.joinToString { found -> (found as ResourceContents.Text).text }
+        else -> outcome.toString()
+    }
+}
+
+public object Wiring {
+    public fun install(route: Route) {
+        route.mount(PetstoreDefaultRoutes(PetService))
+    }
+}
+
+private object PetService : PetstoreDefaultService {
+    override suspend fun listPets(limit: Int?, tag: List<String>?, trace: String?): PetstoreListPetsResponse {
+        if (limit == 99) return PetstoreListPetsResponse.BadRequest(PetstoreProblem(title = "Not that many"))
+        return PetstoreListPetsResponse.Ok(listOf(PetstorePet(id = "$limit", name = "$tag $trace")))
+    }
+
+    override suspend fun createPet(body: PetstorePetWrite): PetstoreCreatePetResponse =
+        PetstoreCreatePetResponse.Created(PetstorePet(id = "1", name = body.name, nickname = body.secret))
+
+    override suspend fun getPet(petId: String): PetstoreGetPetResponse {
+        if (petId == "gone") return PetstoreGetPetResponse.NotFound
+        return PetstoreGetPetResponse.Ok(PetstorePet(id = petId, name = "Rex"))
+    }
+
+    override suspend fun changePet(petId: String, body: PetstorePetPatch?): PetstoreChangePetResponse {
+        val isTaken = body?.nickname == Patch.Null
+        if (isTaken) return PetstoreChangePetResponse.NoContent
+        return PetstoreChangePetResponse.Conflict("$petId is changing".encodeToByteString())
+    }
+
+    override suspend fun dropPet(petId: String): PetstoreDropPetResponse = PetstoreDropPetResponse.NoContent
+
+    override suspend fun bookVisit(
+        petId: String,
+        channel: String,
+        day: String,
+        urgent: Boolean?,
+        note: String?,
+        reasons: List<String>?,
+    ): PetstoreBookVisitResponse {
+        val told = "$petId on $day by $channel, urgent $urgent, note $note, for $reasons"
+        return PetstoreBookVisitResponse.Ok(told.encodeToByteString())
+    }
+}

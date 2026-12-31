@@ -1,0 +1,228 @@
+#
+# Copyright 2026 Davils
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+openapi: 3.1.0
+info:
+  title: Petstore
+  version: 1.4.0
+servers:
+  - url: https://api.example.com
+security:
+  - key: []
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      summary: Lists pets
+      description: |
+        Lists the pets of the store, "the oldest" first.
+        Costs $5 per ${call}.
+      x-kapi-mcp: true
+      parameters:
+        - name: limit
+          in: query
+          description: How many pets at most
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+        - name: tag
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+        - name: X-Trace
+          x-kapi-name: trace
+          in: header
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The pets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pet'
+        '400':
+          description: A bad question
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: createPet
+      description: Adds a pet to the store.
+      x-kapi-mcp:
+        name: add_pet
+        title: Add a pet
+        approval: true
+        hints:
+          destructive: false
+          openWorld: false
+      x-kapi-idempotent: true
+      x-kapi-criticality: critical
+      requestBody:
+        required: true
+        description: The pet to add
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+      responses:
+        '201':
+          description: The pet as it is kept
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+  /pets/{petId}:
+    parameters:
+      - name: petId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getPet
+      description: Reads a pet.
+      security: []
+      x-kapi-timeout: PT2S
+      x-kapi-mcp:
+        as: resource
+        name: pet
+        uri: pets://{petId}
+      responses:
+        '200':
+          description: The pet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+        '404':
+          description: No such pet
+    patch:
+      operationId: changePet
+      x-kapi-tri-state: true
+      description: Changes a pet; a null takes the nickname away.
+      x-kapi-mcp: true
+      requestBody:
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+      responses:
+        '204':
+          description: Changed
+        '409':
+          description: Someone else changed it
+          content:
+            text/plain:
+              schema:
+                type: string
+    delete:
+      operationId: dropPet
+      description: Never offered, for it is not marked.
+      responses:
+        '204':
+          description: Gone
+  /pets/{petId}/visits:
+    post:
+      operationId: bookVisit
+      description: Books a visit at the vet.
+      x-kapi-mcp:
+        fixed:
+          channel: assistant
+          urgent: false
+        hidden:
+          - note
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: channel
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: urgent
+          in: query
+          schema:
+            type: boolean
+        - name: note
+          in: query
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - day
+              properties:
+                day:
+                  type: string
+                reasons:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: What the vet said
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  securitySchemes:
+    key:
+      type: apiKey
+      in: header
+      name: X-Key
+  schemas:
+    Pet:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          minLength: 1
+        nickname:
+          type:
+            - string
+            - 'null'
+        secret:
+          type: string
+          writeOnly: true
+        parent:
+          $ref: '#/components/schemas/Pet'
+    Problem:
+      type: object
+      properties:
+        title:
+          type: string

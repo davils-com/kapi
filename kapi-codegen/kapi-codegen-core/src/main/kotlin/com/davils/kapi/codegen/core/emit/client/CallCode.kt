@@ -18,17 +18,12 @@ package com.davils.kapi.codegen.core.emit.client
 
 import com.davils.kapi.codegen.core.ModelKind
 import com.davils.kapi.codegen.core.emit.Conditionals
-import com.davils.kapi.codegen.core.emit.Kotlin
 import com.davils.kapi.codegen.core.model.plan.TypeShape
-import com.davils.kapi.codegen.core.operation.plan.DeliveryPlan
 import com.davils.kapi.codegen.core.operation.plan.OperationPlan
 import com.davils.kapi.codegen.core.operation.plan.ParameterPlace
 import com.davils.kapi.codegen.core.operation.plan.ParameterPlan
 import com.davils.kapi.codegen.core.operation.plan.ResponsePlan
-import com.davils.kapi.codegen.core.operation.plan.SecurityPlan
-import com.davils.kapi.codegen.core.operation.plan.TimeoutPlan
 import com.squareup.kotlinpoet.CodeBlock
-import com.squareup.kotlinpoet.joinToCode
 
 private const val FORM: String = "application/x-www-form-urlencoded"
 
@@ -38,19 +33,18 @@ internal class CallCode(private val serializers: SerializerCode) {
     private val bodies: BodyCode = BodyCode(serializers)
 
     fun of(operation: OperationPlan, isStreamed: Boolean = false): CodeBlock {
-        val accepted = operation.responses.flatMap(ResponsePlan::accept).distinct()
         val code = CodeBlock.builder()
         code.add("val call = %M(%S, %S) {\n", ClientTypes.apiCall, operation.name, operation.method)
         code.indent()
         code.add(path(operation))
         operation.parameters.forEach { parameter -> code.add(placed(parameter)) }
-        code.add(delivery(operation.delivery))
-        accepted.sorted().forEach { type -> code.add("accept(%T.of(%S))\n", ClientTypes.mediaRange, type) }
+        code.add(CallTraits.delivery(operation.delivery))
+        code.add(CallTraits.accepted(operation.responses.flatMap(ResponsePlan::accept)))
         operation.body?.let { body -> code.add(bodies.of(body)) }
         if (!isStreamed && Conditionals.isConditional(operation)) code.add(revalidation())
         operation.upgrade?.takeIf { isStreamed }?.let { protocol -> code.add("upgrade(%S, %N)\n", protocol, INPUT) }
-        operation.security.forEach { alternative -> code.add(security(alternative)) }
-        operation.criticality?.let { level -> code.add("criticality = %T.%L\n", Kotlin.criticality, level.name) }
+        code.add(CallTraits.security(operation.security))
+        code.add(CallTraits.criticality(operation.criticality))
         code.unindent()
         code.add("}\n")
         return code.build()
@@ -119,39 +113,6 @@ internal class CallCode(private val serializers: SerializerCode) {
         if (!isObject) return CodeBlock.of("%T.Text(%L)", ClientTypes.value, ValueCode.text(shape, parameter.name))
         val serializer = serializers.of(parameter.type.copy(isNullable = false))
         return CodeBlock.of("client.fields(%L, %N)", serializer, parameter.name)
-    }
-
-    private fun delivery(plan: DeliveryPlan): CodeBlock {
-        val code = CodeBlock.builder()
-        plan.timeout?.let { timeout -> code.add("timeout(%L)\n", limits(timeout)) }
-        val repetition = when (plan.isIdempotent) {
-            true -> "idempotent()\n"
-            false -> "isIdempotent = false\n"
-            null -> ""
-        }
-        code.add(repetition)
-        return code.build()
-    }
-
-    private fun limits(plan: TimeoutPlan): CodeBlock {
-        val parts = listOf("request" to plan.request, "connect" to plan.connect, "socket" to plan.socket)
-        val set = parts.mapNotNull { [name, millis] ->
-            millis?.let { value -> CodeBlock.of("%L = %L.%M", name, value, ClientTypes.milliseconds) }
-        }
-        return set.joinToCode(", ")
-    }
-
-    private fun security(alternative: List<SecurityPlan>): CodeBlock {
-        val presented = alternative.filterNot(SecurityPlan::isOfConnection)
-        val uses = presented.map { use ->
-            CodeBlock.of("%T(%S, %L)", ClientTypes.securityUse, use.scheme, placement(use))
-        }
-        return CodeBlock.of("security(listOf(%L))\n", uses.joinToCode(", "))
-    }
-
-    private fun placement(use: SecurityPlan): CodeBlock {
-        val name = use.name ?: return CodeBlock.of("%T.%L", ClientTypes.placement, use.placement)
-        return CodeBlock.of("%T.%L(%S)", ClientTypes.placement, use.placement, name)
     }
 
     companion object {

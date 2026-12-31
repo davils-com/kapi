@@ -19,6 +19,7 @@ package com.davils.kapi.codegen.core.operation
 import com.davils.kapi.codegen.core.CodegenCodes
 import com.davils.kapi.codegen.core.model.PlanScope
 import com.davils.kapi.codegen.core.operation.plan.SecurityPlan
+import com.davils.kapi.codegen.core.pipeline.Findings
 import com.davils.kapi.codegen.core.pipeline.place
 import com.davils.kapi.codegen.core.pipeline.shown
 import com.davils.kapi.spec.openapi.model.path.Operation
@@ -39,7 +40,10 @@ private const val COMPONENT_DEPTH: Int = 3
 
 private val componentPath: List<String> = listOf("components", "securitySchemes")
 
-internal class SecurityPlanner(private val scope: PlanScope) {
+internal class SecurityPlanner(
+    private val scope: PlanScope,
+    private val findings: Findings = scope.findings,
+) {
     private val components = scope.document.components
 
     private val schemes = components?.securitySchemes.orEmpty()
@@ -77,7 +81,7 @@ internal class SecurityPlanner(private val scope: PlanScope) {
     }
 
     private fun unenforced(operation: Operation, name: String) {
-        scope.findings.warn(
+        findings.warn(
             CodegenCodes.ROLE_UNENFORCED,
             "The generated server does not enforce the roles demanded of the API key ${shown(name)}: the operation " +
                 "has to check the caller",
@@ -86,7 +90,7 @@ internal class SecurityPlanner(private val scope: PlanScope) {
     }
 
     private fun refuse(operation: Operation, name: String) {
-        scope.findings.error(
+        findings.error(
             CodegenCodes.OPERATION_UNSUPPORTED,
             "The operation requires ${shown(name)}, which leads to no security scheme, so nothing could enforce it",
             operation.location,
@@ -103,7 +107,7 @@ internal class SecurityPlanner(private val scope: PlanScope) {
     private fun http(operation: Operation, name: String, scheme: HttpScheme): SecurityPlan? {
         val placement = listOf(BEARER, BASIC).firstOrNull { known -> known.equals(scheme.scheme, ignoreCase = true) }
         if (placement == null) {
-            scope.findings.error(
+            findings.error(
                 CodegenCodes.OPERATION_UNSUPPORTED,
                 "The generator has no Kotlin for the HTTP scheme ${shown(scheme.scheme)} of ${shown(name)} yet",
                 operation.location,

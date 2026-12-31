@@ -17,9 +17,11 @@
 package com.davils.kapi.codegen.core
 
 import com.davils.kapi.codegen.core.fixture.API
+import com.davils.kapi.codegen.core.fixture.MARKED
 import com.davils.kapi.codegen.core.fixture.OK
 import com.davils.kapi.codegen.core.fixture.PACKAGE
 import com.davils.kapi.codegen.core.fixture.UNMATCHED
+import com.davils.kapi.codegen.core.fixture.answering
 import com.davils.kapi.codegen.core.fixture.clientGenerationOf
 import com.davils.kapi.codegen.core.fixture.codes
 import com.davils.kapi.codegen.core.fixture.documentGenerationOf
@@ -27,6 +29,7 @@ import com.davils.kapi.codegen.core.fixture.generationOf
 import com.davils.kapi.codegen.core.fixture.generator
 import com.davils.kapi.codegen.core.fixture.get
 import com.davils.kapi.codegen.core.fixture.mockGenerationOf
+import com.davils.kapi.codegen.core.fixture.offered
 import com.davils.kapi.codegen.core.fixture.operation
 import com.davils.kapi.codegen.core.fixture.parameters
 import com.davils.kapi.codegen.core.fixture.paths
@@ -35,6 +38,7 @@ import com.davils.kapi.codegen.core.fixture.read
 import com.davils.kapi.codegen.core.fixture.responses
 import com.davils.kapi.codegen.core.fixture.schema
 import com.davils.kapi.codegen.core.fixture.schemas
+import com.davils.kapi.codegen.core.fixture.toolGenerationOf
 import com.davils.kapi.codegen.core.options.Visibility
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -63,6 +67,10 @@ private const val URL: String = $$"$request.body#/url"
 
 private const val DYNAMIC_BODY: String =
     $$"requestBody: {content: {application/json: {schema: {$dynamicRef: '#node', $dynamicAnchor: node}}}}"
+
+private const val SECRET: String = "{type: string, x-kapi-sensitive: true}"
+
+private val many: String = List(20_000) { index -> index }.joinToString()
 
 private val examples: Map<Any, List<String>> = mapOf(
     CodegenCodes.EXTENSION_UNKNOWN to operation("x-kapi-retries: 3"),
@@ -104,17 +112,34 @@ private val examples: Map<Any, List<String>> = mapOf(
         parameters("name: verbose, in: query, allowEmptyValue: true, schema: {type: boolean}"),
     CodegenCodes.OPERATION_SERVER to get("servers: [{url: 'https://files.example.com'}]"),
     CodegenCodes.DOCUMENT_UNSUPPORTED to get("callbacks: {told: {'{$URL}': {post: {$DYNAMIC_BODY, $OK}}}}"),
+    CodegenCodes.TOOL_UNSUPPORTED to offered(MARKED, answering("text/event-stream: {}")),
+    CodegenCodes.TOOL_OMITTED to offered(OK),
+    CodegenCodes.TOOL_DESCRIPTION to get("operationId: listPets", MARKED),
+    CodegenCodes.TOOL_SENSITIVE to offered(MARKED, answering("application/json: {schema: $SECRET}")),
+    CodegenCodes.TOOL_ARGUMENT to
+        offered(MARKED, "parameters: [{name: page size, in: query, schema: {type: integer}}]", OK),
+    CodegenCodes.TOOL_OUTPUT to offered(MARKED, answering("application/json: {schema: {enum: [$many]}}")),
 )
 
-private val mocked: Set<Any> = setOf(
-    CodegenCodes.SAMPLE_UNAVAILABLE,
-    CodegenCodes.MOCK_UNANSWERED,
+private val tools: Set<Any> = setOf(
+    CodegenCodes.TOOL_UNSUPPORTED,
+    CodegenCodes.TOOL_OMITTED,
+    CodegenCodes.TOOL_DESCRIPTION,
+    CodegenCodes.TOOL_SENSITIVE,
+    CodegenCodes.TOOL_ARGUMENT,
+    CodegenCodes.TOOL_OUTPUT,
 )
+
+private val runs: Map<Any, suspend (List<String>) -> Generation> = buildMap {
+    put(CodegenCodes.SAMPLE_UNAVAILABLE) { lines -> mockGenerationOf(lines) }
+    put(CodegenCodes.MOCK_UNANSWERED) { lines -> mockGenerationOf(lines) }
+    put(CodegenCodes.DOCUMENT_UNSUPPORTED) { lines -> documentGenerationOf(lines) }
+    tools.forEach { code -> put(code) { lines -> toolGenerationOf(lines) } }
+}
 
 private suspend fun provoked(code: Any, lines: List<String>): Generation {
-    if (code in mocked) return mockGenerationOf(lines)
-    val embedding = documentGenerationOf(lines).takeIf { code == CodegenCodes.DOCUMENT_UNSUPPORTED }
-    return embedding ?: clientGenerationOf(lines)
+    val run = runs[code] ?: { all -> clientGenerationOf(all) }
+    return run(lines)
 }
 
 class GeneratorTest : FunSpec({

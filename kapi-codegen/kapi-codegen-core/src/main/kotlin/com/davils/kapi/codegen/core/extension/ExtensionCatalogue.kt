@@ -63,6 +63,7 @@ internal object ExtensionCatalogue {
         ExtensionKeyword(Keywords.UPGRADE, ExtensionShape.Label, operation),
         ExtensionKeyword(Keywords.RATE_LIMIT, ExtensionShape.RateLimit, operation),
         ExtensionKeyword(Keywords.CRITICALITY, ExtensionShape.Criticality, operation),
+        ExtensionKeyword(Keywords.TOOL, ExtensionShape.Tool, operation),
     )
 
     private val byName: Map<ExtensionName, ExtensionKeyword> = keywords.associateBy(ExtensionKeyword::name)

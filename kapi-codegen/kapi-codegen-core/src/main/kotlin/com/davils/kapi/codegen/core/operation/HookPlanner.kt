@@ -73,8 +73,8 @@ internal class HookPlanner(
         val items = paths?.items.orEmpty()
         val sorted = items.entries.sortedBy { [template, _] -> template.value }
         return sorted.flatMap { [template, item] ->
-            planner.methodsOf(scope.document.resolve(item)).flatMap { [method, operation] ->
-                callbacksOf(planner.nameOf(method, template.value, operation), operation)
+            OperationNames.methodsOf(scope.document.resolve(item)).flatMap { [method, operation] ->
+                callbacksOf(OperationNames.nameOf(method, template.value, operation), operation)
             }
         }
     }
@@ -100,9 +100,9 @@ internal class HookPlanner(
     }
 
     private fun deliveries(item: PathItem, group: String, label: String): List<OperationPlan> =
-        planner.methodsOf(item).map { [method, operation] ->
+        OperationNames.methodsOf(item).map { [method, operation] ->
             val fallback = label + SEPARATOR + method.lowercase()
-            val declared = planner.declaredName(operation) ?: fallback
+            val declared = OperationNames.declaredName(operation) ?: fallback
             val site = OperationSite(
                 name = Identifiers.member(declared),
                 group = groups.of(item, operation, fallback = group),
