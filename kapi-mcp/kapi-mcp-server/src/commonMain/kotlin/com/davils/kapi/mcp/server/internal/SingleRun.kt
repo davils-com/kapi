@@ -22,6 +22,7 @@ import com.davils.kapi.mcp.protocol.server.Outlet
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -64,7 +65,7 @@ internal class SingleRun(private val request: Message.Request, create: (Outlet) 
 
     fun handOver(first: Outgoing?, scope: CoroutineScope, patience: Duration): Flow<Outgoing> {
         isHandedOver = true
-        scope.launch { closeUnlessTaken(patience) }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { closeUnlessTaken(patience) }
         return after(first)
     }
 
