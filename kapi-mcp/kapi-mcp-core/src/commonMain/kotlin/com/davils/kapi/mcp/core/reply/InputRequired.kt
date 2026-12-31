@@ -32,8 +32,8 @@ import kotlinx.serialization.json.JsonElement
  * same way. Immutable.
  *
  * @param requests the questions, 1 to [ContributionLimits.MAX_QUESTIONS] with different keys.
- * @property state what the handler wants back with the answers, or `null`. It travels through the client, which can
- * read it; the server protects it against changes.
+ * @property state what the handler wants back with the answers, or `null`. It may travel through the
+ * client; a server of kapi encrypts it, so that nobody there reads or changes it.
  * @throws IllegalArgumentException if [requests] is empty, holds too many questions or a key twice, or if [state] is
  * larger than the limits.
  * @since 2.3.0

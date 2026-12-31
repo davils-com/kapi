@@ -18,7 +18,6 @@ package com.davils.kapi.mcp.server.endpoint
 
 import com.davils.kapi.mcp.core.contribution
 import com.davils.kapi.mcp.core.reply.ToolResult
-import com.davils.kapi.mcp.server.fixture.ASK
 import com.davils.kapi.mcp.server.fixture.COUNT
 import com.davils.kapi.mcp.server.fixture.DELETE
 import com.davils.kapi.mcp.server.fixture.ECHO
@@ -55,6 +54,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlin.time.Duration
 
 private const val CALL: String = "tools/call"
 
@@ -134,7 +134,7 @@ class StatelessTest : FunSpec({
         }
 
         test("a tool answers in a stream") {
-            serve { client ->
+            serve(settings = { streamAfter = Duration.ZERO }) { client ->
                 val response = client.ask(
                     stateless(method = CALL, params = """{"name":"$ECHO","arguments":{"text":"hi"}}"""),
                 )
@@ -243,14 +243,6 @@ class StatelessTest : FunSpec({
                     ),
                 )
                 unknown.code() shouldBe INVALID_PARAMS
-            }
-        }
-
-        test("a call that needs the user says so") {
-            serve { client ->
-                client.result(stateless(method = CALL, params = """{"name":"$ASK"}""")).text(IS_ERROR) shouldBe "true"
-                client.answered(stateless(method = READ, params = """{"uri":"note://asking"}"""))[ERROR] shouldBe
-                    client.answered(stateless(method = PROMPT, params = """{"name":"t_asking"}"""))[ERROR]
             }
         }
 

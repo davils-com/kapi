@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request, binds sessions to their principal and publishes the metadata of a protected resource (RFC 9728).
   `lineServer` offers it over standard input and output, and `localCaller` runs the operations of a server as tools
   inside its process with all their checks.
+- A server asks the user of its client when a call answers with `InputRequired`: in the version 2026-07-28 with an
+  answer the client comes back for, whose state is encrypted and bound to the caller, the call and a time, and in older
+  ones over the open connection. `questions` of a `ServerProfile` sets the keys, the time and the number of rounds. An
+  answer that is there within `EndpointSettings.streamAfter` is plain JSON instead of a stream.
 - **`kapi-mcp-client`**: `connection(http, server)` uses the tools, resources and prompts of a foreign server in the
   version 2026-07-28 and in those that begin with a handshake, and `Connection.contribution` offers them in a catalog.
   It logs in with OAuth 2.0 and finds what it needs for that by itself, keeps a fingerprint of every definition and

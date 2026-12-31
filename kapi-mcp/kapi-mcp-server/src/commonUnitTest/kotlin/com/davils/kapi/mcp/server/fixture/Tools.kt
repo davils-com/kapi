@@ -27,7 +27,6 @@ import com.davils.kapi.mcp.core.content.Content
 import com.davils.kapi.mcp.core.content.ResourceContents
 import com.davils.kapi.mcp.core.contribution
 import com.davils.kapi.mcp.core.reply.InputRequest
-import com.davils.kapi.mcp.core.reply.InputRequired
 import com.davils.kapi.mcp.core.reply.PromptMessage
 import com.davils.kapi.mcp.core.reply.PromptResult
 import com.davils.kapi.mcp.core.reply.ResourceMissing
@@ -85,7 +84,7 @@ internal fun toolsOf(waiting: Waiting = Waiting()): Contribution = contribution(
         call.context.progress(done = STEPS)
         ToolResult.structured(objectOf("""{"done":2}"""))
     }
-    reading("ask") { InputRequired(listOf(question)) }
+    reading("ask") { call -> nameIn(call.context)?.let { name -> ToolResult.text(name) } ?: unanswered }
     reading("whoami") { call -> ToolResult.text(call.context.caller.toString()) }
     tool("delete") { handle { ToolResult.text("deleted") } }
     notes()
@@ -124,16 +123,29 @@ private fun ContributionBuilder.notes() {
             ResourceResult(listOf(ResourceContents.Text(request.uri, text))).takeIf { "missing" !in request.uri }
                 ?: ResourceMissing
         }
-        complete { request -> Completion(listOf(request.value + "day")) }
+        complete { request ->
+            request.context.progress(1.0)
+            Completion(listOf(request.value + "day"))
+        }
     }
-    resource(uri = "note://asking", name = "asking") { read { InputRequired(listOf(question)) } }
+    resource(uri = "note://asking", name = "asking") {
+        read { request ->
+            val text = nameIn(request.context)?.let { name -> ResourceContents.Text(uri = request.uri, text = name) }
+            text?.let { contents -> ResourceResult(listOf(contents)) } ?: unanswered
+        }
+    }
     prompt("greet") {
         argument("name") { isRequired = true }
         render { request ->
             PromptResult(listOf(PromptMessage(Audience.User, Content.Text("Hello ${request.arguments["name"]}"))))
         }
     }
-    prompt("asking") { render { InputRequired(listOf(question)) } }
+    prompt("asking") {
+        render { request ->
+            val text = nameIn(request.context)?.let { name -> PromptMessage(Audience.User, Content.Text(name)) }
+            text?.let { message -> PromptResult(listOf(message)) } ?: unanswered
+        }
+    }
 }
 
 private fun textOf(call: ToolCall): String {

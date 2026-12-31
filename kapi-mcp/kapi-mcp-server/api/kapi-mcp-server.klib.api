@@ -53,9 +53,16 @@ final class com.davils.kapi.mcp.server.endpoint/EndpointSettings : com.davils.ko
         final fun <get-security>(): kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> // com.davils.kapi.mcp.server.endpoint/EndpointSettings.security.<get-security>|<get-security>(){}[0]
     final val sessions // com.davils.kapi.mcp.server.endpoint/EndpointSettings.sessions|{}sessions[0]
         final fun <get-sessions>(): com.davils.kapi.mcp.server.endpoint/SessionLimits // com.davils.kapi.mcp.server.endpoint/EndpointSettings.sessions.<get-sessions>|<get-sessions>(){}[0]
+    final val streamAfter // com.davils.kapi.mcp.server.endpoint/EndpointSettings.streamAfter|{}streamAfter[0]
+        final fun <get-streamAfter>(): kotlin.time/Duration // com.davils.kapi.mcp.server.endpoint/EndpointSettings.streamAfter.<get-streamAfter>|<get-streamAfter>(){}[0]
 
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.server.endpoint/EndpointSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
     final fun toString(): kotlin/String // com.davils.kapi.mcp.server.endpoint/EndpointSettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.server.endpoint/EndpointSettings.Companion|null[0]
+        final val MAX_STREAM_AFTER // com.davils.kapi.mcp.server.endpoint/EndpointSettings.Companion.MAX_STREAM_AFTER|{}MAX_STREAM_AFTER[0]
+            final fun <get-MAX_STREAM_AFTER>(): kotlin.time/Duration // com.davils.kapi.mcp.server.endpoint/EndpointSettings.Companion.MAX_STREAM_AFTER.<get-MAX_STREAM_AFTER>|<get-MAX_STREAM_AFTER>(){}[0]
+    }
 }
 
 final class com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.server.endpoint/EndpointSettings> { // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder|null[0]
@@ -86,6 +93,9 @@ final class com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder : com.da
     final var rateLimit // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder.rateLimit|{}rateLimit[0]
         final fun <get-rateLimit>(): com.davils.kapi.runtime.server.operation/OperationRateLimit? // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder.rateLimit.<get-rateLimit>|<get-rateLimit>(){}[0]
         final fun <set-rateLimit>(com.davils.kapi.runtime.server.operation/OperationRateLimit?) // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder.rateLimit.<set-rateLimit>|<set-rateLimit>(com.davils.kapi.runtime.server.operation.OperationRateLimit?){}[0]
+    final var streamAfter // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder.streamAfter|{}streamAfter[0]
+        final fun <get-streamAfter>(): kotlin.time/Duration // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder.streamAfter.<get-streamAfter>|<get-streamAfter>(){}[0]
+        final fun <set-streamAfter>(kotlin.time/Duration) // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder.streamAfter.<set-streamAfter>|<set-streamAfter>(kotlin.time.Duration){}[0]
 
     final fun resource(kotlin/String, kotlin/Function1<com.davils.kapi.mcp.server.endpoint/ProtectedResourceBuilder, kotlin/Unit>) // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder.resource|resource(kotlin.String;kotlin.Function1<com.davils.kapi.mcp.server.endpoint.ProtectedResourceBuilder,kotlin.Unit>){}[0]
     final fun security(kotlin/Array<out com.davils.kapi.runtime.server.operation/SchemeUse>...) // com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder.security|security(kotlin.Array<out|com.davils.kapi.runtime.server.operation.SchemeUse>...){}[0]
@@ -238,6 +248,43 @@ final class com.davils.kapi.mcp.server.operation/LocalCallerSettingsBuilder : co
     final fun scheme(kotlin/String, kotlin/String = ...) // com.davils.kapi.mcp.server.operation/LocalCallerSettingsBuilder.scheme|scheme(kotlin.String;kotlin.String){}[0]
 }
 
+final class com.davils.kapi.mcp.server/QuestionSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.server/QuestionSettings|null[0]
+    final val clock // com.davils.kapi.mcp.server/QuestionSettings.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.mcp.server/QuestionSettings.clock.<get-clock>|<get-clock>(){}[0]
+    final val keys // com.davils.kapi.mcp.server/QuestionSettings.keys|{}keys[0]
+        final fun <get-keys>(): kotlin.collections/List<com.davils.krypt.primitive.key/SecretKey> // com.davils.kapi.mcp.server/QuestionSettings.keys.<get-keys>|<get-keys>(){}[0]
+    final val maxRounds // com.davils.kapi.mcp.server/QuestionSettings.maxRounds|{}maxRounds[0]
+        final fun <get-maxRounds>(): kotlin/Int // com.davils.kapi.mcp.server/QuestionSettings.maxRounds.<get-maxRounds>|<get-maxRounds>(){}[0]
+    final val timeout // com.davils.kapi.mcp.server/QuestionSettings.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.server/QuestionSettings.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.server/QuestionSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.server/QuestionSettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.server/QuestionSettings.Companion|null[0]
+        final const val MAX_ROUNDS // com.davils.kapi.mcp.server/QuestionSettings.Companion.MAX_ROUNDS|{}MAX_ROUNDS[0]
+            final fun <get-MAX_ROUNDS>(): kotlin/Int // com.davils.kapi.mcp.server/QuestionSettings.Companion.MAX_ROUNDS.<get-MAX_ROUNDS>|<get-MAX_ROUNDS>(){}[0]
+
+        final val MAX_TIMEOUT // com.davils.kapi.mcp.server/QuestionSettings.Companion.MAX_TIMEOUT|{}MAX_TIMEOUT[0]
+            final fun <get-MAX_TIMEOUT>(): kotlin.time/Duration // com.davils.kapi.mcp.server/QuestionSettings.Companion.MAX_TIMEOUT.<get-MAX_TIMEOUT>|<get-MAX_TIMEOUT>(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.server/QuestionSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.server/QuestionSettings> { // com.davils.kapi.mcp.server/QuestionSettingsBuilder|null[0]
+    final var clock // com.davils.kapi.mcp.server/QuestionSettingsBuilder.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.mcp.server/QuestionSettingsBuilder.clock.<get-clock>|<get-clock>(){}[0]
+        final fun <set-clock>(kotlin.time/Clock) // com.davils.kapi.mcp.server/QuestionSettingsBuilder.clock.<set-clock>|<set-clock>(kotlin.time.Clock){}[0]
+    final var keys // com.davils.kapi.mcp.server/QuestionSettingsBuilder.keys|{}keys[0]
+        final fun <get-keys>(): kotlin.collections/List<com.davils.krypt.primitive.key/SecretKey> // com.davils.kapi.mcp.server/QuestionSettingsBuilder.keys.<get-keys>|<get-keys>(){}[0]
+        final fun <set-keys>(kotlin.collections/List<com.davils.krypt.primitive.key/SecretKey>) // com.davils.kapi.mcp.server/QuestionSettingsBuilder.keys.<set-keys>|<set-keys>(kotlin.collections.List<com.davils.krypt.primitive.key.SecretKey>){}[0]
+    final var maxRounds // com.davils.kapi.mcp.server/QuestionSettingsBuilder.maxRounds|{}maxRounds[0]
+        final fun <get-maxRounds>(): kotlin/Int // com.davils.kapi.mcp.server/QuestionSettingsBuilder.maxRounds.<get-maxRounds>|<get-maxRounds>(){}[0]
+        final fun <set-maxRounds>(kotlin/Int) // com.davils.kapi.mcp.server/QuestionSettingsBuilder.maxRounds.<set-maxRounds>|<set-maxRounds>(kotlin.Int){}[0]
+    final var timeout // com.davils.kapi.mcp.server/QuestionSettingsBuilder.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.server/QuestionSettingsBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
+        final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.mcp.server/QuestionSettingsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+}
+
 final class com.davils.kapi.mcp.server/ServerProfile : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.server/ServerProfile|null[0]
     final val hasContributedInstructions // com.davils.kapi.mcp.server/ServerProfile.hasContributedInstructions|{}hasContributedInstructions[0]
         final fun <get-hasContributedInstructions>(): kotlin/Boolean // com.davils.kapi.mcp.server/ServerProfile.hasContributedInstructions.<get-hasContributedInstructions>|<get-hasContributedInstructions>(){}[0]
@@ -251,6 +298,8 @@ final class com.davils.kapi.mcp.server/ServerProfile : com.davils.kore.core.vali
         final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.server/ServerProfile.name.<get-name>|<get-name>(){}[0]
     final val pageSize // com.davils.kapi.mcp.server/ServerProfile.pageSize|{}pageSize[0]
         final fun <get-pageSize>(): kotlin/Int // com.davils.kapi.mcp.server/ServerProfile.pageSize.<get-pageSize>|<get-pageSize>(){}[0]
+    final val questions // com.davils.kapi.mcp.server/ServerProfile.questions|{}questions[0]
+        final fun <get-questions>(): com.davils.kapi.mcp.server/QuestionSettings // com.davils.kapi.mcp.server/ServerProfile.questions.<get-questions>|<get-questions>(){}[0]
     final val timeToLive // com.davils.kapi.mcp.server/ServerProfile.timeToLive|{}timeToLive[0]
         final fun <get-timeToLive>(): kotlin.time/Duration // com.davils.kapi.mcp.server/ServerProfile.timeToLive.<get-timeToLive>|<get-timeToLive>(){}[0]
     final val title // com.davils.kapi.mcp.server/ServerProfile.title|{}title[0]
@@ -288,6 +337,7 @@ final class com.davils.kapi.mcp.server/ServerProfileBuilder : com.davils.kore.co
         final fun <set-title>(kotlin/String?) // com.davils.kapi.mcp.server/ServerProfileBuilder.title.<set-title>|<set-title>(kotlin.String?){}[0]
 
     final fun icon(com.davils.kapi.mcp.core.content/Icon) // com.davils.kapi.mcp.server/ServerProfileBuilder.icon|icon(com.davils.kapi.mcp.core.content.Icon){}[0]
+    final fun questions(kotlin/Function1<com.davils.kapi.mcp.server/QuestionSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.server/ServerProfileBuilder.questions|questions(kotlin.Function1<com.davils.kapi.mcp.server.QuestionSettingsBuilder,kotlin.Unit>){}[0]
 }
 
 final fun com.davils.kapi.mcp.server.endpoint/endpoint(com.davils.kapi.mcp.core.catalog/Catalog, com.davils.kapi.mcp.server/ServerProfile, kotlin/Function1<com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.server.endpoint/Endpoint // com.davils.kapi.mcp.server.endpoint/endpoint|endpoint(com.davils.kapi.mcp.core.catalog.Catalog;com.davils.kapi.mcp.server.ServerProfile;kotlin.Function1<com.davils.kapi.mcp.server.endpoint.EndpointSettingsBuilder,kotlin.Unit>){}[0]

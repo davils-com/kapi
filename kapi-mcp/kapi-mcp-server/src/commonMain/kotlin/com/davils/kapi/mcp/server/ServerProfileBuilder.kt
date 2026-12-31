@@ -37,6 +37,9 @@ public class ServerProfileBuilder internal constructor(
 
     internal val icons: MutableList<Icon> = mutableListOf()
 
+    internal var questions: QuestionSettings = QuestionSettingsBuilder().build()
+        private set
+
     /**
      * See [ServerProfile.title]; `null` by default.
      *
@@ -113,6 +116,17 @@ public class ServerProfileBuilder internal constructor(
     public fun icon(icon: Icon) {
         checkOpen()
         icons += icon
+    }
+
+    /**
+     * Declares how the server asks the person at a client.
+     *
+     * @param block the settings.
+     * @since 2.3.0
+     */
+    public fun questions(block: QuestionSettingsBuilder.() -> Unit) {
+        val declared = nested(builder = QuestionSettingsBuilder(), property = ServerProfile::questions, block = block)
+        declared?.let { found -> questions = found }
     }
 
     override fun assemble(): ServerProfile = ServerProfile(this)

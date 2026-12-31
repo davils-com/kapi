@@ -17,6 +17,7 @@
 package com.davils.kapi.mcp.server.fixture
 
 import com.davils.kapi.mcp.core.catalog.Catalog
+import com.davils.kapi.mcp.server.ServerProfile
 import com.davils.kapi.mcp.server.endpoint.EndpointSettingsBuilder
 import com.davils.kapi.mcp.server.endpoint.endpoint
 import com.davils.kapi.runtime.server.Kapi
@@ -36,6 +37,7 @@ internal suspend fun serve(
     catalog: Catalog = catalogOf(),
     settings: EndpointSettingsBuilder.() -> Unit = {},
     server: ServerSettingsBuilder.() -> Unit = {},
+    profile: ServerProfile = com.davils.kapi.mcp.server.fixture.profile,
     block: suspend (Visitor) -> Unit,
 ) {
     val served = endpoint(catalog, profile, settings)

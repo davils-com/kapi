@@ -73,6 +73,12 @@ generated server receives and every response, event and frame a generated client
   memory of one process. An endpoint binds it to its principal, limits how many there are and how long they last, and
   keeps answers for a client that comes back; without `security` every caller is the same, and whoever knows the id of
   a session can use it. `HandshakeMode.Stateless` and `HandshakeMode.Refused` keep none.
+- **Questions to the user of a client.** What a user is asked and answers passes through the client, which may answer by
+  itself: an answer is input of the caller, never a proof that a person agreed. A form is no place for a password or a
+  key; ask for those on a page of your own with `InputRequest.Link`. What a call wants back with the answers is
+  encrypted, bound to the caller, the call and `QuestionSettings.timeout`, but within that time a caller can send it
+  more than once. A handler therefore changes nothing before it asked. An approval is taken only once, and only by the
+  server that asked for it: with several servers behind one address, lead a caller back to the same one.
 - **Tools over standard input and output.** `lineServer` checks no credential: whoever starts the process talks to it, and
   every call runs as the principal the application names.
 - **Foreign servers of the Model Context Protocol.** A connection holds the tools, prompts and instructions of a server

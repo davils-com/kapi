@@ -25,11 +25,14 @@ import com.davils.kore.core.collection.immutableSet
 import com.davils.kore.core.text.SafeText
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
+import com.davils.kore.core.validation.atMost
+import com.davils.kore.core.validation.nonNegative
 import com.davils.kore.core.validation.notBlank
 import com.davils.kore.core.validation.positive
 import com.davils.kore.core.validation.violation.ViolationCode
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 private const val PATH_MESSAGE: String = "must start with / and hold neither a variable nor a query"
 
@@ -123,6 +126,14 @@ public class EndpointSettings internal constructor(builder: EndpointSettingsBuil
     public val heartbeat: Duration? = builder.heartbeat
 
     /**
+     * How long an answer is waited for before it becomes a stream. A client without a session gets an answer that is
+     * there by then as plain JSON, and every later one, or one with progress, as a stream. Zero always streams.
+     *
+     * @since 2.3.0
+     */
+    public val streamAfter: Duration = builder.streamAfter
+
+    /**
      * What the calls run in, such as a dispatcher.
      *
      * @since 2.3.0
@@ -136,6 +147,8 @@ public class EndpointSettings internal constructor(builder: EndpointSettingsBuil
         val isOpen = security.flatten().isEmpty()
         if (resource != null && isOpen) fail(::resource, UNSECURED, ViolationCode.INVALID)
         heartbeat?.let { interval -> positive(::heartbeat, interval) }
+        nonNegative(::streamAfter, streamAfter)
+        atMost(property = ::streamAfter, value = streamAfter, maximum = MAX_STREAM_AFTER)
     }
 
     /**
@@ -146,4 +159,18 @@ public class EndpointSettings internal constructor(builder: EndpointSettingsBuil
      */
     override fun toString(): String =
         "EndpointSettings(${SafeText.quoted(path)}, security=$security, handshakes=$handshakes, $sessions)"
+
+    /**
+     * Holds the ceilings of the settings.
+     *
+     * @since 2.3.0
+     */
+    public companion object {
+        /**
+         * The longest [streamAfter].
+         *
+         * @since 2.3.0
+         */
+        public val MAX_STREAM_AFTER: Duration = 30.seconds
+    }
 }

@@ -1,3 +1,30 @@
+public final class com/davils/kapi/mcp/server/QuestionSettings : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/server/QuestionSettings$Companion;
+	public static final field MAX_ROUNDS I
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getKeys ()Ljava/util/List;
+	public final fun getMaxRounds ()I
+	public final fun getTimeout-UwyO8pc ()J
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/QuestionSettings$Companion {
+	public final fun getMAX_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kapi/mcp/server/QuestionSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getKeys ()Ljava/util/List;
+	public final fun getMaxRounds ()I
+	public final fun getTimeout-UwyO8pc ()J
+	public final fun setClock (Lkotlin/time/Clock;)V
+	public final fun setKeys (Ljava/util/List;)V
+	public final fun setMaxRounds (I)V
+	public final fun setTimeout-LRDsOJo (J)V
+}
+
 public final class com/davils/kapi/mcp/server/ServerProfile : com/davils/kore/core/validation/Validatable {
 	public static final field Companion Lcom/davils/kapi/mcp/server/ServerProfile$Companion;
 	public final fun getHasContributedInstructions ()Z
@@ -5,6 +32,7 @@ public final class com/davils/kapi/mcp/server/ServerProfile : com/davils/kore/co
 	public final fun getInstructions ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPageSize ()I
+	public final fun getQuestions ()Lcom/davils/kapi/mcp/server/QuestionSettings;
 	public final fun getTimeToLive-UwyO8pc ()J
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
@@ -26,6 +54,7 @@ public final class com/davils/kapi/mcp/server/ServerProfileBuilder : com/davils/
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun icon (Lcom/davils/kapi/mcp/core/content/Icon;)V
 	public final fun isShared ()Z
+	public final fun questions (Lkotlin/jvm/functions/Function1;)V
 	public final fun setHasContributedInstructions (Z)V
 	public final fun setInstructions (Ljava/lang/String;)V
 	public final fun setPageSize (I)V
@@ -47,6 +76,7 @@ public final class com/davils/kapi/mcp/server/endpoint/Endpoint : com/davils/kap
 }
 
 public final class com/davils/kapi/mcp/server/endpoint/EndpointSettings : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/server/endpoint/EndpointSettings$Companion;
 	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
 	public final fun getContext ()Lkotlin/coroutines/CoroutineContext;
 	public final fun getHandshakes ()Lcom/davils/kapi/mcp/server/endpoint/HandshakeMode;
@@ -59,8 +89,13 @@ public final class com/davils/kapi/mcp/server/endpoint/EndpointSettings : com/da
 	public final fun getResource ()Lcom/davils/kapi/mcp/server/endpoint/ProtectedResource;
 	public final fun getSecurity ()Ljava/util/List;
 	public final fun getSessions ()Lcom/davils/kapi/mcp/server/endpoint/SessionLimits;
+	public final fun getStreamAfter-UwyO8pc ()J
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/endpoint/EndpointSettings$Companion {
+	public final fun getMAX_STREAM_AFTER-UwyO8pc ()J
 }
 
 public final class com/davils/kapi/mcp/server/endpoint/EndpointSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
@@ -74,6 +109,7 @@ public final class com/davils/kapi/mcp/server/endpoint/EndpointSettingsBuilder :
 	public final fun getOrigins ()Ljava/util/Set;
 	public final fun getPath ()Ljava/lang/String;
 	public final fun getRateLimit ()Lcom/davils/kapi/runtime/server/operation/OperationRateLimit;
+	public final fun getStreamAfter-UwyO8pc ()J
 	public final fun resource (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
 	public final fun security ([Lcom/davils/kapi/runtime/server/operation/SchemeUse;)V
 	public final fun sessions (Lkotlin/jvm/functions/Function1;)V
@@ -86,6 +122,7 @@ public final class com/davils/kapi/mcp/server/endpoint/EndpointSettingsBuilder :
 	public final fun setOrigins (Ljava/util/Set;)V
 	public final fun setPath (Ljava/lang/String;)V
 	public final fun setRateLimit (Lcom/davils/kapi/runtime/server/operation/OperationRateLimit;)V
+	public final fun setStreamAfter-LRDsOJo (J)V
 }
 
 public final class com/davils/kapi/mcp/server/endpoint/EndpointsKt {

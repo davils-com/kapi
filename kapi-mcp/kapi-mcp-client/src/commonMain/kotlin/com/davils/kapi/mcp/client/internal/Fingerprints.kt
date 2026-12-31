@@ -16,25 +16,19 @@
 
 package com.davils.kapi.mcp.client.internal
 
+import com.davils.kapi.mcp.protocol.core.json.CanonicalJson
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.primitive.Crypto
 import kotlinx.io.bytestring.encodeToByteString
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlin.io.encoding.Base64
 
+@OptIn(DavilsInternal::class)
 internal class Fingerprints(private val crypto: Crypto = Crypto()) {
     suspend fun of(definition: JsonObject, ignored: Set<String>): String {
-        val text = ordered(JsonObject(definition - ignored)).toString()
+        val text = CanonicalJson.write(JsonObject(definition - ignored))
         val digest = crypto.digests.digest(data = text.encodeToByteString(), algorithm = DigestAlgorithm.Sha256)
         return "sha256-" + Base64.encode(digest.toByteArray())
-    }
-
-    private fun ordered(value: JsonElement): JsonElement = when (value) {
-        is JsonObject -> JsonObject(value.keys.sorted().associateWith { name -> ordered(value.getValue(name)) })
-        is JsonArray -> JsonArray(value.map(::ordered))
-        is JsonPrimitive -> value
     }
 }

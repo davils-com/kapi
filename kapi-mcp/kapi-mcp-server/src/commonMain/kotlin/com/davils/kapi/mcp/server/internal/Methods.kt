@@ -37,7 +37,7 @@ internal class Methods(catalog: Catalog, profile: ServerProfile) {
 
     private val lists: Lists = Lists(catalog, profile, freshness)
 
-    private val calls: Calls = Calls(catalog, freshness)
+    private val calls: Calls = Calls(catalog, freshness, AnyRounds(profile.questions))
 
     private val handlers: Map<String, suspend (Inquiry) -> Outcome<JsonObject, ProtocolFailure>> = mapOf(
         MethodNames.LIST_TOOLS to { inquiry -> lists.tools(inquiry) },

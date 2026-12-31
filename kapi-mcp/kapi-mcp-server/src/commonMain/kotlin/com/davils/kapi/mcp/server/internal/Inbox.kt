@@ -88,7 +88,7 @@ internal class Inbox(
     private suspend fun single(request: Request, message: Message.Request, meta: RequestMeta, flight: Flight): Reply {
         val refusal = preflight.refusalOf(request, message, meta)
         if (refusal != null) return replies.refused(refusal, message.id)
-        return replies.answering(message.method, runs.run(message, flight))
+        return runs.reply(message, flight)
     }
 
     private fun isStateless(request: Request): Boolean =

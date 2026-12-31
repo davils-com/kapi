@@ -40,10 +40,15 @@ internal class Replies(private val heartbeat: Duration?) {
         method: String,
         messages: Flow<Outgoing>,
         headers: List<Pair<String, String>> = emptyList(),
-    ): Reply = when (method in streamed) {
+    ): Reply = when (isStreamed(method)) {
         true -> streaming(messages, headers)
         false -> single(messages, headers)
     }
+
+    fun isStreamed(method: String): Boolean = method in streamed
+
+    fun answered(answer: Outgoing, headers: List<Pair<String, String>> = emptyList()): Reply =
+        json(answer.status, answer.text, headers)
 
     fun streaming(messages: Flow<Outgoing>, headers: List<Pair<String, String>> = emptyList()): Reply =
         reply(HttpStatus.OK) {
@@ -60,7 +65,7 @@ internal class Replies(private val heartbeat: Duration?) {
 
     private suspend fun single(messages: Flow<Outgoing>, headers: List<Pair<String, String>>): Reply {
         val answer = messages.firstOrNull { message -> message.isAnswer } ?: return accepted
-        return json(HttpStatus.OK, answer.text, headers)
+        return answered(answer, headers)
     }
 
     private fun json(status: Int, text: String, headers: List<Pair<String, String>>): Reply = reply(status) {

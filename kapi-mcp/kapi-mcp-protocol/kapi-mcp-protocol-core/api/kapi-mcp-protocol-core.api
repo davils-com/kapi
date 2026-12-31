@@ -113,6 +113,11 @@ public final class com/davils/kapi/mcp/protocol/core/header/ParameterHeaders {
 	public final fun of (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 }
 
+public final class com/davils/kapi/mcp/protocol/core/json/CanonicalJson {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/CanonicalJson;
+	public final fun write (Lkotlinx/serialization/json/JsonElement;)Ljava/lang/String;
+}
+
 public final class com/davils/kapi/mcp/protocol/core/json/ContentJson {
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/ContentJson;
 	public final fun write (Lcom/davils/kapi/mcp/core/content/Content;)Lkotlinx/serialization/json/JsonObject;
@@ -161,6 +166,14 @@ public final class com/davils/kapi/mcp/protocol/core/json/InputJson {
 	public final fun write (Lcom/davils/kapi/mcp/core/reply/InputRequest;)Lkotlinx/serialization/json/JsonObject;
 }
 
+public final class com/davils/kapi/mcp/protocol/core/json/InputRoundJson {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/InputRoundJson;
+	public final fun answersIn (Lkotlinx/serialization/json/JsonObject;Ljava/util/Set;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun stateIn (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun subjectOf (Lkotlinx/serialization/json/JsonObject;)Lkotlinx/serialization/json/JsonObject;
+	public final fun write (Ljava/util/List;Ljava/lang/String;)Lkotlinx/serialization/json/JsonObject;
+}
+
 public final class com/davils/kapi/mcp/protocol/core/json/ListPage {
 	public static final field Companion Lcom/davils/kapi/mcp/protocol/core/json/ListPage$Companion;
 	public final fun getEntries ()Ljava/util/List;
@@ -187,6 +200,13 @@ public final class com/davils/kapi/mcp/protocol/core/json/ReplyReader {
 	public final fun prompt (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun resource (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun tool (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/json/ResultTypes {
+	public static final field COMPLETE Ljava/lang/String;
+	public static final field INPUT_REQUIRED Ljava/lang/String;
+	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/ResultTypes;
+	public static final field MEMBER Ljava/lang/String;
 }
 
 public final class com/davils/kapi/mcp/protocol/core/message/ErrorCodes {

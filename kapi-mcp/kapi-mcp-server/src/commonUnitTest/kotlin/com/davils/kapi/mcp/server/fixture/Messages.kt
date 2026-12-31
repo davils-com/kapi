@@ -89,6 +89,8 @@ internal fun stateless(method: String, params: String = "{}", own: JsonObject = 
     return JsonObject(message + (PARAMS to JsonObject(given + ("_meta" to JsonObject(meta + own)))))
 }
 
+internal val CALLING: JsonObject = stateless(method = "tools/call", params = """{"name":"$WAIT"}""")
+
 internal fun HttpRequestBuilder.accepting(host: String = "localhost") {
     header(key = "Host", value = host)
     header(key = "Accept", value = "application/json, text/event-stream")

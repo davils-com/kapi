@@ -32,8 +32,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 
 /**
- * How a server introduces itself to every client, whichever way they are connected. Immutable. Made with
- * [serverProfile].
+ * How a server introduces itself to every client and how it deals with them, whichever way they are connected.
+ * Immutable. Made with [serverProfile].
  *
  * @since 2.3.0
  */
@@ -101,6 +101,13 @@ public class ServerProfile internal constructor(builder: ServerProfileBuilder) :
      * @since 2.3.0
      */
     public val isShared: Boolean = builder.isShared
+
+    /**
+     * How the server asks the person at a client.
+     *
+     * @since 2.3.0
+     */
+    public val questions: QuestionSettings = builder.questions
 
     override fun ValidationScope.validate() {
         notBlank(::name, name)

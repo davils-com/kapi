@@ -28,6 +28,10 @@ import com.davils.kapi.runtime.server.operation.Operation
 import com.davils.kapi.runtime.server.reply.Reply
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 
 internal class EndpointOperations(
     private val catalog: Catalog,
@@ -44,7 +48,15 @@ internal class EndpointOperations(
 
     private val versions: Versions = Versions(hasHandshakes = settings.handshakes != HandshakeMode.Refused)
 
-    private val runs: SingleRuns = SingleRuns(methods, introductions, settings.context)
+    private val scope: CoroutineScope = CoroutineScope(settings.context + SupervisorJob(settings.context[Job]))
+
+    private val runs: SingleRuns = SingleRuns(
+        methods = methods,
+        introductions = introductions,
+        replies = replies,
+        settings = settings,
+        scope = scope,
+    )
 
     private val handshakes: Handshakes = when (settings.handshakes) {
         HandshakeMode.Sessions -> SessionHandshakes(replies, versions, book())
@@ -69,6 +81,7 @@ internal class EndpointOperations(
 
     suspend fun close() {
         handshakes.close()
+        scope.coroutineContext.cancelChildren()
     }
 
     private fun operation(method: String, suffix: String, handler: suspend (Request) -> Reply): Operation {

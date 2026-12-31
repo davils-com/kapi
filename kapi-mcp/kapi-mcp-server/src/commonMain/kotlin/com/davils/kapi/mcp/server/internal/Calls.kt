@@ -38,26 +38,29 @@ import com.davils.kore.core.outcome.flatMap
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-internal class Calls(private val catalog: Catalog, private val freshness: Freshness) {
+internal class Calls(
+    private val catalog: Catalog,
+    private val freshness: Freshness,
+    private val rounds: Rounds,
+) {
     suspend fun tool(inquiry: Inquiry): Outcome<JsonObject, ProtocolFailure> =
         ParamsReader.tool(inquiry.params).flatMap { params ->
-            inquiry.context().flatMap { context ->
-                answered(catalog.call(params.name, params.arguments, context))
-            }
+            val turn = rounds.run(inquiry) { context -> catalog.call(params.name, params.arguments, context) }
+            turn.flatMap { ended -> turned(ended, ::answered) }
         }
 
     suspend fun resource(inquiry: Inquiry): Outcome<JsonObject, ProtocolFailure> =
         ParamsReader.uri(inquiry.params).flatMap { uri ->
-            inquiry.context().flatMap { context ->
-                served(catalog.read(uri, context), missing(uri)) { reply -> resultOf(reply, uri, inquiry) }
+            val turn = rounds.run(inquiry) { context -> catalog.read(uri, context) }
+            turn.flatMap { ended ->
+                turned(ended) { outcome -> served(outcome, missing(uri)) { reply -> resultOf(reply, uri, inquiry) } }
             }
         }
 
     suspend fun prompt(inquiry: Inquiry): Outcome<JsonObject, ProtocolFailure> =
         ParamsReader.prompt(inquiry.params).flatMap { params ->
-            inquiry.context().flatMap { context ->
-                served(catalog.render(params.name, params.arguments, context), UNKNOWN_PROMPT, ::resultOf)
-            }
+            val turn = rounds.run(inquiry) { context -> catalog.render(params.name, params.arguments, context) }
+            turn.flatMap { ended -> turned(ended) { outcome -> served(outcome, UNKNOWN_PROMPT, ::resultOf) } }
         }
 
     suspend fun completion(inquiry: Inquiry): Outcome<JsonObject, ProtocolFailure> =
@@ -68,6 +71,14 @@ internal class Calls(private val catalog: Catalog, private val freshness: Freshn
                 }
             }
         }
+
+    private fun <R : Any> turned(
+        turn: Turn<R>,
+        write: (CallOutcome<R>) -> Outcome<JsonObject, ProtocolFailure>,
+    ): Outcome<JsonObject, ProtocolFailure> = when (turn) {
+        is Turn.Asking -> Outcome.Success(turn.questions)
+        is Turn.Ended -> write(turn.outcome)
+    }
 
     private fun answered(outcome: CallOutcome<ToolReply>): Outcome<JsonObject, ProtocolFailure> = when (outcome) {
         is CallOutcome.Answered -> Outcome.Success(ReplyJson.tool(resultOf(outcome.reply)))

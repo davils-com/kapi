@@ -21,46 +21,49 @@ package com.davils.kapi.mcp.server.internal
 import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.server.Conversation
+import com.davils.kapi.mcp.protocol.server.Outlet
+import com.davils.kapi.mcp.server.endpoint.EndpointSettings
+import com.davils.kapi.runtime.server.reply.Reply
 import com.davils.kore.core.annotation.DavilsInternal
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
-private const val WAITING: Int = 64
+private val HANDOVER: Duration = 30.seconds
 
 private val introducing: Set<String> = setOf(MethodNames.DISCOVER, MethodNames.INITIALIZE)
 
 internal class SingleRuns(
     private val methods: Methods,
     private val introductions: Introductions,
-    private val context: CoroutineContext,
+    private val replies: Replies,
+    private val settings: EndpointSettings,
+    private val scope: CoroutineScope,
 ) {
-    fun run(message: Message.Request, flight: Flight): Flow<Outgoing> = flow {
-        val sent = Channel<Message>(WAITING)
-        val conversation = Conversation(
-            introduction = introductions.of(flight.principal).takeIf { message.method in introducing }
-                ?: introductions.brief,
-            service = { request, client -> methods.serve(request, client, flight) },
-            outlet = { answer, _ -> sent.send(answer) },
-            context = context,
-        )
+    suspend fun reply(message: Message.Request, flight: Flight): Reply {
+        val run = SingleRun(message) { outlet -> conversationOf(message, flight, outlet) }
         try {
-            conversation.open()
-            conversation.receive(message)
-            emitAll(
-                sent.consumeAsFlow().transformWhile { answer ->
-                    emit(Outgoing.of(answer))
-                    answer !is Message.Answer
-                },
-            )
+            run.start()
+            val first = firstOf(run, message.method)
+            if (first?.isAnswer == true) return replies.answered(first)
+            return replies.streaming(run.handOver(first, scope, HANDOVER))
         } finally {
-            withContext(NonCancellable) { conversation.close() }
+            withContext(NonCancellable) { run.leave() }
         }
     }
+
+    private suspend fun firstOf(run: SingleRun, method: String): Outgoing? = when (replies.isStreamed(method)) {
+        true -> settings.streamAfter.takeIf(Duration::isPositive)?.let { patience -> run.next(patience) }
+        false -> run.answer()
+    }
+
+    private fun conversationOf(message: Message.Request, flight: Flight, outlet: Outlet): Conversation = Conversation(
+        introduction = introductions.of(flight.principal).takeIf { message.method in introducing }
+            ?: introductions.brief,
+        service = { request, client -> methods.serve(request, client, flight) },
+        outlet = outlet,
+        context = settings.context,
+    )
 }

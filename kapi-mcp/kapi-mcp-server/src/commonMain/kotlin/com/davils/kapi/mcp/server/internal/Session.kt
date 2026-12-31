@@ -87,7 +87,7 @@ internal class Session(
         conversation.open()
     }
 
-    fun isOwnedBy(principal: Principal?): Boolean = identityOf(owner) == identityOf(principal)
+    fun isOwnedBy(principal: Principal?): Boolean = Identities.of(owner) == Identities.of(principal)
 
     fun touch() {
         used.store(timeSource.markNow())
@@ -189,8 +189,5 @@ internal class Session(
 
     private companion object {
         val ENDED: Outgoing = Outgoing(text = "")
-
-        fun identityOf(principal: Principal?): List<Any?> =
-            principal?.chain.orEmpty().map { link -> listOf(link.id, link.kind, link.tenant) }
     }
 }

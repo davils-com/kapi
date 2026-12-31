@@ -35,6 +35,7 @@ dependencies {
     commonMainApi(project(":kapi-mcp:kapi-mcp-core"))
     commonMainApi(project(":kapi-mcp:kapi-mcp-operation"))
     commonMainApi(project(":kapi-runtime:kapi-runtime-server"))
+    commonMainApi(libs.krypt.primitive)
     commonMainImplementation(project(":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-core"))
     commonMainImplementation(project(":kapi-mcp:kapi-mcp-protocol:kapi-mcp-protocol-server"))
     jvmMainCompileOnly(libs.kotlinx.collections.immutable)

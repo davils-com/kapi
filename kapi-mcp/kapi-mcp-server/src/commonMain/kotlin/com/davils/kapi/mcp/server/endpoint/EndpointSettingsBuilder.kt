@@ -24,6 +24,7 @@ import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Declares [EndpointSettings]. Not thread-safe; the settings it builds are.
@@ -128,6 +129,17 @@ public class EndpointSettingsBuilder internal constructor(
      * @since 2.3.0
      */
     public var heartbeat: Duration? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [EndpointSettings.streamAfter]; 250 milliseconds by default.
+     *
+     * @since 2.3.0
+     */
+    public var streamAfter: Duration = 250.milliseconds
         set(value) {
             checkOpen()
             field = value

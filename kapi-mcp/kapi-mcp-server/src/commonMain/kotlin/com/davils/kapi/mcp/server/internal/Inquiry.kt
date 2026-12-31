@@ -32,6 +32,7 @@ import com.davils.kore.core.outcome.outcomeOf
 import com.davils.kore.core.principal.Principal
 import com.davils.kore.core.validation.report.ValidationException
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Duration
 
 internal class Inquiry(
     request: Message.Request,
@@ -39,7 +40,11 @@ internal class Inquiry(
     principal: Principal?,
     private val client: ClientLine,
 ) {
+    val method: String = request.method
+
     val params: JsonObject = request.params
+
+    val capabilities: JsonObject = client.capabilities
 
     val isStateless: Boolean = client.version == ProtocolVersions.STATELESS
 
@@ -49,15 +54,21 @@ internal class Inquiry(
         clientVersion = client.client?.version,
     )
 
-    fun context(): Outcome<CallContext, ProtocolFailure> = outcomeOf<ValidationException, _, _>(
-        failure = { _ -> ProtocolFailure.invalidParams("The metadata of the request is too large") },
-    ) {
-        val sink = meta.progressToken?.let { token -> ProgressNotes(client, token) }
-        callContext {
-            caller = this@Inquiry.caller
-            metadata = meta.metadata
-            depth = meta.depth
-            sink?.let(::onProgress)
+    fun context(round: Round = Round.FIRST): Outcome<CallContext, ProtocolFailure> =
+        outcomeOf<ValidationException, _, _>(
+            failure = { _ -> ProtocolFailure.invalidParams("The metadata of the request is too large") },
+        ) {
+            val sink = meta.progressToken?.let { token -> ProgressNotes(client, token) }
+            callContext {
+                caller = this@Inquiry.caller
+                metadata = meta.metadata
+                depth = meta.depth
+                answers = round.answers
+                state = round.state
+                sink?.let(::onProgress)
+            }
         }
-    }
+
+    suspend fun elicit(params: JsonObject, timeout: Duration): Outcome<JsonObject, ProtocolFailure> =
+        client.elicit(params, timeout)
 }

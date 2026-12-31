@@ -36,6 +36,6 @@ internal class StatelessHandshakes(
         val version = request.headers[HeaderNames.VERSION] ?: ProtocolVersions.UNNAMED
         val isSpoken = message.method == MethodNames.INITIALIZE || version in ProtocolVersions.handshakes
         if (!isSpoken) return replies.refused(Refusal(versions.unsupported(version)), message.id)
-        return replies.answering(message.method, runs.run(message, flight))
+        return runs.reply(message, flight)
     }
 }

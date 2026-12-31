@@ -27,7 +27,7 @@ import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal object Unserved {
-    const val INPUT_NEEDED: String = "It needs input of the user, which this client cannot be asked for."
+    const val INPUT_NEEDED: String = "It needs input of the user, and the client did not give it."
 
     fun failureOf(outcome: CallOutcome<*>, unknown: ProtocolFailure): ProtocolFailure = when (outcome) {
         CallOutcome.Unknown -> unknown

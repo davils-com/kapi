@@ -221,6 +221,10 @@ final object com.davils.kapi.mcp.protocol.core.header/ParameterHeaders { // com.
     final fun of(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<kotlin.collections/List<com.davils.kapi.mcp.protocol.core.header/ParameterHeader>, kotlin/String> // com.davils.kapi.mcp.protocol.core.header/ParameterHeaders.of|of(kotlinx.serialization.json.JsonObject){}[0]
 }
 
+final object com.davils.kapi.mcp.protocol.core.json/CanonicalJson { // com.davils.kapi.mcp.protocol.core.json/CanonicalJson|null[0]
+    final fun write(kotlinx.serialization.json/JsonElement): kotlin/String // com.davils.kapi.mcp.protocol.core.json/CanonicalJson.write|write(kotlinx.serialization.json.JsonElement){}[0]
+}
+
 final object com.davils.kapi.mcp.protocol.core.json/ContentJson { // com.davils.kapi.mcp.protocol.core.json/ContentJson|null[0]
     final fun write(com.davils.kapi.mcp.core.content/Content): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.core.json/ContentJson.write|write(com.davils.kapi.mcp.core.content.Content){}[0]
     final fun write(com.davils.kapi.mcp.core.content/ResourceContents): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.core.json/ContentJson.write|write(com.davils.kapi.mcp.core.content.ResourceContents){}[0]
@@ -250,6 +254,13 @@ final object com.davils.kapi.mcp.protocol.core.json/InputJson { // com.davils.ka
     final fun write(com.davils.kapi.mcp.core.reply/InputRequest): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.core.json/InputJson.write|write(com.davils.kapi.mcp.core.reply.InputRequest){}[0]
 }
 
+final object com.davils.kapi.mcp.protocol.core.json/InputRoundJson { // com.davils.kapi.mcp.protocol.core.json/InputRoundJson|null[0]
+    final fun answersIn(kotlinx.serialization.json/JsonObject, kotlin.collections/Set<kotlin/String>): com.davils.kore.core.outcome/Outcome<kotlin.collections/Map<kotlin/String, com.davils.kapi.mcp.core.reply/InputAnswer>, com.davils.kapi.mcp.protocol.core.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.core.json/InputRoundJson.answersIn|answersIn(kotlinx.serialization.json.JsonObject;kotlin.collections.Set<kotlin.String>){}[0]
+    final fun stateIn(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<kotlin/String?, com.davils.kapi.mcp.protocol.core.message/ProtocolFailure> // com.davils.kapi.mcp.protocol.core.json/InputRoundJson.stateIn|stateIn(kotlinx.serialization.json.JsonObject){}[0]
+    final fun subjectOf(kotlinx.serialization.json/JsonObject): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.core.json/InputRoundJson.subjectOf|subjectOf(kotlinx.serialization.json.JsonObject){}[0]
+    final fun write(kotlin.collections/List<com.davils.kapi.mcp.core.reply/InputRequest>, kotlin/String): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.core.json/InputRoundJson.write|write(kotlin.collections.List<com.davils.kapi.mcp.core.reply.InputRequest>;kotlin.String){}[0]
+}
+
 final object com.davils.kapi.mcp.protocol.core.json/ReplyJson { // com.davils.kapi.mcp.protocol.core.json/ReplyJson|null[0]
     final fun completion(com.davils.kapi.mcp.core.completion/Completion): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.core.json/ReplyJson.completion|completion(com.davils.kapi.mcp.core.completion.Completion){}[0]
     final fun prompt(com.davils.kapi.mcp.core.reply/PromptResult): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.core.json/ReplyJson.prompt|prompt(com.davils.kapi.mcp.core.reply.PromptResult){}[0]
@@ -262,6 +273,15 @@ final object com.davils.kapi.mcp.protocol.core.json/ReplyReader { // com.davils.
     final fun prompt(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core.reply/PromptResult, kotlin/String> // com.davils.kapi.mcp.protocol.core.json/ReplyReader.prompt|prompt(kotlinx.serialization.json.JsonObject){}[0]
     final fun resource(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core.reply/ResourceResult, kotlin/String> // com.davils.kapi.mcp.protocol.core.json/ReplyReader.resource|resource(kotlinx.serialization.json.JsonObject){}[0]
     final fun tool(kotlinx.serialization.json/JsonObject): com.davils.kore.core.outcome/Outcome<com.davils.kapi.mcp.core.reply/ToolResult, kotlin/String> // com.davils.kapi.mcp.protocol.core.json/ReplyReader.tool|tool(kotlinx.serialization.json.JsonObject){}[0]
+}
+
+final object com.davils.kapi.mcp.protocol.core.json/ResultTypes { // com.davils.kapi.mcp.protocol.core.json/ResultTypes|null[0]
+    final const val COMPLETE // com.davils.kapi.mcp.protocol.core.json/ResultTypes.COMPLETE|{}COMPLETE[0]
+        final fun <get-COMPLETE>(): kotlin/String // com.davils.kapi.mcp.protocol.core.json/ResultTypes.COMPLETE.<get-COMPLETE>|<get-COMPLETE>(){}[0]
+    final const val INPUT_REQUIRED // com.davils.kapi.mcp.protocol.core.json/ResultTypes.INPUT_REQUIRED|{}INPUT_REQUIRED[0]
+        final fun <get-INPUT_REQUIRED>(): kotlin/String // com.davils.kapi.mcp.protocol.core.json/ResultTypes.INPUT_REQUIRED.<get-INPUT_REQUIRED>|<get-INPUT_REQUIRED>(){}[0]
+    final const val MEMBER // com.davils.kapi.mcp.protocol.core.json/ResultTypes.MEMBER|{}MEMBER[0]
+        final fun <get-MEMBER>(): kotlin/String // com.davils.kapi.mcp.protocol.core.json/ResultTypes.MEMBER.<get-MEMBER>|<get-MEMBER>(){}[0]
 }
 
 final object com.davils.kapi.mcp.protocol.core.message/ErrorCodes { // com.davils.kapi.mcp.protocol.core.message/ErrorCodes|null[0]

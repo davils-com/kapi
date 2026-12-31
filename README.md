@@ -259,6 +259,20 @@ keeps only so many events for a client that comes back. A request from a web pag
 own one or listed in `origins`. With `resource` the endpoint publishes the metadata of RFC 9728 and names it in its
 challenges, so a client learns where to get a token.
 
+A tool, a resource or a prompt that needs to know something answers with `InputRequired`. A client of the version
+2026-07-28 gets the questions as its answer and calls again with what the user said; an older one is asked over the open
+connection. What the call needs back meanwhile travels through the client, encrypted and bound to the caller, the call
+and a time. Several servers behind one address need the same keys for that:
+
+```kotlin
+val profile = serverProfile(name = "petstore", version = "1.0") {
+    questions {
+        keys = listOf(currentKey, formerKey)
+        timeout = 5.minutes
+    }
+}
+```
+
 Tools made of the operations of the same server need no request over the network. `localCaller` runs them in the
 process, with every check they have over HTTP and with the credential of the caller, never with one of the application:
 
