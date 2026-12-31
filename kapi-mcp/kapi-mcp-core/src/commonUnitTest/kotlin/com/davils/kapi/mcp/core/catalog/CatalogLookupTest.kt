@@ -42,7 +42,6 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.count
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -56,6 +55,9 @@ private const val FIXED: String = "fixed"
 private const val PATH: String = "path"
 private const val REVIEW: String = "files_review"
 private const val CODE: String = "code"
+
+private const val REPLACED: Int = 3
+private const val RETURNED: Int = 5
 
 private val ada: Caller = Caller(principal("ada"))
 private val tooDeep = callContext { depth = ContributionLimits.MAX_CALL_DEPTH + 1 }
@@ -122,31 +124,56 @@ class CatalogLookupTest : FunSpec({
         typed.toString() shouldBe """CompletionQuery(Prompt("files_review"), "code")"""
     }
 
-    test("tells about updates until the resource leaves") {
+    test("tells about updates of a resource, and of the one that takes its place") {
         runTest {
             val changes = MutableSharedFlow<Unit>()
+            val others = MutableSharedFlow<Unit>()
             val catalog = catalogOf(watched { changes.collect { emit(Unit) } })
             val seen = mutableListOf<Unit>()
             val watching = launch { catalog.updatesOf(README, ada)?.toList(seen) }
-            runCurrent()
-            repeat(2) {
-                changes.emit(Unit)
+            val tells: suspend (MutableSharedFlow<Unit>) -> Int = { flow ->
                 runCurrent()
+                flow.emit(Unit)
+                runCurrent()
+                seen.size
             }
-            catalog.remove(setOf(FILES))
-            watching.join()
+            tells(changes) shouldBe 1
 
-            seen.size shouldBe 2
+            val _ = catalog.replace(watched { others.collect { emit(Unit) } })
+            tells(others) shouldBe REPLACED
+            changes.subscriptionCount.value shouldBe 0
+
+            catalog.remove(setOf(FILES))
             catalog.updatesOf(README, ada).shouldBeNull()
+            tells(others) shouldBe REPLACED
+            others.subscriptionCount.value shouldBe 0
+
+            val _ = catalog.add(watched { others.collect { emit(Unit) } })
+            tells(others) shouldBe RETURNED
+            catalog.close()
+            watching.join()
         }
     }
 
-    test("a source of updates that fails ends quietly") {
-        val catalog = catalogOf(watched { error("gone") })
+    test("a source of updates that fails or ends is quiet until another one comes") {
+        runTest {
+            val catalog = catalogOf(watched { error("gone") })
+            val seen = mutableListOf<Unit>()
+            val watching = launch { catalog.updatesOf(README, ada)?.toList(seen) }
+            runCurrent()
+            seen.size shouldBe 0
+            val _ = catalog.replace(library())
+            runCurrent()
+            seen.size shouldBe 1
+            catalog.close()
+            watching.join()
+            seen.size shouldBe 1
+        }
+    }
 
-        catalog.updatesOf(README, ada)?.count() shouldBe 0
-        val silent = catalogOf(library())
-        silent.updatesOf(README, ada).shouldBeNull()
+    test("a resource that does not tell of its changes says so") {
+        val catalog = catalogOf(library())
+        catalog.updatesOf(README, ada).shouldBeNull()
     }
 })
 

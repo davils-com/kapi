@@ -16,22 +16,28 @@
 
 package com.davils.kapi.mcp.core.internal
 
+import com.davils.kapi.mcp.core.resource.Resource
+import com.davils.kapi.mcp.core.resource.ResourceDefinition
 import com.davils.kore.core.failure.attempted
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.transformWhile
+import kotlinx.coroutines.flow.withIndex
 
-internal fun Flow<Unit>.boundedBy(gate: CallGate): Flow<Unit> {
-    val updates = this
-    val bounded = channelFlow {
-        val collecting = launch { val _ = attempted { updates.collect { send(Unit) } } }
-        select {
-            gate.onWithdrawn { }
-            collecting.onJoin { }
-        }
-        collecting.cancel()
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun Flow<CatalogState>.updatesOf(find: (CatalogState) -> Bound<ResourceDefinition, Resource>?): Flow<Unit> {
+    val found = transformWhile { state ->
+        emit(find(state))
+        !state.isClosed
     }
-    return bounded.conflate()
+    val places = found.distinctUntilChanged().withIndex()
+    val updates = places.transformLatest { [index, resource] ->
+        if (resource != null && index > 0) emit(Unit)
+        resource?.item?.updates?.let { source -> val _ = attempted { emitAll(source) } }
+    }
+    return updates.conflate()
 }

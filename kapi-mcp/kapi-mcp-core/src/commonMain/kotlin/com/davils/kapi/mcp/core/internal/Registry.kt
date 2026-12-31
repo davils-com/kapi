@@ -36,11 +36,13 @@ internal class Registry(
 
     private val admittance: Admittance = Admittance(settings.limits)
 
-    private val states: MutableStateFlow<CatalogState> = MutableStateFlow(CatalogState(emptyList(), settings.naming))
+    private val current: MutableStateFlow<CatalogState> = MutableStateFlow(CatalogState(emptyList(), settings.naming))
 
-    val state: CatalogState get() = states.value
+    val states: Flow<CatalogState> = current
 
-    val snapshots: Flow<CatalogSnapshot> = states.map { current -> current.snapshot }
+    val state: CatalogState get() = current.value
+
+    val snapshots: Flow<CatalogSnapshot> = current.map { state -> state.snapshot }
 
     fun add(contribution: Contribution, isReplacing: Boolean): Outcome<Unit, CatalogRefusal> =
         when (val bound = binder.bind(contribution)) {
@@ -59,24 +61,24 @@ internal class Registry(
     }
 
     fun remove(namespaces: Set<String>) {
-        val before = states.getAndUpdate { current ->
-            val staying = current.registrations.filterNot { registration -> registration.namespace in namespaces }
-            CatalogState(staying, settings.naming, current.isClosed)
+        val before = current.getAndUpdate { state ->
+            val staying = state.registrations.filterNot { registration -> registration.namespace in namespaces }
+            CatalogState(staying, settings.naming, state.isClosed)
         }
         withdraw(before.registrations.filter { registration -> registration.namespace in namespaces })
     }
 
     fun close() {
-        val before = states.getAndUpdate { CatalogState(emptyList(), settings.naming, isClosed = true) }
+        val before = current.getAndUpdate { CatalogState(emptyList(), settings.naming, isClosed = true) }
         withdraw(before.registrations)
     }
 
     private fun put(added: Registration, isReplacing: Boolean): Outcome<Unit, CatalogRefusal> {
         var refusal: CatalogRefusal? = null
-        val before = states.getAndUpdate { current ->
-            val next = stateWith(current, added)
-            refusal = refusalOf(current, next, added.takeUnless { isReplacing })
-            next.takeIf { refusal == null } ?: current
+        val before = current.getAndUpdate { state ->
+            val next = stateWith(state, added)
+            refusal = refusalOf(state, next, added.takeUnless { isReplacing })
+            next.takeIf { refusal == null } ?: state
         }
         return refusal?.let { found -> Outcome.Failure(found) } ?: added(before, added)
     }

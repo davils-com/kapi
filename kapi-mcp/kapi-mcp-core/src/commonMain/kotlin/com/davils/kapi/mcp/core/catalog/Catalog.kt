@@ -21,12 +21,13 @@ import com.davils.kapi.mcp.core.call.CallContext
 import com.davils.kapi.mcp.core.call.CallOutcome
 import com.davils.kapi.mcp.core.call.Caller
 import com.davils.kapi.mcp.core.completion.Completion
+import com.davils.kapi.mcp.core.internal.CatalogState
 import com.davils.kapi.mcp.core.internal.CatalogTelemetry
 import com.davils.kapi.mcp.core.internal.Execution
 import com.davils.kapi.mcp.core.internal.Lookups
 import com.davils.kapi.mcp.core.internal.Registry
 import com.davils.kapi.mcp.core.internal.ToolCalls
-import com.davils.kapi.mcp.core.internal.boundedBy
+import com.davils.kapi.mcp.core.internal.updatesOf
 import com.davils.kapi.mcp.core.reply.PromptReply
 import com.davils.kapi.mcp.core.reply.ResourceReply
 import com.davils.kapi.mcp.core.reply.ToolReply
@@ -228,7 +229,9 @@ public class Catalog internal constructor(schemas: SchemaCompiler, public val se
 
     /**
      * Returns what tells when the contents of a resource change, for a server whose client is subscribed to it. The
-     * flow ends when the resource leaves the catalog, and also when its contribution fails to tell.
+     * flow stays with the URI: it tells once when the resource was replaced or came back, and goes on with the changes
+     * of the new one. It is silent while there is no such resource and after its contribution failed to tell, and it
+     * ends with the catalog.
      *
      * @param uri the URI of the resource, which may come from an attacker.
      * @param caller who is subscribed.
@@ -236,8 +239,9 @@ public class Catalog internal constructor(schemas: SchemaCompiler, public val se
      * @since 2.3.0
      */
     public fun updatesOf(uri: String, caller: Caller): Flow<Unit>? {
-        val resource = registry.state.fixed(uri)?.takeIf { found -> isVisible(found.offer, caller) } ?: return null
-        return resource.item.updates?.boundedBy(resource.gate)
+        val find = { state: CatalogState -> state.fixed(uri)?.takeIf { found -> isVisible(found.offer, caller) } }
+        val resource = find(registry.state) ?: return null
+        return resource.item.updates?.let { registry.states.updatesOf(find) }
     }
 
     /**
