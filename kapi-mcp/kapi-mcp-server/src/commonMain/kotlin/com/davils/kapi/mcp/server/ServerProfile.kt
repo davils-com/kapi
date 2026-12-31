@@ -116,6 +116,13 @@ public class ServerProfile internal constructor(builder: ServerProfileBuilder) :
      */
     public val subscriptions: SubscriptionSettings = builder.subscriptions
 
+    /**
+     * How calls that take long go on as tasks.
+     *
+     * @since 2.3.0
+     */
+    public val tasks: TaskSettings = builder.tasks
+
     override fun ValidationScope.validate() {
         notBlank(::name, name)
         maxLength(::name, name, ContributionLimits.MAX_TITLE_LENGTH)

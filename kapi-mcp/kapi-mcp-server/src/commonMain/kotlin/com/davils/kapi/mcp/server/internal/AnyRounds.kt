@@ -14,21 +14,17 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.mcp.server.internal
 
 import com.davils.kapi.mcp.core.call.CallContext
 import com.davils.kapi.mcp.core.call.CallOutcome
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
-import com.davils.kapi.mcp.server.QuestionSettings
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 
-@OptIn(DavilsInternal::class)
-internal class AnyRounds(settings: QuestionSettings) : Rounds {
-    private val sealed: Rounds = SealedRounds(settings)
-
-    private val open: Rounds = OpenRounds(settings)
-
+internal class AnyRounds(private val sealed: Rounds, private val open: Rounds) : Rounds {
     override suspend fun <R : Any> run(
         inquiry: Inquiry,
         call: suspend (CallContext) -> CallOutcome<R>,

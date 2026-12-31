@@ -278,6 +278,10 @@ sees them, and the contents of a resource that declares `updates`. A client of t
 answer that stays open, an older one in the stream of its session. `subscriptions` of the profile limits how many listen
 and how often they hear something, or turns it off.
 
+A call that takes long need not keep its request open. With `tasks()` in the profile it goes on as a task after ten
+seconds, for clients that know the extension `io.modelcontextprotocol/tasks`: they ask for the result later, answer the
+questions of the tool there and may cancel it. `callTimeout` of the catalog still ends a tool that runs too long.
+
 Tools made of the operations of the same server need no request over the network. `localCaller` runs them in the
 process, with every check they have over HTTP and with the credential of the caller, never with one of the application:
 

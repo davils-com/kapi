@@ -46,6 +46,8 @@ private const val REFERENCE: String = "ref"
 
 private const val VALUE: String = "value"
 
+private const val TASK_ID: String = "taskId"
+
 private const val TEXT_NEEDED: String = "must be a string"
 
 private const val OBJECT_NEEDED: String = "must be an object"
@@ -75,6 +77,8 @@ public object ParamsReader {
         listOf(named, Rule.member(name = ARGUMENTS, message = TEXTS_NEEDED, isValid = ::isTexts))
 
     private val resourceRules: List<Rule> = listOf(required(Members.URI))
+
+    private val taskRules: List<Rule> = listOf(required(TASK_ID))
 
     private val listRules: List<Rule> =
         listOf(Rule.member(name = CURSOR, message = TEXT_NEEDED) { value -> value.textOrNull() != null })
@@ -121,6 +125,16 @@ public object ParamsReader {
      */
     public fun uri(params: JsonObject): Outcome<String, ProtocolFailure> =
         checked(resourceRules, params) { textOf(params, Members.URI) }
+
+    /**
+     * Reads which task a request is about.
+     *
+     * @param params the parameters, which may come from an attacker.
+     * @return the id of the task, or what is wrong.
+     * @since 2.3.0
+     */
+    public fun task(params: JsonObject): Outcome<String, ProtocolFailure> =
+        checked(taskRules, params) { textOf(params, TASK_ID) }
 
     /**
      * Reads which request a message ends.

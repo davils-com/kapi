@@ -104,7 +104,7 @@ internal fun HttpRequestBuilder.sending(text: String) {
 
 internal fun HttpRequestBuilder.describing(message: JsonObject) {
     val params = message[PARAMS]?.jsonObject.orEmpty()
-    val subject = params["name"] ?: params["uri"]
+    val subject = params["name"] ?: params["uri"] ?: params["taskId"]
     header(key = VERSION, value = STATELESS)
     header(key = "Mcp-Method", value = message.text("method"))
     (subject as? JsonPrimitive)?.contentOrNull?.let { name -> header(key = "Mcp-Name", value = name) }

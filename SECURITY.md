@@ -82,6 +82,9 @@ generated server receives and every response, event and frame a generated client
 - **Clients that listen for changes.** Each of them keeps an answer open. `SubscriptionSettings` limits them, for each
   principal and all together; without `security` every caller is the same and one of them can take every place. A client
   hears only of what its caller sees, but that a list changed tells when something was added or removed.
+- **Calls that are tasks.** A task and its result stay in the memory of one process for `TaskSettings.timeToLive`. It
+  belongs to its principal; without `security` whoever knows its id can read its result and cancel it. The id is random
+  and no list tells of it. A task that ran when its server ended is gone, and with it the knowledge of what it changed.
 - **Tools over standard input and output.** `lineServer` checks no credential: whoever starts the process talks to it, and
   every call runs as the principal the application names.
 - **Foreign servers of the Model Context Protocol.** A connection holds the tools, prompts and instructions of a server

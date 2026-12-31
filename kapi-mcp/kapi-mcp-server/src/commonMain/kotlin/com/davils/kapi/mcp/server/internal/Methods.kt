@@ -26,21 +26,33 @@ import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kapi.mcp.protocol.server.ClientLine
 import com.davils.kapi.mcp.server.ServerProfile
+import com.davils.kapi.mcp.server.SubscriptionSettings
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.flatMap
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
-internal class Methods(catalog: Catalog, profile: ServerProfile) {
-    val subscriptions: Subscriptions? =
-        Subscriptions(catalog, profile.subscriptions).takeIf { profile.subscriptions.isEnabled }
+internal class Methods(catalog: Catalog, profile: ServerProfile, scope: CoroutineScope) {
+    private val sealed: SealedRounds = SealedRounds(profile.questions)
+
+    private val tasks: Tasks? = Tasks(profile.tasks, sealed, scope).takeIf { profile.tasks.isEnabled }
+
+    val subscriptions: Subscriptions? = profile.subscriptions
+        .takeIf(SubscriptionSettings::isEnabled)
+        ?.let { settings -> Subscriptions(settings, Notices(catalog, tasks, settings.interval)) }
 
     private val freshness: Freshness = Freshness(profile)
 
     private val lists: Lists = Lists(catalog, profile, freshness)
 
-    private val calls: Calls = Calls(catalog, freshness, AnyRounds(profile.questions))
+    private val calls: Calls = Calls(
+        catalog = catalog,
+        freshness = freshness,
+        rounds = AnyRounds(sealed = sealed, open = OpenRounds(profile.questions)),
+        tasks = tasks,
+    )
 
     private val shared: Map<String, Handler> = mapOf(
         MethodNames.LIST_TOOLS to Handler { inquiry -> lists.tools(inquiry) },
@@ -54,7 +66,7 @@ internal class Methods(catalog: Catalog, profile: ServerProfile) {
     )
 
     private val stateless: Map<String, Handler> =
-        shared + subscriptions?.let { found -> mapOf(MethodNames.LISTEN to Handler(found::listen)) }.orEmpty()
+        shared + subscriptions?.handlers.orEmpty() + tasks?.handlers.orEmpty()
 
     fun isKnown(method: String): Boolean = method in stateless || method == MethodNames.DISCOVER
 

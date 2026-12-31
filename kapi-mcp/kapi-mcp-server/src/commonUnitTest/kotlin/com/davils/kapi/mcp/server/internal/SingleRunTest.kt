@@ -41,7 +41,7 @@ import kotlin.time.Duration.Companion.minutes
 
 private fun runOf(waiting: Waiting): SingleRun {
     val catalog = catalogOf(toolsOf(waiting))
-    val methods = Methods(catalog, profile)
+    val methods = Methods(catalog, profile, CoroutineScope(EmptyCoroutineContext))
     val read = MessageReader(Codecs.Default).read(CALLING.toString()) as Outcome.Success
     val request = read.value as Message.Request
     return SingleRun(request) { outlet ->

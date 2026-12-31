@@ -45,4 +45,11 @@ public object ResultTypes {
      * @since 2.3.0
      */
     public const val INPUT_REQUIRED: String = "input_required"
+
+    /**
+     * A task that has the result later.
+     *
+     * @since 2.3.0
+     */
+    public const val TASK: String = "task"
 }

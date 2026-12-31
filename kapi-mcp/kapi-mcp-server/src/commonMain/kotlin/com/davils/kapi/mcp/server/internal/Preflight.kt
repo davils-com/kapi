@@ -77,10 +77,15 @@ internal class Preflight(
         Refusal(ProtocolFailure(ErrorCodes.HEADER_MISMATCH, "$header does not say what the message says"))
 
     private companion object {
+        const val TASK_ID: String = "taskId"
+
         val subjects: Map<String, String> = mapOf(
             MethodNames.CALL_TOOL to "name",
             MethodNames.GET_PROMPT to "name",
             MethodNames.READ_RESOURCE to "uri",
+            MethodNames.GET_TASK to TASK_ID,
+            MethodNames.UPDATE_TASK to TASK_ID,
+            MethodNames.CANCEL_TASK to TASK_ID,
         )
     }
 }

@@ -18,8 +18,6 @@
 
 package com.davils.kapi.mcp.server.internal
 
-import com.davils.kapi.mcp.core.call.Caller
-import com.davils.kapi.mcp.core.catalog.Catalog
 import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.json.ResultTypes
 import com.davils.kapi.mcp.protocol.core.json.SubscriptionJson
@@ -44,16 +42,13 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.coroutines.CoroutineContext
 
-internal class Subscriptions(catalog: Catalog, private val settings: SubscriptionSettings) {
-    private val notices: Notices = Notices(catalog, settings.interval)
-
+internal class Subscriptions(private val settings: SubscriptionSettings, private val notices: Notices) {
     private val places: Places =
         Places(total = settings.maxListeners, perPrincipal = settings.maxListenersPerPrincipal)
 
     private val over: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
-    suspend fun listen(inquiry: Inquiry): Outcome<JsonObject, ProtocolFailure> =
-        SubscriptionJson.read(inquiry.params).flatMap { wanted -> placed(inquiry, wanted) }
+    val handlers: Map<String, Handler> = mapOf(MethodNames.LISTEN to Handler(::listen))
 
     fun watch(context: CoroutineContext, send: suspend (Message.Notification) -> Unit): SessionWatch =
         SessionWatch(notices = notices, settings = settings, context = context, send = send)
@@ -61,6 +56,12 @@ internal class Subscriptions(catalog: Catalog, private val settings: Subscriptio
     fun end() {
         over.value = true
     }
+
+    private suspend fun listen(inquiry: Inquiry): Outcome<JsonObject, ProtocolFailure> =
+        SubscriptionJson.read(inquiry.params).flatMap { wanted ->
+            val lacking = Abilities.tasksLackingIn(inquiry.capabilities)?.takeIf { wanted.tasks.isNotEmpty() }
+            lacking?.let { found -> Outcome.Failure(Abilities.refusalFor(found)) } ?: placed(inquiry, wanted)
+        }
 
     private suspend fun placed(inquiry: Inquiry, wanted: SubscriptionFilter): Outcome<JsonObject, ProtocolFailure> {
         val principal = inquiry.caller.principal
@@ -74,13 +75,17 @@ internal class Subscriptions(catalog: Catalog, private val settings: Subscriptio
     }
 
     private suspend fun listening(wanted: SubscriptionFilter, inquiry: Inquiry) {
-        val telling = wanted.resources.asSequence().mapNotNull { uri -> updatesOf(uri, inquiry.caller) }
-        val updates = telling.take(settings.maxResources).toMap()
         val lists = wanted.lists.map { method -> notices.ofList(method, inquiry.caller) }
-        val agreed = SubscriptionFilter(lists = wanted.lists, resources = updates.keys.toList())
+        val resources = telling(wanted.resources) { uri -> notices.ofResource(uri, inquiry.caller) }
+        val tasks = telling(wanted.tasks) { id -> notices.ofTask(id, inquiry) }
+        val agreed = SubscriptionFilter(
+            lists = wanted.lists,
+            resources = resources.keys.toList(),
+            tasks = tasks.keys.toList(),
+        )
         coroutineScope {
             val heard = Channel<Message.Notification>()
-            (lists + updates.values).forEach { changes ->
+            (lists + resources.values + tasks.values).forEach { changes ->
                 launch(start = CoroutineStart.UNDISPATCHED) { changes.collect(heard::send) }
             }
             inquiry.notify(MethodNames.ACKNOWLEDGED, stamped(SubscriptionJson.write(agreed), inquiry))
@@ -92,8 +97,13 @@ internal class Subscriptions(catalog: Catalog, private val settings: Subscriptio
         }
     }
 
-    private fun updatesOf(uri: String, caller: Caller): Pair<String, Flow<Message.Notification>>? =
-        notices.ofResource(uri, caller)?.let { updates -> uri to updates }
+    private fun telling(
+        names: List<String>,
+        changesOf: (String) -> Flow<Message.Notification>?,
+    ): Map<String, Flow<Message.Notification>> {
+        val found = names.asSequence().mapNotNull { name -> changesOf(name)?.let { changes -> name to changes } }
+        return found.take(settings.maxResources).toMap()
+    }
 
     private fun stamped(params: JsonObject, inquiry: Inquiry): JsonObject = SubscriptionJson.stamped(params, inquiry.id)
 

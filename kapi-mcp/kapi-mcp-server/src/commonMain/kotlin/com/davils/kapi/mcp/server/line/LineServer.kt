@@ -23,6 +23,11 @@ import com.davils.kapi.mcp.server.internal.LineReader
 import com.davils.kapi.mcp.server.internal.LineTalk
 import com.davils.kapi.mcp.server.internal.LineWriter
 import com.davils.kapi.mcp.server.internal.Methods
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.io.Sink
 import kotlinx.io.Source
 
@@ -55,13 +60,18 @@ public class LineServer internal constructor(
      * @since 2.3.0
      */
     public suspend fun serve(input: Source, output: Sink) {
+        val scope = CoroutineScope(settings.context + SupervisorJob(currentCoroutineContext()[Job]))
         val talk = LineTalk(
-            methods = Methods(catalog, profile),
+            methods = Methods(catalog, profile, scope),
             introductions = introductions,
             settings = settings,
             writer = LineWriter(output, settings.blocking),
         )
-        talk.run(LineReader(input, settings.maxLineBytes))
+        try {
+            talk.run(LineReader(input, settings.maxLineBytes))
+        } finally {
+            scope.cancel()
+        }
     }
 
     /**

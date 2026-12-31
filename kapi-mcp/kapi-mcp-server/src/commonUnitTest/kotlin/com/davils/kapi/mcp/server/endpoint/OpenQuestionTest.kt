@@ -18,7 +18,6 @@ package com.davils.kapi.mcp.server.endpoint
 
 import com.davils.kapi.mcp.core.Contribution
 import com.davils.kapi.mcp.core.contribution
-import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.core.reply.InputRequired
 import com.davils.kapi.mcp.core.reply.ToolResult
 import com.davils.kapi.mcp.server.ServerProfile
@@ -27,6 +26,7 @@ import com.davils.kapi.mcp.server.fixture.SAYING_ADA
 import com.davils.kapi.mcp.server.fixture.Session
 import com.davils.kapi.mcp.server.fixture.Talk
 import com.davils.kapi.mcp.server.fixture.catalogOf
+import com.davils.kapi.mcp.server.fixture.linkOf
 import com.davils.kapi.mcp.server.fixture.member
 import com.davils.kapi.mcp.server.fixture.profile
 import com.davils.kapi.mcp.server.fixture.serve
@@ -61,9 +61,6 @@ private val stubborn: Contribution = contribution("s") {
         }
     }
 }
-
-private fun linkOf(key: String): InputRequest =
-    InputRequest.Link(key = key, message = "Visit", url = "https://example.com/$key")
 
 private suspend fun failing(times: Int, said: String?, capabilities: String = FORMS, profile: ServerProfile) {
     serve(profile = profile) { client ->

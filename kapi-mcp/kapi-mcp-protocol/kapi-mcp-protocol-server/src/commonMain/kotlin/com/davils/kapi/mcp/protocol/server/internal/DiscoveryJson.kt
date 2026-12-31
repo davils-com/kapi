@@ -31,9 +31,15 @@ internal object DiscoveryJson {
 
     fun of(introduction: Introduction): JsonObject = buildJsonObject {
         put("supportedVersions", versions)
-        put("capabilities", introduction.capabilities)
+        put("capabilities", capabilitiesOf(introduction))
         introduction.instructions?.let { text -> put("instructions", JsonPrimitive(text)) }
         put("ttlMs", JsonPrimitive(introduction.timeToLive.inWholeMilliseconds))
         put("cacheScope", JsonPrimitive("public".takeIf { introduction.isShared } ?: "private"))
+    }
+
+    private fun capabilitiesOf(introduction: Introduction): JsonObject {
+        val extensions = introduction.extensions
+        if (extensions.isEmpty()) return introduction.capabilities
+        return JsonObject(introduction.capabilities + ("extensions" to extensions))
     }
 }

@@ -43,6 +43,9 @@ public class ServerProfileBuilder internal constructor(
     internal var subscriptions: SubscriptionSettings = SubscriptionSettingsBuilder().build()
         private set
 
+    internal var tasks: TaskSettings = TaskSettingsBuilder().build()
+        private set
+
     /**
      * See [ServerProfile.title]; `null` by default.
      *
@@ -145,6 +148,20 @@ public class ServerProfileBuilder internal constructor(
             block = block,
         )
         declared?.let { found -> subscriptions = found }
+    }
+
+    /**
+     * Declares how calls that take long go on as tasks, and turns that on unless [block] says otherwise.
+     *
+     * @param block the settings.
+     * @since 2.3.0
+     */
+    public fun tasks(block: TaskSettingsBuilder.() -> Unit = {}) {
+        val declared = nested(builder = TaskSettingsBuilder(), property = ServerProfile::tasks) {
+            isEnabled = true
+            block()
+        }
+        declared?.let { found -> tasks = found }
     }
 
     override fun assemble(): ServerProfile = ServerProfile(this)

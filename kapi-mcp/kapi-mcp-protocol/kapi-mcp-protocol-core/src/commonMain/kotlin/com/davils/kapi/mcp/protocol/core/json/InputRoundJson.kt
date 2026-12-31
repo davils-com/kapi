@@ -58,9 +58,19 @@ public object InputRoundJson {
      */
     public fun write(requests: List<InputRequest>, state: String): JsonObject = buildJsonObject {
         text(name = ResultTypes.MEMBER, value = ResultTypes.INPUT_REQUIRED)
-        put(REQUESTS, JsonObject(requests.associate { request -> request.key to questionOf(request) }))
+        requests(requests.associateBy(InputRequest::key)).forEach { [name, value] -> put(name, value) }
         text(name = STATE, value = state)
     }
+
+    /**
+     * Writes the questions of something that goes on once they are answered.
+     *
+     * @param requests the questions by the keys their answers have.
+     * @return the member that holds them.
+     * @since 2.3.0
+     */
+    public fun requests(requests: Map<String, InputRequest>): JsonObject =
+        JsonObject(mapOf(REQUESTS to JsonObject(requests.mapValues { [_, request] -> questionOf(request) })))
 
     /**
      * Reads the state a client hands back.

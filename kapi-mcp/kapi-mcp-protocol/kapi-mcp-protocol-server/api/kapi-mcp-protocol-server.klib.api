@@ -38,10 +38,12 @@ final class com.davils.kapi.mcp.protocol.server/Conversation { // com.davils.kap
 }
 
 final class com.davils.kapi.mcp.protocol.server/Introduction { // com.davils.kapi.mcp.protocol.server/Introduction|null[0]
-    constructor <init>(com.davils.kapi.mcp.protocol.core/Party, kotlinx.serialization.json/JsonObject, kotlin/String? = ..., kotlin.time/Duration = ..., kotlin/Boolean = ...) // com.davils.kapi.mcp.protocol.server/Introduction.<init>|<init>(com.davils.kapi.mcp.protocol.core.Party;kotlinx.serialization.json.JsonObject;kotlin.String?;kotlin.time.Duration;kotlin.Boolean){}[0]
+    constructor <init>(com.davils.kapi.mcp.protocol.core/Party, kotlinx.serialization.json/JsonObject, kotlin/String? = ..., kotlin.time/Duration = ..., kotlin/Boolean = ..., kotlinx.serialization.json/JsonObject = ...) // com.davils.kapi.mcp.protocol.server/Introduction.<init>|<init>(com.davils.kapi.mcp.protocol.core.Party;kotlinx.serialization.json.JsonObject;kotlin.String?;kotlin.time.Duration;kotlin.Boolean;kotlinx.serialization.json.JsonObject){}[0]
 
     final val capabilities // com.davils.kapi.mcp.protocol.server/Introduction.capabilities|{}capabilities[0]
         final fun <get-capabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.server/Introduction.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val extensions // com.davils.kapi.mcp.protocol.server/Introduction.extensions|{}extensions[0]
+        final fun <get-extensions>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.server/Introduction.extensions.<get-extensions>|<get-extensions>(){}[0]
     final val instructions // com.davils.kapi.mcp.protocol.server/Introduction.instructions|{}instructions[0]
         final fun <get-instructions>(): kotlin/String? // com.davils.kapi.mcp.protocol.server/Introduction.instructions.<get-instructions>|<get-instructions>(){}[0]
     final val isShared // com.davils.kapi.mcp.protocol.server/Introduction.isShared|{}isShared[0]

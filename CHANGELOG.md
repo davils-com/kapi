@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `updates` does: over `subscriptions/listen` in the version 2026-07-28, and in older ones over the session with
   `resources/subscribe`. `subscriptions` of a `ServerProfile` limits the listeners, their resources and how often they
   are told. `Catalog.updatesOf` stays with a URI whose contribution is replaced or comes back.
+- A call that takes long goes on as a task (extension `io.modelcontextprotocol/tasks`) where a `ServerProfile` declares
+  `tasks()`. The client asks for its result, answers its questions, cancels it or listens for its changes; it belongs to
+  the principal that began it, and the server limits how many there are and how long it keeps them.
 - **`kapi-mcp-client`**: `connection(http, server)` uses the tools, resources and prompts of a foreign server in the
   version 2026-07-28 and in those that begin with a handshake, and `Connection.contribution` offers them in a catalog.
   It logs in with OAuth 2.0 and finds what it needs for that by itself, keeps a fingerprint of every definition and

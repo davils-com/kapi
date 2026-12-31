@@ -34,6 +34,7 @@ public final class com/davils/kapi/mcp/server/ServerProfile : com/davils/kore/co
 	public final fun getPageSize ()I
 	public final fun getQuestions ()Lcom/davils/kapi/mcp/server/QuestionSettings;
 	public final fun getSubscriptions ()Lcom/davils/kapi/mcp/server/SubscriptionSettings;
+	public final fun getTasks ()Lcom/davils/kapi/mcp/server/TaskSettings;
 	public final fun getTimeToLive-UwyO8pc ()J
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun getVersion ()Ljava/lang/String;
@@ -63,6 +64,8 @@ public final class com/davils/kapi/mcp/server/ServerProfileBuilder : com/davils/
 	public final fun setTimeToLive-LRDsOJo (J)V
 	public final fun setTitle (Ljava/lang/String;)V
 	public final fun subscriptions (Lkotlin/jvm/functions/Function1;)V
+	public final fun tasks (Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun tasks$default (Lcom/davils/kapi/mcp/server/ServerProfileBuilder;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 }
 
 public final class com/davils/kapi/mcp/server/ServerProfilesKt {
@@ -98,6 +101,43 @@ public final class com/davils/kapi/mcp/server/SubscriptionSettingsBuilder : com/
 	public final fun setMaxListeners (I)V
 	public final fun setMaxListenersPerPrincipal (I)V
 	public final fun setMaxResources (I)V
+}
+
+public final class com/davils/kapi/mcp/server/TaskSettings : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/server/TaskSettings$Companion;
+	public static final field MAX_TASKS I
+	public final fun getAfter-UwyO8pc ()J
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getMaxTasks ()I
+	public final fun getMaxTasksPerPrincipal ()I
+	public final fun getPollInterval-UwyO8pc ()J
+	public final fun getTimeToLive-UwyO8pc ()J
+	public final fun isEnabled ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/TaskSettings$Companion {
+	public final fun getMAX_AFTER-UwyO8pc ()J
+	public final fun getMAX_TIME_TO_LIVE-UwyO8pc ()J
+}
+
+public final class com/davils/kapi/mcp/server/TaskSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getAfter-UwyO8pc ()J
+	public final fun getClock ()Lkotlin/time/Clock;
+	public final fun getMaxTasks ()I
+	public final fun getMaxTasksPerPrincipal ()I
+	public final fun getPollInterval-UwyO8pc ()J
+	public final fun getTimeToLive-UwyO8pc ()J
+	public final fun isEnabled ()Z
+	public final fun setAfter-LRDsOJo (J)V
+	public final fun setClock (Lkotlin/time/Clock;)V
+	public final fun setEnabled (Z)V
+	public final fun setMaxTasks (I)V
+	public final fun setMaxTasksPerPrincipal (I)V
+	public final fun setPollInterval-LRDsOJo (J)V
+	public final fun setTimeToLive-LRDsOJo (J)V
 }
 
 public final class com/davils/kapi/mcp/server/endpoint/Endpoint : com/davils/kapi/runtime/server/operation/Routes {

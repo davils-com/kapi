@@ -25,10 +25,15 @@ import com.davils.kore.core.collection.immutableSet
  *
  * @param lists the notifications about lists it wants, by their methods.
  * @param resources the URIs of the resources whose changes it wants to know.
+ * @param tasks the ids of the tasks whose changes it wants to know.
  * @since 2.3.0
  */
 @DavilsInternal
-public class SubscriptionFilter(lists: Set<String>, resources: List<String>) {
+public class SubscriptionFilter(
+    lists: Set<String>,
+    resources: List<String>,
+    tasks: List<String> = emptyList(),
+) {
     /**
      * The notifications about lists it wants, by their methods.
      *
@@ -43,10 +48,19 @@ public class SubscriptionFilter(lists: Set<String>, resources: List<String>) {
      */
     public val resources: List<String> = resources.distinct().immutableList()
 
-    override fun equals(other: Any?): Boolean =
-        other is SubscriptionFilter && lists == other.lists && resources == other.resources
+    /**
+     * The ids of the tasks whose changes it wants to know, each once and in its order.
+     *
+     * @since 2.3.0
+     */
+    public val tasks: List<String> = tasks.distinct().immutableList()
 
-    override fun hashCode(): Int = listOf(lists, resources).hashCode()
+    private val fields: List<Any> get() = listOf(lists, resources, tasks)
 
-    override fun toString(): String = "SubscriptionFilter(lists=$lists, resources=${resources.size})"
+    override fun equals(other: Any?): Boolean = other is SubscriptionFilter && fields == other.fields
+
+    override fun hashCode(): Int = fields.hashCode()
+
+    override fun toString(): String =
+        "SubscriptionFilter(lists=$lists, resources=${resources.size}, tasks=${tasks.size})"
 }

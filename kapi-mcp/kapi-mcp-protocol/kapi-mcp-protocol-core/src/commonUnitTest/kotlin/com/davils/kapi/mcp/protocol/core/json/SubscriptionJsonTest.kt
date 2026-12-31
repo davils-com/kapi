@@ -77,6 +77,14 @@ class SubscriptionJsonTest : FunSpec({
         SubscriptionJson.write(filterOf()) shouldBe wanting("{}")
     }
 
+    test("a filter names tasks") {
+        val filter = SubscriptionFilter(lists = emptySet(), resources = emptyList(), tasks = listOf("a", "b", "a"))
+        val written = SubscriptionJson.write(filter)
+        written shouldBe wanting("""{"taskIds":["a","b"]}""")
+        SubscriptionJson.read(written) shouldBe Outcome.Success(filter)
+        filter shouldNotBe filterOf()
+    }
+
     test("a message says which subscription it belongs to and keeps the rest") {
         val stamped = SubscriptionJson.stamped(objectOf("""{"uri":"$URI","_meta":{"a":1}}"""), JsonPrimitive(2))
         stamped shouldBe objectOf("""{"uri":"$URI","_meta":{"a":1,"io.modelcontextprotocol/subscriptionId":2}}""")
@@ -91,6 +99,6 @@ class SubscriptionJsonTest : FunSpec({
         filter shouldNotBe filterOf(lists = setOf("b"), resources = listOf(URI))
         filter shouldNotBe filterOf(lists = setOf("a"))
         filter.equals("a") shouldBe false
-        filter.toString() shouldBe "SubscriptionFilter(lists=[a], resources=1)"
+        filter.toString() shouldBe "SubscriptionFilter(lists=[a], resources=1, tasks=0)"
     }
 })

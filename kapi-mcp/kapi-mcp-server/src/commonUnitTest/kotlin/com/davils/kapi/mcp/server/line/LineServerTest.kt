@@ -16,12 +16,15 @@
 
 package com.davils.kapi.mcp.server.line
 
+import com.davils.kapi.mcp.server.ServerProfile
+import com.davils.kapi.mcp.server.ServerProfileBuilder
 import com.davils.kapi.mcp.server.fixture.Board
 import com.davils.kapi.mcp.server.fixture.COUNT
 import com.davils.kapi.mcp.server.fixture.ECHO
 import com.davils.kapi.mcp.server.fixture.HANDSHAKE
 import com.davils.kapi.mcp.server.fixture.INVALID_PARAMS
 import com.davils.kapi.mcp.server.fixture.INVALID_REQUEST
+import com.davils.kapi.mcp.server.fixture.TaskClient
 import com.davils.kapi.mcp.server.fixture.WAIT
 import com.davils.kapi.mcp.server.fixture.WHOAMI
 import com.davils.kapi.mcp.server.fixture.Waiting
@@ -47,10 +50,14 @@ import kotlinx.io.readString
 import kotlinx.io.writeString
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 private const val CALL: String = "tools/call"
+
+private const val CANCELLED: String = "notifications/cancelled"
 
 private const val PARSE: Int = -32_700
 
@@ -71,6 +78,9 @@ private const val NO_UTF8: Int = 0xFF
 private const val SMALL: Long = 200
 
 private val nothing: JsonObject = JsonObject(emptyMap())
+
+private fun profileOf(block: ServerProfileBuilder.() -> Unit): ServerProfile =
+    serverProfile(name = "notes", version = "1", block = block)
 
 private suspend fun written(content: ByteArray, server: LineServer): List<JsonObject> = Buffer().use { input ->
     input.write(content)
@@ -143,7 +153,7 @@ class LineServerTest : FunSpec({
         test("that answer nothing or mean nothing are passed over") {
             val answers = talk(
                 """{"jsonrpc":"2.0","id":7,"result":{}}""",
-                message("notifications/cancelled", id = null).toString(),
+                message(CANCELLED, id = null).toString(),
                 message(PING).toString(),
             )
             answers.resultOf(1).isEmpty() shouldBe true
@@ -200,7 +210,7 @@ class LineServerTest : FunSpec({
         }
 
         test("hears nothing where the server tells of no changes") {
-            val silent = serverProfile(name = "notes", version = "1") { subscriptions { isEnabled = false } }
+            val silent = profileOf { subscriptions { isEnabled = false } }
             val listening = stateless(method = "subscriptions/listen", params = """{"notifications":{}}""")
             val answers = written("$listening\n".encodeToByteArray(), lineServer(catalogOf(), silent))
             answers.single().code() shouldBe METHOD_NOT_FOUND
@@ -233,11 +243,30 @@ class LineServerTest : FunSpec({
     }
 
     context("a call") {
+        test("that is a task ends with the input") {
+            val waiting = Waiting()
+            val held = profileOf { tasks { after = Duration.ZERO } }
+            val call = stateless(method = CALL, params = WAITING, own = TaskClient.holding)
+            val server = lineServer(catalogOf(toolsOf(waiting)), held)
+            val answers = written("$call\n".encodeToByteArray(), server)
+            answers.single().toString() shouldContain "\"taskId\""
+            waiting.cancelled.await()
+        }
+
+        test("that is no task yet ends when the client cancels it") {
+            val waiting = Waiting()
+            val held = profileOf { tasks { after = 1.minutes } }
+            val call = stateless(method = CALL, params = WAITING, own = TaskClient.holding)
+            val cancelling = message(method = CANCELLED, params = """{"requestId":1}""", id = null)
+            val server = lineServer(catalogOf(toolsOf(waiting)), held)
+            written("$call\n$cancelling\n".encodeToByteArray(), server).shouldBeEmpty()
+        }
+
         test("ends when the client cancels it") {
             val waiting = Waiting()
             val answers = talk(
                 stateless(method = CALL, params = WAITING).toString(),
-                message(method = "notifications/cancelled", params = """{"requestId":1}""", id = null).toString(),
+                message(method = CANCELLED, params = """{"requestId":1}""", id = null).toString(),
                 waiting = waiting,
             ) { drainTimeout = 10.seconds }
             answers.shouldBeEmpty()

@@ -50,7 +50,7 @@ internal object SdkMessages {
 
     fun of(message: JSONRPCMessage): Message = when (message) {
         is JSONRPCRequest -> {
-            Message.Request(idOf(message.id), message.method, objectOf(message.params))
+            Message.Request(idOf(message.id), Aliases.nameOf(message.method), objectOf(message.params))
         }
 
         is JSONRPCNotification -> {

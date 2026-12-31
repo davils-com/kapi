@@ -28,6 +28,7 @@ import com.davils.kore.core.outcome.Outcome
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
@@ -35,6 +36,8 @@ import kotlinx.serialization.json.buildJsonObject
 private const val NOTIFICATIONS: String = "notifications"
 
 private const val RESOURCES: String = "resourceSubscriptions"
+
+private const val TASKS: String = "taskIds"
 
 /**
  * Writes and reads what a client subscribes to.
@@ -56,7 +59,9 @@ public object SubscriptionJson {
     private val rules: List<Rule> = lists.keys.map { name ->
         Rule.member(name = name, message = "must be true or false") { value -> flagOrNull(value) != null }
     } +
-        Rule.member(name = RESOURCES, message = "must be a list of URIs") { value -> textsOrNull(value) != null }
+        listOf(RESOURCES, TASKS).map { name ->
+            Rule.member(name = name, message = "must be a list of strings") { value -> textsOrNull(value) != null }
+        }
 
     /**
      * Reads what a client subscribes to.
@@ -71,8 +76,12 @@ public object SubscriptionJson {
         val problem = Rule.problemOf(requestRules, params) ?: Rule.problemOf(rules, members)
         if (problem != null) return Outcome.Failure(ProtocolFailure.invalidParams(problem))
         val wanted = lists.filterKeys { name -> members[name]?.let(::flagOrNull) == true }
-        val resources = members[RESOURCES]?.let(::textsOrNull).orEmpty()
-        return Outcome.Success(SubscriptionFilter(lists = wanted.values.toSet(), resources = resources))
+        val filter = SubscriptionFilter(
+            lists = wanted.values.toSet(),
+            resources = members[RESOURCES]?.let(::textsOrNull).orEmpty(),
+            tasks = members[TASKS]?.let(::textsOrNull).orEmpty(),
+        )
+        return Outcome.Success(filter)
     }
 
     /**
@@ -85,7 +94,8 @@ public object SubscriptionJson {
     public fun write(filter: SubscriptionFilter): JsonObject = buildJsonObject {
         val members = buildJsonObject {
             lists.forEach { [name, method] -> if (method in filter.lists) put(name, JsonPrimitive(true)) }
-            if (filter.resources.isNotEmpty()) put(RESOURCES, JsonArray(filter.resources.map(::JsonPrimitive)))
+            put(RESOURCES, filter.resources)
+            put(TASKS, filter.tasks)
         }
         put(NOTIFICATIONS, members)
     }
@@ -101,6 +111,10 @@ public object SubscriptionJson {
     public fun stamped(members: JsonObject, id: JsonPrimitive): JsonObject {
         val meta = (members[Members.META] as? JsonObject).orEmpty()
         return JsonObject(members + (Members.META to JsonObject(meta + (MetaKeys.SUBSCRIPTION_ID to id))))
+    }
+
+    private fun JsonObjectBuilder.put(name: String, texts: List<String>) {
+        if (texts.isNotEmpty()) put(name, JsonArray(texts.map(::JsonPrimitive)))
     }
 
     private fun flagOrNull(value: JsonElement): Boolean? =

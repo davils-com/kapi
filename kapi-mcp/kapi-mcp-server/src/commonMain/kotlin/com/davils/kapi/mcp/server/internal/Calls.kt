@@ -42,11 +42,14 @@ internal class Calls(
     private val catalog: Catalog,
     private val freshness: Freshness,
     private val rounds: Rounds,
+    private val tasks: Tasks?,
 ) {
     suspend fun tool(inquiry: Inquiry): Outcome<JsonObject, ProtocolFailure> =
         ParamsReader.tool(inquiry.params).flatMap { params ->
-            val turn = rounds.run(inquiry) { context -> catalog.call(params.name, params.arguments, context) }
-            turn.flatMap { ended -> turned(ended, ::answered) }
+            val work = ToolWork({ context -> catalog.call(params.name, params.arguments, context) }, ::answered)
+            val holding = tasks?.takeIf { found -> found.isFor(inquiry) }
+            holding?.run(inquiry, work)
+                ?: rounds.run(inquiry, work.call).flatMap { ended -> turned(ended, work.written) }
         }
 
     suspend fun resource(inquiry: Inquiry): Outcome<JsonObject, ProtocolFailure> =

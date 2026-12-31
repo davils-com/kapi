@@ -54,6 +54,7 @@ internal class Introductions(private val catalog: Catalog, private val profile: 
         instructions = instructions,
         timeToLive = profile.timeToLive,
         isShared = profile.isShared,
+        extensions = Abilities.tasks.takeIf { profile.tasks.isEnabled } ?: JsonObject(emptyMap()),
     )
 
     private fun instructionsFor(caller: Caller): String? {

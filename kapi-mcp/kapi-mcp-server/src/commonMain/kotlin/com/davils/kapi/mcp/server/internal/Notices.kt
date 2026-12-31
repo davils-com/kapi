@@ -24,6 +24,7 @@ import com.davils.kapi.mcp.core.catalog.CatalogSnapshot
 import com.davils.kapi.mcp.core.catalog.Offer
 import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.message.Message
+import com.davils.kapi.mcp.protocol.core.task.TaskJson
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -36,24 +37,33 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Duration
 
-internal class Notices(private val catalog: Catalog, private val interval: Duration) {
+internal class Notices(
+    private val catalog: Catalog,
+    private val tasks: Tasks?,
+    private val interval: Duration,
+) {
     fun ofList(method: String, caller: Caller): Flow<Message.Notification> {
         val offersIn = offersOf.getValue(method)
         val known = offersIn(catalog.snapshotFor(caller))
         val seen = catalog.snapshots.map { _ -> offersIn(catalog.snapshotFor(caller)) }
         val views = seen.onStart { emit(known) }.distinctUntilChanged()
-        return paced(views.drop(1), Message.Notification(method, EMPTY))
+        return paced(views.drop(1)) { Message.Notification(method, EMPTY) }
     }
 
     fun ofResource(uri: String, caller: Caller): Flow<Message.Notification>? {
         val params = JsonObject(mapOf("uri" to JsonPrimitive(uri)))
         val updates = catalog.updatesOf(uri, caller) ?: return null
-        return paced(updates, Message.Notification(MethodNames.RESOURCE_UPDATED, params))
+        return paced(updates) { Message.Notification(MethodNames.RESOURCE_UPDATED, params) }
     }
 
-    private fun paced(changes: Flow<*>, notice: Message.Notification): Flow<Message.Notification> =
-        changes.transform { _ ->
-            emit(notice)
+    fun ofTask(id: String, inquiry: Inquiry): Flow<Message.Notification>? {
+        val notes = tasks?.notesOf(id, inquiry) ?: return null
+        return paced(notes) { note -> Message.Notification(MethodNames.TASK_CHANGED, TaskJson.write(note)) }
+    }
+
+    private fun <T> paced(changes: Flow<T>, noticeOf: (T) -> Message.Notification): Flow<Message.Notification> =
+        changes.transform { change ->
+            emit(noticeOf(change))
             delay(interval)
         }
 

@@ -22,7 +22,6 @@ import com.davils.kapi.mcp.core.call.CallContext
 import com.davils.kapi.mcp.core.call.CallOutcome
 import com.davils.kapi.mcp.core.reply.InputRequired
 import com.davils.kapi.mcp.protocol.core.json.InputRoundJson
-import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kapi.mcp.server.QuestionSettings
 import com.davils.kore.core.annotation.DavilsInternal
@@ -30,9 +29,12 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.outcome.map
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Duration
 
 internal class SealedRounds(private val settings: QuestionSettings) : Rounds {
     private val seal: StateSeal = StateSeal(settings)
+
+    val patience: Duration get() = settings.timeout
 
     override suspend fun <R : Any> run(
         inquiry: Inquiry,
@@ -41,7 +43,9 @@ internal class SealedRounds(private val settings: QuestionSettings) : Rounds {
         inquiry.context(round).flatMap { context -> turned(inquiry, round, call(context)) }
     }
 
-    private suspend fun begun(inquiry: Inquiry): Outcome<Round, ProtocolFailure> =
+    fun hasRoomAfter(round: Round): Boolean = round.number < settings.maxRounds
+
+    suspend fun begun(inquiry: Inquiry): Outcome<Round, ProtocolFailure> =
         InputRoundJson.stateIn(inquiry.params).flatMap { state ->
             state?.let { text -> resumed(inquiry, text) } ?: Outcome.Success(Round.FIRST)
         }
@@ -56,26 +60,17 @@ internal class SealedRounds(private val settings: QuestionSettings) : Rounds {
         round: Round,
         outcome: CallOutcome<R>,
     ): Outcome<Turn<R>, ProtocolFailure> {
-        val question = Rounds.questionIn(outcome)?.takeIf { round.number < settings.maxRounds }
-        return question?.let { asked -> asking(inquiry, round, asked) } ?: Outcome.Success(Turn.Ended(outcome))
+        val question = Rounds.questionIn(outcome)?.takeIf { hasRoomAfter(round) }
+        val asked = question?.let { found -> asking(inquiry = inquiry, round = round, question = found) }
+        return asked?.map { questions -> Turn.Asking(questions) } ?: Outcome.Success(Turn.Ended(outcome))
     }
 
-    private suspend fun asking(
-        inquiry: Inquiry,
-        round: Round,
-        question: InputRequired,
-    ): Outcome<Turn<Nothing>, ProtocolFailure> {
+    suspend fun asking(inquiry: Inquiry, round: Round, question: InputRequired): Outcome<JsonObject, ProtocolFailure> {
         val lacking = Abilities.lackingFor(question, inquiry.capabilities)
-        if (lacking != null) return Outcome.Failure(incapable(lacking))
+        if (lacking != null) return Outcome.Failure(Abilities.refusalFor(lacking))
         val state = seal.sealed(Round.after(round, question), StateSeal.subjectOf(inquiry))
-        return Outcome.Success(Turn.Asking(InputRoundJson.write(question.requests, state)))
+        return Outcome.Success(InputRoundJson.write(question.requests, state))
     }
-
-    private fun incapable(lacking: JsonObject): ProtocolFailure = ProtocolFailure(
-        code = ErrorCodes.MISSING_CAPABILITY,
-        message = "The client cannot ask what the request needs to know",
-        data = JsonObject(mapOf("requiredCapabilities" to lacking)),
-    )
 
     private companion object {
         val FOREIGN: ProtocolFailure =

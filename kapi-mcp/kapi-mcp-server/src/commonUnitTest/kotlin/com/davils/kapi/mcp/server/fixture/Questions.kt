@@ -18,6 +18,7 @@ package com.davils.kapi.mcp.server.fixture
 
 import com.davils.kapi.mcp.core.call.CallContext
 import com.davils.kapi.mcp.core.reply.InputAnswer
+import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.core.reply.InputRequired
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -31,6 +32,9 @@ internal val asking: JsonObject =
     objectOf("""{"io.modelcontextprotocol/clientCapabilities":{"elicitation":{}}}""")
 
 internal val unanswered: InputRequired = InputRequired(listOf(question), state)
+
+internal fun linkOf(key: String): InputRequest =
+    InputRequest.Link(key = key, message = "Visit", url = "https://example.com/$key")
 
 internal fun nameIn(context: CallContext): String? = when (val answer = context.answers["name"]) {
     null -> null

@@ -41,6 +41,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+private const val DISCOVER: String = "server/discover"
+
 private const val METHOD: String = "tools/list"
 
 private const val SECRET: String = "secret"
@@ -148,7 +150,7 @@ class ConversationTest : FunSpec({
 
         test("learns what the server is") {
             talking(service = unknown) {
-                askStateless("server/discover")
+                askStateless(DISCOVER)
                 val result = answer().outcome.value()
                 result - "_meta" shouldBe objectOf(
                     """{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{}},"instructions":"Be brief.",""" +
@@ -157,9 +159,36 @@ class ConversationTest : FunSpec({
             }
         }
 
+        test("learns what the server can do beyond the protocol") {
+            val extensions = objectOf("""{"a/b":{}}""")
+            val server = Party(name = "a", version = "1")
+            talking(Introduction(server = server, capabilities = nothing, extensions = extensions), unknown) {
+                askStateless(DISCOVER)
+                val result = answer().outcome.value()
+                result["capabilities"] shouldBe objectOf("""{"extensions":{"a/b":{}}}""")
+            }
+        }
+
+        test("reaches the methods of tasks, which the SDK keeps to older versions") {
+            val asked = mutableListOf<String>()
+            val service = Service { request, _ ->
+                asked += request.method
+                Outcome.Success(nothing)
+            }
+            val methods = listOf("tasks/get", "tasks/update", "tasks/cancel")
+            methods.forEach { method ->
+                talking(service = service) {
+                    askStateless(method)
+                    val result = answer().outcome.value()
+                    result.containsKey("resultType") shouldBe true
+                }
+            }
+            asked shouldBe methods
+        }
+
         test("learns no more than the server says") {
             talking(Introduction(server = Party(name = "a", version = "1"), capabilities = nothing), unknown) {
-                askStateless("server/discover")
+                askStateless(DISCOVER)
                 val result = answer().outcome.value()
                 result["instructions"] shouldBe null
                 result["cacheScope"] shouldBe JsonPrimitive("private")

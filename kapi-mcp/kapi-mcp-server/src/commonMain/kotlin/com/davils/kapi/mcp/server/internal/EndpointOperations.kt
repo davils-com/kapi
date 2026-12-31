@@ -42,13 +42,13 @@ internal class EndpointOperations(
 
     private val replies: Replies = Replies(settings.heartbeat)
 
-    private val methods: Methods = Methods(catalog, profile)
+    private val scope: CoroutineScope = CoroutineScope(settings.context + SupervisorJob(settings.context[Job]))
+
+    private val methods: Methods = Methods(catalog, profile, scope)
 
     private val introductions: Introductions = Introductions(catalog, profile)
 
     private val versions: Versions = Versions(hasHandshakes = settings.handshakes != HandshakeMode.Refused)
-
-    private val scope: CoroutineScope = CoroutineScope(settings.context + SupervisorJob(settings.context[Job]))
 
     private val runs: SingleRuns = SingleRuns(
         methods = methods,

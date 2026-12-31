@@ -58,6 +58,8 @@ class ParamsReaderTest : FunSpec({
     test("a URI and a cursor") {
         ParamsReader.uri(objectOf("""{"uri":"a:b"}""")).value() shouldBe "a:b"
         ParamsReader.uri(objectOf("{}")).problem() shouldContain "uri"
+        ParamsReader.task(objectOf("""{"taskId":"a"}""")).value() shouldBe "a"
+        ParamsReader.task(objectOf("""{"taskId":1}""")).problem() shouldContain "taskId"
         ParamsReader.cursor(objectOf("""{"cursor":"c"}""")).value() shouldBe "c"
         ParamsReader.cursor(objectOf("{}")).value() shouldBe null
         ParamsReader.cursor(objectOf("""{"cursor":null}""")).problem() shouldContain "cursor"

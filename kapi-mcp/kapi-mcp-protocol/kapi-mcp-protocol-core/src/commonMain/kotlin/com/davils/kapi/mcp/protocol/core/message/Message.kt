@@ -16,7 +16,7 @@
 
 package com.davils.kapi.mcp.protocol.core.message
 
-import com.davils.kapi.mcp.protocol.core.internal.Members
+import com.davils.kapi.mcp.protocol.core.internal.FailureJson
 import com.davils.kapi.mcp.protocol.core.internal.Rpc
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
@@ -100,7 +100,7 @@ public sealed interface Message {
     ) : Message {
         override fun toJson(): JsonObject = when (outcome) {
             is Outcome.Success -> envelope(Rpc.ID to id, Rpc.RESULT to outcome.value)
-            is Outcome.Failure -> envelope(Rpc.ID to id, Rpc.ERROR to json(outcome.failure))
+            is Outcome.Failure -> envelope(Rpc.ID to id, Rpc.ERROR to FailureJson.write(outcome.failure))
         }
 
         override fun equals(other: Any?): Boolean = other is Answer && id == other.id && outcome == other.outcome
@@ -110,12 +110,6 @@ public sealed interface Message {
         override fun toString(): String = when (outcome) {
             is Outcome.Success -> "Answer()"
             is Outcome.Failure -> "Answer(${outcome.failure})"
-        }
-
-        private fun json(failure: ProtocolFailure): JsonObject = buildJsonObject {
-            put(Rpc.CODE, JsonPrimitive(failure.code))
-            put(Members.MESSAGE, JsonPrimitive(failure.message))
-            failure.data?.let { data -> put(Rpc.DATA, data) }
         }
     }
 

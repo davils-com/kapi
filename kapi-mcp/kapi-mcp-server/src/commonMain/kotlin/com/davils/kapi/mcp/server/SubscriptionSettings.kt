@@ -57,7 +57,7 @@ public class SubscriptionSettings internal constructor(builder: SubscriptionSett
     public val maxListenersPerPrincipal: Int = builder.maxListenersPerPrincipal
 
     /**
-     * The most resources one client is told about.
+     * The most resources one client is told about, and the most tasks.
      *
      * @since 2.3.0
      */

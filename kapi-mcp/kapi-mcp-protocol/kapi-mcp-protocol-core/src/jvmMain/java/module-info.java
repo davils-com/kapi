@@ -32,4 +32,5 @@ module com.davils.kapi.mcp.protocol.core {
     exports com.davils.kapi.mcp.protocol.core.json;
     exports com.davils.kapi.mcp.protocol.core.message;
     exports com.davils.kapi.mcp.protocol.core.request;
+    exports com.davils.kapi.mcp.protocol.core.task;
 }

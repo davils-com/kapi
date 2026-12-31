@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
+@file:OptIn(DavilsInternal::class, ExperimentalAtomicApi::class)
 
 package com.davils.kapi.mcp.server.internal
 
@@ -32,6 +32,9 @@ import com.davils.kore.core.outcome.outcomeOf
 import com.davils.kore.core.validation.report.ValidationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 
 internal class Inquiry(
@@ -50,6 +53,10 @@ internal class Inquiry(
 
     val isStateless: Boolean = client.version == ProtocolVersions.STATELESS
 
+    val origin: CoroutineContext = flight.origin
+
+    private val silence: AtomicBoolean = AtomicBoolean(false)
+
     val watch: SessionWatch? = flight.watch.takeUnless { isStateless }
 
     val caller: Caller = Caller(
@@ -62,7 +69,7 @@ internal class Inquiry(
         outcomeOf<ValidationException, _, _>(
             failure = { _ -> ProtocolFailure.invalidParams("The metadata of the request is too large") },
         ) {
-            val sink = meta.progressToken?.let { token -> ProgressNotes(client, token) }
+            val sink = meta.progressToken?.let { token -> ProgressNotes(this, token) }
             callContext {
                 caller = this@Inquiry.caller
                 metadata = meta.metadata
@@ -74,7 +81,11 @@ internal class Inquiry(
         }
 
     suspend fun notify(method: String, params: JsonObject) {
-        client.notify(method, params)
+        if (!silence.load()) client.notify(method, params)
+    }
+
+    fun quiet() {
+        silence.store(true)
     }
 
     suspend fun elicit(params: JsonObject, timeout: Duration): Outcome<JsonObject, ProtocolFailure> =

@@ -117,6 +117,34 @@ public object MethodNames {
     public const val ACKNOWLEDGED: String = "notifications/subscriptions/acknowledged"
 
     /**
+     * Asks how far a task is.
+     *
+     * @since 2.3.0
+     */
+    public const val GET_TASK: String = "tasks/get"
+
+    /**
+     * Answers the questions of a task.
+     *
+     * @since 2.3.0
+     */
+    public const val UPDATE_TASK: String = "tasks/update"
+
+    /**
+     * Ends a task.
+     *
+     * @since 2.3.0
+     */
+    public const val CANCEL_TASK: String = "tasks/cancel"
+
+    /**
+     * Tells that a task changed.
+     *
+     * @since 2.3.0
+     */
+    public const val TASK_CHANGED: String = "notifications/tasks"
+
+    /**
      * Lists the prompts.
      *
      * @since 2.3.0

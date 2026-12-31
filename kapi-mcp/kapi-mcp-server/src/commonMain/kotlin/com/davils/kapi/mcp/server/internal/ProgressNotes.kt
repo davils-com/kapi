@@ -21,7 +21,6 @@ package com.davils.kapi.mcp.server.internal
 import com.davils.kapi.mcp.core.call.ProgressSink
 import com.davils.kapi.mcp.protocol.core.MetaKeys
 import com.davils.kapi.mcp.protocol.core.MethodNames
-import com.davils.kapi.mcp.protocol.server.ClientLine
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -29,7 +28,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
-internal class ProgressNotes(private val client: ClientLine, private val token: JsonPrimitive) : ProgressSink {
+internal class ProgressNotes(private val inquiry: Inquiry, private val token: JsonPrimitive) : ProgressSink {
     private val lock = Mutex()
 
     private var last: Double = Double.NEGATIVE_INFINITY
@@ -39,7 +38,7 @@ internal class ProgressNotes(private val client: ClientLine, private val token: 
             val isFurther = done > last && done.isFinite()
             if (!isFurther) return
             last = done
-            client.notify(MethodNames.PROGRESS, noteOf(done, total?.takeIf(Double::isFinite), message))
+            inquiry.notify(MethodNames.PROGRESS, noteOf(done, total?.takeIf(Double::isFinite), message))
         }
     }
 

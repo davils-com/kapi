@@ -302,6 +302,8 @@ final class com.davils.kapi.mcp.server/ServerProfile : com.davils.kore.core.vali
         final fun <get-questions>(): com.davils.kapi.mcp.server/QuestionSettings // com.davils.kapi.mcp.server/ServerProfile.questions.<get-questions>|<get-questions>(){}[0]
     final val subscriptions // com.davils.kapi.mcp.server/ServerProfile.subscriptions|{}subscriptions[0]
         final fun <get-subscriptions>(): com.davils.kapi.mcp.server/SubscriptionSettings // com.davils.kapi.mcp.server/ServerProfile.subscriptions.<get-subscriptions>|<get-subscriptions>(){}[0]
+    final val tasks // com.davils.kapi.mcp.server/ServerProfile.tasks|{}tasks[0]
+        final fun <get-tasks>(): com.davils.kapi.mcp.server/TaskSettings // com.davils.kapi.mcp.server/ServerProfile.tasks.<get-tasks>|<get-tasks>(){}[0]
     final val timeToLive // com.davils.kapi.mcp.server/ServerProfile.timeToLive|{}timeToLive[0]
         final fun <get-timeToLive>(): kotlin.time/Duration // com.davils.kapi.mcp.server/ServerProfile.timeToLive.<get-timeToLive>|<get-timeToLive>(){}[0]
     final val title // com.davils.kapi.mcp.server/ServerProfile.title|{}title[0]
@@ -341,6 +343,7 @@ final class com.davils.kapi.mcp.server/ServerProfileBuilder : com.davils.kore.co
     final fun icon(com.davils.kapi.mcp.core.content/Icon) // com.davils.kapi.mcp.server/ServerProfileBuilder.icon|icon(com.davils.kapi.mcp.core.content.Icon){}[0]
     final fun questions(kotlin/Function1<com.davils.kapi.mcp.server/QuestionSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.server/ServerProfileBuilder.questions|questions(kotlin.Function1<com.davils.kapi.mcp.server.QuestionSettingsBuilder,kotlin.Unit>){}[0]
     final fun subscriptions(kotlin/Function1<com.davils.kapi.mcp.server/SubscriptionSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.server/ServerProfileBuilder.subscriptions|subscriptions(kotlin.Function1<com.davils.kapi.mcp.server.SubscriptionSettingsBuilder,kotlin.Unit>){}[0]
+    final fun tasks(kotlin/Function1<com.davils.kapi.mcp.server/TaskSettingsBuilder, kotlin/Unit> = ...) // com.davils.kapi.mcp.server/ServerProfileBuilder.tasks|tasks(kotlin.Function1<com.davils.kapi.mcp.server.TaskSettingsBuilder,kotlin.Unit>){}[0]
 }
 
 final class com.davils.kapi.mcp.server/SubscriptionSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.server/SubscriptionSettings|null[0]
@@ -383,6 +386,60 @@ final class com.davils.kapi.mcp.server/SubscriptionSettingsBuilder : com.davils.
     final var maxResources // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxResources|{}maxResources[0]
         final fun <get-maxResources>(): kotlin/Int // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxResources.<get-maxResources>|<get-maxResources>(){}[0]
         final fun <set-maxResources>(kotlin/Int) // com.davils.kapi.mcp.server/SubscriptionSettingsBuilder.maxResources.<set-maxResources>|<set-maxResources>(kotlin.Int){}[0]
+}
+
+final class com.davils.kapi.mcp.server/TaskSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.server/TaskSettings|null[0]
+    final val after // com.davils.kapi.mcp.server/TaskSettings.after|{}after[0]
+        final fun <get-after>(): kotlin.time/Duration // com.davils.kapi.mcp.server/TaskSettings.after.<get-after>|<get-after>(){}[0]
+    final val clock // com.davils.kapi.mcp.server/TaskSettings.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.mcp.server/TaskSettings.clock.<get-clock>|<get-clock>(){}[0]
+    final val isEnabled // com.davils.kapi.mcp.server/TaskSettings.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // com.davils.kapi.mcp.server/TaskSettings.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+    final val maxTasks // com.davils.kapi.mcp.server/TaskSettings.maxTasks|{}maxTasks[0]
+        final fun <get-maxTasks>(): kotlin/Int // com.davils.kapi.mcp.server/TaskSettings.maxTasks.<get-maxTasks>|<get-maxTasks>(){}[0]
+    final val maxTasksPerPrincipal // com.davils.kapi.mcp.server/TaskSettings.maxTasksPerPrincipal|{}maxTasksPerPrincipal[0]
+        final fun <get-maxTasksPerPrincipal>(): kotlin/Int // com.davils.kapi.mcp.server/TaskSettings.maxTasksPerPrincipal.<get-maxTasksPerPrincipal>|<get-maxTasksPerPrincipal>(){}[0]
+    final val pollInterval // com.davils.kapi.mcp.server/TaskSettings.pollInterval|{}pollInterval[0]
+        final fun <get-pollInterval>(): kotlin.time/Duration // com.davils.kapi.mcp.server/TaskSettings.pollInterval.<get-pollInterval>|<get-pollInterval>(){}[0]
+    final val timeToLive // com.davils.kapi.mcp.server/TaskSettings.timeToLive|{}timeToLive[0]
+        final fun <get-timeToLive>(): kotlin.time/Duration // com.davils.kapi.mcp.server/TaskSettings.timeToLive.<get-timeToLive>|<get-timeToLive>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.server/TaskSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.server/TaskSettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.server/TaskSettings.Companion|null[0]
+        final const val MAX_TASKS // com.davils.kapi.mcp.server/TaskSettings.Companion.MAX_TASKS|{}MAX_TASKS[0]
+            final fun <get-MAX_TASKS>(): kotlin/Int // com.davils.kapi.mcp.server/TaskSettings.Companion.MAX_TASKS.<get-MAX_TASKS>|<get-MAX_TASKS>(){}[0]
+
+        final val MAX_AFTER // com.davils.kapi.mcp.server/TaskSettings.Companion.MAX_AFTER|{}MAX_AFTER[0]
+            final fun <get-MAX_AFTER>(): kotlin.time/Duration // com.davils.kapi.mcp.server/TaskSettings.Companion.MAX_AFTER.<get-MAX_AFTER>|<get-MAX_AFTER>(){}[0]
+        final val MAX_TIME_TO_LIVE // com.davils.kapi.mcp.server/TaskSettings.Companion.MAX_TIME_TO_LIVE|{}MAX_TIME_TO_LIVE[0]
+            final fun <get-MAX_TIME_TO_LIVE>(): kotlin.time/Duration // com.davils.kapi.mcp.server/TaskSettings.Companion.MAX_TIME_TO_LIVE.<get-MAX_TIME_TO_LIVE>|<get-MAX_TIME_TO_LIVE>(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.server/TaskSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.server/TaskSettings> { // com.davils.kapi.mcp.server/TaskSettingsBuilder|null[0]
+    final var after // com.davils.kapi.mcp.server/TaskSettingsBuilder.after|{}after[0]
+        final fun <get-after>(): kotlin.time/Duration // com.davils.kapi.mcp.server/TaskSettingsBuilder.after.<get-after>|<get-after>(){}[0]
+        final fun <set-after>(kotlin.time/Duration) // com.davils.kapi.mcp.server/TaskSettingsBuilder.after.<set-after>|<set-after>(kotlin.time.Duration){}[0]
+    final var clock // com.davils.kapi.mcp.server/TaskSettingsBuilder.clock|{}clock[0]
+        final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.mcp.server/TaskSettingsBuilder.clock.<get-clock>|<get-clock>(){}[0]
+        final fun <set-clock>(kotlin.time/Clock) // com.davils.kapi.mcp.server/TaskSettingsBuilder.clock.<set-clock>|<set-clock>(kotlin.time.Clock){}[0]
+    final var isEnabled // com.davils.kapi.mcp.server/TaskSettingsBuilder.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // com.davils.kapi.mcp.server/TaskSettingsBuilder.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+        final fun <set-isEnabled>(kotlin/Boolean) // com.davils.kapi.mcp.server/TaskSettingsBuilder.isEnabled.<set-isEnabled>|<set-isEnabled>(kotlin.Boolean){}[0]
+    final var maxTasks // com.davils.kapi.mcp.server/TaskSettingsBuilder.maxTasks|{}maxTasks[0]
+        final fun <get-maxTasks>(): kotlin/Int // com.davils.kapi.mcp.server/TaskSettingsBuilder.maxTasks.<get-maxTasks>|<get-maxTasks>(){}[0]
+        final fun <set-maxTasks>(kotlin/Int) // com.davils.kapi.mcp.server/TaskSettingsBuilder.maxTasks.<set-maxTasks>|<set-maxTasks>(kotlin.Int){}[0]
+    final var maxTasksPerPrincipal // com.davils.kapi.mcp.server/TaskSettingsBuilder.maxTasksPerPrincipal|{}maxTasksPerPrincipal[0]
+        final fun <get-maxTasksPerPrincipal>(): kotlin/Int // com.davils.kapi.mcp.server/TaskSettingsBuilder.maxTasksPerPrincipal.<get-maxTasksPerPrincipal>|<get-maxTasksPerPrincipal>(){}[0]
+        final fun <set-maxTasksPerPrincipal>(kotlin/Int) // com.davils.kapi.mcp.server/TaskSettingsBuilder.maxTasksPerPrincipal.<set-maxTasksPerPrincipal>|<set-maxTasksPerPrincipal>(kotlin.Int){}[0]
+    final var pollInterval // com.davils.kapi.mcp.server/TaskSettingsBuilder.pollInterval|{}pollInterval[0]
+        final fun <get-pollInterval>(): kotlin.time/Duration // com.davils.kapi.mcp.server/TaskSettingsBuilder.pollInterval.<get-pollInterval>|<get-pollInterval>(){}[0]
+        final fun <set-pollInterval>(kotlin.time/Duration) // com.davils.kapi.mcp.server/TaskSettingsBuilder.pollInterval.<set-pollInterval>|<set-pollInterval>(kotlin.time.Duration){}[0]
+    final var timeToLive // com.davils.kapi.mcp.server/TaskSettingsBuilder.timeToLive|{}timeToLive[0]
+        final fun <get-timeToLive>(): kotlin.time/Duration // com.davils.kapi.mcp.server/TaskSettingsBuilder.timeToLive.<get-timeToLive>|<get-timeToLive>(){}[0]
+        final fun <set-timeToLive>(kotlin.time/Duration) // com.davils.kapi.mcp.server/TaskSettingsBuilder.timeToLive.<set-timeToLive>|<set-timeToLive>(kotlin.time.Duration){}[0]
 }
 
 final fun com.davils.kapi.mcp.server.endpoint/endpoint(com.davils.kapi.mcp.core.catalog/Catalog, com.davils.kapi.mcp.server/ServerProfile, kotlin/Function1<com.davils.kapi.mcp.server.endpoint/EndpointSettingsBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.server.endpoint/Endpoint // com.davils.kapi.mcp.server.endpoint/endpoint|endpoint(com.davils.kapi.mcp.core.catalog.Catalog;com.davils.kapi.mcp.server.ServerProfile;kotlin.Function1<com.davils.kapi.mcp.server.endpoint.EndpointSettingsBuilder,kotlin.Unit>){}[0]
