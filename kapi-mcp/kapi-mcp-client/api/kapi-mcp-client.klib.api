@@ -45,6 +45,19 @@ final enum class com.davils.kapi.mcp.client.pin/PinTrust : kotlin/Enum<com.davil
     final fun values(): kotlin/Array<com.davils.kapi.mcp.client.pin/PinTrust> // com.davils.kapi.mcp.client.pin/PinTrust.values|values#static(){}[0]
 }
 
+final enum class com.davils.kapi.mcp.client.question/QuestionKind : kotlin/Enum<com.davils.kapi.mcp.client.question/QuestionKind> { // com.davils.kapi.mcp.client.question/QuestionKind|null[0]
+    enum entry Form // com.davils.kapi.mcp.client.question/QuestionKind.Form|null[0]
+    enum entry Link // com.davils.kapi.mcp.client.question/QuestionKind.Link|null[0]
+    enum entry Roots // com.davils.kapi.mcp.client.question/QuestionKind.Roots|null[0]
+    enum entry Sampling // com.davils.kapi.mcp.client.question/QuestionKind.Sampling|null[0]
+
+    final val entries // com.davils.kapi.mcp.client.question/QuestionKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.mcp.client.question/QuestionKind> // com.davils.kapi.mcp.client.question/QuestionKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.mcp.client.question/QuestionKind // com.davils.kapi.mcp.client.question/QuestionKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.mcp.client.question/QuestionKind> // com.davils.kapi.mcp.client.question/QuestionKind.values|values#static(){}[0]
+}
+
 final enum class com.davils.kapi.mcp.client/ConnectionMode : kotlin/Enum<com.davils.kapi.mcp.client/ConnectionMode> { // com.davils.kapi.mcp.client/ConnectionMode|null[0]
     enum entry Automatic // com.davils.kapi.mcp.client/ConnectionMode.Automatic|null[0]
     enum entry Handshake // com.davils.kapi.mcp.client/ConnectionMode.Handshake|null[0]
@@ -79,6 +92,18 @@ abstract fun interface com.davils.kapi.mcp.client.pin/DefinitionReviewer { // co
     abstract suspend fun review(com.davils.kapi.mcp.client.pin/DefinitionReview): kotlin.collections/Collection<com.davils.kapi.mcp.client.pin/DefinitionChange> // com.davils.kapi.mcp.client.pin/DefinitionReviewer.review|review(com.davils.kapi.mcp.client.pin.DefinitionReview){}[0]
 }
 
+abstract fun interface com.davils.kapi.mcp.client.question/QuestionHandler { // com.davils.kapi.mcp.client.question/QuestionHandler|null[0]
+    abstract suspend fun answer(com.davils.kapi.mcp.client.question/ServerQuestion): com.davils.kapi.mcp.core.reply/InputAnswer // com.davils.kapi.mcp.client.question/QuestionHandler.answer|answer(com.davils.kapi.mcp.client.question.ServerQuestion){}[0]
+}
+
+abstract fun interface com.davils.kapi.mcp.client.question/RootSource { // com.davils.kapi.mcp.client.question/RootSource|null[0]
+    abstract suspend fun roots(): kotlin.collections/List<com.davils.kapi.mcp.client.question/Root> // com.davils.kapi.mcp.client.question/RootSource.roots|roots(){}[0]
+}
+
+abstract fun interface com.davils.kapi.mcp.client.question/SamplingHandler { // com.davils.kapi.mcp.client.question/SamplingHandler|null[0]
+    abstract suspend fun sample(com.davils.kapi.mcp.client.question/SamplingRequest): com.davils.kapi.mcp.client.question/SamplingResult? // com.davils.kapi.mcp.client.question/SamplingHandler.sample|sample(com.davils.kapi.mcp.client.question.SamplingRequest){}[0]
+}
+
 abstract fun interface com.davils.kapi.mcp.client/SecretSource { // com.davils.kapi.mcp.client/SecretSource|null[0]
     abstract suspend fun secret(kotlin/String): com.davils.kapi.runtime.core.security/Secret? // com.davils.kapi.mcp.client/SecretSource.secret|secret(kotlin.String){}[0]
 }
@@ -108,6 +133,17 @@ abstract interface com.davils.kapi.mcp.client/ServerLine { // com.davils.kapi.mc
 sealed interface com.davils.kapi.mcp.client.event/ConnectionEvent : com.davils.konfetti.core/Event { // com.davils.kapi.mcp.client.event/ConnectionEvent|null[0]
     abstract val server // com.davils.kapi.mcp.client.event/ConnectionEvent.server|{}server[0]
         abstract fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.server.<get-server>|<get-server>(){}[0]
+
+    final class Asked : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.Asked|null[0]
+        final val isAnswered // com.davils.kapi.mcp.client.event/ConnectionEvent.Asked.isAnswered|{}isAnswered[0]
+            final fun <get-isAnswered>(): kotlin/Boolean // com.davils.kapi.mcp.client.event/ConnectionEvent.Asked.isAnswered.<get-isAnswered>|<get-isAnswered>(){}[0]
+        final val kind // com.davils.kapi.mcp.client.event/ConnectionEvent.Asked.kind|{}kind[0]
+            final fun <get-kind>(): com.davils.kapi.mcp.client.question/QuestionKind // com.davils.kapi.mcp.client.event/ConnectionEvent.Asked.kind.<get-kind>|<get-kind>(){}[0]
+        final val server // com.davils.kapi.mcp.client.event/ConnectionEvent.Asked.server|{}server[0]
+            final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Asked.server.<get-server>|<get-server>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client.event/ConnectionEvent.Asked.toString|toString(){}[0]
+    }
 
     final class Blocked : com.davils.kapi.mcp.client.event/ConnectionEvent { // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked|null[0]
         final val isNew // com.davils.kapi.mcp.client.event/ConnectionEvent.Blocked.isNew|{}isNew[0]
@@ -301,6 +337,12 @@ sealed interface com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.m
         final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Unreachable.toString|toString(){}[0]
     }
 
+    final object Cancelled : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Cancelled|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Cancelled.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Cancelled.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Cancelled.toString|toString(){}[0]
+    }
+
     final object Closed : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Closed|null[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Closed.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Closed.hashCode|hashCode(){}[0]
@@ -311,6 +353,12 @@ sealed interface com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.m
         final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.TimedOut.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.TimedOut.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.TimedOut.toString|toString(){}[0]
+    }
+
+    final object Unanswered : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Unanswered|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client/RemoteFailure.Unanswered.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client/RemoteFailure.Unanswered.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.client/RemoteFailure.Unanswered.toString|toString(){}[0]
     }
 
     final object Unsupported : com.davils.kapi.mcp.client/RemoteFailure { // com.davils.kapi.mcp.client/RemoteFailure.Unsupported|null[0]
@@ -514,6 +562,129 @@ final class com.davils.kapi.mcp.client.pin/PinSettingsBuilder : com.davils.kore.
         final fun <set-trust>(com.davils.kapi.mcp.client.pin/PinTrust) // com.davils.kapi.mcp.client.pin/PinSettingsBuilder.trust.<set-trust>|<set-trust>(com.davils.kapi.mcp.client.pin.PinTrust){}[0]
 }
 
+final class com.davils.kapi.mcp.client.question/AnswerSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.client.question/AnswerSettings|null[0]
+    final val forms // com.davils.kapi.mcp.client.question/AnswerSettings.forms|{}forms[0]
+        final fun <get-forms>(): com.davils.kapi.mcp.client.question/QuestionHandler? // com.davils.kapi.mcp.client.question/AnswerSettings.forms.<get-forms>|<get-forms>(){}[0]
+    final val isPassingOn // com.davils.kapi.mcp.client.question/AnswerSettings.isPassingOn|{}isPassingOn[0]
+        final fun <get-isPassingOn>(): kotlin/Boolean // com.davils.kapi.mcp.client.question/AnswerSettings.isPassingOn.<get-isPassingOn>|<get-isPassingOn>(){}[0]
+    final val links // com.davils.kapi.mcp.client.question/AnswerSettings.links|{}links[0]
+        final fun <get-links>(): com.davils.kapi.mcp.client.question/QuestionHandler? // com.davils.kapi.mcp.client.question/AnswerSettings.links.<get-links>|<get-links>(){}[0]
+    final val maxOpen // com.davils.kapi.mcp.client.question/AnswerSettings.maxOpen|{}maxOpen[0]
+        final fun <get-maxOpen>(): kotlin/Int // com.davils.kapi.mcp.client.question/AnswerSettings.maxOpen.<get-maxOpen>|<get-maxOpen>(){}[0]
+    final val maxRounds // com.davils.kapi.mcp.client.question/AnswerSettings.maxRounds|{}maxRounds[0]
+        final fun <get-maxRounds>(): kotlin/Int // com.davils.kapi.mcp.client.question/AnswerSettings.maxRounds.<get-maxRounds>|<get-maxRounds>(){}[0]
+    final val roots // com.davils.kapi.mcp.client.question/AnswerSettings.roots|{}roots[0]
+        final fun <get-roots>(): com.davils.kapi.mcp.client.question/RootSource? // com.davils.kapi.mcp.client.question/AnswerSettings.roots.<get-roots>|<get-roots>(){}[0]
+    final val sampling // com.davils.kapi.mcp.client.question/AnswerSettings.sampling|{}sampling[0]
+        final fun <get-sampling>(): com.davils.kapi.mcp.client.question/SamplingHandler? // com.davils.kapi.mcp.client.question/AnswerSettings.sampling.<get-sampling>|<get-sampling>(){}[0]
+    final val timeout // com.davils.kapi.mcp.client.question/AnswerSettings.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client.question/AnswerSettings.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.client.question/AnswerSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.question/AnswerSettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.client.question/AnswerSettings.Companion|null[0]
+        final const val MAX_ROUNDS // com.davils.kapi.mcp.client.question/AnswerSettings.Companion.MAX_ROUNDS|{}MAX_ROUNDS[0]
+            final fun <get-MAX_ROUNDS>(): kotlin/Int // com.davils.kapi.mcp.client.question/AnswerSettings.Companion.MAX_ROUNDS.<get-MAX_ROUNDS>|<get-MAX_ROUNDS>(){}[0]
+
+        final val MAX_TIMEOUT // com.davils.kapi.mcp.client.question/AnswerSettings.Companion.MAX_TIMEOUT|{}MAX_TIMEOUT[0]
+            final fun <get-MAX_TIMEOUT>(): kotlin.time/Duration // com.davils.kapi.mcp.client.question/AnswerSettings.Companion.MAX_TIMEOUT.<get-MAX_TIMEOUT>|<get-MAX_TIMEOUT>(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.client.question/AnswerSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.client.question/AnswerSettings> { // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder|null[0]
+    final var forms // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.forms|{}forms[0]
+        final fun <get-forms>(): com.davils.kapi.mcp.client.question/QuestionHandler? // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.forms.<get-forms>|<get-forms>(){}[0]
+        final fun <set-forms>(com.davils.kapi.mcp.client.question/QuestionHandler?) // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.forms.<set-forms>|<set-forms>(com.davils.kapi.mcp.client.question.QuestionHandler?){}[0]
+    final var isPassingOn // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.isPassingOn|{}isPassingOn[0]
+        final fun <get-isPassingOn>(): kotlin/Boolean // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.isPassingOn.<get-isPassingOn>|<get-isPassingOn>(){}[0]
+        final fun <set-isPassingOn>(kotlin/Boolean) // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.isPassingOn.<set-isPassingOn>|<set-isPassingOn>(kotlin.Boolean){}[0]
+    final var links // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.links|{}links[0]
+        final fun <get-links>(): com.davils.kapi.mcp.client.question/QuestionHandler? // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.links.<get-links>|<get-links>(){}[0]
+        final fun <set-links>(com.davils.kapi.mcp.client.question/QuestionHandler?) // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.links.<set-links>|<set-links>(com.davils.kapi.mcp.client.question.QuestionHandler?){}[0]
+    final var maxOpen // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.maxOpen|{}maxOpen[0]
+        final fun <get-maxOpen>(): kotlin/Int // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.maxOpen.<get-maxOpen>|<get-maxOpen>(){}[0]
+        final fun <set-maxOpen>(kotlin/Int) // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.maxOpen.<set-maxOpen>|<set-maxOpen>(kotlin.Int){}[0]
+    final var maxRounds // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.maxRounds|{}maxRounds[0]
+        final fun <get-maxRounds>(): kotlin/Int // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.maxRounds.<get-maxRounds>|<get-maxRounds>(){}[0]
+        final fun <set-maxRounds>(kotlin/Int) // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.maxRounds.<set-maxRounds>|<set-maxRounds>(kotlin.Int){}[0]
+    final var roots // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.roots|{}roots[0]
+        final fun <get-roots>(): com.davils.kapi.mcp.client.question/RootSource? // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.roots.<get-roots>|<get-roots>(){}[0]
+        final fun <set-roots>(com.davils.kapi.mcp.client.question/RootSource?) // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.roots.<set-roots>|<set-roots>(com.davils.kapi.mcp.client.question.RootSource?){}[0]
+    final var sampling // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.sampling|{}sampling[0]
+        final fun <get-sampling>(): com.davils.kapi.mcp.client.question/SamplingHandler? // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.sampling.<get-sampling>|<get-sampling>(){}[0]
+        final fun <set-sampling>(com.davils.kapi.mcp.client.question/SamplingHandler?) // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.sampling.<set-sampling>|<set-sampling>(com.davils.kapi.mcp.client.question.SamplingHandler?){}[0]
+    final var timeout // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
+        final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client.question/AnswerSettingsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
+}
+
+final class com.davils.kapi.mcp.client.question/Root { // com.davils.kapi.mcp.client.question/Root|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // com.davils.kapi.mcp.client.question/Root.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val name // com.davils.kapi.mcp.client.question/Root.name|{}name[0]
+        final fun <get-name>(): kotlin/String? // com.davils.kapi.mcp.client.question/Root.name.<get-name>|<get-name>(){}[0]
+    final val uri // com.davils.kapi.mcp.client.question/Root.uri|{}uri[0]
+        final fun <get-uri>(): kotlin/String // com.davils.kapi.mcp.client.question/Root.uri.<get-uri>|<get-uri>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.client.question/Root.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.client.question/Root.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.question/Root.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.question/SamplingRequest { // com.davils.kapi.mcp.client.question/SamplingRequest|null[0]
+    constructor <init>(kotlin/String, kotlin.collections/List<com.davils.kapi.mcp.core.reply/PromptMessage>, kotlin/Int, kotlin/String? = ..., kotlin/Double? = ..., kotlin.collections/List<kotlin/String> = ..., kotlinx.serialization.json/JsonObject = ..., kotlin/String? = ..., com.davils.kapi.mcp.core.call/Caller? = ...) // com.davils.kapi.mcp.client.question/SamplingRequest.<init>|<init>(kotlin.String;kotlin.collections.List<com.davils.kapi.mcp.core.reply.PromptMessage>;kotlin.Int;kotlin.String?;kotlin.Double?;kotlin.collections.List<kotlin.String>;kotlinx.serialization.json.JsonObject;kotlin.String?;com.davils.kapi.mcp.core.call.Caller?){}[0]
+
+    final val caller // com.davils.kapi.mcp.client.question/SamplingRequest.caller|{}caller[0]
+        final fun <get-caller>(): com.davils.kapi.mcp.core.call/Caller? // com.davils.kapi.mcp.client.question/SamplingRequest.caller.<get-caller>|<get-caller>(){}[0]
+    final val maxTokens // com.davils.kapi.mcp.client.question/SamplingRequest.maxTokens|{}maxTokens[0]
+        final fun <get-maxTokens>(): kotlin/Int // com.davils.kapi.mcp.client.question/SamplingRequest.maxTokens.<get-maxTokens>|<get-maxTokens>(){}[0]
+    final val messages // com.davils.kapi.mcp.client.question/SamplingRequest.messages|{}messages[0]
+        final fun <get-messages>(): kotlin.collections/List<com.davils.kapi.mcp.core.reply/PromptMessage> // com.davils.kapi.mcp.client.question/SamplingRequest.messages.<get-messages>|<get-messages>(){}[0]
+    final val preferences // com.davils.kapi.mcp.client.question/SamplingRequest.preferences|{}preferences[0]
+        final fun <get-preferences>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.client.question/SamplingRequest.preferences.<get-preferences>|<get-preferences>(){}[0]
+    final val server // com.davils.kapi.mcp.client.question/SamplingRequest.server|{}server[0]
+        final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.question/SamplingRequest.server.<get-server>|<get-server>(){}[0]
+    final val stopSequences // com.davils.kapi.mcp.client.question/SamplingRequest.stopSequences|{}stopSequences[0]
+        final fun <get-stopSequences>(): kotlin.collections/List<kotlin/String> // com.davils.kapi.mcp.client.question/SamplingRequest.stopSequences.<get-stopSequences>|<get-stopSequences>(){}[0]
+    final val subject // com.davils.kapi.mcp.client.question/SamplingRequest.subject|{}subject[0]
+        final fun <get-subject>(): kotlin/String? // com.davils.kapi.mcp.client.question/SamplingRequest.subject.<get-subject>|<get-subject>(){}[0]
+    final val systemPrompt // com.davils.kapi.mcp.client.question/SamplingRequest.systemPrompt|{}systemPrompt[0]
+        final fun <get-systemPrompt>(): kotlin/String? // com.davils.kapi.mcp.client.question/SamplingRequest.systemPrompt.<get-systemPrompt>|<get-systemPrompt>(){}[0]
+    final val temperature // com.davils.kapi.mcp.client.question/SamplingRequest.temperature|{}temperature[0]
+        final fun <get-temperature>(): kotlin/Double? // com.davils.kapi.mcp.client.question/SamplingRequest.temperature.<get-temperature>|<get-temperature>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.question/SamplingRequest.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.question/SamplingResult { // com.davils.kapi.mcp.client.question/SamplingResult|null[0]
+    constructor <init>(com.davils.kapi.mcp.core.content/Content, kotlin/String, kotlin/String? = ...) // com.davils.kapi.mcp.client.question/SamplingResult.<init>|<init>(com.davils.kapi.mcp.core.content.Content;kotlin.String;kotlin.String?){}[0]
+
+    final val content // com.davils.kapi.mcp.client.question/SamplingResult.content|{}content[0]
+        final fun <get-content>(): com.davils.kapi.mcp.core.content/Content // com.davils.kapi.mcp.client.question/SamplingResult.content.<get-content>|<get-content>(){}[0]
+    final val model // com.davils.kapi.mcp.client.question/SamplingResult.model|{}model[0]
+        final fun <get-model>(): kotlin/String // com.davils.kapi.mcp.client.question/SamplingResult.model.<get-model>|<get-model>(){}[0]
+    final val stopReason // com.davils.kapi.mcp.client.question/SamplingResult.stopReason|{}stopReason[0]
+        final fun <get-stopReason>(): kotlin/String? // com.davils.kapi.mcp.client.question/SamplingResult.stopReason.<get-stopReason>|<get-stopReason>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.question/SamplingResult.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client.question/ServerQuestion { // com.davils.kapi.mcp.client.question/ServerQuestion|null[0]
+    constructor <init>(kotlin/String, com.davils.kapi.mcp.core.reply/InputRequest, kotlin/String? = ..., com.davils.kapi.mcp.core.call/Caller? = ...) // com.davils.kapi.mcp.client.question/ServerQuestion.<init>|<init>(kotlin.String;com.davils.kapi.mcp.core.reply.InputRequest;kotlin.String?;com.davils.kapi.mcp.core.call.Caller?){}[0]
+
+    final val caller // com.davils.kapi.mcp.client.question/ServerQuestion.caller|{}caller[0]
+        final fun <get-caller>(): com.davils.kapi.mcp.core.call/Caller? // com.davils.kapi.mcp.client.question/ServerQuestion.caller.<get-caller>|<get-caller>(){}[0]
+    final val request // com.davils.kapi.mcp.client.question/ServerQuestion.request|{}request[0]
+        final fun <get-request>(): com.davils.kapi.mcp.core.reply/InputRequest // com.davils.kapi.mcp.client.question/ServerQuestion.request.<get-request>|<get-request>(){}[0]
+    final val server // com.davils.kapi.mcp.client.question/ServerQuestion.server|{}server[0]
+        final fun <get-server>(): kotlin/String // com.davils.kapi.mcp.client.question/ServerQuestion.server.<get-server>|<get-server>(){}[0]
+    final val subject // com.davils.kapi.mcp.client.question/ServerQuestion.subject|{}subject[0]
+        final fun <get-subject>(): kotlin/String? // com.davils.kapi.mcp.client.question/ServerQuestion.subject.<get-subject>|<get-subject>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client.question/ServerQuestion.toString|toString(){}[0]
+}
+
 final class com.davils.kapi.mcp.client/Connection { // com.davils.kapi.mcp.client/Connection|null[0]
     final val changes // com.davils.kapi.mcp.client/Connection.changes|{}changes[0]
         final fun <get-changes>(): kotlinx.coroutines.flow/SharedFlow<com.davils.kapi.mcp.client/DefinitionKind> // com.davils.kapi.mcp.client/Connection.changes.<get-changes>|<get-changes>(){}[0]
@@ -576,6 +747,8 @@ final class com.davils.kapi.mcp.client/ConnectionLimitsBuilder : com.davils.kore
 }
 
 final class com.davils.kapi.mcp.client/ConnectionSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.client/ConnectionSettings|null[0]
+    final val answers // com.davils.kapi.mcp.client/ConnectionSettings.answers|{}answers[0]
+        final fun <get-answers>(): com.davils.kapi.mcp.client.question/AnswerSettings // com.davils.kapi.mcp.client/ConnectionSettings.answers.<get-answers>|<get-answers>(){}[0]
     final val callTimeout // com.davils.kapi.mcp.client/ConnectionSettings.callTimeout|{}callTimeout[0]
         final fun <get-callTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettings.callTimeout.<get-callTimeout>|<get-callTimeout>(){}[0]
     final val clientName // com.davils.kapi.mcp.client/ConnectionSettings.clientName|{}clientName[0]
@@ -612,6 +785,8 @@ final class com.davils.kapi.mcp.client/ConnectionSettings : com.davils.kore.core
         final fun <get-probeTimeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettings.probeTimeout.<get-probeTimeout>|<get-probeTimeout>(){}[0]
     final val secrets // com.davils.kapi.mcp.client/ConnectionSettings.secrets|{}secrets[0]
         final fun <get-secrets>(): com.davils.kapi.mcp.client/SecretSource? // com.davils.kapi.mcp.client/ConnectionSettings.secrets.<get-secrets>|<get-secrets>(){}[0]
+    final val tasks // com.davils.kapi.mcp.client/ConnectionSettings.tasks|{}tasks[0]
+        final fun <get-tasks>(): com.davils.kapi.mcp.client/TaskTracking // com.davils.kapi.mcp.client/ConnectionSettings.tasks.<get-tasks>|<get-tasks>(){}[0]
     final val timeSource // com.davils.kapi.mcp.client/ConnectionSettings.timeSource|{}timeSource[0]
         final fun <get-timeSource>(): kotlin.time/TimeSource.WithComparableMarks // com.davils.kapi.mcp.client/ConnectionSettings.timeSource.<get-timeSource>|<get-timeSource>(){}[0]
     final val timeout // com.davils.kapi.mcp.client/ConnectionSettings.timeout|{}timeout[0]
@@ -671,10 +846,12 @@ final class com.davils.kapi.mcp.client/ConnectionSettingsBuilder : com.davils.ko
         final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
         final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
 
+    final fun answers(kotlin/Function1<com.davils.kapi.mcp.client.question/AnswerSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.answers|answers(kotlin.Function1<com.davils.kapi.mcp.client.question.AnswerSettingsBuilder,kotlin.Unit>){}[0]
     final fun calls(kotlin/Function1<com.davils.kapi.runtime.client/ClientSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.calls|calls(kotlin.Function1<com.davils.kapi.runtime.client.ClientSettingsBuilder,kotlin.Unit>){}[0]
     final fun limits(kotlin/Function1<com.davils.kapi.mcp.client/ConnectionLimitsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.limits|limits(kotlin.Function1<com.davils.kapi.mcp.client.ConnectionLimitsBuilder,kotlin.Unit>){}[0]
     final fun login(kotlin/Function1<com.davils.kapi.mcp.client.login/LoginSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.login|login(kotlin.Function1<com.davils.kapi.mcp.client.login.LoginSettingsBuilder,kotlin.Unit>){}[0]
     final fun pins(kotlin/Function1<com.davils.kapi.mcp.client.pin/PinSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.pins|pins(kotlin.Function1<com.davils.kapi.mcp.client.pin.PinSettingsBuilder,kotlin.Unit>){}[0]
+    final fun tasks(kotlin/Function1<com.davils.kapi.mcp.client/TaskTrackingBuilder, kotlin/Unit>) // com.davils.kapi.mcp.client/ConnectionSettingsBuilder.tasks|tasks(kotlin.Function1<com.davils.kapi.mcp.client.TaskTrackingBuilder,kotlin.Unit>){}[0]
 }
 
 final class com.davils.kapi.mcp.client/RemoteFailureException : kotlin/RuntimeException { // com.davils.kapi.mcp.client/RemoteFailureException|null[0]
@@ -700,6 +877,45 @@ final class com.davils.kapi.mcp.client/ServerDetails { // com.davils.kapi.mcp.cl
 
     final fun offers(com.davils.kapi.mcp.client/DefinitionKind): kotlin/Boolean // com.davils.kapi.mcp.client/ServerDetails.offers|offers(com.davils.kapi.mcp.client.DefinitionKind){}[0]
     final fun toString(): kotlin/String // com.davils.kapi.mcp.client/ServerDetails.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.client/TaskTracking : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.client/TaskTracking|null[0]
+    final val isEnabled // com.davils.kapi.mcp.client/TaskTracking.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // com.davils.kapi.mcp.client/TaskTracking.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+    final val maxPollInterval // com.davils.kapi.mcp.client/TaskTracking.maxPollInterval|{}maxPollInterval[0]
+        final fun <get-maxPollInterval>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTracking.maxPollInterval.<get-maxPollInterval>|<get-maxPollInterval>(){}[0]
+    final val minPollInterval // com.davils.kapi.mcp.client/TaskTracking.minPollInterval|{}minPollInterval[0]
+        final fun <get-minPollInterval>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTracking.minPollInterval.<get-minPollInterval>|<get-minPollInterval>(){}[0]
+    final val pollInterval // com.davils.kapi.mcp.client/TaskTracking.pollInterval|{}pollInterval[0]
+        final fun <get-pollInterval>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTracking.pollInterval.<get-pollInterval>|<get-pollInterval>(){}[0]
+    final val timeout // com.davils.kapi.mcp.client/TaskTracking.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTracking.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.client/TaskTracking.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.client/TaskTracking.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.client/TaskTracking.Companion|null[0]
+        final val MAX_TIMEOUT // com.davils.kapi.mcp.client/TaskTracking.Companion.MAX_TIMEOUT|{}MAX_TIMEOUT[0]
+            final fun <get-MAX_TIMEOUT>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTracking.Companion.MAX_TIMEOUT.<get-MAX_TIMEOUT>|<get-MAX_TIMEOUT>(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.client/TaskTrackingBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.client/TaskTracking> { // com.davils.kapi.mcp.client/TaskTrackingBuilder|null[0]
+    final var isEnabled // com.davils.kapi.mcp.client/TaskTrackingBuilder.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // com.davils.kapi.mcp.client/TaskTrackingBuilder.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+        final fun <set-isEnabled>(kotlin/Boolean) // com.davils.kapi.mcp.client/TaskTrackingBuilder.isEnabled.<set-isEnabled>|<set-isEnabled>(kotlin.Boolean){}[0]
+    final var maxPollInterval // com.davils.kapi.mcp.client/TaskTrackingBuilder.maxPollInterval|{}maxPollInterval[0]
+        final fun <get-maxPollInterval>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTrackingBuilder.maxPollInterval.<get-maxPollInterval>|<get-maxPollInterval>(){}[0]
+        final fun <set-maxPollInterval>(kotlin.time/Duration) // com.davils.kapi.mcp.client/TaskTrackingBuilder.maxPollInterval.<set-maxPollInterval>|<set-maxPollInterval>(kotlin.time.Duration){}[0]
+    final var minPollInterval // com.davils.kapi.mcp.client/TaskTrackingBuilder.minPollInterval|{}minPollInterval[0]
+        final fun <get-minPollInterval>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTrackingBuilder.minPollInterval.<get-minPollInterval>|<get-minPollInterval>(){}[0]
+        final fun <set-minPollInterval>(kotlin.time/Duration) // com.davils.kapi.mcp.client/TaskTrackingBuilder.minPollInterval.<set-minPollInterval>|<set-minPollInterval>(kotlin.time.Duration){}[0]
+    final var pollInterval // com.davils.kapi.mcp.client/TaskTrackingBuilder.pollInterval|{}pollInterval[0]
+        final fun <get-pollInterval>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTrackingBuilder.pollInterval.<get-pollInterval>|<get-pollInterval>(){}[0]
+        final fun <set-pollInterval>(kotlin.time/Duration) // com.davils.kapi.mcp.client/TaskTrackingBuilder.pollInterval.<set-pollInterval>|<set-pollInterval>(kotlin.time.Duration){}[0]
+    final var timeout // com.davils.kapi.mcp.client/TaskTrackingBuilder.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // com.davils.kapi.mcp.client/TaskTrackingBuilder.timeout.<get-timeout>|<get-timeout>(){}[0]
+        final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.mcp.client/TaskTrackingBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
 }
 
 final object com.davils.kapi.mcp.client.event/ConnectionTopics { // com.davils.kapi.mcp.client.event/ConnectionTopics|null[0]

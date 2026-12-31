@@ -17,26 +17,33 @@
 package com.davils.kapi.mcp.client.internal
 
 import com.davils.kapi.mcp.client.RemoteFailure
+import com.davils.kapi.mcp.core.reply.InputRequired
+import com.davils.kapi.mcp.protocol.core.json.ResultTypes
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.mapFailure
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-private const val RESULT_TYPE: String = "resultType"
-
-private const val COMPLETE: String = "complete"
-
-private const val INPUT_REQUIRED: String = "input_required"
-
 private const val UNKNOWN: String = "The answer is of a type the protocol does not have"
 
+@OptIn(DavilsInternal::class)
 internal object Replies {
     fun <T : Any> read(json: JsonObject, reader: (JsonObject) -> Outcome<T, String>): Outcome<T, RemoteFailure> {
-        val isUnnamed = RESULT_TYPE !in json
-        val name = textIn(json, RESULT_TYPE)
-        val failure = RemoteFailure.Unsupported.takeIf { name == INPUT_REQUIRED }
-            ?: RemoteFailure.Malformed(UNKNOWN).takeUnless { isUnnamed || name == COMPLETE }
+        val isUnnamed = ResultTypes.MEMBER !in json
+        val name = textIn(json, ResultTypes.MEMBER)
+        val failure = RemoteFailure.Unsupported.takeIf { name == ResultTypes.INPUT_REQUIRED }
+            ?: RemoteFailure.Malformed(UNKNOWN).takeUnless { isUnnamed || name == ResultTypes.COMPLETE }
         return failure?.let { found -> Outcome.Failure(found) } ?: reader(json).mapFailure(RemoteFailure::Malformed)
+    }
+
+    fun <T : Any> read(
+        answer: Answer,
+        reader: (JsonObject) -> Outcome<T, String>,
+        asked: (InputRequired) -> T,
+    ): Outcome<T, RemoteFailure> = when (answer) {
+        is Answer.Done -> read(answer.json, reader)
+        is Answer.PassedOn -> Outcome.Success(asked(answer.question))
     }
 
     fun textIn(json: JsonObject, name: String): String? =

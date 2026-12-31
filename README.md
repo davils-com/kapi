@@ -330,6 +330,26 @@ audit. The hints of a foreign tool do not count unless `isTrusted` is set, so ev
 - **Only public hosts over `https` by default.** A server on the machine or in the own network needs `destinations` that
   name it.
 
+A server may ask something back before it answers: a form, a visit to a page, the model of the application or the
+folders it works in. It learns only of what the application answers, and a question nobody answers ends the call:
+
+```kotlin
+val issues = connection(http, server) {
+    answers {
+        forms = QuestionHandler { question -> dialog.show(question.server, question.request) }
+        links = QuestionHandler { question -> dialog.offer(question.server, question.request) }
+        sampling = SamplingHandler { request -> model.answer(request) }
+        roots = RootSource { listOf(Root("file:///home/ada/project")) }
+    }
+    tasks { timeout = 2.hours }
+}
+```
+
+A tool that is offered further in a catalog can hand the question on instead: with `isPassingOn` the call answers with
+`InputRequired`, the client of the application asks its user, and the call goes on where it was. The message then begins
+with the name of the server. What a server goes on with as a task is followed until its result is there, `tasks` says
+for how long and how often, and a task nobody waits for any more is cancelled.
+
 Many servers are programs on the own machine that talk over their standard streams. `kapi-mcp-client-process` starts
 them with `knot-process`:
 

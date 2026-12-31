@@ -48,6 +48,8 @@ import kotlinx.io.bytestring.encodeToByteString
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 
+private const val TASK: String = "taskId"
+
 private const val POST: String = "POST"
 
 private const val NAME: String = "name"
@@ -63,6 +65,9 @@ internal class HttpCalls(
         MethodNames.CALL_TOOL to NAME,
         MethodNames.GET_PROMPT to NAME,
         MethodNames.READ_RESOURCE to "uri",
+        MethodNames.GET_TASK to TASK,
+        MethodNames.UPDATE_TASK to TASK,
+        MethodNames.CANCEL_TASK to TASK,
     )
 
     private val alternatives: List<List<SecurityUse>> =

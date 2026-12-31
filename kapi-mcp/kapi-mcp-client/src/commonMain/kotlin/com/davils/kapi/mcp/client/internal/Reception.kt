@@ -19,15 +19,19 @@ package com.davils.kapi.mcp.client.internal
 import com.davils.kapi.mcp.client.DefinitionKind
 import com.davils.kapi.mcp.protocol.client.Desk
 import com.davils.kapi.mcp.protocol.core.MethodNames
-import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.InputQuestion
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.serialization.json.JsonObject
 
 @OptIn(DavilsInternal::class)
-internal class Reception(remote: () -> Remote, report: (DefinitionKind) -> Unit) : Desk {
+internal class Reception(
+    private val answerer: Answerer,
+    remote: () -> Remote,
+    report: (DefinitionKind) -> Unit,
+) : Desk {
     private val notices: Map<String, (JsonObject) -> Unit> = mapOf(
         MethodNames.TOOLS_CHANGED to { _ ->
             remote().tools.expire()
@@ -48,7 +52,7 @@ internal class Reception(remote: () -> Remote, report: (DefinitionKind) -> Unit)
     )
 
     override suspend fun answer(request: Message.Request): Outcome<JsonObject, ProtocolFailure> =
-        Outcome.Failure(ProtocolFailure(ErrorCodes.METHOD_NOT_FOUND, "The client does not offer this"))
+        answerer.answer(request.id.content, InputQuestion(request.method, request.params), Origin.UNKNOWN)
 
     override suspend fun heed(notification: Message.Notification) {
         notices[notification.method]?.invoke(notification.params)

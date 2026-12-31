@@ -42,6 +42,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   version 2026-07-28 and in those that begin with a handshake, and `Connection.contribution` offers them in a catalog.
   It logs in with OAuth 2.0 and finds what it needs for that by itself, keeps a fingerprint of every definition and
   refuses what a server changed until it is approved. `ServerLine` carries the same over a line of the application.
+- A connection answers what a server asks before it goes on: `answers { }` takes a `QuestionHandler` for forms and one
+  for links, a `SamplingHandler` for the model of the application and a `RootSource`. A server learns only of those the
+  application sets. With `isPassingOn` a question goes to whoever made the call instead, as `InputRequired`.
+  `ConnectionEvent.Asked` tells of every question.
+- A connection follows a call a server goes on with as a task to its result, answers its questions and cancels it when
+  nobody waits for it any more. `tasks { }` sets how long and how often it asks, or turns it off.
 - **`kapi-mcp-client-process`**: `connection(launcher, scope, server)` uses a server that is a program on the own
   machine, over its standard streams. It starts the program with `knot-process` and only the
   variables it was given, limits its messages, its starts and what it writes to its standard error, and ends it with

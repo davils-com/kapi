@@ -22,6 +22,9 @@ import com.davils.kapi.mcp.client.LineReceiver
 import com.davils.kapi.mcp.client.RemoteFailure
 import com.davils.kapi.mcp.client.ServerLine
 import com.davils.kapi.mcp.client.connection
+import kotlinx.serialization.json.JsonElement
+
+internal const val LINE: String = "line"
 
 internal class Program(private val answers: suspend Program.(Asked) -> String?) : ServerLine {
     val asked: MutableList<Asked> = mutableListOf()
@@ -34,6 +37,8 @@ internal class Program(private val answers: suspend Program.(Asked) -> String?) 
 
     private var receiver: LineReceiver? = null
 
+    private val heard: MutableMap<JsonElement, () -> Unit> = mutableMapOf()
+
     override suspend fun open(receiver: LineReceiver): RemoteFailure? {
         opened += 1
         this.receiver = receiver
@@ -41,8 +46,9 @@ internal class Program(private val answers: suspend Program.(Asked) -> String?) 
     }
 
     override suspend fun send(message: String): RemoteFailure? {
-        val found = Asked(verb = "line", url = "", body = message)
+        val found = Asked(verb = LINE, url = "", body = message)
         asked += found
+        if (found.method == LINE) heard[found.id]?.invoke()
         answers(found)?.let { answer -> say(answer) }
         return null
     }
@@ -62,6 +68,10 @@ internal class Program(private val answers: suspend Program.(Asked) -> String?) 
         left?.ended()
     }
 
+    fun onAnswer(id: JsonElement, heard: () -> Unit) {
+        this.heard[id] = heard
+    }
+
     fun methods(): List<String> = asked.map(Asked::method)
 
     fun connected(configure: ConnectionSettingsBuilder.() -> Unit = {}): Connection = connection(this, SERVER) {
@@ -75,6 +85,13 @@ internal class Program(private val answers: suspend Program.(Asked) -> String?) 
             LIST to toolsOf(toolOf(), timeToLive = MINUTE),
             CALL to DONE,
         )
+
+        fun older(call: suspend Program.() -> String): Program = Program { asked ->
+            val refused = asked.refusal(code = -32_601).body.takeIf { asked.method == DISCOVER }
+            val greeted = asked.result(GREETED).body.takeIf { asked.method == INITIALIZE }
+            val called = takeIf { asked.method == CALL }?.let { asked.result(call()).body }
+            refused ?: greeted ?: called ?: answerOf(asked)
+        }
 
         fun answerOf(asked: Asked): String? = results[asked.method]?.let { result -> asked.result(result).body }
     }

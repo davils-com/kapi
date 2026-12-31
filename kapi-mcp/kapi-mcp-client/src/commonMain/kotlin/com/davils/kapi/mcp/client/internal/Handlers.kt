@@ -31,19 +31,23 @@ import com.davils.kapi.mcp.core.resource.ResourceRequest
 import com.davils.kapi.mcp.core.tool.ToolCall
 import com.davils.kore.core.outcome.getOrElse
 
-internal class Handlers(private val server: String, private val remote: Remote) {
+internal class Handlers(private val server: String, private val remote: Remote, private val passage: Passage) {
     suspend fun call(name: String, call: ToolCall): ToolReply {
-        val outcome = remote.call(name = name, arguments = call.arguments, context = call.context.nested())
+        val outcome = remote.call(name = name, arguments = call.arguments, context = passage.nested(call.context))
         return outcome.getOrElse { failure -> ToolResult.failure(FailureTexts.of(server, failure)) }
     }
 
     suspend fun read(request: ResourceRequest): ResourceReply {
-        val outcome = remote.read(request.uri, request.context.nested())
+        val outcome = remote.read(request.uri, passage.nested(request.context))
         return outcome.getOrElse(::thrown)
     }
 
     suspend fun render(name: String, request: PromptRequest): PromptReply {
-        val outcome = remote.render(name = name, arguments = request.arguments, context = request.context.nested())
+        val outcome = remote.render(
+            name = name,
+            arguments = request.arguments,
+            context = passage.nested(request.context),
+        )
         return outcome.getOrElse(::thrown)
     }
 
@@ -62,7 +66,7 @@ internal class Handlers(private val server: String, private val remote: Remote) 
                 value = request.value,
                 resolved = request.resolved,
             )
-            remote.complete(query, request.context.nested()).getOrElse(::thrown)
+            remote.complete(query, passage.nested(request.context)).getOrElse(::thrown)
         }
     }
 

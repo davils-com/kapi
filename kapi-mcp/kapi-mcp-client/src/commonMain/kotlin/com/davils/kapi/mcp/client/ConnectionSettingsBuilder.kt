@@ -20,6 +20,8 @@ import com.davils.kapi.mcp.client.login.LoginSettings
 import com.davils.kapi.mcp.client.login.LoginSettingsBuilder
 import com.davils.kapi.mcp.client.pin.PinSettings
 import com.davils.kapi.mcp.client.pin.PinSettingsBuilder
+import com.davils.kapi.mcp.client.question.AnswerSettings
+import com.davils.kapi.mcp.client.question.AnswerSettingsBuilder
 import com.davils.kapi.mcp.core.remote.RemoteEndpoint
 import com.davils.kapi.runtime.client.ClientSettingsBuilder
 import com.davils.kapi.runtime.core.codec.Codecs
@@ -53,6 +55,12 @@ public class ConnectionSettingsBuilder internal constructor(
         private set
 
     internal var pins: PinSettings = PinSettingsBuilder().build()
+        private set
+
+    internal var answers: AnswerSettings = AnswerSettingsBuilder().build()
+        private set
+
+    internal var tasks: TaskTracking = TaskTrackingBuilder().build()
         private set
 
     internal var login: LoginSettings? = null
@@ -277,6 +285,33 @@ public class ConnectionSettingsBuilder internal constructor(
         val builder = PinSettingsBuilder()
         builder.configure()
         pins = builder.build()
+    }
+
+    /**
+     * Declares who answers when the server needs something before it finishes a call. Without it the server learns that
+     * nobody does.
+     *
+     * @param configure declares it.
+     * @since 2.3.0
+     */
+    public fun answers(configure: AnswerSettingsBuilder.() -> Unit) {
+        checkOpen()
+        val builder = AnswerSettingsBuilder()
+        builder.configure()
+        answers = builder.build()
+    }
+
+    /**
+     * Declares how the connection follows a call that the server goes on with as a task.
+     *
+     * @param configure declares it.
+     * @since 2.3.0
+     */
+    public fun tasks(configure: TaskTrackingBuilder.() -> Unit) {
+        checkOpen()
+        val builder = TaskTrackingBuilder()
+        builder.configure()
+        tasks = builder.build()
     }
 
     /**

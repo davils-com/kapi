@@ -18,6 +18,7 @@ package com.davils.kapi.mcp.client.event
 
 import com.davils.kapi.mcp.client.DefinitionKind
 import com.davils.kapi.mcp.client.RemoteFailure
+import com.davils.kapi.mcp.client.question.QuestionKind
 import com.davils.konfetti.core.Event
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
@@ -148,5 +149,20 @@ public sealed interface ConnectionEvent : Event {
         public val failureType: String,
     ) : ConnectionEvent {
         override fun toString(): String = "StoreFailed(${SafeText.text(server)}, $store, ${SafeText.text(failureType)})"
+    }
+
+    /**
+     * A server asked for something before it finished a call. The event tells neither the question nor the answer.
+     *
+     * @property kind what it asked for.
+     * @property isAnswered whether the application gave an answer in time, which may be a refusal.
+     * @since 2.3.0
+     */
+    public class Asked internal constructor(
+        override val server: String,
+        public val kind: QuestionKind,
+        public val isAnswered: Boolean,
+    ) : ConnectionEvent {
+        override fun toString(): String = "Asked(${SafeText.text(server)}, $kind, isAnswered=$isAnswered)"
     }
 }

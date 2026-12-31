@@ -193,6 +193,20 @@ public sealed interface RemoteFailure {
     public data object Closed : RemoteFailure
 
     /**
+     * The server asked for something before it finished, and the application did not answer.
+     *
+     * @since 2.3.0
+     */
+    public data object Unanswered : RemoteFailure
+
+    /**
+     * The server went on with the call as a task and gave it up. Whether it did what it was asked for is unknown.
+     *
+     * @since 2.3.0
+     */
+    public data object Cancelled : RemoteFailure
+
+    /**
      * The server speaks no version the connection may speak, or asks for something the application does not offer.
      *
      * @since 2.3.0

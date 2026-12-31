@@ -58,7 +58,16 @@ internal class Remote(
         events = parts.events,
     )
 
-    private val sources: Sources = Sources(Handlers(settings.name, this), areHeadersSent)
+    private val passage: Passage = Passage(settings)
+
+    private val dialogue: Dialogue = Dialogue(
+        settings = settings,
+        answerer = parts.answerer,
+        follower = Follower(settings = settings, asker = asker, answerer = parts.answerer, passage = passage),
+        passage = passage,
+    )
+
+    private val sources: Sources = Sources(Handlers(settings.name, this, passage), areHeadersSent)
 
     private val kept: KeptResources = KeptResources(settings.limits.maxKeptResources, settings.timeSource)
 
@@ -105,7 +114,8 @@ internal class Remote(
             timeout = settings.timeout,
             sink = sinkOf(context),
         )
-        asker.ask(question).flatMap { json -> Replies.read(json, ReplyReader::prompt) }
+        val answer = dialogue.ask(context, Step(question, Origin(name, context.caller), send = asker::ask))
+        answer.flatMap { found -> Replies.read(found, ReplyReader::prompt) { asked -> asked } }
     }
 
     suspend fun complete(query: CompletionQuery, context: CallContext): Outcome<Completion, RemoteFailure> {
@@ -130,9 +140,15 @@ internal class Remote(
             sink = sinkOf(context),
             isRepeatable = settings.isTrusted && (hints.isReadOnly || hints.isIdempotent),
         )
+        val name = found.tool.definition.name
+        val step = Step(question, Origin(name, context.caller)) { asked -> sent(name, asked) }
+        val answer = dialogue.ask(context, step)
+        return answer.flatMap { read -> Replies.read(read, ReplyReader::tool) { asked -> asked } }
+    }
+
+    private suspend fun sent(name: String, question: Question): Outcome<JsonObject, RemoteFailure> {
         val first = asker.ask(question)
-        val answer = first.takeUnless(::isOutdated) ?: calledAgain(found.tool.definition.name, question)
-        return answer.flatMap { json -> Replies.read(json, ReplyReader::tool) }
+        return first.takeUnless(::isOutdated) ?: calledAgain(name, question)
     }
 
     private suspend fun calledAgain(name: String, question: Question): Outcome<JsonObject, RemoteFailure> {
@@ -150,21 +166,17 @@ internal class Remote(
             timeout = settings.timeout,
             sink = sinkOf(context),
         )
-        val answer = asker.ask(question)
+        val answer = dialogue.ask(context, Step(question, Origin(uri, context.caller), send = asker::ask))
         val isMissing = codeOf(answer) in missing
-        val read = answer.flatMap { json ->
-            Replies.read(json, ReplyReader::resource).map { reply ->
-                kept(
-                    uri,
-                    json,
-                    reply,
-                )
-            }
+        val read = answer.flatMap { found ->
+            val reply = Replies.read(found, ReplyReader::resource) { asked -> asked }
+            reply.map { fresh -> kept(uri, found, fresh) }
         }
         return read.takeUnless { isMissing } ?: Outcome.Success(ResourceMissing)
     }
 
-    private fun kept(uri: String, json: JsonObject, reply: ResourceReply): ResourceReply {
+    private fun kept(uri: String, answer: Answer, reply: ResourceReply): ResourceReply {
+        val json = (answer as? Answer.Done)?.takeIf(Answer.Done::isFirst)?.json ?: return reply
         kept.keep(uri = uri, reply = reply, timeToLive = Freshness.of(json).timeToLive)
         return reply
     }

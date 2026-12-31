@@ -42,4 +42,5 @@ module com.davils.kapi.mcp.client {
     exports com.davils.kapi.mcp.client.event;
     exports com.davils.kapi.mcp.client.login;
     exports com.davils.kapi.mcp.client.pin;
+    exports com.davils.kapi.mcp.client.question;
 }

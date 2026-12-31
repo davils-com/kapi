@@ -58,6 +58,8 @@ private fun doneWith(text: String): String = DONE.replace(oldValue = "done", new
 private suspend fun failureOf(served: Served): RemoteFailure =
     Site.modern { on(CALL) { served } }.connected { connection -> connection.call(ECHO).failure() }
 
+private const val QUESTION: String = """{"a":{"method":"elicitation/create"}}"""
+
 class FailureTest : FunSpec({
     test("a question that does no harm is asked again when the server is busy") {
         val site = Site.modern {
@@ -111,7 +113,7 @@ class FailureTest : FunSpec({
 
     test("an answer the client cannot use is a failure") {
         val answers = mapOf(
-            """{"resultType":"input_required","inputRequests":{}}""" to RemoteFailure.Unsupported,
+            """{"resultType":"input_required","inputRequests":$QUESTION}""" to RemoteFailure.Unsupported,
             """{"resultType":"other"}""" to RemoteFailure.Malformed(UNKNOWN),
             """{"resultType":1}""" to RemoteFailure.Malformed(UNKNOWN),
         )

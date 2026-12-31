@@ -93,6 +93,13 @@ generated server receives and every response, event and frame a generated client
   tomorrow under the same definition. Pins and logins last only as long as the process unless the application brings a
   `PinStore` and a `LoginStore`; a `LoginStore` keeps tokens and has to encrypt them. A connection without a `reviewer`
   refuses every change.
+- **Questions of a foreign server.** A server writes the text of a form and the address of a page itself, so a handler
+  shows both as text of that server, with its name and the whole address, and opens no page before the user agreed. A
+  `SamplingHandler` gives a foreign server the model of the application, with its costs and whatever the model knows:
+  show the user what is asked and what goes back, and offer the model no tools for it. A root tells a server a path of
+  the machine and protects nothing. Without a handler none of this is offered. With `isPassingOn` a call takes answers
+  and a state from its caller; a server of kapi encrypts that state, and an application that calls a connection itself
+  has to protect it, because it names the task a call goes on with.
 - **Servers that are programs on the own machine.** `kapi-mcp-client-process` starts what the application names, with the
   rights of the application: there is no sandbox, and pins and approvals hold only what the program offers, not what it
   does by itself. A `RemoteServer` from a file, a page or a plugin is a command somebody else wrote, so show the program

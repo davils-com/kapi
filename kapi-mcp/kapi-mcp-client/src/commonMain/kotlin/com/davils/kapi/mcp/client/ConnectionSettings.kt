@@ -19,6 +19,7 @@ package com.davils.kapi.mcp.client
 import com.davils.kapi.mcp.client.internal.SettingsRules
 import com.davils.kapi.mcp.client.login.LoginSettings
 import com.davils.kapi.mcp.client.pin.PinSettings
+import com.davils.kapi.mcp.client.question.AnswerSettings
 import com.davils.kapi.mcp.core.remote.RemoteEndpoint
 import com.davils.kapi.runtime.client.ClientSettingsBuilder
 import com.davils.kapi.runtime.core.codec.Codecs
@@ -133,6 +134,20 @@ public class ConnectionSettings internal constructor(builder: ConnectionSettings
      * @since 2.3.0
      */
     public val pins: PinSettings = builder.pins
+
+    /**
+     * Who answers when the server needs something before it finishes a call.
+     *
+     * @since 2.3.0
+     */
+    public val answers: AnswerSettings = builder.answers
+
+    /**
+     * How the connection follows a call that the server goes on with as a task.
+     *
+     * @since 2.3.0
+     */
+    public val tasks: TaskTracking = builder.tasks
 
     /**
      * How the connection logs in, or `null` if it does not.

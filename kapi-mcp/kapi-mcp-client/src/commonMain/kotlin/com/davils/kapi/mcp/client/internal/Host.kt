@@ -34,7 +34,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonObject
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -139,9 +138,10 @@ internal class Host(
 
     private fun profileOf(mode: NegotiationMode): ClientProfile = ClientProfile(
         client = Party(name = settings.clientName, version = settings.clientVersion, title = settings.clientTitle),
-        capabilities = JsonObject(emptyMap()),
+        capabilities = Abilities.stateless(settings),
         mode = mode,
         probeTimeout = settings.probeTimeout,
         openTimeout = settings.openTimeout,
+        handshakeCapabilities = Abilities.handshake(settings),
     )
 }

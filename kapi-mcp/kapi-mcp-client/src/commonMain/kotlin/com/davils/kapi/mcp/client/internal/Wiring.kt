@@ -39,12 +39,17 @@ internal class Wiring(settings: ConnectionSettings, route: Route) {
 
     val guard: Guard = Guard(settings, Fingerprints(), events)
 
-    private val parts: HostParts = HostParts(Gate(login), guard, events)
+    private val parts: HostParts = HostParts(
+        gate = Gate(login),
+        guard = guard,
+        events = events,
+        answerer = Answerer(settings, events),
+    )
 
     val host: Host = Host(
         settings = settings,
         parts = parts,
-        desk = Reception(::connected, ::report),
+        desk = Reception(parts.answerer, ::connected, ::report),
         carriers = route.carriers(
             settings = settings,
             events = events,

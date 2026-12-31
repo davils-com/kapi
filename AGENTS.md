@@ -192,6 +192,8 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
 - **A foreign server is not believed.** Its answers are read within limits, its definitions are held to what was
   approved, its hints count only if the application trusts it, and nothing it says chooses a destination, a scope or a
   client without a check. `Connection` never sends a credential to a host it was not meant for.
+- **Only the application answers a foreign server.** Without a handler a connection declares no ability and answers no
+  question. A handler that fails, is too slow or says nothing never counts as an agreement.
 - **Both sides are tested against the SDK.** `ForeignClientTest` and `ForeignServerTest` talk to the client and the
   server of the SDK in every version, `OwnServerTest` to a server of kapi. A change of the protocol keeps them green.
 - **A failure keeps to itself what happened.** A client learns that a tool failed, never the message of the exception.

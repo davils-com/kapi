@@ -26,7 +26,7 @@ internal class Silent(private val failure: () -> RemoteFailure?) : ServerLine {
     override suspend fun open(receiver: LineReceiver): RemoteFailure? = null
 
     override suspend fun send(message: String): RemoteFailure? {
-        methods += Asked(verb = "line", url = "", body = message).method
+        methods += Asked(verb = LINE, url = "", body = message).method
         return failure()
     }
 

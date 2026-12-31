@@ -44,9 +44,10 @@ internal val profile: ServerProfile = serverProfile(name = "own", version = "1")
 internal suspend fun visited(
     catalog: Catalog,
     configure: ConnectionSettingsBuilder.() -> Unit,
+    server: ServerProfile = profile,
     block: suspend (Connection) -> Unit,
 ) {
-    val served = endpoint(catalog, profile)
+    val served = endpoint(catalog, server)
     val host = embeddedServer(Host, port = 0, host = MACHINE) {
         install(Kapi)
         routing { mount(served) }
