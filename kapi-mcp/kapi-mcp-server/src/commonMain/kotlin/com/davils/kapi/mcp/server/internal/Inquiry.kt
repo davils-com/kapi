@@ -56,6 +56,7 @@ internal class Inquiry(
         callContext {
             caller = this@Inquiry.caller
             metadata = meta.metadata
+            depth = meta.depth
             sink?.let(::onProgress)
         }
     }

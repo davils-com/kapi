@@ -46,3 +46,8 @@ configurations.matching { configuration -> configuration.name in testConfigurati
     dependencies.add(project.dependencies.create(libs.ktor.server.test.host.get()))
     dependencies.add(project.dependencies.create(libs.ktor.server.cio.get()))
 }
+
+configurations.matching { configuration -> configuration.name == "jvmUnitTestImplementation" }.configureEach {
+    dependencies.add(project.dependencies.create(libs.mcp.sdk.client.get()))
+    dependencies.add(project.dependencies.create(libs.ktor.client.cio.get()))
+}

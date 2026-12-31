@@ -52,6 +52,8 @@ private const val DISCOVER: String = "server/discover"
 
 private const val INTERNAL: Int = -32_603
 
+private const val IS_ERROR: String = "isError"
+
 private suspend fun introduced(block: ServerProfileBuilder.() -> Unit, use: suspend (Visitor) -> Unit) {
     val served = endpoint(catalogOf(), serverProfile(name = "notes", version = "1", block = block))
     mounted(served, block = use)
@@ -66,7 +68,7 @@ class OutcomeTest : FunSpec({
         catalog.drain(setOf("t"))
         serve(catalog) { client ->
             val result = client.called(method = CALL, params = """{"name":"$ECHO","arguments":{"text":"a"}}""")
-            result.text("isError") shouldBe "true"
+            result.text(IS_ERROR) shouldBe "true"
             result.toString() shouldContain "Try again later"
             client.codeFor(method = READ, params = """{"uri":"$NOTE"}""") shouldBe INTERNAL
             client.codeFor(method = PROMPT, params = """{"name":"$GREET","arguments":{"name":"a"}}""") shouldBe INTERNAL
@@ -76,7 +78,7 @@ class OutcomeTest : FunSpec({
     test("a call that takes too long is ended") {
         serve(catalogOf { limits { callTimeout = 20.milliseconds } }) { client ->
             val result = client.called(method = CALL, params = """{"name":"$WAIT"}""")
-            result.text("isError") shouldBe "true"
+            result.text(IS_ERROR) shouldBe "true"
             result.toString() shouldContain "took too long"
         }
     }
@@ -115,6 +117,18 @@ class OutcomeTest : FunSpec({
             val answers = messagesOf(client.ask(stateless(method = CALL, params = """{"name":"o_odd"}""", own = own)))
             val note = answers.dropLast(1).single()
             note.member("params") shouldBe objectOf("""{"progressToken":7,"progress":1.0}""")
+        }
+    }
+
+    test("a call goes only as deep as the limits allow, however many servers it passes") {
+        serve(catalogOf { limits { callTimeout = 1.minutes } }) { client ->
+            val expected = mapOf(0 to "false", ContributionLimits.MAX_CALL_DEPTH + 1 to "true")
+            expected.forEach { [depth, isError] ->
+                val own = objectOf("""{"com.davils.kapi/depth":$depth}""")
+                val params = """{"name":"$ECHO","arguments":{"text":"a"}}"""
+                val result = client.result(stateless(method = CALL, params = params, own = own))
+                result.text(IS_ERROR) shouldBe isError
+            }
         }
     }
 
