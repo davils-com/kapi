@@ -173,6 +173,20 @@ public object MethodNames {
     public const val ELICIT: String = "elicitation/create"
 
     /**
+     * Asks the model of the client for a message.
+     *
+     * @since 2.3.0
+     */
+    public const val SAMPLE: String = "sampling/createMessage"
+
+    /**
+     * Lists the folders the client works in.
+     *
+     * @since 2.3.0
+     */
+    public const val LIST_ROOTS: String = "roots/list"
+
+    /**
      * Tells how far a request is.
      *
      * @since 2.3.0

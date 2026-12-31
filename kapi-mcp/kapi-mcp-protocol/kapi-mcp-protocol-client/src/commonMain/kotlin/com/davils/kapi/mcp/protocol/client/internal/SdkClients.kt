@@ -38,18 +38,20 @@ import io.modelcontextprotocol.kotlin.sdk.types.McpException
 import io.modelcontextprotocol.kotlin.sdk.types.McpJson
 import io.modelcontextprotocol.kotlin.sdk.types.Method
 import io.modelcontextprotocol.kotlin.sdk.types.RequestResult
+import kotlinx.serialization.json.JsonObject
 import kotlin.coroutines.CoroutineContext
 
 internal class SdkClients(profile: ClientProfile, private val desk: Desk, private val context: CoroutineContext) {
     private val party: Implementation =
         McpJson.decodeFromJsonElement(Implementation.serializer(), profile.client.toJson())
-    private val capabilities: ClientCapabilities =
-        McpJson.decodeFromJsonElement(ClientCapabilities.serializer(), profile.capabilities)
+    private val stateless: ClientCapabilities = capabilitiesOf(profile.capabilities)
+
+    private val handshake: ClientCapabilities = capabilitiesOf(profile.handshakeCapabilities)
 
     @OptIn(ExperimentalMcpApi::class)
     fun of(mode: VersionNegotiationMode): Client {
         val options = ClientOptions(
-            capabilities = capabilities,
+            capabilities = handshake.takeIf { mode is VersionNegotiationMode.Legacy } ?: stateless,
             handlerCoroutineContext = context,
             versionNegotiation = mode,
         )
@@ -61,6 +63,9 @@ internal class SdkClients(profile: ClientProfile, private val desk: Desk, privat
         }
         return client
     }
+
+    private fun capabilitiesOf(written: JsonObject): ClientCapabilities =
+        McpJson.decodeFromJsonElement(ClientCapabilities.serializer(), written)
 
     private suspend fun answered(request: JSONRPCRequest): RequestResult {
         val answered = attempted { desk.answer(SdkMessages.of(request) as Message.Request) }

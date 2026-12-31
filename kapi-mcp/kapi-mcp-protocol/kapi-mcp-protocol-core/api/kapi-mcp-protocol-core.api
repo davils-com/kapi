@@ -15,6 +15,12 @@ public final class com/davils/kapi/mcp/protocol/core/MetaKeys {
 	public static final field SUBSCRIPTION_ID Ljava/lang/String;
 }
 
+public final class com/davils/kapi/mcp/protocol/core/MethodAliases {
+	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/MethodAliases;
+	public final fun aliasOf (Ljava/lang/String;)Ljava/lang/String;
+	public final fun methodOf (Ljava/lang/String;)Ljava/lang/String;
+}
+
 public final class com/davils/kapi/mcp/protocol/core/MethodNames {
 	public static final field ACKNOWLEDGED Ljava/lang/String;
 	public static final field CALL_TOOL Ljava/lang/String;
@@ -31,6 +37,7 @@ public final class com/davils/kapi/mcp/protocol/core/MethodNames {
 	public static final field LISTEN Ljava/lang/String;
 	public static final field LIST_PROMPTS Ljava/lang/String;
 	public static final field LIST_RESOURCES Ljava/lang/String;
+	public static final field LIST_ROOTS Ljava/lang/String;
 	public static final field LIST_TEMPLATES Ljava/lang/String;
 	public static final field LIST_TOOLS Ljava/lang/String;
 	public static final field PING Ljava/lang/String;
@@ -39,6 +46,7 @@ public final class com/davils/kapi/mcp/protocol/core/MethodNames {
 	public static final field READ_RESOURCE Ljava/lang/String;
 	public static final field RESOURCES_CHANGED Ljava/lang/String;
 	public static final field RESOURCE_UPDATED Ljava/lang/String;
+	public static final field SAMPLE Ljava/lang/String;
 	public static final field SUBSCRIBE Ljava/lang/String;
 	public static final field TASK_CHANGED Ljava/lang/String;
 	public static final field TOOLS_CHANGED Ljava/lang/String;
@@ -171,14 +179,18 @@ public final class com/davils/kapi/mcp/protocol/core/json/Freshness$Companion {
 
 public final class com/davils/kapi/mcp/protocol/core/json/InputJson {
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/InputJson;
+	public final fun answer (Lcom/davils/kapi/mcp/core/reply/InputAnswer;Z)Lkotlinx/serialization/json/JsonObject;
 	public final fun answerOrNull (Lkotlinx/serialization/json/JsonElement;)Lcom/davils/kapi/mcp/core/reply/InputAnswer;
 	public final fun modeOf (Lcom/davils/kapi/mcp/core/reply/InputRequest;)Ljava/lang/String;
+	public final fun read (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun write (Lcom/davils/kapi/mcp/core/reply/InputRequest;)Lkotlinx/serialization/json/JsonObject;
 }
 
 public final class com/davils/kapi/mcp/protocol/core/json/InputRoundJson {
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/json/InputRoundJson;
+	public final fun answering (Lkotlinx/serialization/json/JsonObject;Ljava/util/Map;Ljava/lang/String;)Lkotlinx/serialization/json/JsonObject;
 	public final fun answersIn (Lkotlinx/serialization/json/JsonObject;Ljava/util/Set;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun read (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun requests (Ljava/util/Map;)Lkotlinx/serialization/json/JsonObject;
 	public final fun stateIn (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun subjectOf (Lkotlinx/serialization/json/JsonObject;)Lkotlinx/serialization/json/JsonObject;
@@ -234,9 +246,11 @@ public final class com/davils/kapi/mcp/protocol/core/message/ErrorCodes {
 	public static final field INTERNAL I
 	public static final field INVALID_PARAMS I
 	public static final field INVALID_REQUEST I
+	public static final field LINK_REQUIRED I
 	public static final field METHOD_NOT_FOUND I
 	public static final field MISSING_CAPABILITY I
 	public static final field PARSE I
+	public static final field REJECTED I
 	public static final field UNSUPPORTED_VERSION I
 }
 
@@ -304,6 +318,20 @@ public final class com/davils/kapi/mcp/protocol/core/message/ProtocolFailure$Com
 	public static synthetic fun invalidParams$default (Lcom/davils/kapi/mcp/protocol/core/message/ProtocolFailure$Companion;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lcom/davils/kapi/mcp/protocol/core/message/ProtocolFailure;
 }
 
+public final class com/davils/kapi/mcp/protocol/core/request/InputQuestion {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public final fun getMethod ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonObject;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/protocol/core/request/InputRound {
+	public fun <init> (Ljava/util/Map;Ljava/lang/String;)V
+	public final fun getQuestions ()Ljava/util/Map;
+	public final fun getState ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kapi/mcp/protocol/core/request/ParamsReader {
 	public static final field INSTANCE Lcom/davils/kapi/mcp/protocol/core/request/ParamsReader;
 	public final fun cancelledBy (Lcom/davils/kapi/mcp/protocol/core/message/Message;)Lkotlinx/serialization/json/JsonPrimitive;
@@ -345,6 +373,8 @@ public final class com/davils/kapi/mcp/protocol/core/task/TaskJson {
 	public final fun asking (Ljava/util/Map;)Lkotlinx/serialization/json/JsonObject;
 	public final fun created (Lcom/davils/kapi/mcp/protocol/core/task/TaskNote;)Lkotlinx/serialization/json/JsonObject;
 	public final fun ended (Lcom/davils/kore/core/outcome/Outcome;)Lkotlinx/serialization/json/JsonObject;
+	public final fun outcomeOf (Lcom/davils/kapi/mcp/protocol/core/task/TaskNote;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun read (Lkotlinx/serialization/json/JsonObject;)Lcom/davils/kore/core/outcome/Outcome;
 	public final fun write (Lcom/davils/kapi/mcp/protocol/core/task/TaskNote;)Lkotlinx/serialization/json/JsonObject;
 }
 

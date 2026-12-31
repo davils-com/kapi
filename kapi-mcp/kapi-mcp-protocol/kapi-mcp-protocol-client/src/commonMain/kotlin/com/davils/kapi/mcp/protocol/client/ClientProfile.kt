@@ -31,6 +31,7 @@ import kotlin.time.Duration.Companion.minutes
  * @property probeTimeout how long a server may take for the question whether it needs a handshake, at most
  * [MAX_OPENING].
  * @property openTimeout how long a server may take for the handshake, at most [MAX_OPENING].
+ * @property handshakeCapabilities what the client can do for a server that needs a handshake.
  * @since 2.3.0
  */
 @DavilsInternal
@@ -40,6 +41,7 @@ public class ClientProfile(
     public val mode: NegotiationMode,
     public val probeTimeout: Duration,
     public val openTimeout: Duration,
+    public val handshakeCapabilities: JsonObject = capabilities,
 ) {
     override fun toString(): String = "ClientProfile($client, $mode)"
 

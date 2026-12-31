@@ -18,7 +18,6 @@ package com.davils.kapi.mcp.protocol.server
 
 import com.davils.kapi.mcp.protocol.core.SdkLogging
 import com.davils.kapi.mcp.protocol.core.message.Message
-import com.davils.kapi.mcp.protocol.server.internal.Aliases
 import com.davils.kapi.mcp.protocol.server.internal.SdkMessages
 import com.davils.kapi.mcp.protocol.server.internal.Sessions
 import com.davils.kapi.mcp.protocol.server.internal.Wire
@@ -79,7 +78,7 @@ public class Conversation(
      * @since 2.3.0
      */
     public suspend fun receive(message: Message) {
-        wire.deliver(SdkMessages.of(Aliases.hiding(message)))
+        wire.deliver(SdkMessages.of(message))
     }
 
     /**

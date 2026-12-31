@@ -16,14 +16,20 @@
 
 package com.davils.kapi.mcp.protocol.core.json
 
+import com.davils.kapi.mcp.core.ContributionLimits
 import com.davils.kapi.mcp.core.reply.InputAnswer
 import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.internal.Members
+import com.davils.kapi.mcp.protocol.core.internal.Reading
+import com.davils.kapi.mcp.protocol.core.internal.Rpc
 import com.davils.kapi.mcp.protocol.core.internal.Rule
+import com.davils.kapi.mcp.protocol.core.internal.filled
 import com.davils.kapi.mcp.protocol.core.internal.text
 import com.davils.kapi.mcp.protocol.core.internal.textOrNull
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.InputQuestion
+import com.davils.kapi.mcp.protocol.core.request.InputRound
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.serialization.json.JsonElement
@@ -73,6 +79,40 @@ public object InputRoundJson {
         JsonObject(mapOf(REQUESTS to JsonObject(requests.mapValues { [_, request] -> questionOf(request) })))
 
     /**
+     * Reads the result that asks for input.
+     *
+     * @param json the result, which may come from an attacker.
+     * @return what the server needs, or why the result does not say it.
+     * @since 2.3.0
+     */
+    public fun read(json: JsonObject): Outcome<InputRound, String> = Reading.of {
+        val asked = json[REQUESTS]?.let { value -> Reading.objectOf(value, REQUESTS) }.orEmpty()
+        val state = json[STATE]?.let { value -> requireNotNull(value.textOrNull()) { "$STATE must be a string" } }
+        require(asked.isNotEmpty() || state != null) { "$REQUESTS or $STATE is missing" }
+        require(asked.size <= ContributionLimits.MAX_QUESTIONS) {
+            "$REQUESTS has more than ${ContributionLimits.MAX_QUESTIONS} entries"
+        }
+        InputRound(asked.mapValues { [_, question] -> questionIn(question) }, state)
+    }
+
+    /**
+     * Writes the parameters of a request that is repeated with answers.
+     *
+     * @param params the parameters of the request, with or without the answers of an earlier round.
+     * @param answers the answers by the keys of their questions.
+     * @param state what the server wanted back, or `null`.
+     * @return the parameters.
+     * @since 2.3.0
+     */
+    public fun answering(params: JsonObject, answers: Map<String, JsonObject>, state: String?): JsonObject =
+        buildJsonObject {
+            val kept = params - setOf(STATE, RESPONSES)
+            kept.forEach { [name, value] -> put(name, value) }
+            filled(RESPONSES, JsonObject(answers))
+            text(name = STATE, value = state)
+        }
+
+    /**
      * Reads the state a client hands back.
      *
      * @param params the parameters of the request, which may come from an attacker.
@@ -109,8 +149,14 @@ public object InputRoundJson {
      */
     public fun subjectOf(params: JsonObject): JsonObject = JsonObject(params - setOf(STATE, RESPONSES, Members.META))
 
+    private fun questionIn(value: JsonElement): InputQuestion {
+        val members = Reading.objectOf(value, REQUESTS)
+        val params = members[Rpc.PARAMS] as? JsonObject ?: Reading.EMPTY
+        return InputQuestion(Reading.textIn(members, Rpc.METHOD), params)
+    }
+
     private fun questionOf(request: InputRequest): JsonElement = buildJsonObject {
-        text(name = "method", value = MethodNames.ELICIT)
-        put("params", InputJson.write(request))
+        text(name = Rpc.METHOD, value = MethodNames.ELICIT)
+        put(Rpc.PARAMS, InputJson.write(request))
     }
 }

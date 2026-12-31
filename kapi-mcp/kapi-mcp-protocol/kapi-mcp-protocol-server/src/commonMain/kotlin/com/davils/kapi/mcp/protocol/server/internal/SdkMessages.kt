@@ -18,6 +18,7 @@
 
 package com.davils.kapi.mcp.protocol.server.internal
 
+import com.davils.kapi.mcp.protocol.core.MethodAliases
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kore.core.annotation.DavilsInternal
@@ -43,14 +44,14 @@ internal object SdkMessages {
     private val EMPTY: JsonObject = JsonObject(emptyMap())
 
     fun of(message: Message): JSONRPCMessage = when (message) {
-        is Message.Request -> JSONRPCRequest(idOf(message.id), message.method, message.params)
+        is Message.Request -> JSONRPCRequest(idOf(message.id), MethodAliases.aliasOf(message.method), message.params)
         is Message.Notification -> JSONRPCNotification(message.method, message.params)
         is Message.Answer -> answerOf(message)
     }
 
     fun of(message: JSONRPCMessage): Message = when (message) {
         is JSONRPCRequest -> {
-            Message.Request(idOf(message.id), Aliases.nameOf(message.method), objectOf(message.params))
+            Message.Request(idOf(message.id), MethodAliases.methodOf(message.method), objectOf(message.params))
         }
 
         is JSONRPCNotification -> {

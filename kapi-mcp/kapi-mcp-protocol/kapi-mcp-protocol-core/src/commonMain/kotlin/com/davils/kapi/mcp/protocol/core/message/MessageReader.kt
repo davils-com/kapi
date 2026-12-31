@@ -16,6 +16,7 @@
 
 package com.davils.kapi.mcp.protocol.core.message
 
+import com.davils.kapi.mcp.protocol.core.internal.FailureJson
 import com.davils.kapi.mcp.protocol.core.internal.Members
 import com.davils.kapi.mcp.protocol.core.internal.Rpc
 import com.davils.kapi.mcp.protocol.core.internal.Rule
@@ -29,8 +30,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
@@ -75,15 +74,8 @@ public class MessageReader(private val codecs: Codecs) {
 
     private fun outcomeOf(members: JsonObject): Outcome<JsonObject, ProtocolFailure> {
         val result = members[Rpc.RESULT] as? JsonObject
-        return result?.let { found -> Outcome.Success(found) } ?: Outcome.Failure(
-            failureOf(members.getValue(Rpc.ERROR)),
-        )
-    }
-
-    private fun failureOf(error: JsonElement): ProtocolFailure {
-        val members = error as JsonObject
-        val code = codeOf(members) ?: ErrorCodes.INTERNAL
-        return ProtocolFailure(code, members.getValue(Members.MESSAGE).jsonPrimitive.content, members[Rpc.DATA])
+        return result?.let { found -> Outcome.Success(found) }
+            ?: Outcome.Failure(FailureJson.read(members.getValue(Rpc.ERROR)))
     }
 
     private fun refused(id: JsonPrimitive, code: Int, message: String): Outcome<Nothing, Message.Answer> =
@@ -122,7 +114,7 @@ public class MessageReader(private val codecs: Codecs) {
             Rule("An answer needs ${Rpc.ID}") { members -> Rpc.ID in members },
             Rule.member(name = Rpc.RESULT, message = "must be an object") { result -> result is JsonObject },
             Rule.member(name = Rpc.ERROR, message = "must be an object with an integer and a string") { error ->
-                error is JsonObject && codeOf(error) != null && error[Members.MESSAGE]?.textOrNull() != null
+                error is JsonObject && FailureJson.codeIn(error) != null && error[Members.MESSAGE]?.textOrNull() != null
             },
         )
 
@@ -152,8 +144,5 @@ public class MessageReader(private val codecs: Codecs) {
 
         private fun isUnread(members: JsonObject): Boolean =
             members[Rpc.ID] is JsonNull && Rpc.ERROR in members && Rpc.METHOD !in members
-
-        private fun codeOf(error: JsonObject): Int? =
-            (error[Rpc.CODE] as? JsonPrimitive)?.takeIf { code -> !code.isString }?.intOrNull
     }
 }

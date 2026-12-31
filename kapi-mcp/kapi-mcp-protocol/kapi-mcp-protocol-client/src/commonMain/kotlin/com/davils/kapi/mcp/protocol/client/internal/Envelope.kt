@@ -18,6 +18,7 @@
 
 package com.davils.kapi.mcp.protocol.client.internal
 
+import com.davils.kapi.mcp.protocol.core.MethodAliases
 import com.davils.kapi.mcp.protocol.core.json.ExactNumbers
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kore.core.annotation.DavilsInternal
@@ -35,7 +36,7 @@ private const val PARAMS: String = "com.davils.kapi/params"
 internal object Envelope {
     fun wrapped(method: String, params: JsonObject): CustomRequest {
         val meta = RequestMeta(JsonObject(mapOf(PARAMS to ExactNumbers.of(params))))
-        return CustomRequest(Method.Custom(method), BaseRequestParams(meta))
+        return CustomRequest(Method.Custom(MethodAliases.aliasOf(method)), BaseRequestParams(meta))
     }
 
     fun unwrappedOrNull(request: Message.Request): Message.Request? {
@@ -43,7 +44,8 @@ internal object Envelope {
         val params = added[PARAMS] as? JsonObject ?: return null
         val meta = metaOf(params) + (added - PARAMS)
         val completed = JsonObject(params + (META to JsonObject(meta)))
-        return Message.Request(request.id, request.method, completed.takeIf { meta.isNotEmpty() } ?: params)
+        val method = MethodAliases.methodOf(request.method)
+        return Message.Request(request.id, method, completed.takeIf { meta.isNotEmpty() } ?: params)
     }
 
     private fun metaOf(params: JsonObject): Map<String, JsonElement> = (params[META] as? JsonObject).orEmpty()

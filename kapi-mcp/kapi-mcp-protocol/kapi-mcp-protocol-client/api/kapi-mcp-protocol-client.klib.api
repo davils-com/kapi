@@ -83,12 +83,14 @@ final class <#A: kotlin/Any> com.davils.kapi.mcp.protocol.client/Conversation { 
 }
 
 final class com.davils.kapi.mcp.protocol.client/ClientProfile { // com.davils.kapi.mcp.protocol.client/ClientProfile|null[0]
-    constructor <init>(com.davils.kapi.mcp.protocol.core/Party, kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.client/NegotiationMode, kotlin.time/Duration, kotlin.time/Duration) // com.davils.kapi.mcp.protocol.client/ClientProfile.<init>|<init>(com.davils.kapi.mcp.protocol.core.Party;kotlinx.serialization.json.JsonObject;com.davils.kapi.mcp.protocol.client.NegotiationMode;kotlin.time.Duration;kotlin.time.Duration){}[0]
+    constructor <init>(com.davils.kapi.mcp.protocol.core/Party, kotlinx.serialization.json/JsonObject, com.davils.kapi.mcp.protocol.client/NegotiationMode, kotlin.time/Duration, kotlin.time/Duration, kotlinx.serialization.json/JsonObject = ...) // com.davils.kapi.mcp.protocol.client/ClientProfile.<init>|<init>(com.davils.kapi.mcp.protocol.core.Party;kotlinx.serialization.json.JsonObject;com.davils.kapi.mcp.protocol.client.NegotiationMode;kotlin.time.Duration;kotlin.time.Duration;kotlinx.serialization.json.JsonObject){}[0]
 
     final val capabilities // com.davils.kapi.mcp.protocol.client/ClientProfile.capabilities|{}capabilities[0]
         final fun <get-capabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.client/ClientProfile.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
     final val client // com.davils.kapi.mcp.protocol.client/ClientProfile.client|{}client[0]
         final fun <get-client>(): com.davils.kapi.mcp.protocol.core/Party // com.davils.kapi.mcp.protocol.client/ClientProfile.client.<get-client>|<get-client>(){}[0]
+    final val handshakeCapabilities // com.davils.kapi.mcp.protocol.client/ClientProfile.handshakeCapabilities|{}handshakeCapabilities[0]
+        final fun <get-handshakeCapabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.protocol.client/ClientProfile.handshakeCapabilities.<get-handshakeCapabilities>|<get-handshakeCapabilities>(){}[0]
     final val mode // com.davils.kapi.mcp.protocol.client/ClientProfile.mode|{}mode[0]
         final fun <get-mode>(): com.davils.kapi.mcp.protocol.client/NegotiationMode // com.davils.kapi.mcp.protocol.client/ClientProfile.mode.<get-mode>|<get-mode>(){}[0]
     final val openTimeout // com.davils.kapi.mcp.protocol.client/ClientProfile.openTimeout|{}openTimeout[0]

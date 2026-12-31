@@ -18,6 +18,7 @@
 
 package com.davils.kapi.mcp.protocol.client
 
+import com.davils.kapi.mcp.protocol.client.fixture.ABILITIES
 import com.davils.kapi.mcp.protocol.client.fixture.DISCOVERED
 import com.davils.kapi.mcp.protocol.client.fixture.GREETED
 import com.davils.kapi.mcp.protocol.client.fixture.LONGEST
@@ -99,6 +100,32 @@ class ConversationTest : FunSpec({
             val meta = peer.last().params[META].shouldBeInstanceOf<JsonObject>()
             meta["io.modelcontextprotocol/protocolVersion"] shouldBe JsonPrimitive(STATELESS)
             meta["io.modelcontextprotocol/clientInfo"] shouldBe objectOf("""{"name":"probe","version":"1"}""")
+        }
+
+        test("says what the client can do, and to an older server something else") {
+            val stateless = Peer.modern()
+            stateless.conversation.open().value()
+            val meta = stateless.last().params[META].shouldBeInstanceOf<JsonObject>()
+            meta["io.modelcontextprotocol/clientCapabilities"] shouldBe objectOf(ABILITIES)
+
+            val older = Peer.older()
+            older.conversation.open().value()
+            older.last().params["capabilities"] shouldBe objectOf("""{"elicitation":{"form":{}}}""")
+        }
+
+        test("asks for tasks and what a call needs, which the SDK does not know") {
+            val answers = mapOf(
+                "tasks/get" to """{"resultType":"complete","status":"working"}""",
+                "tasks/cancel" to """{"resultType":"complete"}""",
+                METHOD to """{"resultType":"input_required","requestState":"a"}""",
+            )
+            val peer = Peer.modern { request -> reply(request, answers.getValue(request.method)) }
+            peer.conversation.open().value()
+            answers.forEach { [method, answer] ->
+                val said = peer.conversation.ask(method = method, params = nothing, timeout = LONGEST)
+                said.value() shouldBe objectOf(answer)
+            }
+            peer.methods().drop(1) shouldBe answers.keys.toList()
         }
 
         test("takes a server that does not say who it is") {

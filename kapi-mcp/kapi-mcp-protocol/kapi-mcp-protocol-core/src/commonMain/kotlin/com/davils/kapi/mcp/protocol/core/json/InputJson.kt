@@ -19,9 +19,11 @@ package com.davils.kapi.mcp.protocol.core.json
 import com.davils.kapi.mcp.core.reply.InputAnswer
 import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.protocol.core.internal.Members
+import com.davils.kapi.mcp.protocol.core.internal.Reading
 import com.davils.kapi.mcp.protocol.core.internal.text
 import com.davils.kapi.mcp.protocol.core.internal.textOrNull
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -30,8 +32,16 @@ private const val MODE: String = "mode"
 
 private const val ACCEPT: String = "accept"
 
+private const val ACTION: String = "action"
+
+private const val FORM: String = "form"
+
+private const val URL: String = "url"
+
+private const val SCHEMA: String = "requestedSchema"
+
 /**
- * Writes the questions of an answer and reads what the user said.
+ * Writes and reads what a server asks a user, and what the user said.
  *
  * @since 2.3.0
  */
@@ -39,6 +49,8 @@ private const val ACCEPT: String = "accept"
 public object InputJson {
     private val refusals: Map<String?, InputAnswer> =
         mapOf("decline" to InputAnswer.Declined, "cancel" to InputAnswer.Cancelled)
+
+    private val schemes: List<String> = listOf("https://", "http://")
 
     /**
      * Writes the parameters of a question.
@@ -51,8 +63,47 @@ public object InputJson {
         text(name = MODE, value = modeOf(request))
         text(name = Members.MESSAGE, value = request.message)
         when (request) {
-            is InputRequest.Form -> put("requestedSchema", request.schema)
-            is InputRequest.Link -> text(name = "url", value = request.url)
+            is InputRequest.Form -> put(SCHEMA, request.schema)
+            is InputRequest.Link -> text(name = URL, value = request.url)
+        }
+    }
+
+    /**
+     * Reads a question.
+     *
+     * @param key the key its answer has.
+     * @param params the parameters of `elicitation/create`, which may come from an attacker.
+     * @return the question, or why it cannot be shown.
+     * @since 2.3.0
+     */
+    public fun read(key: String, params: JsonObject): Outcome<InputRequest, String> = Reading.of {
+        val message = Reading.textIn(params, Members.MESSAGE)
+        val mode = Reading.textOrNull(params, MODE) ?: FORM
+        require(mode == FORM || mode == URL) { "$MODE must be $FORM or $URL" }
+        when (mode == FORM) {
+            true -> InputRequest.Form(key = key, message = message, schema = Reading.objectIn(params, SCHEMA))
+            false -> InputRequest.Link(key = key, message = message, url = addressIn(params))
+        }
+    }
+
+    /**
+     * Writes what the user said.
+     *
+     * @param answer the answer.
+     * @param isLink whether the question was for a visit, whose answer has no content.
+     * @return the result of `elicitation/create`.
+     * @since 2.3.0
+     */
+    public fun answer(answer: InputAnswer, isLink: Boolean): JsonObject = buildJsonObject {
+        when (answer) {
+            is InputAnswer.Accepted -> {
+                text(name = ACTION, value = ACCEPT)
+                if (!isLink) put(Members.CONTENT, answer.content)
+            }
+
+            InputAnswer.Declined, InputAnswer.Cancelled -> {
+                text(name = ACTION, value = refusals.entries.first { [_, refusal] -> refusal == answer }.key)
+            }
         }
     }
 
@@ -64,8 +115,8 @@ public object InputJson {
      * @since 2.3.0
      */
     public fun modeOf(request: InputRequest): String = when (request) {
-        is InputRequest.Form -> "form"
-        is InputRequest.Link -> "url"
+        is InputRequest.Form -> FORM
+        is InputRequest.Link -> URL
     }
 
     /**
@@ -77,8 +128,18 @@ public object InputJson {
      */
     public fun answerOrNull(value: JsonElement): InputAnswer? {
         val members = value as? JsonObject
-        val action = members?.get("action")?.textOrNull()
+        val action = members?.get(ACTION)?.textOrNull()
         return refusals[action] ?: members?.takeIf { action == ACCEPT }?.let(::accepted)
+    }
+
+    private fun addressIn(params: JsonObject): String {
+        val address = Reading.textIn(params, URL)
+        val rest = schemes.firstOrNull { scheme -> address.startsWith(scheme, ignoreCase = true) }?.let { scheme ->
+            address.drop(scheme.length)
+        }
+        val isAddress = !rest.isNullOrEmpty() && rest.none { char -> char.isWhitespace() || char.isISOControl() }
+        require(isAddress) { "$URL must be an address of http or https" }
+        return address
     }
 
     private fun accepted(members: JsonObject): InputAnswer? {

@@ -46,6 +46,9 @@ internal const val GREETED: String =
     """{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":true}},""" +
         """"serverInfo":{"name":"notes","version":"1","title":"Notes"},"instructions":"Be kind."}"""
 
+internal const val ABILITIES: String =
+    """{"roots":{"listChanged":true},"elicitation":{"form":{},"url":{}},"extensions":{"a/b":{}}}"""
+
 internal val LONGEST: Duration = 10.seconds
 
 internal fun objectOf(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject
@@ -66,10 +69,11 @@ internal class Peer(
     val conversation: Conversation<String> = Conversation(
         profile = ClientProfile(
             client = Party(name = "probe", version = "1"),
-            capabilities = objectOf("""{"roots":{"listChanged":true}}"""),
+            capabilities = objectOf(ABILITIES),
             mode = mode,
             probeTimeout = timeout,
             openTimeout = timeout,
+            handshakeCapabilities = objectOf("""{"elicitation":{"form":{}}}"""),
         ),
         desk = this,
         outlet = this,

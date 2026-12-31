@@ -40,9 +40,11 @@ public final class com/davils/kapi/mcp/protocol/client/AskFailure$Unusable : com
 
 public final class com/davils/kapi/mcp/protocol/client/ClientProfile {
 	public static final field Companion Lcom/davils/kapi/mcp/protocol/client/ClientProfile$Companion;
-	public synthetic fun <init> (Lcom/davils/kapi/mcp/protocol/core/Party;Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/protocol/client/NegotiationMode;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kapi/mcp/protocol/core/Party;Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/protocol/client/NegotiationMode;JJLkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/davils/kapi/mcp/protocol/core/Party;Lkotlinx/serialization/json/JsonObject;Lcom/davils/kapi/mcp/protocol/client/NegotiationMode;JJLkotlinx/serialization/json/JsonObject;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getCapabilities ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getClient ()Lcom/davils/kapi/mcp/protocol/core/Party;
+	public final fun getHandshakeCapabilities ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getMode ()Lcom/davils/kapi/mcp/protocol/client/NegotiationMode;
 	public final fun getOpenTimeout-UwyO8pc ()J
 	public final fun getProbeTimeout-UwyO8pc ()J

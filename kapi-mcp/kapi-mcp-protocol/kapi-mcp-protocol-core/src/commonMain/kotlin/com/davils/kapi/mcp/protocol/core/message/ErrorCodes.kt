@@ -80,4 +80,18 @@ public object ErrorCodes {
      * @since 2.3.0
      */
     public const val UNSUPPORTED_VERSION: Int = -32_022
+
+    /**
+     * The user has to visit an address first, in the version 2025-11-25.
+     *
+     * @since 2.3.0
+     */
+    public const val LINK_REQUIRED: Int = -32_042
+
+    /**
+     * The person at the client rejected what the server asked for.
+     *
+     * @since 2.3.0
+     */
+    public const val REJECTED: Int = -1
 }
