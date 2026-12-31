@@ -52,6 +52,7 @@ class JvmBuildTest : FunSpec({
         result.output shouldContain "Gradle worker daemon"
         consumer.files(COMMON) shouldContain "model/PetstorePet.kt"
         consumer.files(COMMON) shouldContain "client/PetstorePetsClient.kt"
+        consumer.files(COMMON) shouldContain "tool/PetstoreTools.kt"
         consumer.files(JVM) shouldContain "server/PetstorePetsRoutes.kt"
         consumer.files(JVM) shouldContain "server/PetstoreDocument.kt"
         consumer.files("build/classes/kotlin/main/com/example/petstore") shouldContain "model/PetstorePet.class"

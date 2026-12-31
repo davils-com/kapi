@@ -185,6 +185,15 @@ public abstract class DocumentTask : DefaultTask() {
     public abstract val artifacts: SetProperty<String>
 
     /**
+     * The name of the selection of the operations that become tools, for the artifact `Tools`; `Marked` by default.
+     *
+     * @since 2.3.0
+     */
+    @get:Input
+    public val toolSelection: Property<String> =
+        project.objects.property(String::class.java).convention(ToolSelection.Marked.name)
+
+    /**
      * The name of the visibility of the generated code.
      *
      * @since 1.0.0
@@ -268,6 +277,7 @@ public abstract class DocumentTask : DefaultTask() {
             options.apiName.set(apiName)
             options.typePrefix.set(typePrefix)
             options.artifacts.set(artifacts)
+            options.toolSelection.set(toolSelection)
             options.visibility.set(visibility)
             options.generatorVersion.set(generatorVersion)
             options.acknowledgements.set(acknowledgements)

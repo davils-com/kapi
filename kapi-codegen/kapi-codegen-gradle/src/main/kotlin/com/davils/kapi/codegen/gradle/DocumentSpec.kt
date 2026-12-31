@@ -130,4 +130,6 @@ public abstract class DocumentSpec : Named {
     internal abstract fun artifactNames(): Set<String>
 
     internal abstract fun overlayPaths(): List<String>
+
+    internal open fun toolSelection(): ToolSelection = ToolSelection.Marked
 }

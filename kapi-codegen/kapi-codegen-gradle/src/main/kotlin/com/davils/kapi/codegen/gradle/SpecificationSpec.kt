@@ -81,4 +81,6 @@ public abstract class SpecificationSpec : DocumentSpec() {
     override fun artifactNames(): Set<String> = artifacts.names()
 
     override fun overlayPaths(): List<String> = overlays.get()
+
+    override fun toolSelection(): ToolSelection = artifacts.toolSelection.get()
 }

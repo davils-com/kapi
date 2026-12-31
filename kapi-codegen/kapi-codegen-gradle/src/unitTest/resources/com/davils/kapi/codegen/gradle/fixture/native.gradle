@@ -70,6 +70,8 @@ kapi {
         packageName = "com.example.petstore"
         artifacts {
             client = true
+            tools = true
+            toolSelection = "All"
             server = true
             mocks = true
         }

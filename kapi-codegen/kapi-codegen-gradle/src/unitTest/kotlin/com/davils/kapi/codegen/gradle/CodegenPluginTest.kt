@@ -70,6 +70,8 @@ private fun project(vararg plugins: String): Project {
 
 private fun Project.kapi(): CodegenExtension = extensions.getByType(CodegenExtension::class.java)
 
+private const val CORE_MODULE: String = "kapi-runtime-core"
+
 private fun Project.document(name: String) {
     kapi().openApi(name) { spec -> spec.packageName.set(PACKAGE) }
 }
@@ -139,6 +141,24 @@ class CodegenPluginTest : FunSpec({
 
             val task = project.task<Generate>(GENERATE_A)
             task.artifacts.get() shouldBe setOf(MODELS, "Client", SERVER_ARTIFACT, "Document")
+            task.toolSelection.get() shouldBe "Marked"
+        }
+
+        test("generates tools for the operations the build selects") {
+            val project = project()
+
+            project.kapi().openApi("a") { spec ->
+                spec.packageName.set(PACKAGE)
+                spec.artifacts { artifacts ->
+                    artifacts.models.set(false)
+                    artifacts.tools.set(true)
+                    artifacts.toolSelection.set(ToolSelection.ReadOnly)
+                }
+            }
+
+            val task = project.task<Generate>(GENERATE_A)
+            task.artifacts.get() shouldBe setOf("Tools")
+            task.toolSelection.get() shouldBe "ReadOnly"
         }
 
         test("passes overlays and acknowledgements on in order") {
@@ -308,9 +328,10 @@ class CodegenPluginTest : FunSpec({
         test("are the core and the client for a client, and the server for a server") {
             val common = Runtimes.commonOf(setOf(MODELS, "Client"))
 
-            common shouldContainExactly listOf("kapi-runtime-core", "kapi-runtime-client")
+            common shouldContainExactly listOf(CORE_MODULE, "kapi-runtime-client")
+            Runtimes.commonOf(setOf("Tools")) shouldContainExactly listOf(CORE_MODULE, "kapi-mcp-operation")
             Runtimes.jvmAndNativeOf(setOf(SERVER_ARTIFACT, "Mocks")) shouldContainExactly listOf("kapi-runtime-server")
-            val notation = Runtimes.notation(module = "kapi-runtime-core", version = "1.0.0")
+            val notation = Runtimes.notation(module = CORE_MODULE, version = "1.0.0")
             notation shouldBe "com.davils:kapi-runtime-core:1.0.0"
         }
 

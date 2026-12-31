@@ -92,6 +92,23 @@ public abstract class ArtifactsSpec {
     @get:Input
     public val document: Property<Boolean> = objects.property(Boolean::class.javaObjectType)
 
+    /**
+     * Tools of the Model Context Protocol for the operations [toolSelection] chooses, for every platform; needs no
+     * other artifact.
+     *
+     * @since 2.3.0
+     */
+    @get:Input
+    public val tools: Property<Boolean> = objects.property(Boolean::class.javaObjectType)
+
+    /**
+     * Which operations become [tools]; only the ones marked with `x-kapi-mcp` by default.
+     *
+     * @since 2.3.0
+     */
+    @get:Input
+    public val toolSelection: Property<ToolSelection> = objects.property(ToolSelection::class.java)
+
     init {
         models.convention(true)
         client.convention(false)
@@ -100,6 +117,8 @@ public abstract class ArtifactsSpec {
         senders.convention(false)
         receivers.convention(false)
         document.convention(false)
+        tools.convention(false)
+        toolSelection.convention(ToolSelection.Marked)
     }
 
     internal fun names(): Set<String> {
@@ -111,6 +130,7 @@ public abstract class ArtifactsSpec {
             "Senders" to senders,
             "Receivers" to receivers,
             "Document" to document,
+            "Tools" to tools,
         )
         return chosen.filterValues { isChosen -> isChosen.get() }.keys
     }

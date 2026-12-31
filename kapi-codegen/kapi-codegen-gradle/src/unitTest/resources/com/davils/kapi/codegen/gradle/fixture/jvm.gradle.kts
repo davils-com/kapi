@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import com.davils.kapi.codegen.gradle.ToolSelection
+
 plugins {
     kotlin("jvm")
     kotlin("plugin.serialization")
@@ -35,6 +37,8 @@ kapi {
         packageName = "com.example.petstore"
         artifacts {
             client = true
+            tools = true
+            toolSelection = ToolSelection.ReadOnly
             server = true
             document = true
         }

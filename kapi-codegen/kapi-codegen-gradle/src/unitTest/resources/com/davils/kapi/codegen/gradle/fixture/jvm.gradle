@@ -37,6 +37,8 @@ kapi {
         packageName = "com.example.petstore"
         artifacts {
             client = true
+            tools = true
+            toolSelection = "ReadOnly"
             server = true
             document = true
         }

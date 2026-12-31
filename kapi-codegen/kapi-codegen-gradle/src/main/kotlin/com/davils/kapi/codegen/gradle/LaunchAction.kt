@@ -46,13 +46,18 @@ private val verbs: Map<String, String> = mapOf(
     DocumentTask.COMPARE to "stay compatible with its baseline",
 )
 
-private val isProjectKnown: Boolean = LaunchRequest::class.java.methods.any { method -> method.name == "within" }
+private val known: Set<String> = LaunchRequest::class.java.methods
+    .map { method -> method.name }
+    .toSet()
 
-private val place: RequestPlace = RequestPlace(isProjectKnown)
+private val place: RequestPlace = RequestPlace(isProjectKnown = "within" in known)
+
+private val tools: RequestTools = RequestTools(isSelectionKnown = "offering" in known)
 
 internal abstract class LaunchAction : WorkAction<LaunchParameters> {
     override fun execute() {
-        val request = place.placed(requestOf(parameters), parameters.document.project)
+        val placed = place.placed(requestOf(parameters), parameters.document.project)
+        val request = tools.offered(placed, parameters.options.toolSelection.get())
         val mode = parameters.mode.get()
         val verdict = actions.getValue(mode)(request)
         val logger = Logging.getLogger(LaunchAction::class.java)

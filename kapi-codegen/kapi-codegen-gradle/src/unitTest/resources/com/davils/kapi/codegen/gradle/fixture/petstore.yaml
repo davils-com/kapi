@@ -22,6 +22,7 @@ paths:
   /pets:
     get:
       operationId: listPets
+      description: Lists the pets of the store.
       tags: [pets]
       responses:
         "200":
@@ -34,6 +35,7 @@ paths:
                   $ref: '#/components/schemas/Pet'
     post:
       operationId: addPet
+      description: Adds a pet to the store.
       tags: [pets]
       requestBody:
         required: true
@@ -51,6 +53,7 @@ paths:
   /pets/{petId}:
     get:
       operationId: showPet
+      description: Shows one pet of the store.
       tags: [pets]
       parameters:
         - name: petId

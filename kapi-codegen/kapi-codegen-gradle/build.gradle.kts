@@ -70,6 +70,7 @@ configurations.matching { configuration -> configuration.name == "unitTestImplem
 val generator: String = ":kapi-codegen:kapi-codegen-core"
 val client: String = ":kapi-runtime:kapi-runtime-client"
 val server: String = ":kapi-runtime:kapi-runtime-server"
+val operation: String = ":kapi-mcp:kapi-mcp-operation"
 
 fun classpathOf(
     name: String,
@@ -110,14 +111,14 @@ fun AttributeContainer.native(target: String) {
     attribute(KotlinNativeTarget.konanTargetAttribute, target)
 }
 
-val serverRuntimes: List<Any> = listOf(project(client), project(server))
+val serverRuntimes: List<Any> = listOf(project(client), project(server), project(operation))
 val pluginsUnderTest = classpathOf(
     name = "functionalTestPlugins",
     notations = listOf(libs.kotlin.gradle.plugin.get(), libs.kotlin.serialization.gradle.plugin.get()),
 ) { jvm() }
 val generatorUnderTest = classpathOf(name = "functionalTestGenerator", notations = listOf(project(generator))) { jvm() }
 val jvmRuntimes = classpathOf(name = "functionalTestJvm", notations = serverRuntimes) { jvm() }
-val wasmRuntimes = classpathOf(name = "functionalTestWasm", notations = listOf(project(client))) { wasm() }
+val wasmRuntimes = classpathOf(name = "functionalTestWasm", notations = listOf(project(client), project(operation))) { wasm() }
 val linuxRuntimes = classpathOf(name = "functionalTestLinuxX64", notations = serverRuntimes) { native("linux_x64") }
 val macosRuntimes = classpathOf(name = "functionalTestMacosArm64", notations = serverRuntimes) { native("macos_arm64") }
 

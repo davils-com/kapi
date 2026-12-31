@@ -29,6 +29,8 @@ internal interface OptionParameters {
 
     val artifacts: SetProperty<String>
 
+    val toolSelection: Property<String>
+
     val visibility: Property<String>
 
     val generatorVersion: Property<String>

@@ -8,6 +8,8 @@ public abstract class com/davils/kapi/codegen/gradle/ArtifactsSpec {
 	public abstract fun getReceivers ()Lorg/gradle/api/provider/Property;
 	public abstract fun getSenders ()Lorg/gradle/api/provider/Property;
 	public abstract fun getServer ()Lorg/gradle/api/provider/Property;
+	public final fun getToolSelection ()Lorg/gradle/api/provider/Property;
+	public final fun getTools ()Lorg/gradle/api/provider/Property;
 }
 
 public abstract class com/davils/kapi/codegen/gradle/CodegenExtension {
@@ -91,6 +93,7 @@ public abstract class com/davils/kapi/codegen/gradle/DocumentTask : org/gradle/a
 	public abstract fun getSources ()Lorg/gradle/api/file/ConfigurableFileCollection;
 	public abstract fun getSpecification ()Lorg/gradle/api/file/RegularFileProperty;
 	public final fun getSpecificationPath ()Lorg/gradle/api/provider/Provider;
+	public final fun getToolSelection ()Lorg/gradle/api/provider/Property;
 	public abstract fun getTypePrefix ()Lorg/gradle/api/provider/Property;
 	public abstract fun getVisibility ()Lorg/gradle/api/provider/Property;
 	protected abstract fun getWorkers ()Lorg/gradle/workers/WorkerExecutor;
@@ -120,6 +123,15 @@ public abstract class com/davils/kapi/codegen/gradle/SpecificationSpec : com/dav
 	public abstract fun getArtifacts ()Lcom/davils/kapi/codegen/gradle/ArtifactsSpec;
 	public abstract fun getOverlays ()Lorg/gradle/api/provider/ListProperty;
 	public final fun overlay (Ljava/lang/String;)V
+}
+
+public final class com/davils/kapi/codegen/gradle/ToolSelection : java/lang/Enum {
+	public static final field All Lcom/davils/kapi/codegen/gradle/ToolSelection;
+	public static final field Marked Lcom/davils/kapi/codegen/gradle/ToolSelection;
+	public static final field ReadOnly Lcom/davils/kapi/codegen/gradle/ToolSelection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/codegen/gradle/ToolSelection;
+	public static fun values ()[Lcom/davils/kapi/codegen/gradle/ToolSelection;
 }
 
 public final class com/davils/kapi/codegen/gradle/Visibility : java/lang/Enum {

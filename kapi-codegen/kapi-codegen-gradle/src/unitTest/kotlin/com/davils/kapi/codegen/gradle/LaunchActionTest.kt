@@ -63,6 +63,7 @@ private fun options(options: OptionParameters) {
     options.apiName.set("Api")
     options.typePrefix.set("")
     options.artifacts.set(setOf("Models", "Client", "Server"))
+    options.toolSelection.set(ToolSelection.Marked.name)
     options.visibility.set(Visibility.Internal.name)
     options.generatorVersion.set("test")
     options.acknowledgements.set(emptyMap())

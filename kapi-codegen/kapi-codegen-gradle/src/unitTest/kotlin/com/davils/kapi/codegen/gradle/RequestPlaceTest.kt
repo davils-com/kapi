@@ -29,7 +29,7 @@ import java.nio.file.Path
 
 private val base: Path = Path.of("work").toAbsolutePath()
 
-private fun request(): LaunchRequest = LaunchRequest(
+internal fun request(): LaunchRequest = LaunchRequest(
     specification = base.resolve("api.yaml"),
     root = base,
     overlays = emptyList(),

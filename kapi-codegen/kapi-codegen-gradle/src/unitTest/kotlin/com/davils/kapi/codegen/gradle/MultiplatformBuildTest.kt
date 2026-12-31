@@ -52,6 +52,7 @@ class MultiplatformBuildTest : FunSpec({
         compiled.take(WEB_TASKS).forEach { task -> result.outcomeOf(task) shouldBe TaskOutcome.SUCCESS }
         consumer.files(COMMON) shouldContain "model/PetstorePet.kt"
         consumer.files(COMMON) shouldContain "client/PetstorePetsClient.kt"
+        consumer.files(COMMON) shouldContain "tool/PetstoreTools.kt"
         consumer.files(COMMON).none { path -> path.startsWith(SERVER) } shouldBe true
         consumer.files(SHARED).any { path -> path.startsWith(SERVER) } shouldBe true
         consumer.files("build/classes/kotlin/jvm/main/com/example/petstore") shouldContain "model/PetstorePet.class"

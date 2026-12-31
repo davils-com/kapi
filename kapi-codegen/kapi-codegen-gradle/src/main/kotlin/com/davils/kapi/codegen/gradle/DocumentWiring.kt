@@ -121,6 +121,7 @@ internal class DocumentWiring(
         task.apiName.set(spec.apiName)
         task.typePrefix.set(spec.typePrefix)
         task.artifacts.set(project.provider { spec.artifactNames() })
+        task.toolSelection.set(project.provider { spec.toolSelection().name })
         task.visibility.set(spec.visibility.map(Visibility::name))
         task.generatorVersion.set(generatorVersion())
         task.acknowledgements.set(spec.acknowledgements)

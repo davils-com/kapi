@@ -27,9 +27,12 @@ internal object Runtimes {
 
     private const val SERVER: String = "kapi-runtime-server"
 
+    private const val TOOLS: String = "kapi-mcp-operation"
+
     private val common: Map<String, String> = mapOf(
         "Client" to CLIENT,
         "Senders" to CLIENT,
+        "Tools" to TOOLS,
     )
 
     private val jvmAndNative: Map<String, String> = mapOf(

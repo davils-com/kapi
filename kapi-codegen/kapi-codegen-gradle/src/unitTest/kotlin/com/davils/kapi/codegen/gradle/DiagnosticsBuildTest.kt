@@ -62,7 +62,7 @@ class DiagnosticsBuildTest : FunSpec({
         val generation = consumer.fail(GENERATE)
         val check = consumer.fail("check")
 
-        generation.output shouldContain "petstore.yaml:84:1: error: [$UNKNOWN] inof is no field of The document"
+        generation.output shouldContain "petstore.yaml:87:1: error: [$UNKNOWN] inof is no field of The document"
         check.outcomeOf(":kapiLintPetstore") shouldBe TaskOutcome.FAILED
         check.output shouldContain "does not pass the lint"
         consumer.read("$REPORTS/report.json") shouldContain """"outcome": "Refused""""
