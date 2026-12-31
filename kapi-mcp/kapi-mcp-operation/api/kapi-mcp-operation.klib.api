@@ -1,0 +1,113 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-mcp-operation>
+final enum class com.davils.kapi.mcp.operation/ArgumentPlace : kotlin/Enum<com.davils.kapi.mcp.operation/ArgumentPlace> { // com.davils.kapi.mcp.operation/ArgumentPlace|null[0]
+    enum entry Cookie // com.davils.kapi.mcp.operation/ArgumentPlace.Cookie|null[0]
+    enum entry Header // com.davils.kapi.mcp.operation/ArgumentPlace.Header|null[0]
+    enum entry Path // com.davils.kapi.mcp.operation/ArgumentPlace.Path|null[0]
+    enum entry Query // com.davils.kapi.mcp.operation/ArgumentPlace.Query|null[0]
+    enum entry QueryText // com.davils.kapi.mcp.operation/ArgumentPlace.QueryText|null[0]
+
+    final val entries // com.davils.kapi.mcp.operation/ArgumentPlace.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.mcp.operation/ArgumentPlace> // com.davils.kapi.mcp.operation/ArgumentPlace.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.mcp.operation/ArgumentPlace // com.davils.kapi.mcp.operation/ArgumentPlace.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.mcp.operation/ArgumentPlace> // com.davils.kapi.mcp.operation/ArgumentPlace.values|values#static(){}[0]
+}
+
+abstract fun interface com.davils.kapi.mcp.operation/OperationCaller { // com.davils.kapi.mcp.operation/OperationCaller|null[0]
+    abstract suspend fun execute(com.davils.kapi.runtime.client.call/Call): com.davils.kapi.runtime.client.call/Exchange // com.davils.kapi.mcp.operation/OperationCaller.execute|execute(com.davils.kapi.runtime.client.call.Call){}[0]
+}
+
+final class com.davils.kapi.mcp.operation/OperationTool { // com.davils.kapi.mcp.operation/OperationTool|null[0]
+    final val description // com.davils.kapi.mcp.operation/OperationTool.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.davils.kapi.mcp.operation/OperationTool.description.<get-description>|<get-description>(){}[0]
+    final val hints // com.davils.kapi.mcp.operation/OperationTool.hints|{}hints[0]
+        final fun <get-hints>(): com.davils.kapi.mcp.core.tool/ToolHints // com.davils.kapi.mcp.operation/OperationTool.hints.<get-hints>|<get-hints>(){}[0]
+    final val input // com.davils.kapi.mcp.operation/OperationTool.input|{}input[0]
+        final fun <get-input>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.operation/OperationTool.input.<get-input>|<get-input>(){}[0]
+    final val isApprovalRequired // com.davils.kapi.mcp.operation/OperationTool.isApprovalRequired|{}isApprovalRequired[0]
+        final fun <get-isApprovalRequired>(): kotlin/Boolean // com.davils.kapi.mcp.operation/OperationTool.isApprovalRequired.<get-isApprovalRequired>|<get-isApprovalRequired>(){}[0]
+    final val mediaType // com.davils.kapi.mcp.operation/OperationTool.mediaType|{}mediaType[0]
+        final fun <get-mediaType>(): kotlin/String? // com.davils.kapi.mcp.operation/OperationTool.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+    final val name // com.davils.kapi.mcp.operation/OperationTool.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.operation/OperationTool.name.<get-name>|<get-name>(){}[0]
+    final val operation // com.davils.kapi.mcp.operation/OperationTool.operation|{}operation[0]
+        final fun <get-operation>(): kotlin/String // com.davils.kapi.mcp.operation/OperationTool.operation.<get-operation>|<get-operation>(){}[0]
+    final val output // com.davils.kapi.mcp.operation/OperationTool.output|{}output[0]
+        final fun <get-output>(): kotlinx.serialization.json/JsonObject? // com.davils.kapi.mcp.operation/OperationTool.output.<get-output>|<get-output>(){}[0]
+    final val title // com.davils.kapi.mcp.operation/OperationTool.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // com.davils.kapi.mcp.operation/OperationTool.title.<get-title>|<get-title>(){}[0]
+    final val uri // com.davils.kapi.mcp.operation/OperationTool.uri|{}uri[0]
+        final fun <get-uri>(): kotlin/String? // com.davils.kapi.mcp.operation/OperationTool.uri.<get-uri>|<get-uri>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.operation/OperationTool.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.operation/OperationToolBuilder { // com.davils.kapi.mcp.operation/OperationToolBuilder|null[0]
+    final var description // com.davils.kapi.mcp.operation/OperationToolBuilder.description|{}description[0]
+        final fun <get-description>(): kotlin/String? // com.davils.kapi.mcp.operation/OperationToolBuilder.description.<get-description>|<get-description>(){}[0]
+        final fun <set-description>(kotlin/String?) // com.davils.kapi.mcp.operation/OperationToolBuilder.description.<set-description>|<set-description>(kotlin.String?){}[0]
+    final var isApprovalRequired // com.davils.kapi.mcp.operation/OperationToolBuilder.isApprovalRequired|{}isApprovalRequired[0]
+        final fun <get-isApprovalRequired>(): kotlin/Boolean // com.davils.kapi.mcp.operation/OperationToolBuilder.isApprovalRequired.<get-isApprovalRequired>|<get-isApprovalRequired>(){}[0]
+        final fun <set-isApprovalRequired>(kotlin/Boolean) // com.davils.kapi.mcp.operation/OperationToolBuilder.isApprovalRequired.<set-isApprovalRequired>|<set-isApprovalRequired>(kotlin.Boolean){}[0]
+    final var isWrapped // com.davils.kapi.mcp.operation/OperationToolBuilder.isWrapped|{}isWrapped[0]
+        final fun <get-isWrapped>(): kotlin/Boolean // com.davils.kapi.mcp.operation/OperationToolBuilder.isWrapped.<get-isWrapped>|<get-isWrapped>(){}[0]
+        final fun <set-isWrapped>(kotlin/Boolean) // com.davils.kapi.mcp.operation/OperationToolBuilder.isWrapped.<set-isWrapped>|<set-isWrapped>(kotlin.Boolean){}[0]
+    final var mediaType // com.davils.kapi.mcp.operation/OperationToolBuilder.mediaType|{}mediaType[0]
+        final fun <get-mediaType>(): kotlin/String? // com.davils.kapi.mcp.operation/OperationToolBuilder.mediaType.<get-mediaType>|<get-mediaType>(){}[0]
+        final fun <set-mediaType>(kotlin/String?) // com.davils.kapi.mcp.operation/OperationToolBuilder.mediaType.<set-mediaType>|<set-mediaType>(kotlin.String?){}[0]
+    final var title // com.davils.kapi.mcp.operation/OperationToolBuilder.title|{}title[0]
+        final fun <get-title>(): kotlin/String? // com.davils.kapi.mcp.operation/OperationToolBuilder.title.<get-title>|<get-title>(){}[0]
+        final fun <set-title>(kotlin/String?) // com.davils.kapi.mcp.operation/OperationToolBuilder.title.<set-title>|<set-title>(kotlin.String?){}[0]
+    final var uri // com.davils.kapi.mcp.operation/OperationToolBuilder.uri|{}uri[0]
+        final fun <get-uri>(): kotlin/String? // com.davils.kapi.mcp.operation/OperationToolBuilder.uri.<get-uri>|<get-uri>(){}[0]
+        final fun <set-uri>(kotlin/String?) // com.davils.kapi.mcp.operation/OperationToolBuilder.uri.<set-uri>|<set-uri>(kotlin.String?){}[0]
+
+    final fun argument(kotlin/String, com.davils.kapi.mcp.operation/ArgumentPlace, com.davils.kapi.runtime.core.parameter/ParameterFormat) // com.davils.kapi.mcp.operation/OperationToolBuilder.argument|argument(kotlin.String;com.davils.kapi.mcp.operation.ArgumentPlace;com.davils.kapi.runtime.core.parameter.ParameterFormat){}[0]
+    final fun fixed(kotlin/String, kotlin/String) // com.davils.kapi.mcp.operation/OperationToolBuilder.fixed|fixed(kotlin.String;kotlin.String){}[0]
+    final fun formBody(kotlin/String, kotlin.collections/List<kotlin/String> = ...) // com.davils.kapi.mcp.operation/OperationToolBuilder.formBody|formBody(kotlin.String;kotlin.collections.List<kotlin.String>){}[0]
+    final fun hints(kotlin/Function1<com.davils.kapi.mcp.core.tool/ToolHintsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.operation/OperationToolBuilder.hints|hints(kotlin.Function1<com.davils.kapi.mcp.core.tool.ToolHintsBuilder,kotlin.Unit>){}[0]
+    final fun input(kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/String> = ...) // com.davils.kapi.mcp.operation/OperationToolBuilder.input|input(kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>){}[0]
+    final fun jsonBody(kotlin/String, com.davils.kapi.runtime.core.negotiation/MediaType) // com.davils.kapi.mcp.operation/OperationToolBuilder.jsonBody|jsonBody(kotlin.String;com.davils.kapi.runtime.core.negotiation.MediaType){}[0]
+    final fun output(kotlin.collections/List<kotlin/String>, kotlin.collections/List<kotlin/String> = ...) // com.davils.kapi.mcp.operation/OperationToolBuilder.output|output(kotlin.collections.List<kotlin.String>;kotlin.collections.List<kotlin.String>){}[0]
+}
+
+final class com.davils.kapi.mcp.operation/OperationTools { // com.davils.kapi.mcp.operation/OperationTools|null[0]
+    final val all // com.davils.kapi.mcp.operation/OperationTools.all|{}all[0]
+        final fun <get-all>(): kotlin.collections/List<com.davils.kapi.mcp.operation/OperationTool> // com.davils.kapi.mcp.operation/OperationTools.all.<get-all>|<get-all>(){}[0]
+    final val name // com.davils.kapi.mcp.operation/OperationTools.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.operation/OperationTools.name.<get-name>|<get-name>(){}[0]
+    final val version // com.davils.kapi.mcp.operation/OperationTools.version|{}version[0]
+        final fun <get-version>(): kotlin/String // com.davils.kapi.mcp.operation/OperationTools.version.<get-version>|<get-version>(){}[0]
+
+    final fun get(kotlin/String): com.davils.kapi.mcp.operation/OperationTool? // com.davils.kapi.mcp.operation/OperationTools.get|get(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.operation/OperationTools.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.operation/OperationToolsBuilder { // com.davils.kapi.mcp.operation/OperationToolsBuilder|null[0]
+    final fun definitions(kotlin/Function0<kotlin.collections/List<kotlin/String>>) // com.davils.kapi.mcp.operation/OperationToolsBuilder.definitions|definitions(kotlin.Function0<kotlin.collections.List<kotlin.String>>){}[0]
+    final fun tool(kotlin/String, kotlin/String, com.davils.kapi.runtime.client.call/Call, kotlin/Function1<com.davils.kapi.mcp.operation/OperationToolBuilder, kotlin/Unit>) // com.davils.kapi.mcp.operation/OperationToolsBuilder.tool|tool(kotlin.String;kotlin.String;com.davils.kapi.runtime.client.call.Call;kotlin.Function1<com.davils.kapi.mcp.operation.OperationToolBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kapi.mcp.operation/OperationsBuilder { // com.davils.kapi.mcp.operation/OperationsBuilder|null[0]
+    final var codecs // com.davils.kapi.mcp.operation/OperationsBuilder.codecs|{}codecs[0]
+        final fun <get-codecs>(): com.davils.kapi.runtime.core.codec/Codecs // com.davils.kapi.mcp.operation/OperationsBuilder.codecs.<get-codecs>|<get-codecs>(){}[0]
+        final fun <set-codecs>(com.davils.kapi.runtime.core.codec/Codecs) // com.davils.kapi.mcp.operation/OperationsBuilder.codecs.<set-codecs>|<set-codecs>(com.davils.kapi.runtime.core.codec.Codecs){}[0]
+    final var maxFailureLength // com.davils.kapi.mcp.operation/OperationsBuilder.maxFailureLength|{}maxFailureLength[0]
+        final fun <get-maxFailureLength>(): kotlin/Int // com.davils.kapi.mcp.operation/OperationsBuilder.maxFailureLength.<get-maxFailureLength>|<get-maxFailureLength>(){}[0]
+        final fun <set-maxFailureLength>(kotlin/Int) // com.davils.kapi.mcp.operation/OperationsBuilder.maxFailureLength.<set-maxFailureLength>|<set-maxFailureLength>(kotlin.Int){}[0]
+
+    final fun select(kotlin/Function1<com.davils.kapi.mcp.operation/OperationTool, kotlin/Boolean>) // com.davils.kapi.mcp.operation/OperationsBuilder.select|select(kotlin.Function1<com.davils.kapi.mcp.operation.OperationTool,kotlin.Boolean>){}[0]
+    final fun showFailures(kotlin/Function1<kotlin/Int, kotlin/Boolean>) // com.davils.kapi.mcp.operation/OperationsBuilder.showFailures|showFailures(kotlin.Function1<kotlin.Int,kotlin.Boolean>){}[0]
+}
+
+final fun (com.davils.kapi.mcp.core/ContributionBuilder).com.davils.kapi.mcp.operation/operations(com.davils.kapi.mcp.operation/OperationTools, com.davils.kapi.mcp.operation/OperationCaller, kotlin/Function1<com.davils.kapi.mcp.operation/OperationsBuilder, kotlin/Unit> = ...) // com.davils.kapi.mcp.operation/operations|operations@com.davils.kapi.mcp.core.ContributionBuilder(com.davils.kapi.mcp.operation.OperationTools;com.davils.kapi.mcp.operation.OperationCaller;kotlin.Function1<com.davils.kapi.mcp.operation.OperationsBuilder,kotlin.Unit>){}[0]
+final fun (com.davils.kapi.mcp.core/ContributionBuilder).com.davils.kapi.mcp.operation/operations(com.davils.kapi.mcp.operation/OperationTools, com.davils.kapi.runtime.client/ApiClient, kotlin/Function1<com.davils.kapi.mcp.operation/OperationsBuilder, kotlin/Unit> = ...) // com.davils.kapi.mcp.operation/operations|operations@com.davils.kapi.mcp.core.ContributionBuilder(com.davils.kapi.mcp.operation.OperationTools;com.davils.kapi.runtime.client.ApiClient;kotlin.Function1<com.davils.kapi.mcp.operation.OperationsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kapi.mcp.operation.schema/jsonSchemas(kotlin/Boolean = ..., kotlin/Function1<com.davils.kapi.spec.schema/SchemaLimitsBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.core.catalog/SchemaCompiler // com.davils.kapi.mcp.operation.schema/jsonSchemas|jsonSchemas(kotlin.Boolean;kotlin.Function1<com.davils.kapi.spec.schema.SchemaLimitsBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kapi.mcp.operation/operationTools(kotlin/String, kotlin/String, kotlin/Function1<com.davils.kapi.mcp.operation/OperationToolsBuilder, kotlin/Unit>): com.davils.kapi.mcp.operation/OperationTools // com.davils.kapi.mcp.operation/operationTools|operationTools(kotlin.String;kotlin.String;kotlin.Function1<com.davils.kapi.mcp.operation.OperationToolsBuilder,kotlin.Unit>){}[0]

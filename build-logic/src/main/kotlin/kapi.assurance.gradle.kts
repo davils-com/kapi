@@ -108,6 +108,7 @@ kreate {
                 ":kapi-runtime:kapi-runtime-server-tls",
                 ":kapi-runtime:kapi-runtime-testing",
                 ":kapi-mcp:kapi-mcp-core",
+                ":kapi-mcp:kapi-mcp-operation",
                 ":kapi-codegen:kapi-codegen-core",
                 ":kapi-codegen:kapi-codegen-gradle",
             )

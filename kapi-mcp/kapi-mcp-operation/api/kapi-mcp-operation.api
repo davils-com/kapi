@@ -1,0 +1,89 @@
+public final class com/davils/kapi/mcp/operation/ArgumentPlace : java/lang/Enum {
+	public static final field Cookie Lcom/davils/kapi/mcp/operation/ArgumentPlace;
+	public static final field Header Lcom/davils/kapi/mcp/operation/ArgumentPlace;
+	public static final field Path Lcom/davils/kapi/mcp/operation/ArgumentPlace;
+	public static final field Query Lcom/davils/kapi/mcp/operation/ArgumentPlace;
+	public static final field QueryText Lcom/davils/kapi/mcp/operation/ArgumentPlace;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kapi/mcp/operation/ArgumentPlace;
+	public static fun values ()[Lcom/davils/kapi/mcp/operation/ArgumentPlace;
+}
+
+public abstract interface class com/davils/kapi/mcp/operation/OperationCaller {
+	public abstract fun execute (Lcom/davils/kapi/runtime/client/call/Call;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/davils/kapi/mcp/operation/OperationTool {
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getHints ()Lcom/davils/kapi/mcp/core/tool/ToolHints;
+	public final fun getInput ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOperation ()Ljava/lang/String;
+	public final fun getOutput ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public final fun isApprovalRequired ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/operation/OperationToolBuilder {
+	public final fun argument (Ljava/lang/String;Lcom/davils/kapi/mcp/operation/ArgumentPlace;Lcom/davils/kapi/runtime/core/parameter/ParameterFormat;)V
+	public final fun fixed (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun formBody (Ljava/lang/String;Ljava/util/List;)V
+	public static synthetic fun formBody$default (Lcom/davils/kapi/mcp/operation/OperationToolBuilder;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getMediaType ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUri ()Ljava/lang/String;
+	public final fun hints (Lkotlin/jvm/functions/Function1;)V
+	public final fun input (Ljava/util/List;Ljava/util/List;)V
+	public static synthetic fun input$default (Lcom/davils/kapi/mcp/operation/OperationToolBuilder;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun isApprovalRequired ()Z
+	public final fun isWrapped ()Z
+	public final fun jsonBody (Ljava/lang/String;Lcom/davils/kapi/runtime/core/negotiation/MediaType;)V
+	public final fun output (Ljava/util/List;Ljava/util/List;)V
+	public static synthetic fun output$default (Lcom/davils/kapi/mcp/operation/OperationToolBuilder;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)V
+	public final fun setApprovalRequired (Z)V
+	public final fun setDescription (Ljava/lang/String;)V
+	public final fun setMediaType (Ljava/lang/String;)V
+	public final fun setTitle (Ljava/lang/String;)V
+	public final fun setUri (Ljava/lang/String;)V
+	public final fun setWrapped (Z)V
+}
+
+public final class com/davils/kapi/mcp/operation/OperationTools {
+	public final fun get (Ljava/lang/String;)Lcom/davils/kapi/mcp/operation/OperationTool;
+	public final fun getAll ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kapi/mcp/operation/OperationToolsBuilder {
+	public final fun definitions (Lkotlin/jvm/functions/Function0;)V
+	public final fun tool (Ljava/lang/String;Ljava/lang/String;Lcom/davils/kapi/runtime/client/call/Call;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kapi/mcp/operation/OperationsBuilder {
+	public final fun getCodecs ()Lcom/davils/kapi/runtime/core/codec/Codecs;
+	public final fun getMaxFailureLength ()I
+	public final fun select (Lkotlin/jvm/functions/Function1;)V
+	public final fun setCodecs (Lcom/davils/kapi/runtime/core/codec/Codecs;)V
+	public final fun setMaxFailureLength (I)V
+	public final fun showFailures (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kapi/mcp/operation/OperationsKt {
+	public static final fun operationTools (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/operation/OperationTools;
+	public static final fun operations (Lcom/davils/kapi/mcp/core/ContributionBuilder;Lcom/davils/kapi/mcp/operation/OperationTools;Lcom/davils/kapi/mcp/operation/OperationCaller;Lkotlin/jvm/functions/Function1;)V
+	public static final fun operations (Lcom/davils/kapi/mcp/core/ContributionBuilder;Lcom/davils/kapi/mcp/operation/OperationTools;Lcom/davils/kapi/runtime/client/ApiClient;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun operations$default (Lcom/davils/kapi/mcp/core/ContributionBuilder;Lcom/davils/kapi/mcp/operation/OperationTools;Lcom/davils/kapi/mcp/operation/OperationCaller;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static synthetic fun operations$default (Lcom/davils/kapi/mcp/core/ContributionBuilder;Lcom/davils/kapi/mcp/operation/OperationTools;Lcom/davils/kapi/runtime/client/ApiClient;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+}
+
+public final class com/davils/kapi/mcp/operation/schema/JsonSchemasKt {
+	public static final fun jsonSchemas (ZLkotlin/jvm/functions/Function1;)Lcom/davils/kapi/mcp/core/catalog/SchemaCompiler;
+	public static synthetic fun jsonSchemas$default (ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/mcp/core/catalog/SchemaCompiler;
+}
+

@@ -32,6 +32,8 @@
 /kapi-runtime/kapi-runtime-testing/src/jvmMain/java/ @davils-com/maintainers
 /kapi-mcp/kapi-mcp-core/api/                        @davils-com/maintainers
 /kapi-mcp/kapi-mcp-core/src/jvmMain/java/           @davils-com/maintainers
+/kapi-mcp/kapi-mcp-operation/api/                   @davils-com/maintainers
+/kapi-mcp/kapi-mcp-operation/src/jvmMain/java/      @davils-com/maintainers
 /kapi-codegen/kapi-codegen-core/api/                @davils-com/maintainers
 /kapi-codegen/kapi-codegen-core/src/main/java/      @davils-com/maintainers
 /kapi-codegen/kapi-codegen-gradle/api/              @davils-com/maintainers
