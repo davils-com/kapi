@@ -47,6 +47,7 @@ module com.davils.kapi.runtime.server {
     exports com.davils.kapi.runtime.server;
     exports com.davils.kapi.runtime.server.admission;
     exports com.davils.kapi.runtime.server.channel;
+    exports com.davils.kapi.runtime.server.local;
     exports com.davils.kapi.runtime.server.operation;
     exports com.davils.kapi.runtime.server.problem;
     exports com.davils.kapi.runtime.server.reply;

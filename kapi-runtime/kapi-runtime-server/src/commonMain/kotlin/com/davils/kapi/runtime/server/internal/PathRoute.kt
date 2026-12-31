@@ -26,7 +26,6 @@ import com.davils.kapi.runtime.server.problem.ServerCodes
 import com.davils.kapi.runtime.server.request.Place
 import com.davils.kore.core.annotation.DavilsInternal
 import io.ktor.http.HttpMethod
-import io.ktor.server.application.ApplicationCall
 import io.ktor.server.routing.HttpMethodRouteSelector
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.TrailingSlashRouteSelector
@@ -44,8 +43,8 @@ internal class PathRoute(private val template: PathTemplate) {
         return ended.createChild(HttpMethodRouteSelector(method))
     }
 
-    fun valuesOf(call: ApplicationCall): PathValues {
-        val matched = template.matchEnd(RawPath.of(call).text) ?: return missing()
+    fun valuesOf(path: String): PathValues {
+        val matched = template.matchEnd(path) ?: return missing()
         val values = matched.distinctBy { [name, _] -> name }
         val texts = values.map { [name, value] -> name to PathSegments.decodeOrNull(value) }
         val malformed = texts.filter { [_, text] -> text == null }

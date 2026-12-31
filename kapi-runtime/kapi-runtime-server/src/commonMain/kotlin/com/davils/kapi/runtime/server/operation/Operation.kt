@@ -90,6 +90,9 @@ public class Operation(
 
     internal val route: PathRoute = PathTemplates.parse(path)
 
+    internal var resourceMetadata: String? = null
+        private set
+
     /**
      * Creates an operation without a criticality and not streaming; kept for code compiled against kapi 1.2.
      *
@@ -166,6 +169,43 @@ public class Operation(
         handler = handler,
     )
 
+    /**
+     * Returns the same operation, which tells a client without a sufficient token where to learn how to get one.
+     *
+     * A refusal by a scheme that reads a bearer token then names the document of RFC 9728 as `resource_metadata` in
+     * `WWW-Authenticate`, and with `401 Unauthorized` also the scopes the operation demands.
+     *
+     * @param url the absolute URL of the metadata of the protected resource, such as
+     * `https://api.example.com/.well-known/oauth-protected-resource`.
+     * @return the operation.
+     * @throws IllegalArgumentException if [url] is no absolute `https` or `http` URL.
+     * @since 2.3.0
+     */
+    public fun withResourceMetadata(url: String): Operation {
+        require(schemes.any(url::startsWith) && url.all(::isUrlChar)) {
+            "The metadata of a protected resource has an absolute URL"
+        }
+        val described = Operation(
+            name = name,
+            method = method,
+            path = path,
+            security = security,
+            isDelivery = isDelivery,
+            rateLimit = rateLimit,
+            criticality = criticality,
+            isStreaming = isStreaming,
+            handler = handler,
+        )
+        described.resourceMetadata = url
+        return described
+    }
+
     @OptIn(DavilsInternal::class)
     override fun toString(): String = "Operation(${SafeText.text(name)}, $method ${SafeText.text(path)})"
+
+    private companion object {
+        val schemes: List<String> = listOf("https://", "http://")
+
+        fun isUrlChar(char: Char): Boolean = char in '!'..'~' && char != '"' && char != '\\'
+    }
 }

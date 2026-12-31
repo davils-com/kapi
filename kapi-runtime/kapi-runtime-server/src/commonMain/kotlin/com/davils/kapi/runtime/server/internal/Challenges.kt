@@ -21,11 +21,15 @@ import com.davils.kapi.runtime.server.operation.SchemeUse
 import com.davils.kapi.runtime.server.security.Authorization
 
 internal class Challenges(private val realm: String) {
-    fun unauthorized(uses: List<SchemeUse>, denials: Map<String, Authorization.Denied>): List<String> {
+    fun unauthorized(
+        uses: List<SchemeUse>,
+        denials: Map<String, Authorization.Denied>,
+        resourceMetadata: String? = null,
+    ): List<String> {
         val bearer = uses.firstOrNull { use -> use.source == CredentialSource.Bearer }
         val isBasic = uses.any { use -> use.source == CredentialSource.Basic }
         val denial = bearer?.let { use -> denials[use.scheme] }
-        val bearerChallenge = bearer?.let { bearerOf(denial) }
+        val bearerChallenge = bearer?.let { use -> bearerOf(denial) + discoveryOf(use, resourceMetadata) }
         val basicChallenge = """Basic realm="$realm", charset="UTF-8"""".takeIf { isBasic }
         val others = uses.mapNotNull { use -> schemeOf(use.source) }.distinct()
         return listOfNotNull(bearerChallenge, basicChallenge) + others.map(::challengeOf)
@@ -33,11 +37,10 @@ internal class Challenges(private val realm: String) {
 
     fun unverified(): String = challengeOf(DELIVERY)
 
-    fun forbidden(use: SchemeUse, forbidden: Authorization.Forbidden): List<String> {
+    fun forbidden(use: SchemeUse, forbidden: Authorization.Forbidden, resourceMetadata: String? = null): List<String> {
         val isBearer = use.source == CredentialSource.Bearer
-        val scopes = forbidden.scopes.filter(::isScopeToken).joinToString(" ")
-        val scope = """, scope="$scopes"""".takeIf { scopes.isNotEmpty() }.orEmpty()
-        val challenge = """Bearer realm="$realm", error="insufficient_scope"$scope"""
+        val scope = scopeOf(forbidden.scopes)
+        val challenge = """Bearer realm="$realm", error="insufficient_scope"$scope${metadataOf(resourceMetadata)}"""
         return listOfNotNull(challenge.takeIf { isBearer })
     }
 
@@ -63,6 +66,18 @@ internal class Challenges(private val realm: String) {
         val descriptionPart = description?.takeIf { error != null }?.let { text -> """, error_description="$text"""" }
         return """Bearer realm="$realm"$errorPart${descriptionPart.orEmpty()}"""
     }
+
+    private fun discoveryOf(use: SchemeUse, resourceMetadata: String?): String {
+        if (resourceMetadata == null) return ""
+        return scopeOf(use.scopes) + metadataOf(resourceMetadata)
+    }
+
+    private fun scopeOf(scopes: Set<String>): String {
+        val listed = scopes.filter(::isScopeToken).joinToString(" ")
+        return """, scope="$listed"""".takeIf { listed.isNotEmpty() }.orEmpty()
+    }
+
+    private fun metadataOf(url: String?): String = url?.let { found -> """, resource_metadata="$found"""" }.orEmpty()
 
     private fun isScopeToken(text: String): Boolean = text.isNotEmpty() && text.all(::isScopeChar)
 

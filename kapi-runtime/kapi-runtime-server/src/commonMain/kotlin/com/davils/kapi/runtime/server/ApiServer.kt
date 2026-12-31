@@ -18,6 +18,8 @@ package com.davils.kapi.runtime.server
 
 import com.davils.kapi.runtime.server.internal.FailedAttempts
 import com.davils.kapi.runtime.server.internal.Gate
+import com.davils.kapi.runtime.server.internal.OperationGuard
+import com.davils.kapi.runtime.server.internal.OperationGuards
 import com.davils.kapi.runtime.server.internal.ProblemReplies
 import com.davils.kapi.runtime.server.internal.ServerContext
 import com.davils.kapi.runtime.server.internal.ServerLog
@@ -47,6 +49,10 @@ public class ApiServer internal constructor(public val settings: ServerSettings)
     internal val gate: Gate = Gate(settings.authorizers, settings.realm, attempts)
 
     internal val telemetry: ServerTelemetry = ServerTelemetry(settings.telemetry)
+
+    internal val guards: OperationGuards = OperationGuards { operation ->
+        OperationGuard(settings = settings, operation = operation, context = contextOf(operation))
+    }
 
     init {
         val limits = settings.limits.operations.values + settings.limits

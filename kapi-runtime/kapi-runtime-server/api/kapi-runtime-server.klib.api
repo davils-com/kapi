@@ -6,6 +6,18 @@
 // - Show declarations: true
 
 // Library unique name: <com.davils:kapi-runtime-server>
+final enum class com.davils.kapi.runtime.server.local/LocalFailure : kotlin/Enum<com.davils.kapi.runtime.server.local/LocalFailure> { // com.davils.kapi.runtime.server.local/LocalFailure|null[0]
+    enum entry Broken // com.davils.kapi.runtime.server.local/LocalFailure.Broken|null[0]
+    enum entry TooLarge // com.davils.kapi.runtime.server.local/LocalFailure.TooLarge|null[0]
+    enum entry Unknown // com.davils.kapi.runtime.server.local/LocalFailure.Unknown|null[0]
+
+    final val entries // com.davils.kapi.runtime.server.local/LocalFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kapi.runtime.server.local/LocalFailure> // com.davils.kapi.runtime.server.local/LocalFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kapi.runtime.server.local/LocalFailure // com.davils.kapi.runtime.server.local/LocalFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kapi.runtime.server.local/LocalFailure> // com.davils.kapi.runtime.server.local/LocalFailure.values|values#static(){}[0]
+}
+
 final enum class com.davils.kapi.runtime.server.operation/RateLimitKey : kotlin/Enum<com.davils.kapi.runtime.server.operation/RateLimitKey> { // com.davils.kapi.runtime.server.operation/RateLimitKey|null[0]
     enum entry Address // com.davils.kapi.runtime.server.operation/RateLimitKey.Address|null[0]
     enum entry Caller // com.davils.kapi.runtime.server.operation/RateLimitKey.Caller|null[0]
@@ -617,6 +629,44 @@ final class com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder : com.da
         final fun <set-timeout>(kotlin.time/Duration) // com.davils.kapi.runtime.server.channel/ChannelLimitsBuilder.timeout.<set-timeout>|<set-timeout>(kotlin.time.Duration){}[0]
 }
 
+final class com.davils.kapi.runtime.server.local/LocalReply { // com.davils.kapi.runtime.server.local/LocalReply|null[0]
+    constructor <init>(kotlin/Int, kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> = ..., kotlinx.io.bytestring/ByteString = ...) // com.davils.kapi.runtime.server.local/LocalReply.<init>|<init>(kotlin.Int;kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.String>>;kotlinx.io.bytestring.ByteString){}[0]
+
+    final val content // com.davils.kapi.runtime.server.local/LocalReply.content|{}content[0]
+        final fun <get-content>(): kotlinx.io.bytestring/ByteString // com.davils.kapi.runtime.server.local/LocalReply.content.<get-content>|<get-content>(){}[0]
+    final val headers // com.davils.kapi.runtime.server.local/LocalReply.headers|{}headers[0]
+        final fun <get-headers>(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> // com.davils.kapi.runtime.server.local/LocalReply.headers.<get-headers>|<get-headers>(){}[0]
+    final val status // com.davils.kapi.runtime.server.local/LocalReply.status|{}status[0]
+        final fun <get-status>(): kotlin/Int // com.davils.kapi.runtime.server.local/LocalReply.status.<get-status>|<get-status>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.local/LocalReply.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.local/LocalRequest { // com.davils.kapi.runtime.server.local/LocalRequest|null[0]
+    constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/String? = ..., kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> = ..., kotlinx.io.bytestring/ByteString = ...) // com.davils.kapi.runtime.server.local/LocalRequest.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.String?;kotlin.collections.List<kotlin.Pair<kotlin.String,kotlin.String>>;kotlinx.io.bytestring.ByteString){}[0]
+
+    final val body // com.davils.kapi.runtime.server.local/LocalRequest.body|{}body[0]
+        final fun <get-body>(): kotlinx.io.bytestring/ByteString // com.davils.kapi.runtime.server.local/LocalRequest.body.<get-body>|<get-body>(){}[0]
+    final val headers // com.davils.kapi.runtime.server.local/LocalRequest.headers|{}headers[0]
+        final fun <get-headers>(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> // com.davils.kapi.runtime.server.local/LocalRequest.headers.<get-headers>|<get-headers>(){}[0]
+    final val method // com.davils.kapi.runtime.server.local/LocalRequest.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.davils.kapi.runtime.server.local/LocalRequest.method.<get-method>|<get-method>(){}[0]
+    final val operation // com.davils.kapi.runtime.server.local/LocalRequest.operation|{}operation[0]
+        final fun <get-operation>(): kotlin/String // com.davils.kapi.runtime.server.local/LocalRequest.operation.<get-operation>|<get-operation>(){}[0]
+    final val path // com.davils.kapi.runtime.server.local/LocalRequest.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.davils.kapi.runtime.server.local/LocalRequest.path.<get-path>|<get-path>(){}[0]
+    final val rawQuery // com.davils.kapi.runtime.server.local/LocalRequest.rawQuery|{}rawQuery[0]
+        final fun <get-rawQuery>(): kotlin/String? // com.davils.kapi.runtime.server.local/LocalRequest.rawQuery.<get-rawQuery>|<get-rawQuery>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.server.local/LocalRequest.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.runtime.server.local/LocalRoutes { // com.davils.kapi.runtime.server.local/LocalRoutes|null[0]
+    constructor <init>(com.davils.kapi.runtime.server/ApiServer, com.davils.kapi.runtime.server.operation/Routes, kotlin.collections/Map<kotlin/String, kotlin/String>) // com.davils.kapi.runtime.server.local/LocalRoutes.<init>|<init>(com.davils.kapi.runtime.server.ApiServer;com.davils.kapi.runtime.server.operation.Routes;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
+
+    final suspend fun serve(com.davils.kapi.runtime.server.local/LocalRequest, kotlin/Int): com.davils.kore.core.outcome/Outcome<com.davils.kapi.runtime.server.local/LocalReply, com.davils.kapi.runtime.server.local/LocalFailure> // com.davils.kapi.runtime.server.local/LocalRoutes.serve|serve(com.davils.kapi.runtime.server.local.LocalRequest;kotlin.Int){}[0]
+}
+
 final class com.davils.kapi.runtime.server.operation/ApiDocument { // com.davils.kapi.runtime.server.operation/ApiDocument|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Function0<kotlin.collections/List<kotlin/String>>) // com.davils.kapi.runtime.server.operation/ApiDocument.<init>|<init>(kotlin.String;kotlin.String;kotlin.Function0<kotlin.collections.List<kotlin.String>>){}[0]
 
@@ -654,6 +704,7 @@ final class com.davils.kapi.runtime.server.operation/Operation { // com.davils.k
         final fun <get-security>(): kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> // com.davils.kapi.runtime.server.operation/Operation.security.<get-security>|<get-security>(){}[0]
 
     final fun toString(): kotlin/String // com.davils.kapi.runtime.server.operation/Operation.toString|toString(){}[0]
+    final fun withResourceMetadata(kotlin/String): com.davils.kapi.runtime.server.operation/Operation // com.davils.kapi.runtime.server.operation/Operation.withResourceMetadata|withResourceMetadata(kotlin.String){}[0]
 }
 
 final class com.davils.kapi.runtime.server.operation/OperationRateLimit { // com.davils.kapi.runtime.server.operation/OperationRateLimit|null[0]
@@ -1273,6 +1324,36 @@ final class com.davils.kapi.runtime.server/ServerSettingsBuilder : com.davils.ko
     final fun problems(kotlin/Function1<com.davils.kapi.runtime.server.problem/ProblemSettingsBuilder, kotlin/Unit>) // com.davils.kapi.runtime.server/ServerSettingsBuilder.problems|problems(kotlin.Function1<com.davils.kapi.runtime.server.problem.ProblemSettingsBuilder,kotlin.Unit>){}[0]
     final fun rateLimit(kotlin/Int, kotlin.time/Duration) // com.davils.kapi.runtime.server/ServerSettingsBuilder.rateLimit|rateLimit(kotlin.Int;kotlin.time.Duration){}[0]
     final fun telemetry(kotlin/Function1<com.davils.kapi.runtime.server.telemetry/TelemetrySettingsBuilder, kotlin/Unit>) // com.davils.kapi.runtime.server/ServerSettingsBuilder.telemetry|telemetry(kotlin.Function1<com.davils.kapi.runtime.server.telemetry.TelemetrySettingsBuilder,kotlin.Unit>){}[0]
+}
+
+sealed class com.davils.kapi.runtime.server.local/LocalOrigin : kotlin.coroutines/AbstractCoroutineContextElement { // com.davils.kapi.runtime.server.local/LocalOrigin|null[0]
+    final class Arrived : com.davils.kapi.runtime.server.local/LocalOrigin { // com.davils.kapi.runtime.server.local/LocalOrigin.Arrived|null[0]
+        constructor <init>(com.davils.kapi.runtime.server.request/Request, kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>>) // com.davils.kapi.runtime.server.local/LocalOrigin.Arrived.<init>|<init>(com.davils.kapi.runtime.server.request.Request;kotlin.collections.List<kotlin.collections.List<com.davils.kapi.runtime.server.operation.SchemeUse>>){}[0]
+
+        final val request // com.davils.kapi.runtime.server.local/LocalOrigin.Arrived.request|{}request[0]
+            final fun <get-request>(): com.davils.kapi.runtime.server.request/Request // com.davils.kapi.runtime.server.local/LocalOrigin.Arrived.request.<get-request>|<get-request>(){}[0]
+        final val security // com.davils.kapi.runtime.server.local/LocalOrigin.Arrived.security|{}security[0]
+            final fun <get-security>(): kotlin.collections/List<kotlin.collections/List<com.davils.kapi.runtime.server.operation/SchemeUse>> // com.davils.kapi.runtime.server.local/LocalOrigin.Arrived.security.<get-security>|<get-security>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.local/LocalOrigin.Arrived.toString|toString(){}[0]
+    }
+
+    final class Vouched : com.davils.kapi.runtime.server.local/LocalOrigin { // com.davils.kapi.runtime.server.local/LocalOrigin.Vouched|null[0]
+        constructor <init>(com.davils.kore.core.principal/Principal, kotlin.collections/Set<kotlin/String>) // com.davils.kapi.runtime.server.local/LocalOrigin.Vouched.<init>|<init>(com.davils.kore.core.principal.Principal;kotlin.collections.Set<kotlin.String>){}[0]
+
+        final val principal // com.davils.kapi.runtime.server.local/LocalOrigin.Vouched.principal|{}principal[0]
+            final fun <get-principal>(): com.davils.kore.core.principal/Principal // com.davils.kapi.runtime.server.local/LocalOrigin.Vouched.principal.<get-principal>|<get-principal>(){}[0]
+        final val scopes // com.davils.kapi.runtime.server.local/LocalOrigin.Vouched.scopes|{}scopes[0]
+            final fun <get-scopes>(): kotlin.collections/Set<kotlin/String> // com.davils.kapi.runtime.server.local/LocalOrigin.Vouched.scopes.<get-scopes>|<get-scopes>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.server.local/LocalOrigin.Vouched.toString|toString(){}[0]
+    }
+
+    final object Key : kotlin.coroutines/CoroutineContext.Key<com.davils.kapi.runtime.server.local/LocalOrigin> // com.davils.kapi.runtime.server.local/LocalOrigin.Key|null[0]
+}
+
+final object com.davils.kapi.runtime.server.local/RequestOrigins { // com.davils.kapi.runtime.server.local/RequestOrigins|null[0]
+    final fun areAllowed(com.davils.kapi.runtime.server.request/Request, kotlin.collections/Set<kotlin/String>): kotlin/Boolean // com.davils.kapi.runtime.server.local/RequestOrigins.areAllowed|areAllowed(com.davils.kapi.runtime.server.request.Request;kotlin.collections.Set<kotlin.String>){}[0]
 }
 
 final object com.davils.kapi.runtime.server.problem/ServerCodes { // com.davils.kapi.runtime.server.problem/ServerCodes|null[0]

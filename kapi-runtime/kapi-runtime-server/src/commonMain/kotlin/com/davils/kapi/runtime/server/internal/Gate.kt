@@ -30,15 +30,30 @@ internal class Gate(
 ) {
     private val challenges = Challenges(realm)
 
-    suspend fun admit(security: List<List<SchemeUse>>, request: Request, outages: Outages): Admission {
+    suspend fun admit(
+        security: List<List<SchemeUse>>,
+        request: Request,
+        outages: Outages,
+        resourceMetadata: String? = null,
+    ): Admission {
         val wait = attempts?.waitOf(request)?.takeIf { isPresented(security, request) }
-        return wait?.let(Admission::Limited) ?: decided(security, request, outages)
+        return wait?.let(Admission::Limited) ?: decided(
+            security = security,
+            request = request,
+            outages = outages,
+            resourceMetadata = resourceMetadata,
+        )
     }
 
     private fun isPresented(security: List<List<SchemeUse>>, request: Request): Boolean =
         security.flatten().any { use -> CredentialReader.presentedOf(use.source, request) != null }
 
-    private suspend fun decided(security: List<List<SchemeUse>>, request: Request, outages: Outages): Admission {
+    private suspend fun decided(
+        security: List<List<SchemeUse>>,
+        request: Request,
+        outages: Outages,
+        resourceMetadata: String?,
+    ): Admission {
         val tried = mutableListOf<List<Attempt>>()
         val credentialed = security.filter(List<SchemeUse>::isNotEmpty)
         val granted = credentialed.firstNotNullOfOrNull { alternative ->
@@ -49,7 +64,7 @@ internal class Gate(
         val made = tried.flatten()
         made.mapNotNull(Attempt::failure).forEach(outages::reported)
         if (made.any { attempt -> attempt.outcome is Authorization.Denied }) attempts?.count(request)
-        return granted ?: open(security, tried) ?: refused(security, made)
+        return granted ?: open(security, tried) ?: refused(security, made, resourceMetadata)
     }
 
     private fun grantOf(attempts: List<Attempt>): Admission.Granted? {
@@ -68,15 +83,19 @@ internal class Gate(
         return Admission.Unavailable.takeIf { isUndecided } ?: Admission.Granted(principal = null).takeIf { isOpen }
     }
 
-    private fun refused(security: List<List<SchemeUse>>, attempts: List<Attempt>): Admission {
+    private fun refused(
+        security: List<List<SchemeUse>>,
+        attempts: List<Attempt>,
+        resourceMetadata: String?,
+    ): Admission {
         val forbidden = attempts.firstNotNullOfOrNull { attempt ->
             (attempt.outcome as? Authorization.Forbidden)?.let { found -> attempt.use to found }
         }
         val denials = attempts.mapNotNull { attempt ->
             (attempt.outcome as? Authorization.Denied)?.let { denial -> attempt.use.scheme to denial }
         }
-        val headers = forbidden?.let { [use, found] -> challenges.forbidden(use, found) }
-            ?: challenges.unauthorized(security.flatten(), denials.toMap())
+        val headers = forbidden?.let { [use, found] -> challenges.forbidden(use, found, resourceMetadata) }
+            ?: challenges.unauthorized(security.flatten(), denials.toMap(), resourceMetadata)
         return Admission.Refused(isForbidden = forbidden != null, challenges = headers)
     }
 

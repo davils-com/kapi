@@ -17,10 +17,7 @@
 package com.davils.kapi.runtime.server.internal
 
 import com.davils.kapi.runtime.core.codec.form.FormFailure
-import com.davils.kapi.runtime.core.codec.form.FormUrlEncoding
-import com.davils.kapi.runtime.core.codec.form.formLimits
 import com.davils.kapi.runtime.core.destination.IpAddress
-import com.davils.kapi.runtime.core.problem.ProblemViolation
 import com.davils.kapi.runtime.core.response.HttpStatus
 import com.davils.kapi.runtime.core.response.headersOf
 import com.davils.kapi.runtime.server.PeerAttributes
@@ -28,7 +25,6 @@ import com.davils.kapi.runtime.server.ServerLimits
 import com.davils.kapi.runtime.server.ServerSettings
 import com.davils.kapi.runtime.server.problem.ServerCodes
 import com.davils.kapi.runtime.server.request.Peer
-import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.outcome.Outcome
 import io.ktor.http.Headers
 import io.ktor.server.application.ApplicationCall
@@ -36,8 +32,6 @@ import io.ktor.server.plugins.origin
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.request.uri
-
-private const val QUERY: String = "query"
 
 private const val HOST: String = "host"
 
@@ -58,6 +52,8 @@ internal class RequestReader(
 ) {
     private val limits: ServerLimits = context.limits
 
+    private val assembler: RequestAssembler = RequestAssembler(context)
+
     private val clients: ClientAddresses = ClientAddresses(settings.trustedProxies)
 
     private val sensitiveHeaders: Set<String> = settings.sensitiveHeaders + credentialHeaders
@@ -69,45 +65,24 @@ internal class RequestReader(
     fun fieldsOf(call: ApplicationCall): com.davils.kapi.runtime.core.response.Headers =
         headersOf(entriesOf(call), sensitiveHeaders)
 
-    fun read(call: ApplicationCall, operation: String, route: PathRoute): RequestRead {
-        val uri = call.request.uri
-        val rawQuery = rawQueryOf(call)
-        val path = route.valuesOf(call)
-        val refusal = refusalOf(call) ?: pathRefusal(path)
-        if (refusal != null) return refusal
-        return when (val decoded = queryOf(call)) {
-            is Outcome.Failure -> {
-                val reply = context.problems.invalid(listOf(violationOf(decoded.failure)))
-                RequestRead.Refused(reply = reply, code = ServerCodes.INVALID, violations = 1)
-            }
-
-            is Outcome.Success -> {
-                RequestRead.Read(
-                    Request(
-                        line = RequestLine(
-                            operation = operation,
-                            method = call.request.httpMethod.value,
-                            scheme = schemeOf(call),
-                            authority = authorityOf(hostOf(call), targetOf(call)),
-                            path = uri.substringBefore('?'),
-                            rawQuery = rawQuery,
-                        ),
-                        pathValues = path,
-                        query = decoded.value,
-                        headers = fieldsOf(call),
-                        peer = peerOf(call),
-                        principal = null,
-                        body = bodyOf(call),
-                        context = context,
-                        state = RequestState(),
-                    ),
-                )
-            }
-        }
-    }
+    fun read(call: ApplicationCall, operation: String, route: PathRoute): RequestRead =
+        refusalOf(call) ?: assembler.read(
+            line = RequestLine(
+                operation = operation,
+                method = call.request.httpMethod.value,
+                scheme = schemeOf(call),
+                authority = authorityOf(hostOf(call), targetOf(call)),
+                path = call.request.uri.substringBefore('?'),
+                rawQuery = rawQueryOf(call),
+            ),
+            path = route.valuesOf(RawPath.of(call).text),
+            headers = fieldsOf(call),
+            peer = peerOf(call),
+            body = bodyOf(call),
+        )
 
     private fun queryOf(call: ApplicationCall): Outcome<List<Pair<String, String>>, FormFailure> =
-        FormUrlEncoding.decode(rawQueryOf(call).orEmpty(), queryLimits())
+        assembler.queryOf(rawQueryOf(call))
 
     private fun rawQueryOf(call: ApplicationCall): String? {
         val uri = call.request.uri
@@ -131,33 +106,10 @@ internal class RequestReader(
     private fun refusal(status: Int, code: String): RequestRead.Refused =
         RequestRead.Refused(context.problems.problem(status, code), code)
 
-    private fun violationOf(failure: FormFailure): ProblemViolation {
-        val message = "has more than ${limits.maxQueryParameters} fields".takeIf {
-            failure == FormFailure.TooManyFields
-        }
-        return ProblemViolation(
-            path = QUERY,
-            code = ServerCodes.MALFORMED,
-            message = message ?: "is no percent-encoded UTF-8",
-        )
-    }
-
-    private fun queryLimits() = formLimits {
-        maxLength = limits.maxQueryLength
-        maxFields = limits.maxQueryParameters
-        maxFieldLength = limits.maxQueryLength
-    }
-
     private fun entriesOf(call: ApplicationCall): Map<String, List<String>> {
         val headers = call.request.headers
         val names = headers.names().distinctBy(String::lowercase)
         return names.associateWith { name -> headers.getAll(name).orEmpty() }
-    }
-
-    private fun pathRefusal(path: PathValues): RequestRead.Refused? {
-        val violations = path.violations.ifEmpty { return null }
-        val reply = context.problems.invalid(violations)
-        return RequestRead.Refused(reply = reply, code = ServerCodes.INVALID, violations = violations.size)
     }
 
     private fun schemeOf(call: ApplicationCall): String {
