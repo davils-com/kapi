@@ -318,6 +318,7 @@ public final class com/davils/kapi/mcp/core/catalog/Catalog {
 	public final fun resume (Ljava/util/Set;)V
 	public final fun snapshotFor (Lcom/davils/kapi/mcp/core/call/Caller;)Lcom/davils/kapi/mcp/core/catalog/CatalogSnapshot;
 	public fun toString ()Ljava/lang/String;
+	public final fun toolFor (Ljava/lang/String;Lcom/davils/kapi/mcp/core/call/Caller;)Lcom/davils/kapi/mcp/core/catalog/Offer;
 	public final fun updatesOf (Ljava/lang/String;Lcom/davils/kapi/mcp/core/call/Caller;)Lkotlinx/coroutines/flow/Flow;
 }
 

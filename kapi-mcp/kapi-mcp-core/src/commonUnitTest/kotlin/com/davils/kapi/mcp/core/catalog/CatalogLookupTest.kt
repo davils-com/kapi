@@ -27,7 +27,9 @@ import com.davils.kapi.mcp.core.completion.Completion
 import com.davils.kapi.mcp.core.content.ResourceContents
 import com.davils.kapi.mcp.core.contribution
 import com.davils.kapi.mcp.core.fixture.FILES
+import com.davils.kapi.mcp.core.fixture.READ
 import com.davils.kapi.mcp.core.fixture.catalogOf
+import com.davils.kapi.mcp.core.fixture.files
 import com.davils.kapi.mcp.core.fixture.invalid
 import com.davils.kapi.mcp.core.fixture.reply
 import com.davils.kapi.mcp.core.reply.PromptMessage
@@ -67,6 +69,14 @@ class CatalogLookupTest : FunSpec({
         catalog.read(ANY).reply() shouldBe answerOf(uri = ANY, text = "{path=a.txt}")
         catalog.read("file:///a/b") shouldBe CallOutcome.Unknown
         catalog.read(README, tooDeep) shouldBe CallOutcome.Refused(Refusal.TooDeep)
+    }
+
+    test("shows one tool to those who may see it") {
+        val catalog = catalogOf(files()) { visibility = Visibility { _, caller -> caller == ada } }
+
+        catalog.toolFor(READ, ada)?.name shouldBe READ
+        catalog.toolFor(READ, Caller.ANONYMOUS).shouldBeNull()
+        catalog.toolFor("files_none", ada).shouldBeNull()
     }
 
     test("hides resources, templates and prompts from callers who must not see them") {

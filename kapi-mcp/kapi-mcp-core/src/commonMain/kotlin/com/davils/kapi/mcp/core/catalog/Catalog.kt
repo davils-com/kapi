@@ -30,6 +30,7 @@ import com.davils.kapi.mcp.core.internal.boundedBy
 import com.davils.kapi.mcp.core.reply.PromptReply
 import com.davils.kapi.mcp.core.reply.ResourceReply
 import com.davils.kapi.mcp.core.reply.ToolReply
+import com.davils.kapi.mcp.core.tool.ToolDefinition
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.coroutines.flow.Flow
@@ -84,6 +85,19 @@ public class Catalog internal constructor(schemas: SchemaCompiler, public val se
      * @since 2.3.0
      */
     public fun snapshotFor(caller: Caller): CatalogSnapshot = snapshot.filtered { offer -> isVisible(offer, caller) }
+
+    /**
+     * Returns a tool as [caller] sees it at the moment, without going through the others.
+     *
+     * @param name the name of the tool in the catalog, which may come from an attacker.
+     * @param caller who asks.
+     * @return the tool, or `null` if there is none or the caller does not see it.
+     * @since 2.3.0
+     */
+    public fun toolFor(name: String, caller: Caller): Offer<ToolDefinition>? {
+        val offer = registry.state.tool(name)?.offer
+        return offer?.takeIf { found -> isVisible(found, caller) }
+    }
 
     /**
      * Adds [contribution] as a whole or not at all.
