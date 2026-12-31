@@ -1028,6 +1028,25 @@ final class com.davils.kapi.runtime.client.call/Upload { // com.davils.kapi.runt
     final fun toString(): kotlin/String // com.davils.kapi.runtime.client.call/Upload.toString|toString(){}[0]
 }
 
+final class com.davils.kapi.runtime.client.call/WrittenCall { // com.davils.kapi.runtime.client.call/WrittenCall|null[0]
+    final val content // com.davils.kapi.runtime.client.call/WrittenCall.content|{}content[0]
+        final fun <get-content>(): kotlinx.io.bytestring/ByteString // com.davils.kapi.runtime.client.call/WrittenCall.content.<get-content>|<get-content>(){}[0]
+    final val headers // com.davils.kapi.runtime.client.call/WrittenCall.headers|{}headers[0]
+        final fun <get-headers>(): kotlin.collections/List<kotlin/Pair<kotlin/String, kotlin/String>> // com.davils.kapi.runtime.client.call/WrittenCall.headers.<get-headers>|<get-headers>(){}[0]
+    final val method // com.davils.kapi.runtime.client.call/WrittenCall.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.davils.kapi.runtime.client.call/WrittenCall.method.<get-method>|<get-method>(){}[0]
+    final val path // com.davils.kapi.runtime.client.call/WrittenCall.path|{}path[0]
+        final fun <get-path>(): kotlin/String // com.davils.kapi.runtime.client.call/WrittenCall.path.<get-path>|<get-path>(){}[0]
+    final val rawQuery // com.davils.kapi.runtime.client.call/WrittenCall.rawQuery|{}rawQuery[0]
+        final fun <get-rawQuery>(): kotlin/String? // com.davils.kapi.runtime.client.call/WrittenCall.rawQuery.<get-rawQuery>|<get-rawQuery>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.runtime.client.call/WrittenCall.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.runtime.client.call/WrittenCall.Companion|null[0]
+        final fun ofOrNull(com.davils.kapi.runtime.client.call/Call): com.davils.kapi.runtime.client.call/WrittenCall? // com.davils.kapi.runtime.client.call/WrittenCall.Companion.ofOrNull|ofOrNull(com.davils.kapi.runtime.client.call.Call){}[0]
+    }
+}
+
 final class com.davils.kapi.runtime.client.channel/ChannelClose { // com.davils.kapi.runtime.client.channel/ChannelClose|null[0]
     constructor <init>(kotlin/Int, kotlin/String = ..., kotlin/Boolean = ...) // com.davils.kapi.runtime.client.channel/ChannelClose.<init>|<init>(kotlin.Int;kotlin.String;kotlin.Boolean){}[0]
 
