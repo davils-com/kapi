@@ -28,7 +28,10 @@ public final class com/davils/kapi/mcp/client/Connection {
 
 public final class com/davils/kapi/mcp/client/ConnectionLimits : com/davils/kore/core/validation/Validatable {
 	public final fun getMaxEntries ()I
+	public final fun getMaxKeptLength ()I
 	public final fun getMaxKeptResources ()I
+	public final fun getMaxListLength ()I
+	public final fun getMaxLogLength ()I
 	public final fun getMaxMessageBytes ()I
 	public final fun getMaxPages ()I
 	public final fun getMaxRepeats ()I
@@ -40,13 +43,19 @@ public final class com/davils/kapi/mcp/client/ConnectionLimits : com/davils/kore
 public final class com/davils/kapi/mcp/client/ConnectionLimitsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun getMaxEntries ()I
+	public final fun getMaxKeptLength ()I
 	public final fun getMaxKeptResources ()I
+	public final fun getMaxListLength ()I
+	public final fun getMaxLogLength ()I
 	public final fun getMaxMessageBytes ()I
 	public final fun getMaxPages ()I
 	public final fun getMaxRepeats ()I
 	public final fun getMaxResumptions ()I
 	public final fun setMaxEntries (I)V
+	public final fun setMaxKeptLength (I)V
 	public final fun setMaxKeptResources (I)V
+	public final fun setMaxListLength (I)V
+	public final fun setMaxLogLength (I)V
 	public final fun setMaxMessageBytes (I)V
 	public final fun setMaxPages (I)V
 	public final fun setMaxRepeats (I)V

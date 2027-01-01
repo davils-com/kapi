@@ -52,11 +52,34 @@ public class ConnectionLimits internal constructor(builder: ConnectionLimitsBuil
     public val maxEntries: Int = builder.maxEntries
 
     /**
+     * The longest list, in characters of all its pages together; each value counts for 16 more than its text has.
+     * Everything past it is left out.
+     *
+     * @since 2.3.0
+     */
+    public val maxListLength: Int = builder.maxListLength
+
+    /**
      * The most resources whose contents are kept as long as the server allows; zero for none.
      *
      * @since 2.3.0
      */
     public val maxKeptResources: Int = builder.maxKeptResources
+
+    /**
+     * The most characters of kept contents, counted like those of a list. The contents kept for longest make room for
+     * new ones, and contents larger than this are not kept.
+     *
+     * @since 2.3.0
+     */
+    public val maxKeptLength: Int = builder.maxKeptLength
+
+    /**
+     * The longest entry of [Connection.logs], counted like a list. A longer one is left out.
+     *
+     * @since 2.3.0
+     */
+    public val maxLogLength: Int = builder.maxLogLength
 
     /**
      * How often a question is asked again that has no effect on the server and whose answer did not arrive; zero for
@@ -78,7 +101,10 @@ public class ConnectionLimits internal constructor(builder: ConnectionLimitsBuil
         positive(::maxPages, maxPages)
         positive(::maxEntries, maxEntries)
         atMost(::maxEntries, value = maxEntries, maximum = ContributionLimits.MAX_ENTRIES)
+        positive(::maxListLength, maxListLength)
         nonNegative(::maxKeptResources, maxKeptResources)
+        nonNegative(::maxKeptLength, maxKeptLength)
+        nonNegative(::maxLogLength, maxLogLength)
         nonNegative(::maxRepeats, maxRepeats)
         atMost(::maxRepeats, value = maxRepeats, maximum = RetryConfig.HARD_ATTEMPTS - 1)
         nonNegative(::maxResumptions, maxResumptions)

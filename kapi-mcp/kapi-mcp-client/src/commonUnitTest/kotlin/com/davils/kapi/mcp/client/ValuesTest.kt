@@ -216,6 +216,9 @@ class ValuesTest : FunSpec({
             limits {
                 maxRepeats = RetryConfig.HARD_ATTEMPTS - 1
                 maxResumptions = 0
+                maxListLength = 1
+                maxKeptLength = 0
+                maxLogLength = 0
             }
             pins { reviewer = DefinitionReviewer { emptyList() } }
         }

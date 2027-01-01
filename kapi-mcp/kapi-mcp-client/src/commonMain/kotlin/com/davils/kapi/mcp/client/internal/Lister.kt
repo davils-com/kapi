@@ -72,7 +72,7 @@ internal class Lister(
     private fun isOpen(pages: Outcome<Pages, RemoteFailure>): Boolean = pages is Outcome.Success && !pages.value.isDone
 
     private suspend fun extended(source: Source<*>, pages: Pages): Outcome<Pages, RemoteFailure> =
-        page(source, pages.next).flatMap { page -> pages.with(page, settings.limits.maxEntries) }
+        page(source, pages.next).flatMap { page -> pages.with(page, settings.limits) }
 
     private suspend fun page(source: Source<*>, cursor: String?): Outcome<ListPage, RemoteFailure> {
         val params = buildJsonObject {

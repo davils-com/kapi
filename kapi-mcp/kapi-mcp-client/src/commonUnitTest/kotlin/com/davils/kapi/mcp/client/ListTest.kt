@@ -25,10 +25,12 @@ import com.davils.kapi.mcp.client.fixture.Site
 import com.davils.kapi.mcp.client.fixture.eventsOf
 import com.davils.kapi.mcp.client.fixture.failure
 import com.davils.kapi.mcp.client.fixture.noteOf
+import com.davils.kapi.mcp.client.fixture.objectOf
 import com.davils.kapi.mcp.client.fixture.toolNames
 import com.davils.kapi.mcp.client.fixture.toolOf
 import com.davils.kapi.mcp.client.fixture.toolsOf
 import com.davils.kapi.mcp.client.fixture.value
+import com.davils.kapi.mcp.client.internal.JsonLengths
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import kotlin.time.Duration.Companion.milliseconds
@@ -112,5 +114,17 @@ class ListTest : FunSpec({
         }
         site.connected { connection -> repeat(PAGES) { connection.toolNames() shouldBe listOf(ECHO) } }
         site.count(LIST) shouldBe 2
+    }
+
+    test("a list ends where the limits say how long it is") {
+        val site = Site.modern {
+            on(LIST) { asked -> asked.result(toolsOf(toolOf("t${count(LIST)}"), next = "p${count(LIST)}")) }
+        }
+        val length = JsonLengths.of(objectOf(toolOf("t1"))).toInt()
+        listOf(length * 2 to 2, length * 2 - 1 to 1, 1 to 0).forEach { [limit, size] ->
+            site.connected({ limits { maxListLength = limit } }) { connection ->
+                connection.toolNames().size shouldBe size
+            }
+        }
     }
 })

@@ -36,6 +36,7 @@ import com.davils.kapi.mcp.client.fixture.objectOf
 import com.davils.kapi.mcp.client.fixture.promptNames
 import com.davils.kapi.mcp.client.fixture.textIn
 import com.davils.kapi.mcp.client.fixture.value
+import com.davils.kapi.mcp.client.internal.JsonLengths
 import com.davils.kapi.mcp.core.call.callContext
 import com.davils.kapi.mcp.core.catalog.CompletionQuery
 import com.davils.kapi.mcp.core.catalog.CompletionTarget
@@ -74,9 +75,10 @@ private const val TEXT: String = "text"
 
 private const val CODE_ARGUMENT: String = """{"code":"x"}"""
 
-private fun readmeOf(asked: Asked): Served = asked.result(
-    """{"resultType":"complete","contents":[{"uri":"$README","text":"$TEXT"}],"ttlMs":$MINUTE}""",
-)
+private const val CONTENTS: String =
+    """{"resultType":"complete","contents":[{"uri":"$README","text":"$TEXT"}],"ttlMs":$MINUTE}"""
+
+private fun readmeOf(asked: Asked): Served = asked.result(CONTENTS)
 
 class ConnectionTest : FunSpec({
     test("a server introduces itself without a handshake") {
@@ -142,6 +144,18 @@ class ConnectionTest : FunSpec({
         expected.forEach { [limit, asked] ->
             val site = Site.modern { on(READ) { asked -> readmeOf(asked) } }
             site.connected({ limits { maxKeptResources = limit } }) { connection ->
+                READS.forEach { uri -> connection.read(uri).value() }
+            }
+            site.count(READ) shouldBe asked
+        }
+    }
+
+    test("only as much of the resources is kept as the limits allow") {
+        val length = JsonLengths.of(objectOf(CONTENTS)).toInt()
+        val expected = mapOf(0 to READS.size, length - 1 to READS.size, length to READS.size - 1, length * 2 to 2)
+        expected.forEach { [limit, asked] ->
+            val site = Site.modern { on(READ) { asked -> readmeOf(asked) } }
+            site.connected({ limits { maxKeptLength = limit } }) { connection ->
                 READS.forEach { uri -> connection.read(uri).value() }
             }
             site.count(READ) shouldBe asked

@@ -45,7 +45,9 @@ internal class Guard(
 
     private val turn: Mutex = Mutex()
 
-    private val declined: MutableSet<String> = mutableSetOf()
+    private val declined: LinkedHashSet<String> = LinkedHashSet()
+
+    private val mostDeclined: Int = settings.limits.maxEntries * DefinitionKind.entries.size
 
     suspend fun instructions(text: String): String? {
         val definition = JsonObject(mapOf(INSTRUCTIONS to JsonPrimitive(text)))
@@ -106,8 +108,13 @@ internal class Guard(
         val reviewer = pins.reviewer?.takeIf { open.isNotEmpty() } ?: return emptyList()
         val answer = attempted { reviewer.review(DefinitionReview(settings.name, open)) }
         val approved = open.filter { change -> change in answer.getOrNull().orEmpty() }
-        if (answer.isSuccess) declined += (open - approved.toSet()).map(::keyOf)
+        if (answer.isSuccess) decline(open - approved.toSet())
         return approved
+    }
+
+    private fun decline(changes: List<DefinitionChange>) {
+        declined += changes.map(::keyOf)
+        declined -= declined.take((declined.size - mostDeclined).coerceAtLeast(0)).toSet()
     }
 
     private suspend fun keep(kind: DefinitionKind, book: PinBook, approved: List<DefinitionChange>) {

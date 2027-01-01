@@ -25,7 +25,13 @@ private const val DEFAULT_PAGES: Int = 100
 
 private const val DEFAULT_ENTRIES: Int = 1_000
 
+private const val DEFAULT_LIST_LENGTH: Int = 8 * 1_024 * 1_024
+
 private const val DEFAULT_KEPT: Int = 64
+
+private const val DEFAULT_KEPT_LENGTH: Int = 16 * 1_024 * 1_024
+
+private const val DEFAULT_LOG_LENGTH: Int = 64 * 1_024
 
 private const val DEFAULT_REPEATS: Int = 2
 
@@ -74,11 +80,44 @@ public class ConnectionLimitsBuilder internal constructor() : ValidatingBuilder<
         }
 
     /**
+     * See [ConnectionLimits.maxListLength]; 8,388,608 by default.
+     *
+     * @since 2.3.0
+     */
+    public var maxListLength: Int = DEFAULT_LIST_LENGTH
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * See [ConnectionLimits.maxKeptResources]; 64 by default.
      *
      * @since 2.3.0
      */
     public var maxKeptResources: Int = DEFAULT_KEPT
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ConnectionLimits.maxKeptLength]; 16,777,216 by default.
+     *
+     * @since 2.3.0
+     */
+    public var maxKeptLength: Int = DEFAULT_KEPT_LENGTH
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ConnectionLimits.maxLogLength]; 65,536 by default.
+     *
+     * @since 2.3.0
+     */
+    public var maxLogLength: Int = DEFAULT_LOG_LENGTH
         set(value) {
             checkOpen()
             field = value

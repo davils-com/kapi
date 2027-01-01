@@ -74,7 +74,7 @@ internal class Remote(
         areHeadersSent = areHeadersSent,
     )
 
-    private val kept: KeptResources = KeptResources(settings.limits.maxKeptResources, settings.timeSource)
+    private val kept: KeptResources = KeptResources(settings.limits, settings.timeSource)
 
     val tools: Shelf<RemoteTool> = Shelf(sources.tools, lister)
 
@@ -182,7 +182,12 @@ internal class Remote(
 
     private fun kept(uri: String, answer: Answer, reply: ResourceReply): ResourceReply {
         val json = (answer as? Answer.Done)?.takeIf(Answer.Done::isFirst)?.json ?: return reply
-        kept.keep(uri = uri, reply = reply, timeToLive = Freshness.of(json).timeToLive)
+        kept.keep(
+            uri = uri,
+            reply = reply,
+            length = JsonLengths.of(json),
+            timeToLive = Freshness.of(json).timeToLive,
+        )
         return reply
     }
 

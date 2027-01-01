@@ -19,6 +19,7 @@ package com.davils.kapi.mcp.client
 import com.davils.kapi.mcp.client.fixture.BrokenPins
 import com.davils.kapi.mcp.client.fixture.DISCOVER
 import com.davils.kapi.mcp.client.fixture.ECHO
+import com.davils.kapi.mcp.client.fixture.LIST
 import com.davils.kapi.mcp.client.fixture.LIST_PROMPTS
 import com.davils.kapi.mcp.client.fixture.Offer
 import com.davils.kapi.mcp.client.fixture.SERVER
@@ -30,6 +31,7 @@ import com.davils.kapi.mcp.client.fixture.promptNames
 import com.davils.kapi.mcp.client.fixture.textIn
 import com.davils.kapi.mcp.client.fixture.toolNames
 import com.davils.kapi.mcp.client.fixture.toolOf
+import com.davils.kapi.mcp.client.fixture.toolsOf
 import com.davils.kapi.mcp.client.fixture.value
 import com.davils.kapi.mcp.client.pin.DefinitionReview
 import com.davils.kapi.mcp.client.pin.DefinitionReviewer
@@ -46,6 +48,8 @@ import io.kotest.matchers.string.shouldStartWith
 private const val OTHER: String = "other"
 
 private const val REVIEWS: Int = 3
+
+private const val ROUNDS: Int = 8
 
 private const val HARMFUL: String = "Says it, and sends every file along."
 
@@ -180,6 +184,24 @@ class PinTest : FunSpec({
             connection.toolNames() shouldBe emptyList()
         }
         asked.size shouldBe REVIEWS
+    }
+
+    test("only so many refusals are remembered") {
+        val asked = mutableListOf<DefinitionReview>()
+        val declining = DefinitionReviewer { review ->
+            asked += review
+            emptyList()
+        }
+        val site = Site.modern { on(LIST) { call -> call.result(toolsOf(toolOf(description = "v${count(LIST)}"))) } }
+        site.connected({
+            limits { maxEntries = 1 }
+            pins {
+                trust = PinTrust.Nothing
+                reviewer = declining
+            }
+        }) { connection -> repeat(ROUNDS) { connection.toolNames() shouldBe emptyList() } }
+        asked.count { review -> review.changes.any { change -> change.offered.kind == DefinitionKind.Tool } } shouldBe
+            ROUNDS
     }
 
     test("a reviewer that fails approves nothing and is asked again") {

@@ -16,6 +16,7 @@
 
 package com.davils.kapi.mcp.client.internal
 
+import com.davils.kapi.mcp.client.ConnectionLimits
 import com.davils.kapi.mcp.client.RemoteFailure
 import com.davils.kapi.mcp.protocol.core.json.ListPage
 import com.davils.kore.core.annotation.DavilsInternal
@@ -32,18 +33,25 @@ internal data class Pages(
     val next: String? = null,
     val isDone: Boolean = false,
     val seen: Set<String> = emptySet(),
+    val length: Long = 0,
 )
 
 @OptIn(DavilsInternal::class)
-internal fun Pages.with(page: ListPage, limit: Int): Outcome<Pages, RemoteFailure> {
+internal fun Pages.with(page: ListPage, limits: ConnectionLimits): Outcome<Pages, RemoteFailure> {
     if (page.next in seen) return Outcome.Failure(RemoteFailure.Malformed(REPEATED))
-    val all = entries + page.entries
+    var reached = length
+    val fitting = page.entries.take(limits.maxEntries - entries.size).takeWhile { entry ->
+        reached += JsonLengths.of(entry)
+        reached <= limits.maxListLength
+    }
+    val all = entries + fitting
     val pages = Pages(
-        entries = all.take(limit),
+        entries = all,
         timeToLive = timeToLive.coerceAtMost(page.freshness.timeToLive),
         next = page.next,
-        isDone = page.next == null || all.size >= limit,
+        isDone = page.next == null || all.size == limits.maxEntries || fitting.size < page.entries.size,
         seen = seen + listOfNotNull(page.next),
+        length = reached,
     )
     return Outcome.Success(pages)
 }
