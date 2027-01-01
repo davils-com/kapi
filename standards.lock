@@ -86,6 +86,21 @@
             }
         },
         {
+            "id": "draft:draft-ietf-oauth-identity-assertion-authz-grant",
+            "reviewedOn": "2027-01-01",
+            "note": "Reviewed for kapi 2.3.0: the token type and the token exchange that issues the grant.",
+            "snapshot": {
+                "title": "Identity Assertion JWT Authorization Grant",
+                "status": "Active",
+                "revision": "06",
+                "published": "2026-10-31",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
             "id": "github:asyncapi/spec",
             "reviewedOn": "2026-11-23",
             "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
@@ -506,6 +521,26 @@
                     "7382": "REJECTED",
                     "8453": "REJECTED",
                     "8464": "REJECTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:5424",
+            "reviewedOn": "2027-01-01",
+            "note": "Reviewed for kapi 2.3.0: the severities of section 6.2.1, which the log levels of the Model Context Protocol use.",
+            "snapshot": {
+                "title": "The Syslog Protocol",
+                "status": "PROPOSED STANDARD",
+                "published": "March 2009",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "2682": "HELD",
+                    "4967": "REPORTED",
+                    "5010": "REPORTED",
+                    "6647": "REPORTED",
+                    "6927": "REPORTED"
                 }
             }
         },
@@ -996,8 +1031,8 @@
         },
         {
             "id": "rfc:7523",
-            "reviewedOn": "2026-11-23",
-            "note": "Reviewed for kapi 1.0.0: the parts kapi implements, as the declaration notes.",
+            "reviewedOn": "2027-01-01",
+            "note": "Reviewed for kapi 2.3.0: the client authentication of section 2.2 and the grant of section 2.1.",
             "snapshot": {
                 "title": "JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants",
                 "status": "PROPOSED STANDARD",

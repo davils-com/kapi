@@ -70,6 +70,10 @@ kreate {
             draft("draft-ietf-httpapi-ratelimit-headers") {
                 note = "The RateLimit and RateLimit-Policy fields: read by the client, written by the server runtime."
             }
+            draft("draft-ietf-oauth-identity-assertion-authz-grant") {
+                note = "Identity assertion JWT authorization grants: TokenTypes.ID_JAG of kapi-runtime-client, which " +
+                    "Grant.TokenExchange asks for and Grant.JwtBearer presents."
+            }
             whatwg("html") {
                 note = "Server-sent events: the event stream reader and writer of kapi-runtime-core."
             }
@@ -108,6 +112,9 @@ kreate {
             }
             rfc(5321) {
                 note = "SMTP addresses: the email format assertion."
+            }
+            rfc(5424) {
+                note = "The syslog severities: the log levels of a call in kapi-mcp-core."
             }
             rfc(5890) {
                 note = "IDNA definitions: the idn-hostname format assertion."
@@ -153,7 +160,8 @@ kreate {
                 note = "JSON text sequences: the framing of streamed records in kapi-runtime-core."
             }
             rfc(7523) {
-                note = "JWT client authentication: private_key_jwt and client_secret_jwt of kapi-runtime-client."
+                note = "JWT client authentication and the JWT bearer grant: private_key_jwt, client_secret_jwt and " +
+                    "Grant.JwtBearer of kapi-runtime-client."
             }
             rfc(7578) {
                 note = "multipart/form-data: the encoder and the bounded streaming decoder of kapi-runtime-core."
