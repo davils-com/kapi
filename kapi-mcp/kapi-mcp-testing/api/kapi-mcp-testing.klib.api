@@ -1,0 +1,126 @@
+// Klib ABI Dump
+// Targets: [linuxX64, macosArm64, mingwX64, wasmJs]
+// Alias: native => [linuxX64, macosArm64, mingwX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kapi-mcp-testing>
+sealed interface com.davils.kapi.mcp.testing.server/FakeAnswer { // com.davils.kapi.mcp.testing.server/FakeAnswer|null[0]
+    final class Refusal : com.davils.kapi.mcp.testing.server/FakeAnswer { // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal|null[0]
+        constructor <init>(kotlin/Int, kotlin/String, kotlinx.serialization.json/JsonElement? = ...) // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal.<init>|<init>(kotlin.Int;kotlin.String;kotlinx.serialization.json.JsonElement?){}[0]
+
+        final val code // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal.code|{}code[0]
+            final fun <get-code>(): kotlin/Int // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal.code.<get-code>|<get-code>(){}[0]
+        final val data // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal.data|{}data[0]
+            final fun <get-data>(): kotlinx.serialization.json/JsonElement? // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal.data.<get-data>|<get-data>(){}[0]
+        final val message // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal.message|{}message[0]
+            final fun <get-message>(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal.message.<get-message>|<get-message>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeAnswer.Refusal.toString|toString(){}[0]
+    }
+
+    final class Result : com.davils.kapi.mcp.testing.server/FakeAnswer { // com.davils.kapi.mcp.testing.server/FakeAnswer.Result|null[0]
+        constructor <init>(kotlinx.serialization.json/JsonObject) // com.davils.kapi.mcp.testing.server/FakeAnswer.Result.<init>|<init>(kotlinx.serialization.json.JsonObject){}[0]
+
+        final val result // com.davils.kapi.mcp.testing.server/FakeAnswer.Result.result|{}result[0]
+            final fun <get-result>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.testing.server/FakeAnswer.Result.result.<get-result>|<get-result>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeAnswer.Result.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kapi.mcp.testing.server/FakeAnswer.Companion|null[0]
+        final fun result(kotlin/String): com.davils.kapi.mcp.testing.server/FakeAnswer // com.davils.kapi.mcp.testing.server/FakeAnswer.Companion.result|result(kotlin.String){}[0]
+    }
+
+    final object Silence : com.davils.kapi.mcp.testing.server/FakeAnswer { // com.davils.kapi.mcp.testing.server/FakeAnswer.Silence|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kapi.mcp.testing.server/FakeAnswer.Silence.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kapi.mcp.testing.server/FakeAnswer.Silence.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeAnswer.Silence.toString|toString(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.testing.approval/RecordingApprovals : com.davils.kapi.mcp.core.approval/ApprovalGate { // com.davils.kapi.mcp.testing.approval/RecordingApprovals|null[0]
+    constructor <init>(kotlin.coroutines/SuspendFunction1<com.davils.kapi.mcp.core.approval/ApprovalRequest, com.davils.kapi.mcp.core.approval/ApprovalDecision>) // com.davils.kapi.mcp.testing.approval/RecordingApprovals.<init>|<init>(kotlin.coroutines.SuspendFunction1<com.davils.kapi.mcp.core.approval.ApprovalRequest,com.davils.kapi.mcp.core.approval.ApprovalDecision>){}[0]
+
+    final val requests // com.davils.kapi.mcp.testing.approval/RecordingApprovals.requests|{}requests[0]
+        final fun <get-requests>(): kotlin.collections/List<com.davils.kapi.mcp.core.approval/ApprovalRequest> // com.davils.kapi.mcp.testing.approval/RecordingApprovals.requests.<get-requests>|<get-requests>(){}[0]
+
+    final fun clear() // com.davils.kapi.mcp.testing.approval/RecordingApprovals.clear|clear(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.testing.approval/RecordingApprovals.toString|toString(){}[0]
+    final suspend fun decide(com.davils.kapi.mcp.core.approval/ApprovalRequest): com.davils.kapi.mcp.core.approval/ApprovalDecision // com.davils.kapi.mcp.testing.approval/RecordingApprovals.decide|decide(com.davils.kapi.mcp.core.approval.ApprovalRequest){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.testing.approval/RecordingApprovals.Companion|null[0]
+        final fun approving(kotlin/String? = ...): com.davils.kapi.mcp.testing.approval/RecordingApprovals // com.davils.kapi.mcp.testing.approval/RecordingApprovals.Companion.approving|approving(kotlin.String?){}[0]
+        final fun askingCaller(): com.davils.kapi.mcp.testing.approval/RecordingApprovals // com.davils.kapi.mcp.testing.approval/RecordingApprovals.Companion.askingCaller|askingCaller(){}[0]
+        final fun rejecting(kotlin/String? = ...): com.davils.kapi.mcp.testing.approval/RecordingApprovals // com.davils.kapi.mcp.testing.approval/RecordingApprovals.Companion.rejecting|rejecting(kotlin.String?){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.testing.audit/RecordingAudit : com.davils.kapi.mcp.core.audit/CallAudit { // com.davils.kapi.mcp.testing.audit/RecordingAudit|null[0]
+    constructor <init>(kotlin.coroutines/SuspendFunction1<com.davils.kapi.mcp.core.audit/AuditRecord, kotlin/Unit> = ...) // com.davils.kapi.mcp.testing.audit/RecordingAudit.<init>|<init>(kotlin.coroutines.SuspendFunction1<com.davils.kapi.mcp.core.audit.AuditRecord,kotlin.Unit>){}[0]
+
+    final val records // com.davils.kapi.mcp.testing.audit/RecordingAudit.records|{}records[0]
+        final fun <get-records>(): kotlin.collections/List<com.davils.kapi.mcp.core.audit/AuditRecord> // com.davils.kapi.mcp.testing.audit/RecordingAudit.records.<get-records>|<get-records>(){}[0]
+
+    final fun clear() // com.davils.kapi.mcp.testing.audit/RecordingAudit.clear|clear(){}[0]
+    final fun stagesOf(kotlin/String): kotlin.collections/List<com.davils.kapi.mcp.core.audit/AuditStage> // com.davils.kapi.mcp.testing.audit/RecordingAudit.stagesOf|stagesOf(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.testing.audit/RecordingAudit.toString|toString(){}[0]
+    final suspend fun write(com.davils.kapi.mcp.core.audit/AuditRecord) // com.davils.kapi.mcp.testing.audit/RecordingAudit.write|write(com.davils.kapi.mcp.core.audit.AuditRecord){}[0]
+}
+
+final class com.davils.kapi.mcp.testing.server/FakeRequest { // com.davils.kapi.mcp.testing.server/FakeRequest|null[0]
+    final val id // com.davils.kapi.mcp.testing.server/FakeRequest.id|{}id[0]
+        final fun <get-id>(): kotlinx.serialization.json/JsonPrimitive? // com.davils.kapi.mcp.testing.server/FakeRequest.id.<get-id>|<get-id>(){}[0]
+    final val method // com.davils.kapi.mcp.testing.server/FakeRequest.method|{}method[0]
+        final fun <get-method>(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeRequest.method.<get-method>|<get-method>(){}[0]
+    final val params // com.davils.kapi.mcp.testing.server/FakeRequest.params|{}params[0]
+        final fun <get-params>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.testing.server/FakeRequest.params.<get-params>|<get-params>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeRequest.toString|toString(){}[0]
+}
+
+final class com.davils.kapi.mcp.testing.server/FakeServer : com.davils.kapi.mcp.client/ServerLine { // com.davils.kapi.mcp.testing.server/FakeServer|null[0]
+    final val isOpen // com.davils.kapi.mcp.testing.server/FakeServer.isOpen|{}isOpen[0]
+        final fun <get-isOpen>(): kotlin/Boolean // com.davils.kapi.mcp.testing.server/FakeServer.isOpen.<get-isOpen>|<get-isOpen>(){}[0]
+    final val requests // com.davils.kapi.mcp.testing.server/FakeServer.requests|{}requests[0]
+        final fun <get-requests>(): kotlin.collections/List<com.davils.kapi.mcp.testing.server/FakeRequest> // com.davils.kapi.mcp.testing.server/FakeServer.requests.<get-requests>|<get-requests>(){}[0]
+
+    final fun requestsOf(kotlin/String): kotlin.collections/List<com.davils.kapi.mcp.testing.server/FakeRequest> // com.davils.kapi.mcp.testing.server/FakeServer.requestsOf|requestsOf(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeServer.toString|toString(){}[0]
+    final suspend fun ask(kotlin/String, kotlinx.serialization.json/JsonObject = ...): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.testing.server/FakeServer.ask|ask(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+    final suspend fun close() // com.davils.kapi.mcp.testing.server/FakeServer.close|close(){}[0]
+    final suspend fun end() // com.davils.kapi.mcp.testing.server/FakeServer.end|end(){}[0]
+    final suspend fun open(com.davils.kapi.mcp.client/LineReceiver): com.davils.kapi.mcp.client/RemoteFailure? // com.davils.kapi.mcp.testing.server/FakeServer.open|open(com.davils.kapi.mcp.client.LineReceiver){}[0]
+    final suspend fun say(kotlin/String) // com.davils.kapi.mcp.testing.server/FakeServer.say|say(kotlin.String){}[0]
+    final suspend fun send(kotlin/String): com.davils.kapi.mcp.client/RemoteFailure? // com.davils.kapi.mcp.testing.server/FakeServer.send|send(kotlin.String){}[0]
+    final suspend fun tell(kotlin/String, kotlinx.serialization.json/JsonObject = ...) // com.davils.kapi.mcp.testing.server/FakeServer.tell|tell(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+}
+
+final class com.davils.kapi.mcp.testing.server/FakeServerBuilder { // com.davils.kapi.mcp.testing.server/FakeServerBuilder|null[0]
+    final var capabilities // com.davils.kapi.mcp.testing.server/FakeServerBuilder.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlinx.serialization.json/JsonObject // com.davils.kapi.mcp.testing.server/FakeServerBuilder.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+        final fun <set-capabilities>(kotlinx.serialization.json/JsonObject) // com.davils.kapi.mcp.testing.server/FakeServerBuilder.capabilities.<set-capabilities>|<set-capabilities>(kotlinx.serialization.json.JsonObject){}[0]
+    final var instructions // com.davils.kapi.mcp.testing.server/FakeServerBuilder.instructions|{}instructions[0]
+        final fun <get-instructions>(): kotlin/String? // com.davils.kapi.mcp.testing.server/FakeServerBuilder.instructions.<get-instructions>|<get-instructions>(){}[0]
+        final fun <set-instructions>(kotlin/String?) // com.davils.kapi.mcp.testing.server/FakeServerBuilder.instructions.<set-instructions>|<set-instructions>(kotlin.String?){}[0]
+    final var name // com.davils.kapi.mcp.testing.server/FakeServerBuilder.name|{}name[0]
+        final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeServerBuilder.name.<get-name>|<get-name>(){}[0]
+        final fun <set-name>(kotlin/String) // com.davils.kapi.mcp.testing.server/FakeServerBuilder.name.<set-name>|<set-name>(kotlin.String){}[0]
+    final var protocolVersion // com.davils.kapi.mcp.testing.server/FakeServerBuilder.protocolVersion|{}protocolVersion[0]
+        final fun <get-protocolVersion>(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeServerBuilder.protocolVersion.<get-protocolVersion>|<get-protocolVersion>(){}[0]
+        final fun <set-protocolVersion>(kotlin/String) // com.davils.kapi.mcp.testing.server/FakeServerBuilder.protocolVersion.<set-protocolVersion>|<set-protocolVersion>(kotlin.String){}[0]
+    final var version // com.davils.kapi.mcp.testing.server/FakeServerBuilder.version|{}version[0]
+        final fun <get-version>(): kotlin/String // com.davils.kapi.mcp.testing.server/FakeServerBuilder.version.<get-version>|<get-version>(){}[0]
+        final fun <set-version>(kotlin/String) // com.davils.kapi.mcp.testing.server/FakeServerBuilder.version.<set-version>|<set-version>(kotlin.String){}[0]
+
+    final fun answers(kotlin/String) // com.davils.kapi.mcp.testing.server/FakeServerBuilder.answers|answers(kotlin.String){}[0]
+    final fun on(kotlin/String, kotlin.coroutines/SuspendFunction1<com.davils.kapi.mcp.testing.server/FakeRequest, com.davils.kapi.mcp.testing.server/FakeAnswer>) // com.davils.kapi.mcp.testing.server/FakeServerBuilder.on|on(kotlin.String;kotlin.coroutines.SuspendFunction1<com.davils.kapi.mcp.testing.server.FakeRequest,com.davils.kapi.mcp.testing.server.FakeAnswer>){}[0]
+    final fun tools(kotlin/Array<out kotlin/String>...) // com.davils.kapi.mcp.testing.server/FakeServerBuilder.tools|tools(kotlin.Array<out|kotlin.String>...){}[0]
+}
+
+final fun com.davils.kapi.mcp.testing.server/fakeServer(kotlin/Function1<com.davils.kapi.mcp.testing.server/FakeServerBuilder, kotlin/Unit> = ...): com.davils.kapi.mcp.testing.server/FakeServer // com.davils.kapi.mcp.testing.server/fakeServer|fakeServer(kotlin.Function1<com.davils.kapi.mcp.testing.server.FakeServerBuilder,kotlin.Unit>){}[0]
+
+// Targets: [native]
+final suspend fun <#A: kotlin/Any?> (com.davils.kapi.mcp.server.endpoint/Endpoint).com.davils.kapi.mcp.testing.server/connected(kotlin/Function1<com.davils.kapi.runtime.server/ServerSettingsBuilder, kotlin/Unit> = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ..., kotlin/Function1<com.davils.kapi.mcp.client/ConnectionSettingsBuilder, kotlin/Unit> = ..., kotlin.coroutines/SuspendFunction1<com.davils.kapi.mcp.client/Connection, #A>): #A // com.davils.kapi.mcp.testing.server/connected|connected@com.davils.kapi.mcp.server.endpoint.Endpoint(kotlin.Function1<com.davils.kapi.runtime.server.ServerSettingsBuilder,kotlin.Unit>;kotlin.collections.Map<kotlin.String,kotlin.String>;kotlin.Function1<com.davils.kapi.mcp.client.ConnectionSettingsBuilder,kotlin.Unit>;kotlin.coroutines.SuspendFunction1<com.davils.kapi.mcp.client.Connection,0:0>){0§<kotlin.Any?>}[0]

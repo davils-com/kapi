@@ -46,6 +46,8 @@
 /kapi-mcp/kapi-mcp-client/src/jvmMain/java/         @davils-com/maintainers
 /kapi-mcp/kapi-mcp-client-process/api/              @davils-com/maintainers
 /kapi-mcp/kapi-mcp-client-process/src/jvmMain/java/ @davils-com/maintainers
+/kapi-mcp/kapi-mcp-testing/api/                     @davils-com/maintainers
+/kapi-mcp/kapi-mcp-testing/src/jvmMain/java/        @davils-com/maintainers
 /kapi-codegen/kapi-codegen-core/api/                @davils-com/maintainers
 /kapi-codegen/kapi-codegen-core/src/main/java/      @davils-com/maintainers
 /kapi-codegen/kapi-codegen-gradle/api/              @davils-com/maintainers
