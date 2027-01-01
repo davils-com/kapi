@@ -15,9 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   transport and no dependency on Ktor, so plugins can contribute to the catalog of their host.
 - A tool that changes something runs only after an approval. `ApprovalPolicy` decides which calls need one,
   `ApprovalGate` asks, and without a gate such a call is refused. An approval counts once and for exactly that call.
-- The catalog checks arguments and results against the schemas of a tool, limits time, size, depth and concurrency,
-  runs `CallInterceptor`s, writes an audit record before and after every call and never passes the text of an exception
-  on.
+- The catalog checks arguments and results against the schemas of a tool, limits time, size, depth and concurrency, for
+  each principal and all together, runs `CallInterceptor`s, writes an audit record before and after every call and
+  never passes the text of an exception on.
 - **The artifact `Tools`**, off by default and `tools = true` in the `artifacts` block of the Gradle plugin: the
   operations of a document marked with `x-kapi-mcp` become tools and resources of the Model Context Protocol.
   `toolSelection` offers every operation that only reads, or all of them. It generates common Kotlin, needs no other
@@ -27,21 +27,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request, binds sessions to their principal and publishes the metadata of a protected resource (RFC 9728).
   `lineServer` offers it over standard input and output, and `localCaller` runs the operations of a server as tools
   inside its process with all their checks.
-- A server asks the user of its client when a call answers with `InputRequired`: in the version 2026-07-28 with an
+- A server asks its client when a call answers with `InputRequired`: the user with a form or a page, the model with
+  `InputRequest.Sampling`, or for its folders with `InputRequest.Roots`. In the version 2026-07-28 it does so with an
   answer the client comes back for, whose state is encrypted and bound to the caller, the call and a time, and in older
   ones over the open connection. `questions` of a `ServerProfile` sets the keys, the time and the number of rounds. An
   answer that is there within `EndpointSettings.streamAfter` is plain JSON instead of a stream.
+- A call says what it does while it runs with `CallContext.log`. A server whose `ServerProfile` declares `logging()`
+  passes that on to clients that ask for it, from their level on and up to `LoggingSettings.maxEntries` per request. A
+  connection asks with `logLevel` and offers what it hears as `Connection.logs`.
 - A server tells its clients when the tools, resources or prompts their caller sees change, and when a resource with
   `updates` does: over `subscriptions/listen` in the version 2026-07-28, and in older ones over the session with
   `resources/subscribe`. `subscriptions` of a `ServerProfile` limits the listeners, their resources and how often they
-  are told. `Catalog.updatesOf` stays with a URI whose contribution is replaced or comes back.
+  are told, and `maxListening` there and in `SessionLimits` how long an authenticated client listens before it shows its
+  token again. `Catalog.updatesOf` stays with a URI whose contribution is replaced or comes back.
 - A call that takes long goes on as a task (extension `io.modelcontextprotocol/tasks`) where a `ServerProfile` declares
   `tasks()`. The client asks for its result, answers its questions, cancels it or listens for its changes; it belongs to
   the principal that began it, and the server limits how many there are and how long it keeps them.
 - **`kapi-mcp-client`**: `connection(http, server)` uses the tools, resources and prompts of a foreign server in the
   version 2026-07-28 and in those that begin with a handshake, and `Connection.contribution` offers them in a catalog.
-  It logs in with OAuth 2.0 and finds what it needs for that by itself, keeps a fingerprint of every definition and
-  refuses what a server changed until it is approved. `ServerLine` carries the same over a line of the application.
+  It logs in with OAuth 2.0 and finds what it needs for that by itself, for a person or for a workload, keeps a
+  fingerprint of every definition and refuses what a server changed until it is approved. `ConnectionLimits` bounds what
+  a server can make it hold. `ServerLine` carries the same over a line of the application.
 - A connection answers what a server asks before it goes on: `answers { }` takes a `QuestionHandler` for forms and one
   for links, a `SamplingHandler` for the model of the application and a `RootSource`. A server learns only of those the
   application sets. With `isPassingOn` a question goes to whoever made the call instead, as `InputRequired`.
@@ -56,10 +62,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   machine, over its standard streams. It starts the program with `knot-process` and only the
   variables it was given, limits its messages, its starts and what it writes to its standard error, and ends it with
   everything it started.
+- `apiServer { }` makes the server that runs operations inside the process for an application without Ktor, such as a
+  program that offers its own operations as tools over standard input and output.
+- **`kapi-mcp-testing`**, test support for tools: `RecordingApprovals` and `RecordingAudit`, `fakeServer`, which answers
+  a connection as a test says, and `Endpoint.connected`, which serves an endpoint in memory and calls it as a client.
 - `AuthorizationDiscovery` finds the authorization server of a protected resource (RFC 9728, RFC 8414) and registers
   clients (RFC 7591), `AuthenticationChallenge` reads `WWW-Authenticate`, `OAuthSettings.resource` names the audience of
   a token (RFC 8707), and `OAuthTokens.heldToken` and `OAuthTokens.widen` read a token without a request and ask for
   more scopes.
+- `Grant.JwtBearer` trades a signed JWT for an access token (RFC 7523), such as the one a cloud gives a workload, and
+  `TokenTypes.ID_JAG` lets a token exchange ask an identity provider for an assertion another authorization server
+  takes. A `when` over `Grant` without an `else` needs the new case.
 - `kapi-mcp-protocol-core`, `kapi-mcp-protocol-server` and `kapi-mcp-protocol-client`, the internal seam to the official
   Kotlin SDK of the protocol.
 - **`kapi-mcp-operation`**: `contribution("pets") { operations(PetstoreTools.tools, api) }` turns such descriptions into

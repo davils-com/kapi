@@ -36,10 +36,11 @@ critical infrastructure, with security and correctness first.
 | `kapi-mcp/kapi-mcp-operation` | `com.davils:kapi-mcp-operation` | Tools and resources made of the operations of an OpenAPI document: `OperationTools`, which generated code describes, how the arguments of a model become a `Call` and an `Exchange` becomes a result, and `jsonSchemas`, the `SchemaCompiler` on `kapi-spec-schema` |
 | `kapi-mcp/kapi-mcp-protocol/kapi-mcp-protocol-core` | `com.davils:kapi-mcp-protocol-core` | The Model Context Protocol as kapi writes and reads it: `Message`, the strict `MessageReader`, the parameters of the methods, the JSON of definitions and replies, headers, versions and error codes. The core of the official SDK is behind it. Everything is `@DavilsInternal` |
 | `kapi-mcp/kapi-mcp-protocol/kapi-mcp-protocol-server` | `com.davils:kapi-mcp-protocol-server` | The only module that touches the server SDK: a `Conversation` runs one session of the SDK over a transport of kapi and hands every request to a `Service`. Everything is `@DavilsInternal` |
-| `kapi-mcp/kapi-mcp-server` | `com.davils:kapi-mcp-server` | `endpoint`, the `Routes` that offer a `Catalog` over HTTP in every version of the protocol, with sessions, origins and the metadata of RFC 9728; `lineServer` for standard input and output; `localCaller`, which runs operations of an `ApiServer` as tools inside the process. No type of the SDK shows in it |
+| `kapi-mcp/kapi-mcp-server` | `com.davils:kapi-mcp-server` | `endpoint`, the `Routes` that offer a `Catalog` over HTTP in every version of the protocol, with sessions, origins and the metadata of RFC 9728; `lineServer` for standard input and output; `localCaller`, which runs operations of an `ApiServer` as tools inside the process, without Ktor on that of `apiServer`. No type of the SDK shows in it |
 | `kapi-mcp/kapi-mcp-protocol/kapi-mcp-protocol-client` | `com.davils:kapi-mcp-protocol-client` | The only module that touches the client SDK: it asks one question, or holds the session of a handshake, over a carrier of kapi and hands every answer back as JSON. Everything is `@DavilsInternal` |
 | `kapi-mcp/kapi-mcp-client` | `com.davils:kapi-mcp-client` | `connection` to a foreign server over HTTP, on the `ApiClient`, or over a `ServerLine` of the application: lists, calls, resources and prompts in every version of the protocol, the login with OAuth 2.0, the pins that hold a server to what was approved, `Connection.contribution`, which offers it in a `Catalog`, and `listen` and `contributions`, which follow what it says by itself. No type of the SDK shows in it |
 | `kapi-mcp/kapi-mcp-client-process` | `com.davils:kapi-mcp-client-process` | `connection(launcher, scope, server)` and `processLine`, the `ServerLine` to a server that is a program on this machine, on `knot-process`: its command and variables, its messages line by line, its standard error for a `ProgramLog`, how often it may be started, and its end with everything it started |
+| `kapi-mcp/kapi-mcp-testing` | `com.davils:kapi-mcp-testing` | Test support for tools: `RecordingApprovals`, `RecordingAudit`, `fakeServer`, the `ServerLine` of a server that says what a test wants, and, on the JVM and Kotlin/Native, `Endpoint.connected`, which serves an endpoint in the test host of Ktor and calls it through a `Connection` |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module and of the `-jvm` artifact of the multiplatform ones for Maven; `kapiBomCheck` compares the POM with the modules |
 | `build-logic` | - | One convention plugin per concern, composed by `kapi.kotlin-library` for a library module on every target, `kapi.server-library` for a module on the JVM and Kotlin/Native without WebAssembly, `kapi.jvm-library` for a module only the JVM offers, `kapi.gradle-plugin` for the Gradle plugin, `kapi.bom` for the BOM and `kapi.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
@@ -62,8 +63,9 @@ and in `src/main/java/module-info.java` of a JVM module, which exports only pack
 ## Targets
 
 Every module of `kapi-spec` and `kapi-runtime-core`, `kapi-runtime-client`, `kapi-runtime-xml`, `kapi-runtime-yaml`,
-`kapi-runtime-testing`, `kapi-mcp-core`, `kapi-mcp-operation`, `kapi-mcp-protocol-core`, `kapi-mcp-protocol-client` and
-`kapi-mcp-client` are Kotlin Multiplatform with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`.
+`kapi-runtime-testing`, `kapi-mcp-core`, `kapi-mcp-operation`, `kapi-mcp-protocol-core`, `kapi-mcp-protocol-client`,
+`kapi-mcp-client` and `kapi-mcp-testing` are Kotlin Multiplatform with the targets `jvm`, `wasmJs`, `linuxX64`,
+`macosArm64` and `mingwX64`.
 `kapi-runtime-server`, `kapi-runtime-server-ipc`, `kapi-mcp-protocol-server` and `kapi-mcp-server` are Kotlin
 Multiplatform with `jvm` and the three native targets but without WebAssembly, because Ktor serves no WebAssembly; a
 native server runs on the CIO engine of Ktor. `kapi-mcp-client-process` has the same targets, because `knot-process`
@@ -72,7 +74,7 @@ JVM only, because `krypt-tls` and the generator are. The Wasm tests run under No
 they are built for, so a macOS host runs those of `macosArm64` and compiles those of the other native targets.
 
 - Code lives in `src/commonMain/kotlin`. Code that the JVM and Kotlin/Native share but WebAssembly lacks lives in
-  `src/jvmAndNativeMain/kotlin`, such as the server parts of `kapi-runtime-testing`. What differs per platform hides
+  `src/jvmAndNativeMain/kotlin`, such as the server parts of `kapi-runtime-testing` and `kapi-mcp-testing`. What differs per platform hides
   behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`, `<Role>.wasmJs.kt` and
   `<Role>.native.kt`, and a test proves what each target does. kapi declares no `expect` or `actual` class: they are a
   Beta language feature.
@@ -196,6 +198,15 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   question. A handler that fails, is too slow or says nothing never counts as an agreement.
 - **Both sides are tested against the SDK.** `ForeignClientTest` and `ForeignServerTest` talk to the client and the
   server of the SDK in every version, `OwnServerTest` to a server of kapi. A change of the protocol keeps them green.
+- **Both sides pass the conformance suite of the protocol.** `ConformanceTest` runs `@modelcontextprotocol/conformance`
+  against a server and a client of kapi in the versions 2025-11-25 and 2026-07-28. It is skipped unless
+  `KAPI_MCP_CONFORMANCE` names the suite, because a build loads nothing from npm. Run it after every change of the
+  protocol and before a release, with the version of the suite named here (0.2.0):
+
+  ```bash
+  npm install --prefix /tmp/conformance --ignore-scripts @modelcontextprotocol/conformance@0.2.0
+  KAPI_MCP_CONFORMANCE=/tmp/conformance/node_modules/@modelcontextprotocol/conformance/dist/index.js ./gradlew :kapi-mcp:kapi-mcp-client:jvmUnitTest --rerun
+  ```
 - **A failure keeps to itself what happened.** A client learns that a tool failed, never the message of the exception.
 - **The logger of the SDK is silent**, because it writes messages and session ids. `SdkLogging` mutes its names only.
 
@@ -229,7 +240,7 @@ parameters, cookies, tokens, server-sent events and WebSocket frames.
   `src/nativeTest/kotlin`. A real Ktor server in a test runs on CIO, which every target of the server offers; the
   WebSocket tests of the server live in `src/jvmUnitTest/kotlin`, because the test host of Ktor offers no WebSockets on
   Kotlin/Native. A `fixture` folder holds at least two files. Shared test support lives in `kapi-spec-testing` for
-  documents and in `kapi-runtime-testing` for generated code, never in main code.
+  documents, in `kapi-runtime-testing` for generated code and in `kapi-mcp-testing` for tools, never in main code.
 - The generator has golden tests: the emitted files byte for byte, their compilation with the Kotlin compiler and
   scenarios that run generated clients against generated servers.
 - Every change ships with its tests; a fixed weakness ships with a test that would have caught it.

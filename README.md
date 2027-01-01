@@ -32,6 +32,7 @@ enterprise and critical infrastructure. It is published under the [Apache Licens
 | `kapi-mcp-server` | `com.davils:kapi-mcp-server` | Offers a catalog over HTTP and over standard input and output, and runs the operations of a server as tools inside its process |
 | `kapi-mcp-client` | `com.davils:kapi-mcp-client` | Connects to foreign servers over HTTP or a line of the application, logs in with OAuth 2.0, holds what a server offers to what was approved, and offers it in a catalog |
 | `kapi-mcp-client-process` | `com.davils:kapi-mcp-client-process` | Starts foreign servers that are programs on the own machine with knot, talks to them over their standard streams and ends them with the connection |
+| `kapi-mcp-testing` | `com.davils:kapi-mcp-testing` | Test support for tools: approvals and audits that remember, a foreign server that says what a test wants, and endpoints served and called in memory |
 | `kapi-mcp-protocol-core`, `kapi-mcp-protocol-server`, `kapi-mcp-protocol-client` | `com.davils:kapi-mcp-protocol-core`, `com.davils:kapi-mcp-protocol-server`, `com.davils:kapi-mcp-protocol-client` | What the modules above share: the messages of the protocol and the seam to the official Kotlin SDK. Internal, never named by an application |
 | `kapi-bom` | `com.davils:kapi-bom` | The bill of materials of every module |
 
@@ -259,10 +260,12 @@ keeps only so many events for a client that comes back. A request from a web pag
 own one or listed in `origins`. With `resource` the endpoint publishes the metadata of RFC 9728 and names it in its
 challenges, so a client learns where to get a token.
 
-A tool, a resource or a prompt that needs to know something answers with `InputRequired`. A client of the version
-2026-07-28 gets the questions as its answer and calls again with what the user said; an older one is asked over the open
-connection. What the call needs back meanwhile travels through the client, encrypted and bound to the caller, the call
-and a time. Several servers behind one address need the same keys for that:
+A tool, a resource or a prompt that needs to know something answers with `InputRequired`: a form or a page for the user,
+a text the model of the client shall write (`InputRequest.Sampling`) or the folders it works in (`InputRequest.Roots`).
+`CallContext.askable` says what the client can answer. A client of the version 2026-07-28 gets the questions as its
+answer and calls again with what was said; an older one is asked over the open connection. What the call needs back
+meanwhile travels through the client, encrypted and bound to the caller, the call and a time. Several servers behind one
+address need the same keys for that:
 
 ```kotlin
 val profile = serverProfile(name = "petstore", version = "1.0") {
@@ -282,6 +285,10 @@ A call that takes long need not keep its request open. With `tasks()` in the pro
 seconds, for clients that know the extension `io.modelcontextprotocol/tasks`: they ask for the result later, answer the
 questions of the tool there and may cancel it. `callTimeout` of the catalog still ends a tool that runs too long.
 
+With `logging()` in the profile a client hears what a call says while it runs, `call.context.log(LogLevel.Info, "...")`,
+from the level on it asked for. Without it, or when a client asks for nothing, the server stays silent. Whoever may call
+a tool reads what it logs, so nothing belongs there that the result would not say.
+
 Tools made of the operations of the same server need no request over the network. `localCaller` runs them in the
 process, with every check they have over HTTP and with the credential of the caller, never with one of the application:
 
@@ -291,7 +298,36 @@ catalog.add(contribution("pets") { operations(PetstoreTools.tools, local) })
 ```
 
 `lineServer(catalog, profile).serve(input, output)` offers the same catalog over standard input and output, for a client
-that starts its servers itself. Nothing else may write to standard output then.
+that starts its servers itself. Nothing else may write to standard output then. Such a program needs no Ktor:
+`apiServer` runs the operations without one. This is a whole server, whose document marks `listPets` and `addPet` with
+`x-kapi-mcp` and whose build sets `server = true` and `tools = true`:
+
+```kotlin
+class Pets : PetstorePetsService {
+    private val pets = MutableStateFlow(listOf(PetstorePet(name = "Rex")))
+
+    override suspend fun listPets(): PetstoreListPetsResponse = PetstoreListPetsResponse.Ok(pets.value)
+
+    override suspend fun addPet(body: PetstorePet): PetstoreAddPetResponse {
+        pets.update { known -> known + body }
+        return PetstoreAddPetResponse.Created(body)
+    }
+}
+
+fun main(): Unit = runBlocking {
+    val api = localCaller(apiServer(), PetstorePetsRoutes(Pets()))
+    val catalog = catalog(jsonSchemas()) { approvalGate = ApprovalGate { ApprovalDecision.AskCaller } }
+    catalog.add(contribution("pets") { operations(PetstoreTools.tools, api) })
+
+    val server = lineServer(catalog, serverProfile(name = "petstore", version = "1.0.0"))
+    server.serve(System.`in`.asSource().buffered(), System.out.asSink().buffered())
+}
+```
+
+Most clients take it as an entry of their settings, such as
+`{"mcpServers": {"petstore": {"command": "/opt/petstore/bin/petstore"}}}`. `pets_listPets` runs at once, and before
+`pets_addPet` the client asks its user. `ApprovalDecision.AskCaller` trusts that client to ask: where the approval must
+not depend on it, the gate asks somewhere else.
 
 ### Using the tools of other servers
 
@@ -327,6 +363,9 @@ audit. The hints of a foreign tool do not count unless `isTrusted` is set, so ev
 - **Logging in needs no settings per server.** The connection finds the authorization server (RFC 9728 and RFC 8414),
   introduces the application by `clientMetadataUrl`, by a client the application registered or, if it may, by
   registering one, asks for tokens for this server only (RFC 8707) and asks for more scopes when a tool needs them.
+- **A workload logs in without a person.** With `Grant.JwtBearer`, `Grant.ClientCredentials` or `Grant.TokenExchange` the
+  connection gets its token by itself, and only from an authorization server `clients` names: a foreign server cannot
+  point it at one of its own.
 - **Only public hosts over `https` by default.** A server on the machine or in the own network needs `destinations` that
   name it.
 
@@ -344,6 +383,8 @@ val issues = connection(http, server) {
     tasks { timeout = 2.hours }
 }
 ```
+
+With `logLevel` the connection asks a server to say what it does while a call runs, and `logs` is a flow of it.
 
 A tool that is offered further in a catalog can hand the question on instead: with `isPassingOn` the call answers with
 `InputRequired`, the client of the application asks its user, and the call goes on where it was. The message then begins
@@ -392,6 +433,46 @@ say, so show a command from a file or a plugin to a person and ask before you us
 
 `connection(line, name)` talks over a `ServerLine` of the application instead.
 
+### Testing tools
+
+`kapi-mcp-testing` belongs on the class path of tests only. `RecordingApprovals` decides as the test says and
+`RecordingAudit` keeps what ran, so a test can say who was asked and what happened after the answer:
+
+```kotlin
+val gate = RecordingApprovals.rejecting("not today")
+val audit = RecordingAudit()
+val catalog = catalog(jsonSchemas()) {
+    approvalGate = gate
+    this.audit = audit
+}
+catalog.add(contribution("pets") { operations(PetstoreTools.tools, api) })
+
+catalog.call("pets_drop_pet", arguments)
+gate.requests.single().arguments shouldBe arguments
+audit.stagesOf("pets_drop_pet") shouldBe listOf(AuditStage.Withheld)
+```
+
+`Endpoint.connected` serves an endpoint in memory and calls it through a `Connection`, so the test passes the protocol,
+the limits and the authorizers as a client does. It needs the JVM or Kotlin/Native:
+
+```kotlin
+endpoint(catalog, profile).connected(headers = mapOf("Authorization" to "Bearer $token")) { connection ->
+    val result = connection.call("pets_find_pet", arguments).getOrNull() as ToolResult
+    result.structured shouldBe expected
+}
+```
+
+`fakeServer` is the other side: a server that answers as the test says, also wrongly or not at all, for an application
+that uses the tools of others.
+
+```kotlin
+val server = fakeServer {
+    tools("""{"name":"echo","inputSchema":{"type":"object"}}""")
+    on("tools/call") { FakeAnswer.Silence }
+}
+val connection = connection(server, name = "fake") { callTimeout = 1.seconds }
+```
+
 ## Calling an API
 
 A generated client takes an `ApiClient` over the `HttpClient` of the application and answers every operation with a
@@ -417,8 +498,8 @@ when (val result = PetstorePetsClient(api).listPets(limit = 20)) {
 The client runtime covers what HTTP offers: every parameter style, content negotiation, JSON, forms, multipart, byte
 ranges, conditional requests, streams of records and server-sent events with reconnection, pages, idempotency keys,
 `Retry-After` and rate limits, redirects followed only under the destination policy, and OAuth 2 with client
-credentials, authorization code with PKCE, the device flow, token exchange, private key JWTs, DPoP, mutual TLS and
-discovery. Every URL a client calls, follows or delivers to passes the destination policy, and credentials never leave
+credentials, authorization code with PKCE, the device flow, token exchange, JWT bearer assertions, private key JWTs,
+DPoP, mutual TLS and discovery. Every URL a client calls, follows or delivers to passes the destination policy, and credentials never leave
 their origin.
 
 `CallRetry.retry` takes a `RetryBudget` of kontinuity that a fleet of clients shares and a `remaining` time, so no retry

@@ -67,7 +67,8 @@ generated server receives and every response, event and frame a generated client
 - **Tools and the models that call them.** A model chooses tools and arguments from texts an attacker may have written.
   The catalog checks arguments, asks for an approval before a call that changes something and refuses it without an
   `ApprovalGate`, but it cannot tell whether a permitted call is what the user wanted. Offer a model the tools it needs,
-  under a principal that may do no more, and treat the result of a tool as untrusted text. An `ApprovalGate` that hands
+  under a principal that may do no more, and treat the result of a tool as untrusted text. `CatalogLimits` keeps one
+  principal from taking the places of the others; callers nobody authenticated share them. An `ApprovalGate` that hands
   the question back to the client of the call is not independent of it.
 - **Sessions of the Model Context Protocol.** Versions before 2026-07-28 begin with a handshake and keep a session in the
   memory of one process. An endpoint binds it to its principal, limits how many there are and how long they last, and
@@ -79,9 +80,17 @@ generated server receives and every response, event and frame a generated client
   encrypted, bound to the caller, the call and `QuestionSettings.timeout`, but within that time a caller can send it
   more than once. A handler therefore changes nothing before it asked. An approval is taken only once, and only by the
   server that asked for it: with several servers behind one address, lead a caller back to the same one.
-- **Clients that listen for changes.** Each of them keeps an answer open. `SubscriptionSettings` limits them, for each
-  principal and all together; without `security` every caller is the same and one of them can take every place. A client
-  hears only of what its caller sees, but that a list changed tells when something was added or removed.
+- **What the client's own model and folders say.** The answer to `InputRequest.Sampling` comes from the client, which
+  may write it itself, and a model may have read what an attacker wrote: check it like any other input. The folders of
+  `InputRequest.Roots` are a claim, so a server opens a path only if its own rules allow it.
+- **Entries of a call that are logged.** `CallContext.log` sends its text to the caller. Log there neither secrets nor
+  details of a failure; the logger of the application is the place for those. `logging()` is off by default.
+- **Clients that listen for changes.** Each of them keeps an answer open. A token is checked when the request arrives,
+  so a stream could outlive it: after `maxListening`, an hour by default, an authenticated client has to ask again.
+  Choose it no longer than your tokens last if a revoked one must not hear anything any more. `SubscriptionSettings`
+  limits them, for each principal and all together; without `security` every caller is the same and one of them can take
+  every place. A client hears only of what its caller sees, but that a list changed tells when something was added or
+  removed.
 - **Calls that are tasks.** A task and its result stay in the memory of one process for `TaskSettings.timeToLive`. It
   belongs to its principal; without `security` whoever knows its id can read its result and cancel it. The id is random
   and no list tells of it. A task that ran when its server ended is gone, and with it the knowledge of what it changed.
@@ -93,6 +102,12 @@ generated server receives and every response, event and frame a generated client
   tomorrow under the same definition. Pins and logins last only as long as the process unless the application brings a
   `PinStore` and a `LoginStore`; a `LoginStore` keeps tokens and has to encrypt them. A connection without a `reviewer`
   refuses every change.
+- **Logins of a workload.** A foreign server names the authorization server the connection asks for tokens. Where a
+  person logs in, they see whose page it is; an assertion, a token to exchange or a refresh token would just be sent.
+  A connection therefore hands those only to an issuer the application named in `LoginSettings.clients`, never to one
+  that was found.
+- **What a foreign server makes a connection hold.** `ConnectionLimits` bounds a message, a list with all its pages, the
+  contents that are kept and an entry of `Connection.logs`. Lower them where many connections share little memory.
 - **Questions of a foreign server.** A server writes the text of a form and the address of a page itself, so a handler
   shows both as text of that server, with its name and the whole address, and opens no page before the user agreed. A
   `SamplingHandler` gives a foreign server the model of the application, with its costs and whatever the model knows:
@@ -102,7 +117,8 @@ generated server receives and every response, event and frame a generated client
   has to protect it, because it names the task a call goes on with.
 - **What a foreign server says by itself.** That something changed is only a reason to ask again: a new definition goes
   through the pins like every other one, and a server that says it all the time makes the connection ask at most once
-  per `ListeningSettings.settle` and list. A server that says nothing is not one where nothing changed; a subscription
+  per `ListeningSettings.settle` and list. What it logs is text of the server: show it as such, escape it and decide
+  nothing by it. A server that says nothing is not one where nothing changed; a subscription
   is renewed after `maxAge` at the latest, and everything known counts as outdated then.
 - **Servers that are programs on the own machine.** `kapi-mcp-client-process` starts what the application names, with the
   rights of the application: there is no sandbox, and pins and approvals hold only what the program offers, not what it
