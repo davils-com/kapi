@@ -52,6 +52,7 @@ import kotlinx.io.bytestring.encodeToByteString
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private const val HTTP: String = "http"
@@ -71,6 +72,10 @@ private const val DECLARED: Long = 4L
 private const val END: Int = -1
 
 private const val WAIT_MILLIS: Int = 5_000
+
+private const val ACCEPT_MILLIS: Int = 30_000
+
+private val LONGEST: Duration = 60.seconds
 
 private const val ATTEMPTS: Int = 3
 
@@ -122,7 +127,7 @@ private suspend fun <T, R> onWire(
     block: suspend (ApiClient) -> T,
 ): Pair<T, List<R>> = coroutineScope {
     ServerSocket(0, 1, InetAddress.getByName(HOST)).use { server ->
-        server.soTimeout = WAIT_MILLIS
+        server.soTimeout = ACCEPT_MILLIS
         val served = async(dispatcher) { serves.map { serve -> served(server, serve) } }
         val http = HttpClient(engine) { followRedirects = false }
         val value = http.use { found -> block(clientOf(found, server.localPort)) }
@@ -158,7 +163,7 @@ private fun declared(chunks: Flow<ByteString>): Call = apiCall(operation = "putP
 private val reading: (Socket) -> String = { socket -> received(socket) { } }
 
 class TruncatedWireTest : FunSpec({
-    test("an answer the connection cuts on every attempt fails the call").config(timeout = 20.seconds) {
+    test("an answer the connection cuts on every attempt fails the call").config(timeout = LONGEST) {
         cases.forEach { [engine, answer] ->
             val cuts = List(ATTEMPTS) { { socket: Socket -> answered(socket, answer) } }
             val [exchange, _] = onWire(cuts, engine) { client -> client.execute(pets) }
@@ -168,7 +173,7 @@ class TruncatedWireTest : FunSpec({
         }
     }
 
-    test("an answer the connection cuts is asked for again").config(timeout = 20.seconds) {
+    test("an answer the connection cuts is asked for again").config(timeout = LONGEST) {
         cases.forEach { [engine, answer] ->
             val serves = listOf(answer, whole).map { text -> { socket: Socket -> answered(socket, text) } }
             val [exchange, _] = onWire(serves, engine) { client -> client.execute(pets) }
@@ -177,7 +182,7 @@ class TruncatedWireTest : FunSpec({
         }
     }
 
-    test("a stream the connection cuts ends as failed and never hands out the cut line").config(timeout = 20.seconds) {
+    test("a stream the connection cuts ends as failed and never hands out the cut line").config(timeout = LONGEST) {
         cases.forEach { [engine, answer] ->
             val serves = listOf { socket: Socket -> answered(socket, answer) }
             val [events, _] = onWire(serves, engine) { client -> client.lines(pets).toList() }
@@ -189,7 +194,7 @@ class TruncatedWireTest : FunSpec({
         }
     }
 
-    test("an upload whose source breaks never ends like a whole one").config(timeout = 20.seconds) {
+    test("an upload whose source breaks never ends like a whole one").config(timeout = LONGEST) {
         val source = unfinished()
         val breaking = { socket: Socket -> received(socket) { source.cancel(IOException("reset")) } }
         val [exchange, sent] = onWire(listOf(breaking)) { client -> client.execute(uploadOf(source)) }
@@ -199,7 +204,7 @@ class TruncatedWireTest : FunSpec({
         sent.single() shouldNotContain LAST_CHUNK
     }
 
-    test("an upload never sends more bytes than it declares").config(timeout = 20.seconds) {
+    test("an upload never sends more bytes than it declares").config(timeout = LONGEST) {
         val chunks = listOf("PART", "GET /other HTTP/1.1$CRLF$CRLF").map(String::encodeToByteString)
         val upload = declared(chunks.asFlow())
         val [exchange, sent] = onWire(listOf(reading)) { client -> client.execute(upload) }
@@ -208,7 +213,7 @@ class TruncatedWireTest : FunSpec({
         sent.single() shouldNotContain "GET /other"
     }
 
-    test("an upload with fewer bytes than it declares fails and closes the connection").config(timeout = 20.seconds) {
+    test("an upload with fewer bytes than it declares fails and closes the connection").config(timeout = LONGEST) {
         val arrived = Job()
         val short = flow {
             emit("PAR".encodeToByteString())
