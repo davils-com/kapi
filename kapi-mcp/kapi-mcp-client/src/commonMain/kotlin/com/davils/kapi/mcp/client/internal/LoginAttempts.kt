@@ -109,16 +109,17 @@ internal class LoginAttempts(
     }
 
     private suspend fun clientOf(server: ServerMetadata, scopes: Set<String>, known: SavedLogin?): RegisteredClient? {
+        val given = login.clients[server.issuer]
+        if (given != null || !isPersonal()) return given
         val kept = known?.takeIf { found -> found.issuer == server.issuer && !isExpired(found.client) }
         val described = login.clientMetadataUrl?.takeIf { server.isClientMetadataSupported }
-        return login.clients[server.issuer]
-            ?: described?.let { url -> RegisteredClient(url) }
+        return described?.let { url -> RegisteredClient(url) }
             ?: kept?.client
             ?: registered(server, scopes)
     }
 
     private suspend fun registered(server: ServerMetadata, scopes: Set<String>): RegisteredClient? {
-        if (!login.isRegistrationAllowed || !isPersonal()) return null
+        if (!login.isRegistrationAllowed) return null
         val registration = ClientRegistration(
             name = settings.clientTitle ?: settings.clientName,
             redirectUris = listOfNotNull((grant as? Grant.AuthorizationCode)?.redirectUri),

@@ -64,6 +64,12 @@ private const val CLIENT_ID: String = "client_id"
 
 private const val RENEWAL: String = "refresh_token"
 
+private const val RESOURCE: String = "resource"
+
+private const val SERVICE: String = "service"
+
+private const val WORKLOAD: String = "workload"
+
 private const val LISTS: Int = 3
 
 private const val DOCUMENT: String = "https://app.example.com/client.json"
@@ -107,14 +113,14 @@ class LoginTest : FunSpec({
         events shouldBe listOf("LoggedIn(notes, $ISSUER)", OPENED)
         val visit = authority.visits.single()
         visit[SCOPE] shouldBe "$READ_SCOPE offline_access"
-        visit["resource"] shouldBe ADDRESS
+        visit[RESOURCE] shouldBe ADDRESS
         visit["code_challenge_method"] shouldBe "S256"
         visit[CLIENT_ID] shouldBe "c-1"
         val registration = site.asked.single { asked -> asked.url == REGISTRATION }
         registration.body shouldContain """"client_name":"probe""""
         registration.body shouldContain "app:/cb"
         val form = site.asked.single { asked -> asked.url == TOKENS }.form
-        form["resource"] shouldBe ADDRESS
+        form[RESOURCE] shouldBe ADDRESS
         site.last(LIST).header(AUTHORIZATION) shouldBe "Bearer t1"
         authority.saved[SERVER]?.refreshToken shouldBe Secret("r1")
     }
@@ -310,7 +316,7 @@ class LoginTest : FunSpec({
             login {
                 grant = Grant.ClientCredentials
                 scopes = setOf(WRITE_SCOPE)
-                client(ISSUER, RegisteredClient("service", ClientAuthentication.SecretBasic(Secret("k"))))
+                client(ISSUER, RegisteredClient(SERVICE, ClientAuthentication.SecretBasic(Secret("k"))))
             }
         }) { connection ->
             connection.call(ECHO).value()
@@ -322,8 +328,44 @@ class LoginTest : FunSpec({
         forms.first()[SCOPE] shouldBe "$READ_SCOPE $WRITE_SCOPE"
     }
 
+    test("a workload logs in with the identity its platform gave it") {
+        val authority = Authority(isLasting = false)
+        val site = siteOf(authority)
+        site.connected({
+            login {
+                grant = Grant.JwtBearer { Secret(WORKLOAD) }
+                client(ISSUER, RegisteredClient(SERVICE))
+            }
+        }) { connection -> connection.call(ECHO).value() }
+        val form = site.asked.single { asked -> asked.url == TOKENS }.form
+        form["assertion"] shouldBe WORKLOAD
+        form[RESOURCE] shouldBe ADDRESS
+    }
+
+    test("what others could use goes only to an issuer the application named") {
+        val grants = listOf(
+            Grant.JwtBearer { Secret(WORKLOAD) },
+            Grant.TokenExchange(subject = { Secret("user") }),
+            Grant.RefreshToken(Secret("kept")),
+        )
+        grants.forEach { chosen ->
+            val authority = Authority(more = ""","client_id_metadata_document_supported":true""")
+            val site = siteOf(authority)
+            site.connected({
+                login {
+                    grant = chosen
+                    clientMetadataUrl = DOCUMENT
+                    client("https://ours.example.com", RegisteredClient(SERVICE))
+                }
+            }) { connection ->
+                connection.open().failure() shouldBe RemoteFailure.LoginRequired(setOf(READ_SCOPE))
+            }
+            site.asked.map { asked -> asked.url } shouldNotContain TOKENS
+        }
+    }
+
     test("a program needs a client of its own that can prove itself") {
-        val clients = listOf<LoginSettingsBuilder.() -> Unit>({}, { client(ISSUER, RegisteredClient("service")) })
+        val clients = listOf<LoginSettingsBuilder.() -> Unit>({}, { client(ISSUER, RegisteredClient(SERVICE)) })
         clients.forEach { configure ->
             val authority = Authority()
             val site = siteOf(authority)

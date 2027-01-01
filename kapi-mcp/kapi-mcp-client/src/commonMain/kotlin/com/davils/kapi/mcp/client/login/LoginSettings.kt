@@ -37,12 +37,17 @@ import kotlin.time.Duration
  * by hand ([clients]), the address of its own description ([clientMetadataUrl]) if the authorization server reads it,
  * and a client the connection registers on its own, if [isRegistrationAllowed].
  *
+ * The last two count only for a person who logs in. Any other [grant] hands the authorization server something others
+ * could use, such as the token of a user, and it is the foreign server that names the authorization server. So such a
+ * grant goes only to an issuer in [clients].
+ *
  * @since 2.3.0
  */
 public class LoginSettings internal constructor(builder: LoginSettingsBuilder) : Validatable {
     /**
      * How to get a token: with a person at a browser, with a person at another device, or without anybody. `null` is
-     * not valid.
+     * not valid. A [Grant.JwtBearer] logs a workload in with the identity its platform gave it, or a user with what the
+     * identity provider of the company says of them.
      *
      * @since 2.3.0
      */
