@@ -216,6 +216,23 @@ class LocalRoutesTest : FunSpec({
             served.get("broken") shouldBe Outcome.Failure(LocalFailure.Broken)
         }
 
+        test("that breaks off before or after somebody reads it is none") {
+            val silent = operationOf("silent") { reply(OK) { events { error(SECRET) } } }
+            val begun = operationOf("begun") {
+                reply(OK) {
+                    events {
+                        send(one)
+                        error(SECRET)
+                    }
+                }
+            }
+            val served = local(operations = arrayOf(silent, begun))
+            listOf("silent", "begun").forEach { name ->
+                served.get(name) shouldBe Outcome.Failure(LocalFailure.Broken)
+                withContext(Eager) { served.get(name) } shouldBe Outcome.Failure(LocalFailure.Broken)
+            }
+        }
+
         test("hides why a handler failed") {
             val routes = local(operations = arrayOf(operationOf("failing") { error(SECRET) }))
             val failed = routes.get("failing").reply()

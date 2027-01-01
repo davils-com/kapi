@@ -86,7 +86,9 @@ internal class LocalContent(private val codecs: Codecs) {
             channel.flushAndClose()
         }
         val content = channel.readBuffer(maxBytes + 1L).readByteArray()
+        val cause = channel.closedCause
         writer.cancel()
+        if (cause != null) throw cause
         ByteString(content)
     }
 }
