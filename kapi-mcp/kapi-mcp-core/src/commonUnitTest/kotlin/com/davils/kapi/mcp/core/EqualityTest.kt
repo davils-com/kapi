@@ -20,6 +20,8 @@ import com.davils.kapi.mcp.core.approval.ApprovalDecision
 import com.davils.kapi.mcp.core.call.ArgumentProblem
 import com.davils.kapi.mcp.core.call.CallOutcome
 import com.davils.kapi.mcp.core.call.Caller
+import com.davils.kapi.mcp.core.call.LogEntry
+import com.davils.kapi.mcp.core.call.LogLevel
 import com.davils.kapi.mcp.core.call.Refusal
 import com.davils.kapi.mcp.core.call.Unavailability
 import com.davils.kapi.mcp.core.catalog.CatalogNaming
@@ -39,6 +41,7 @@ import com.davils.kapi.mcp.core.reply.InputRequired
 import com.davils.kapi.mcp.core.reply.PromptMessage
 import com.davils.kapi.mcp.core.reply.PromptResult
 import com.davils.kapi.mcp.core.reply.ResourceResult
+import com.davils.kapi.mcp.core.reply.Root
 import com.davils.kapi.mcp.core.reply.ToolResult
 import com.davils.kapi.mcp.core.tool.toolHints
 import io.kotest.assertions.withClue
@@ -76,7 +79,13 @@ private val values: Map<String, (String) -> List<Any>> = mapOf(
             InputRequired(listOf(InputRequest.Link(key = mark, message = mark, url = SITE))),
             InputRequest.Link(key = mark, message = mark, url = SITE),
             InputRequest.Form(key = mark, message = mark, schema = JsonObject(emptyMap())),
+            InputRequest.Sampling(key = mark, messages = listOf(PromptMessage.user(mark)), maxTokens = 1),
+            InputRequest.Roots(mark),
             InputAnswer.Accepted(JsonObject(mapOf(mark to JsonPrimitive(mark)))),
+            InputAnswer.Sampled(listOf(Content.Text(mark)), model = mark),
+            InputAnswer.Roots(listOf(Root("file:///$mark"))),
+            Root(uri = "file:///$mark", name = mark),
+            LogEntry(level = LogLevel.Info, text = mark, logger = mark),
             Completion(listOf(mark)),
         )
     },

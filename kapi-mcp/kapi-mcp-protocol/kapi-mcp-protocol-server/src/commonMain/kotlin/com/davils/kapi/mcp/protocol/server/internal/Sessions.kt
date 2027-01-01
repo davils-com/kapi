@@ -37,6 +37,7 @@ import io.modelcontextprotocol.kotlin.sdk.types.Implementation
 import io.modelcontextprotocol.kotlin.sdk.types.JSONRPCRequest
 import io.modelcontextprotocol.kotlin.sdk.types.McpException
 import io.modelcontextprotocol.kotlin.sdk.types.McpJson
+import io.modelcontextprotocol.kotlin.sdk.types.Method
 import io.modelcontextprotocol.kotlin.sdk.types.RequestResult
 import io.modelcontextprotocol.kotlin.sdk.types.ServerCapabilities
 import kotlinx.serialization.json.JsonObject
@@ -53,6 +54,7 @@ internal class Sessions(private val service: Service, private val outlet: Outlet
             ),
             instructions = introduction.instructions,
         )
+        session.removeRequestHandler(Method.Defined.LoggingSetLevel)
         session.fallbackRequestHandler = { request, extra ->
             val client = SdkClientLine(session, extra, outlet)
             val isDiscovery = request.method == MethodNames.DISCOVER && client.version == ProtocolVersions.STATELESS

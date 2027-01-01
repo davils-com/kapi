@@ -18,6 +18,7 @@ package com.davils.kapi.mcp.protocol.server
 
 import com.davils.kapi.mcp.protocol.core.Party
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.InputQuestion
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import kotlinx.serialization.json.JsonObject
@@ -61,12 +62,12 @@ public interface ClientLine {
     public suspend fun notify(method: String, params: JsonObject)
 
     /**
-     * Asks the user of the client and waits, only in a version with a handshake.
+     * Asks the client and waits, only in a version with a handshake.
      *
-     * @param params the question, as the protocol writes it.
+     * @param question the question, as the protocol writes it.
      * @param timeout how long to wait.
-     * @return what the user said, or why nobody was asked.
+     * @return the answer, or why there is none.
      * @since 2.3.0
      */
-    public suspend fun elicit(params: JsonObject, timeout: Duration): Outcome<JsonObject, ProtocolFailure>
+    public suspend fun ask(question: InputQuestion, timeout: Duration): Outcome<JsonObject, ProtocolFailure>
 }

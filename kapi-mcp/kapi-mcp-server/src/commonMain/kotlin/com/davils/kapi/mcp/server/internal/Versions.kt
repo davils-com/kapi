@@ -29,7 +29,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 internal class Versions(hasHandshakes: Boolean) {
-    private val supported: List<String> =
+    val supported: List<String> =
         listOf(ProtocolVersions.STATELESS) + ProtocolVersions.handshakes.takeIf { hasHandshakes }.orEmpty()
 
     fun unsupported(requested: String): ProtocolFailure = ProtocolFailure(

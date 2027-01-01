@@ -24,13 +24,19 @@ import com.davils.kapi.mcp.client.internal.listening.Hub
 import com.davils.kapi.mcp.client.internal.listening.Listener
 import com.davils.kapi.mcp.client.internal.listening.Receipts
 import com.davils.kapi.mcp.client.listening.ServerChange
+import com.davils.kapi.mcp.core.call.LogEntry
+import com.davils.kapi.mcp.core.call.LogLevel
 import com.davils.kapi.mcp.protocol.core.header.ParameterHeader
+import com.davils.kapi.mcp.protocol.core.json.LogJson
 import com.davils.konfetti.core.publish.Emitter
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.serialization.json.JsonObject
 
 private const val KEPT_CHANGES: Int = 64
+
+private const val KEPT_ENTRIES: Int = 256
 
 @OptIn(DavilsInternal::class)
 internal class Wiring(settings: ConnectionSettings, route: Route) {
@@ -38,6 +44,13 @@ internal class Wiring(settings: ConnectionSettings, route: Route) {
 
     val changes: MutableSharedFlow<DefinitionKind> =
         MutableSharedFlow(extraBufferCapacity = KEPT_CHANGES, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    val logs: MutableSharedFlow<LogEntry> =
+        MutableSharedFlow(extraBufferCapacity = KEPT_ENTRIES, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    private val logLevel: LogLevel? = settings.logLevel
+
+    private val maxLogLength: Int = settings.limits.maxLogLength
 
     val login: Login? = route.login(settings = settings, events = events, changed = ::expire)
 
@@ -54,7 +67,13 @@ internal class Wiring(settings: ConnectionSettings, route: Route) {
     val host: Host = Host(
         settings = settings,
         parts = parts,
-        desk = Reception(answerer = parts.answerer, receipts = parts.receipts, remote = ::connected, report = ::report),
+        desk = Reception(
+            answerer = parts.answerer,
+            receipts = parts.receipts,
+            remote = ::connected,
+            log = ::log,
+            report = ::report,
+        ),
         carriers = route.carriers(
             settings = settings,
             events = events,
@@ -86,6 +105,12 @@ internal class Wiring(settings: ConnectionSettings, route: Route) {
     }
 
     private fun parametersOf(tool: String): List<ParameterHeader> = remote.parametersOf(tool)
+
+    private fun log(params: JsonObject) {
+        val lowest = logLevel ?: return
+        val entry = LogJson.entryOrNull(params)?.takeIf { found -> found.level >= lowest } ?: return
+        if (JsonLengths.of(params) <= maxLogLength) logs.tryEmit(entry)
+    }
 
     private fun report(change: ServerChange) {
         if (change is ServerChange.Definitions) changes.tryEmit(change.kind)

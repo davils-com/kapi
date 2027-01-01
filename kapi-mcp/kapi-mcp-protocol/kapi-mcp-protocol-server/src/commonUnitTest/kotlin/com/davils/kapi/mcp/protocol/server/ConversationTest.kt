@@ -21,6 +21,7 @@ package com.davils.kapi.mcp.protocol.server
 import com.davils.kapi.mcp.protocol.core.Party
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.InputQuestion
 import com.davils.kapi.mcp.protocol.server.fixture.HANDSHAKE
 import com.davils.kapi.mcp.protocol.server.fixture.Hanging
 import com.davils.kapi.mcp.protocol.server.fixture.failure
@@ -60,9 +61,12 @@ private val nothing: JsonObject = JsonObject(emptyMap())
 
 private val unknown: Service = Service { _, _ -> Outcome.Failure(ProtocolFailure(METHOD_NOT_FOUND, "none")) }
 
-private val question: JsonObject = objectOf(
-    """{"mode":"form","message":"Which?","requestedSchema":{"type":"object","properties":{"a":{"type":"string"}}}}""",
-)
+private const val ELICIT: String = "elicitation/create"
+
+private const val SCHEMA: String = """{"type":"object","properties":{"a":{"type":"string"}}}"""
+
+private val question: InputQuestion =
+    InputQuestion(ELICIT, objectOf("""{"mode":"form","message":"Which?","requestedSchema":$SCHEMA}"""))
 
 class ConversationTest : FunSpec({
     context("a handshake") {
@@ -95,7 +99,7 @@ class ConversationTest : FunSpec({
                 val client = seen.await()
                 client.client shouldBe Party(name = "probe", version = "1", title = "Probe")
                 client.version shouldBe HANDSHAKE
-                client.capabilities shouldBe objectOf("""{"elicitation":{"form":{}}}""")
+                client.capabilities shouldBe objectOf("""{"elicitation":{"form":{}},"sampling":{},"roots":{}}""")
             }
         }
     }
@@ -257,7 +261,7 @@ class ConversationTest : FunSpec({
     }
 
     context("a question") {
-        val asking = Service { _, client -> client.elicit(question, 10.seconds) }
+        val asking = Service { _, client -> client.ask(question, 10.seconds) }
 
         test("goes to the user and its answer comes back") {
             talking(service = asking) {
@@ -266,7 +270,7 @@ class ConversationTest : FunSpec({
                 val asked = next()
                 asked.relatedTo shouldBe JsonPrimitive(1)
                 val request = asked.message as Message.Request
-                request.method shouldBe "elicitation/create"
+                request.method shouldBe ELICIT
                 request.params["message"] shouldBe JsonPrimitive("Which?")
                 val given = objectOf("""{"action":"accept","content":{"a":"b"}}""")
                 conversation.receive(Message.Answer(request.id, Outcome.Success(given)))
@@ -288,7 +292,7 @@ class ConversationTest : FunSpec({
         }
 
         test("has an end") {
-            val brief = Service { _, client -> client.elicit(question, 10.milliseconds) }
+            val brief = Service { _, client -> client.ask(question, 10.milliseconds) }
             talking(service = brief) {
                 greet()
                 ask(METHOD)
@@ -297,8 +301,33 @@ class ConversationTest : FunSpec({
             }
         }
 
+        test("may go to the model of the client or be about its folders") {
+            val table = mapOf(
+                InputQuestion("sampling/createMessage", objectOf("""{"messages":[],"maxTokens":1}""")) to
+                    """{"role":"assistant","content":{"type":"text","text":"a"},"model":"m"}""",
+                InputQuestion("roots/list", nothing) to """{"roots":[{"uri":"file:///a"}]}""",
+            )
+            table.forEach { [question, given] ->
+                talking(service = { _, client -> client.ask(question, 10.seconds) }) {
+                    greet()
+                    ask(METHOD)
+                    val request = next().message as Message.Request
+                    request.method shouldBe question.method
+                    conversation.receive(Message.Answer(request.id, Outcome.Success(objectOf(given))))
+                    answer().outcome.value() shouldBe objectOf(given)
+                }
+            }
+        }
+
         test("that is none is not asked") {
-            talking(service = { _, client -> client.elicit(objectOf("""{"mode":1}"""), 10.seconds) }) {
+            talking(
+                service = { _, client ->
+                    client.ask(
+                        InputQuestion(ELICIT, objectOf("""{"mode":1}""")),
+                        10.seconds,
+                    )
+                },
+            ) {
                 greet()
                 ask(METHOD)
                 answer().outcome.failure().code shouldBe INTERNAL

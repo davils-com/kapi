@@ -14,39 +14,19 @@
  * limitations under the License.
  */
 
-package com.davils.kapi.mcp.client.question
+package com.davils.kapi.mcp.core.call
 
 /**
- * What a server may ask an application for.
+ * Takes what a call says about itself to its client.
  *
  * @since 2.3.0
  */
-public enum class QuestionKind {
+public fun interface LogSink {
     /**
-     * Input of a person.
+     * Takes one entry.
      *
+     * @param entry what the call says.
      * @since 2.3.0
      */
-    Form,
-
-    /**
-     * That a person visits an address.
-     *
-     * @since 2.3.0
-     */
-    Link,
-
-    /**
-     * A message of the model of the application.
-     *
-     * @since 2.3.0
-     */
-    Sampling,
-
-    /**
-     * The folders the application works in.
-     *
-     * @since 2.3.0
-     */
-    Roots,
+    public suspend fun log(entry: LogEntry)
 }

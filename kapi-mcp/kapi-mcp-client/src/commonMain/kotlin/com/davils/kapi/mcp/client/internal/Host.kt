@@ -25,8 +25,10 @@ import com.davils.kapi.mcp.protocol.client.ClientProfile
 import com.davils.kapi.mcp.protocol.client.Desk
 import com.davils.kapi.mcp.protocol.client.NegotiationMode
 import com.davils.kapi.mcp.protocol.client.ServerIntroduction
+import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.Party
 import com.davils.kapi.mcp.protocol.core.ProtocolVersions
+import com.davils.kapi.mcp.protocol.core.json.LogJson
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.map
@@ -111,22 +113,36 @@ internal class Host(
     private suspend fun attempted(): Outcome<Opened, Setback> {
         val mode = settled.exchange(null) ?: asked
         val talk = Talk(
+            settings = settings,
             profile = profileOf(mode),
             desk = desk,
-            context = settings.context,
             carrier = carriers(),
             receipts = parts.receipts,
-            patience = settings.closeTimeout,
             lost = ::lose,
         )
         var isOpen = false
         try {
-            val outcome = talk.open().map { introduction -> Opened(talk, detailsOf(introduction)) }
+            val outcome = talk.open().map { introduction ->
+                logging(talk, introduction)
+                Opened(talk, detailsOf(introduction))
+            }
             isOpen = outcome is Outcome.Success
             return outcome
         } finally {
             if (!isOpen) withContext(NonCancellable) { talk.close() }
         }
+    }
+
+    private suspend fun logging(talk: Talk, introduction: ServerIntroduction) {
+        val level = settings.logLevel?.takeIf { "logging" in introduction.capabilities } ?: return
+        if (introduction.version == ProtocolVersions.STATELESS) return
+        val _ = talk.ask(
+            Question(
+                method = MethodNames.SET_LOG_LEVEL,
+                params = LogJson.asking(level),
+                timeout = settings.timeout,
+            ),
+        )
     }
 
     private suspend fun detailsOf(introduction: ServerIntroduction): ServerDetails = ServerDetails(

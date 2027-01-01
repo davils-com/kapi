@@ -30,7 +30,11 @@ import com.davils.kore.core.principal.Principal
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-internal class Introductions(private val catalog: Catalog, private val profile: ServerProfile) {
+internal class Introductions(
+    private val catalog: Catalog,
+    private val profile: ServerProfile,
+    private val versions: Versions,
+) {
     private val server: Party = Party(
         name = profile.name,
         version = profile.version,
@@ -39,6 +43,10 @@ internal class Introductions(private val catalog: Catalog, private val profile: 
     )
 
     private val isTelling: Boolean = profile.subscriptions.isEnabled
+
+    private val logging: Map<String, JsonObject> = buildMap {
+        if (profile.logging.isEnabled) put("logging", JsonObject(emptyMap()))
+    }
 
     val brief: Introduction = introductionOf(instructions = null, isTelling = isTelling)
 
@@ -50,10 +58,11 @@ internal class Introductions(private val catalog: Catalog, private val profile: 
 
     private fun introductionOf(instructions: String?, isTelling: Boolean): Introduction = Introduction(
         server = server,
-        capabilities = telling.takeIf { isTelling } ?: capabilities,
+        capabilities = JsonObject((telling.takeIf { isTelling } ?: capabilities) + logging),
         instructions = instructions,
         timeToLive = profile.timeToLive,
         isShared = profile.isShared,
+        versions = versions.supported,
         extensions = Abilities.tasks.takeIf { profile.tasks.isEnabled } ?: JsonObject(emptyMap()),
     )
 

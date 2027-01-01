@@ -194,6 +194,20 @@ public object MethodNames {
     public const val PROGRESS: String = "notifications/progress"
 
     /**
+     * Says how much a client wants to hear, in a version with a handshake.
+     *
+     * @since 2.3.0
+     */
+    public const val SET_LOG_LEVEL: String = "logging/setLevel"
+
+    /**
+     * Tells what a server says about a request.
+     *
+     * @since 2.3.0
+     */
+    public const val LOGGED: String = "notifications/message"
+
+    /**
      * Gives up a request.
      *
      * @since 2.3.0

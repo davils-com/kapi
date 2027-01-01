@@ -55,7 +55,7 @@ internal class Session private constructor(private val client: Visitor, val id: 
         val answer = open(message(method = "tools/call", params = params)) { lines ->
             var heard = heardIn(lines)
             while (ANSWER !in heard) {
-                heard.takeIf { found -> found.text("method") == ELICIT }?.let { question ->
+                heard.takeIf { found -> found.text("method") in asked }?.let { question ->
                     questions += question
                     answer(question, said)
                 }
@@ -74,6 +74,8 @@ internal class Session private constructor(private val client: Visitor, val id: 
 
     companion object {
         const val ELICIT: String = "elicitation/create"
+
+        private val asked: Set<String> = setOf(ELICIT, "sampling/createMessage", "roots/list")
 
         suspend fun begin(client: Visitor, capabilities: String = "{}"): Session {
             val name = """{"name":"probe","version":"1"}"""

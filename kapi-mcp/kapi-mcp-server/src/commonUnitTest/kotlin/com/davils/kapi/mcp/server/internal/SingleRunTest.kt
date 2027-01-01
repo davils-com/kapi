@@ -46,7 +46,7 @@ private fun runOf(waiting: Waiting): SingleRun {
     val request = read.value as Message.Request
     return SingleRun(request) { outlet ->
         Conversation(
-            introduction = Introductions(catalog, profile).brief,
+            introduction = Introductions(catalog, profile, Versions(hasHandshakes = false)).brief,
             service = { asked, client -> methods.serve(asked, client, Flight(null, EmptyCoroutineContext)) },
             outlet = outlet,
         )

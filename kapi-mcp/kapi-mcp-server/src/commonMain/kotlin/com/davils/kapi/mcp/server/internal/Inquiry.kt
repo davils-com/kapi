@@ -25,7 +25,9 @@ import com.davils.kapi.mcp.protocol.core.ProtocolVersions
 import com.davils.kapi.mcp.protocol.core.RequestMeta
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.InputQuestion
 import com.davils.kapi.mcp.protocol.server.ClientLine
+import com.davils.kapi.mcp.server.LoggingSettings
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.outcomeOf
@@ -42,6 +44,7 @@ internal class Inquiry(
     private val meta: RequestMeta,
     flight: Flight,
     private val client: ClientLine,
+    logging: LoggingSettings,
 ) {
     val id: JsonPrimitive = request.id
 
@@ -58,6 +61,13 @@ internal class Inquiry(
     private val silence: AtomicBoolean = AtomicBoolean(false)
 
     val watch: SessionWatch? = flight.watch.takeUnless { isStateless }
+
+    private val volume: Volume? = flight.volume.takeUnless { isStateless }
+
+    val sessionHandlers: Map<String, Handler> = watch?.handlers.orEmpty() + volume?.handlers.orEmpty()
+
+    private val notes: LogNotes? = (volume?.level ?: meta.logLevel?.takeIf { isStateless && logging.isEnabled })
+        ?.let { level -> LogNotes(this, level, logging.maxEntries) }
 
     val caller: Caller = Caller(
         principal = flight.principal,
@@ -76,7 +86,9 @@ internal class Inquiry(
                 depth = meta.depth
                 answers = round.answers
                 state = round.state
+                askable = Abilities.askableOf(capabilities)
                 sink?.let(::onProgress)
+                notes?.let { found -> onLog(found.level, found) }
             }
         }
 
@@ -88,6 +100,6 @@ internal class Inquiry(
         silence.store(true)
     }
 
-    suspend fun elicit(params: JsonObject, timeout: Duration): Outcome<JsonObject, ProtocolFailure> =
-        client.elicit(params, timeout)
+    suspend fun ask(question: InputQuestion, timeout: Duration): Outcome<JsonObject, ProtocolFailure> =
+        client.ask(question, timeout)
 }

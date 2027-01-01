@@ -40,6 +40,7 @@ internal fun nameIn(context: CallContext): String? = when (val answer = context.
     null -> null
     is InputAnswer.Accepted -> "Hello ${answer.content.text("name")}, ${context.state == state}"
     InputAnswer.Declined, InputAnswer.Cancelled -> "Hello nobody"
+    is InputAnswer.Sampled, is InputAnswer.Roots -> null
 }
 
 internal fun answering(params: String, asked: JsonObject, answer: String = SAYING_ADA): String {

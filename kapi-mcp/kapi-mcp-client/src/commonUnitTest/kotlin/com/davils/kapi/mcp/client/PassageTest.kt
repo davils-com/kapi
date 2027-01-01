@@ -90,7 +90,10 @@ class PassageTest : FunSpec({
         site.connected({ passOn() }) { connection ->
             val reply = connection.call(ECHO).value()
             val asked = reply.asked()
-            asked.requests.map(InputRequest::message) shouldBe listOf("notes: Who?", "notes: Visit")
+            asked.requests.map { request -> (request as InputRequest.Personal).message } shouldBe listOf(
+                "notes: Who?",
+                "notes: Visit",
+            )
             asked.requests.last() shouldBe InputRequest.Link(key = "b", message = "notes: Visit", url = PAGE)
             connection.call(ECHO, context = contextOf(asked)).value() shouldBe ToolResult.text("done")
         }
@@ -176,6 +179,20 @@ class PassageTest : FunSpec({
         val context = callContext { state = objectOf("""{"state":"t"}""") }
         site.connected({ passOn() }) { connection -> connection.call(ECHO, context = context).value() }
         textIn(site.last(CALL).params, STATE) shouldBe "t"
+    }
+
+    test("an answer no server may ask for on this way does not go on") {
+        val site = siteOf(asking(questions = ASKING_FORM, state = "s"))
+        site.connected({ passOn() }) { connection ->
+            val reply = connection.call(ECHO).value()
+            val asked = reply.asked()
+            val context = callContext {
+                answers = said + ("r" to InputAnswer.Roots(emptyList()))
+                state = asked.state
+            }
+            connection.call(ECHO, context = context).value() shouldBe ToolResult.text("done")
+        }
+        site.last(CALL).answers()?.keys shouldBe setOf("a", "b")
     }
 
     test("a connection that passes nothing on ignores what a call brings along") {

@@ -16,17 +16,13 @@
 
 package com.davils.kapi.mcp.client.question
 
-import com.davils.kapi.mcp.core.content.Content
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-
-private const val FOLDER: String = "file:///a"
 
 private fun settingsOf(configure: AnswerSettingsBuilder.() -> Unit): AnswerSettings {
     val builder = AnswerSettingsBuilder()
@@ -56,18 +52,5 @@ class AnswerSettingsTest : FunSpec({
             val failure = shouldThrow<ValidationException> { settingsOf(configure) }
             failure.message shouldContain problem
         }
-    }
-
-    test("a root is a folder") {
-        val root = Root(uri = FOLDER, name = "A")
-        root shouldBe Root(uri = FOLDER, name = "A")
-        root.hashCode() shouldBe Root(uri = FOLDER, name = "A").hashCode()
-        listOf(Root(FOLDER), Root(uri = "file:///b", name = "A"), "a").forEach { other -> root shouldNotBe other }
-        root.toString() shouldBe """Root("$FOLDER")"""
-        shouldThrow<IllegalArgumentException> { Root("https://example.com") }
-    }
-
-    test("what a model said shows its name only") {
-        SamplingResult(content = Content.Text("secret"), model = "m").toString() shouldBe """SamplingResult("m")"""
     }
 })

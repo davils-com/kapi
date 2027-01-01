@@ -17,22 +17,22 @@
 package com.davils.kapi.mcp.server.internal
 
 import com.davils.kapi.mcp.core.reply.InputAnswer
-import com.davils.kapi.mcp.core.reply.InputRequest
+import com.davils.kapi.mcp.core.reply.InputKind
 import com.davils.kapi.mcp.core.reply.InputRequired
 import kotlinx.serialization.json.JsonElement
 
 internal data class Round(
     val number: Int,
-    val keys: Set<String>,
+    val kinds: Map<String, InputKind>,
     val state: JsonElement?,
     val answers: Map<String, InputAnswer> = emptyMap(),
 ) {
     companion object {
-        val FIRST: Round = Round(number = 0, keys = emptySet(), state = null)
+        val FIRST: Round = Round(number = 0, kinds = emptyMap(), state = null)
 
         fun after(round: Round, question: InputRequired, answers: Map<String, InputAnswer> = emptyMap()): Round = Round(
             number = round.number + 1,
-            keys = question.requests.mapTo(mutableSetOf(), InputRequest::key),
+            kinds = question.requests.associate { request -> request.key to request.kind },
             state = question.state,
             answers = answers,
         )

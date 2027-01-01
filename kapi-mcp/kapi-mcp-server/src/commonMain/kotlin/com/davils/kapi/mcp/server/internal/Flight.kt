@@ -23,4 +23,5 @@ internal data class Flight(
     val principal: Principal?,
     val origin: CoroutineContext,
     val watch: SessionWatch? = null,
+    val volume: Volume? = null,
 )

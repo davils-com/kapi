@@ -23,6 +23,7 @@ import com.davils.kapi.mcp.server.internal.LineReader
 import com.davils.kapi.mcp.server.internal.LineTalk
 import com.davils.kapi.mcp.server.internal.LineWriter
 import com.davils.kapi.mcp.server.internal.Methods
+import com.davils.kapi.mcp.server.internal.Versions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -47,7 +48,7 @@ public class LineServer internal constructor(
     private val profile: ServerProfile,
     public val settings: LineServerSettings,
 ) {
-    private val introductions: Introductions = Introductions(catalog, profile)
+    private val introductions: Introductions = Introductions(catalog, profile, Versions(hasHandshakes = true))
 
     /**
      * Serves one client until it closes its side.

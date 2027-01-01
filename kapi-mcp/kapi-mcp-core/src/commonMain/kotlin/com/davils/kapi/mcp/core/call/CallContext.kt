@@ -18,8 +18,11 @@ package com.davils.kapi.mcp.core.call
 
 import com.davils.kapi.mcp.core.ContributionLimits
 import com.davils.kapi.mcp.core.internal.DefinitionRules.hasSize
+import com.davils.kapi.mcp.core.internal.JsonSize
 import com.davils.kapi.mcp.core.reply.InputAnswer
+import com.davils.kapi.mcp.core.reply.InputKind
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.collection.immutableSet
 import com.davils.kore.core.collection.orderedCopy
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.validation.Validatable
@@ -31,7 +34,7 @@ import kotlinx.serialization.json.JsonObject
 private const val ANSWERS_MESSAGE: String = "must hold at most ${ContributionLimits.MAX_QUESTIONS} answers"
 
 /**
- * What comes with a call besides its arguments: who calls, the answers to earlier questions and where progress goes.
+ * What comes with a call besides its arguments: who calls, what the client answers and where progress goes.
  * Made with [callContext]. Immutable and thread-safe.
  *
  * @since 2.3.0
@@ -69,6 +72,15 @@ public class CallContext internal constructor(builder: CallContextBuilder) : Val
     public val state: JsonElement? = builder.state
 
     /**
+     * What the client says it answers; empty if it said nothing. A handler that needs something else gets the call
+     * refused, so one that can do without asks only for what is in here.
+     *
+     * @since 2.3.0
+     */
+    @OptIn(DavilsInternal::class)
+    public val askable: Set<InputKind> = builder.askable.immutableSet()
+
+    /**
      * Through how many other calls this one came about; `0` for a call of a client.
      *
      * @since 2.3.0
@@ -76,6 +88,15 @@ public class CallContext internal constructor(builder: CallContextBuilder) : Val
     public val depth: Int = builder.depth
 
     private val sink: ProgressSink? = builder.sink
+
+    private val log: LogSink? = builder.log
+
+    /**
+     * The lowest level the client wants to hear, or `null` if it wants nothing. [log] leaves out the rest.
+     *
+     * @since 2.3.0
+     */
+    public val logLevel: LogLevel? = builder.logLevel
 
     /**
      * Whether somebody takes the progress of the call. Without one, [progress] does nothing.
@@ -106,8 +127,34 @@ public class CallContext internal constructor(builder: CallContextBuilder) : Val
     }
 
     /**
+     * Tells the client something about the call. It does nothing for a client that did not ask for that level, leaves
+     * out an entry larger than the limits and does not fail the call if the client is gone.
+     *
+     * @param entry what to say. It leaves the server, so it holds no secret and nothing that helps an attacker.
+     * @since 2.3.0
+     */
+    public suspend fun log(entry: LogEntry) {
+        val target = log ?: return
+        val isWanted = logLevel?.let { lowest -> entry.level >= lowest } == true
+        if (!isWanted || !JsonSize.isWithinLimits(entry.data)) return
+        val _ = attempted { target.log(entry) }
+    }
+
+    /**
+     * Tells the client something about the call in a text, as the other [log] does.
+     *
+     * @param level how grave it is.
+     * @param text what to say.
+     * @since 2.3.0
+     */
+    public suspend fun log(level: LogLevel, text: String) {
+        log(LogEntry(level, text))
+    }
+
+    /**
      * Returns the context for a call this call makes, such as one of another tool. It keeps the caller, counts one
-     * level more and carries neither the answers nor the state, which belong to this call.
+     * level more and carries neither the answers nor the state, which belong to this call, nor what the client
+     * answers: whoever makes the call gets the questions of the other.
      *
      * @return the context.
      * @since 2.3.0
@@ -118,6 +165,8 @@ public class CallContext internal constructor(builder: CallContextBuilder) : Val
             caller = outer.caller
             depth = outer.depth + 1
             sink = outer.sink
+            log = outer.log
+            logLevel = outer.logLevel
         }
     }
 
@@ -127,7 +176,10 @@ public class CallContext internal constructor(builder: CallContextBuilder) : Val
             caller = outer.caller
             metadata = outer.metadata
             depth = outer.depth
+            askable = outer.askable
             sink = outer.sink
+            log = outer.log
+            logLevel = outer.logLevel
             this.answers = answers
             this.state = state
         }

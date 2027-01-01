@@ -18,7 +18,7 @@ package com.davils.kapi.mcp.client.event
 
 import com.davils.kapi.mcp.client.DefinitionKind
 import com.davils.kapi.mcp.client.RemoteFailure
-import com.davils.kapi.mcp.client.question.QuestionKind
+import com.davils.kapi.mcp.core.reply.InputKind
 import com.davils.konfetti.core.Event
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
@@ -180,7 +180,7 @@ public sealed interface ConnectionEvent : Event {
      */
     public class Asked internal constructor(
         override val server: String,
-        public val kind: QuestionKind,
+        public val kind: InputKind,
         public val isAnswered: Boolean,
     ) : ConnectionEvent {
         override fun toString(): String = "Asked(${SafeText.text(server)}, $kind, isAnswered=$isAnswered)"

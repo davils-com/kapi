@@ -16,6 +16,8 @@
 
 package com.davils.kapi.mcp.client.question
 
+import com.davils.kapi.mcp.core.reply.InputAnswer
+
 /**
  * Lets a server use the model of the application.
  *
@@ -31,5 +33,5 @@ public fun interface SamplingHandler {
      * nothing.
      * @since 2.3.0
      */
-    public suspend fun sample(request: SamplingRequest): SamplingResult?
+    public suspend fun sample(request: SamplingRequest): InputAnswer.Sampled?
 }

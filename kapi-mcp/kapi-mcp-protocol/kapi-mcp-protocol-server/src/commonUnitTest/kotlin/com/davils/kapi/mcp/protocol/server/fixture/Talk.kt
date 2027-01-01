@@ -39,7 +39,7 @@ import kotlin.time.Duration.Companion.seconds
 internal const val HANDSHAKE: String = "2025-11-25"
 
 private const val INITIALIZE: String =
-    """{"protocolVersion":"$HANDSHAKE","capabilities":{"elicitation":{"form":{}}},""" +
+    """{"protocolVersion":"$HANDSHAKE","capabilities":{"elicitation":{"form":{}},"sampling":{},"roots":{}},""" +
         """"clientInfo":{"name":"probe","version":"1","title":"Probe"}}"""
 
 private const val META: String =

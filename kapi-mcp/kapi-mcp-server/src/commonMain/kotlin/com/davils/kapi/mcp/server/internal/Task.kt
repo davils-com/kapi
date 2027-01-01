@@ -61,7 +61,7 @@ internal class Task(val id: String, private val settings: TaskSettings) {
     }
 
     fun answer(params: JsonObject): Outcome<Unit, ProtocolFailure> =
-        InputRoundJson.answersIn(params, states.value.open.keys).map { given ->
+        InputRoundJson.answersIn(params, states.value.open.mapValues { [_, request] -> request.kind }).map { given ->
             change { state -> after(state, given) }
         }
 

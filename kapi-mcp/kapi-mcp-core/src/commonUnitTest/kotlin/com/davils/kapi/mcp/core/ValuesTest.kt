@@ -20,6 +20,8 @@ import com.davils.kapi.mcp.core.approval.ApprovalDecision
 import com.davils.kapi.mcp.core.call.ArgumentProblem
 import com.davils.kapi.mcp.core.call.CallOutcome
 import com.davils.kapi.mcp.core.call.Caller
+import com.davils.kapi.mcp.core.call.LogEntry
+import com.davils.kapi.mcp.core.call.LogLevel
 import com.davils.kapi.mcp.core.call.Refusal
 import com.davils.kapi.mcp.core.call.Unavailability
 import com.davils.kapi.mcp.core.catalog.CatalogRefusal
@@ -38,6 +40,7 @@ import com.davils.kapi.mcp.core.reply.InputRequired
 import com.davils.kapi.mcp.core.reply.PromptMessage
 import com.davils.kapi.mcp.core.reply.PromptResult
 import com.davils.kapi.mcp.core.reply.ResourceResult
+import com.davils.kapi.mcp.core.reply.Root
 import com.davils.kapi.mcp.core.reply.ToolResult
 import com.davils.kore.core.principal.principal
 import io.kotest.assertions.throwables.shouldThrow
@@ -73,7 +76,13 @@ private val makers: List<() -> Any> = listOf(
     { PromptResult(listOf(PromptMessage.user(SECRET)), "a prompt") },
     { InputRequest.Form(key = "name", message = SECRET, schema = objectSchema()) },
     { InputRequest.Link(key = "login", message = SECRET, url = "https://example.com") },
+    { InputRequest.Sampling(key = "model", messages = listOf(PromptMessage.user(SECRET)), maxTokens = 1) },
+    { InputRequest.Roots("folders") },
     { InputAnswer.Accepted(arguments("a" to SECRET)) },
+    { InputAnswer.Sampled(listOf(Content.Text(SECRET)), model = "m") },
+    { InputAnswer.Roots(listOf(Root("file:///$SECRET"))) },
+    { LogEntry(level = LogLevel.Info, text = SECRET, logger = "a") },
+    { LogEntry(LogLevel.Info, SECRET) },
     { InputRequired(listOf(question), JsonPrimitive(SECRET)) },
     { Completion(listOf(SECRET), total = 3, hasMore = true) },
     { Caller(principal = principal("ada"), clientName = "client", clientVersion = "1") },

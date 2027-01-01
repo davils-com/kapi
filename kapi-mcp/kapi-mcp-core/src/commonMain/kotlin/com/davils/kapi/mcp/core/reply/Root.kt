@@ -14,21 +14,20 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
-package com.davils.kapi.mcp.client.question
+package com.davils.kapi.mcp.core.reply
 
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
 
 /**
- * A folder an application works in. It tells a server where to look and keeps it from nothing. Immutable.
+ * A folder a client works in. It tells a server where to look and keeps it from nothing. Immutable.
  *
  * @property uri the address of the folder, which begins with `file://`.
  * @property name its name for people, or `null`.
  * @throws IllegalArgumentException if [uri] is none of a file.
  * @since 2.3.0
  */
+@OptIn(DavilsInternal::class)
 public class Root(public val uri: String, public val name: String? = null) {
     init {
         require(uri.startsWith("file://")) { "The address of a root begins with file://" }

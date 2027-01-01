@@ -18,7 +18,6 @@
 
 package com.davils.kapi.mcp.protocol.server.internal
 
-import com.davils.kapi.mcp.protocol.core.ProtocolVersions
 import com.davils.kapi.mcp.protocol.server.Introduction
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.serialization.json.JsonArray
@@ -27,10 +26,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
 internal object DiscoveryJson {
-    private val versions: JsonArray = JsonArray(listOf(JsonPrimitive(ProtocolVersions.STATELESS)))
-
     fun of(introduction: Introduction): JsonObject = buildJsonObject {
-        put("supportedVersions", versions)
+        put("supportedVersions", JsonArray(introduction.versions.map(::JsonPrimitive)))
         put("capabilities", capabilitiesOf(introduction))
         introduction.instructions?.let { text -> put("instructions", JsonPrimitive(text)) }
         put("ttlMs", JsonPrimitive(introduction.timeToLive.inWholeMilliseconds))

@@ -37,17 +37,16 @@ import com.davils.kapi.mcp.client.fixture.objectOf
 import com.davils.kapi.mcp.client.fixture.textIn
 import com.davils.kapi.mcp.client.fixture.value
 import com.davils.kapi.mcp.client.question.QuestionHandler
-import com.davils.kapi.mcp.client.question.Root
 import com.davils.kapi.mcp.client.question.RootSource
 import com.davils.kapi.mcp.client.question.SamplingHandler
 import com.davils.kapi.mcp.client.question.SamplingRequest
-import com.davils.kapi.mcp.client.question.SamplingResult
 import com.davils.kapi.mcp.client.question.ServerQuestion
 import com.davils.kapi.mcp.core.call.Caller
 import com.davils.kapi.mcp.core.call.callContext
 import com.davils.kapi.mcp.core.content.Content
 import com.davils.kapi.mcp.core.reply.InputAnswer
 import com.davils.kapi.mcp.core.reply.PromptMessage
+import com.davils.kapi.mcp.core.reply.Root
 import com.davils.kapi.mcp.core.reply.ToolResult
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -197,21 +196,22 @@ class QuestionTest : FunSpec({
             answers {
                 sampling = SamplingHandler { request ->
                     seen += request
-                    SamplingResult(content = Content.Text("Hello"), model = "m", stopReason = "endTurn")
+                    InputAnswer.Sampled(listOf(Content.Text("Hello")), model = "m", stopReason = "endTurn")
                 }
             }
         }) { connection -> connection.call(ECHO).value() }
         val content = """{"type":"text","text":"Hello"}"""
         site.last(CALL).answers() shouldBe
             objectOf("""{"s":{"role":"assistant","content":$content,"model":"m","stopReason":"endTurn"}}""")
-        val request = seen.single()
+        val asked = seen.single()
+        val request = asked.request
         request.messages shouldBe
             listOf(PromptMessage.user("Hi"), PromptMessage.user("you"), PromptMessage.assistant("Yes"))
         listOf(request.maxTokens, request.temperature) shouldBe listOf(TOKENS, WARMTH)
         listOf(request.systemPrompt, request.stopSequences) shouldBe listOf("Be kind.", listOf("x"))
         request.preferences shouldBe objectOf("""{"speedPriority":1}""")
-        listOf(request.server, request.subject, request.caller) shouldBe listOf("notes", ECHO, Caller.ANONYMOUS)
-        request.toString() shouldBe "SamplingRequest(\"notes\", 3 messages)"
+        listOf(asked.server, asked.subject, asked.caller) shouldBe listOf("notes", ECHO, Caller.ANONYMOUS)
+        asked.toString() shouldBe """SamplingRequest("notes", Sampling("s", 3 messages))"""
     }
 
     test("a list that asks for something is none") {
@@ -224,7 +224,7 @@ class QuestionTest : FunSpec({
     test("a model need not say why it stopped") {
         val site = siteOf(sampling("""{"maxTokens":1,"messages":[]}"""))
         site.connected({
-            answers { sampling = SamplingHandler { SamplingResult(content = Content.Text("Hello"), model = "m") } }
+            answers { sampling = SamplingHandler { InputAnswer.Sampled(listOf(Content.Text("Hello")), "m") } }
         }) { connection -> connection.call(ECHO).value() }
         val content = """{"type":"text","text":"Hello"}"""
         site.last(CALL).answers() shouldBe objectOf("""{"s":{"role":"assistant","content":$content,"model":"m"}}""")

@@ -23,14 +23,16 @@ import com.davils.kapi.mcp.core.call.CallOutcome
 import com.davils.kapi.mcp.core.reply.InputAnswer
 import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.core.reply.InputRequired
-import com.davils.kapi.mcp.protocol.core.json.InputJson
+import com.davils.kapi.mcp.protocol.core.json.QuestionJson
+import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.InputQuestion
 import com.davils.kapi.mcp.server.QuestionSettings
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.identity.UuidV4
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.flatMap
-import com.davils.kore.core.outcome.getOrNull
+import com.davils.kore.core.outcome.fold
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -60,7 +62,7 @@ internal class OpenRounds(private val settings: QuestionSettings) : Rounds {
     private suspend fun answersTo(question: InputRequired, inquiry: Inquiry): Map<String, InputAnswer>? {
         val answers = mutableMapOf<String, InputAnswer>()
         question.requests.forEach { request ->
-            val isRefused = answers.values.any { answer -> answer !is InputAnswer.Accepted }
+            val isRefused = answers.values.any { answer -> answer in refusals }
             val answer = InputAnswer.Cancelled.takeIf { isRefused } ?: answerTo(request, inquiry)
             answers[request.key] = answer ?: return null
         }
@@ -68,13 +70,21 @@ internal class OpenRounds(private val settings: QuestionSettings) : Rounds {
     }
 
     private suspend fun answerTo(request: InputRequest, inquiry: Inquiry): InputAnswer? {
-        val said = inquiry.elicit(paramsOf(request), settings.timeout).getOrNull()
-        return said?.let(InputJson::answerOrNull)
+        val said = inquiry.ask(questionOf(request), settings.timeout)
+        return said.fold(
+            onSuccess = { answer -> QuestionJson.answerOrNull(answer, request.kind) },
+            onFailure = { failure -> InputAnswer.Declined.takeIf { failure.code == ErrorCodes.REJECTED } },
+        )
     }
 
-    private fun paramsOf(request: InputRequest): JsonObject {
-        val written = InputJson.write(request)
-        if (request !is InputRequest.Link) return written
-        return JsonObject(written + ("elicitationId" to JsonPrimitive(UuidV4.random().toString())))
+    private fun questionOf(request: InputRequest): InputQuestion {
+        val question = QuestionJson.write(request)
+        if (request !is InputRequest.Link) return question
+        val id = JsonPrimitive(UuidV4.random().toString())
+        return InputQuestion(question.method, JsonObject(question.params + ("elicitationId" to id)))
+    }
+
+    private companion object {
+        val refusals: Set<InputAnswer> = setOf(InputAnswer.Declined, InputAnswer.Cancelled)
     }
 }

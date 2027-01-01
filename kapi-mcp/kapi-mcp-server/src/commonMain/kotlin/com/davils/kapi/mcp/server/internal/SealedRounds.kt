@@ -52,7 +52,7 @@ internal class SealedRounds(private val settings: QuestionSettings) : Rounds {
 
     private suspend fun resumed(inquiry: Inquiry, state: String): Outcome<Round, ProtocolFailure> {
         val round = seal.opened(state, StateSeal.subjectOf(inquiry)) ?: return Outcome.Failure(FOREIGN)
-        return InputRoundJson.answersIn(inquiry.params, round.keys).map { answers -> round.copy(answers = answers) }
+        return InputRoundJson.answersIn(inquiry.params, round.kinds).map { answers -> round.copy(answers = answers) }
     }
 
     private suspend fun <R : Any> turned(

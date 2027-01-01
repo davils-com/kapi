@@ -253,6 +253,35 @@ final class com.davils.kapi.mcp.server.operation/LocalCallerSettingsBuilder : co
     final fun scheme(kotlin/String, kotlin/String = ...) // com.davils.kapi.mcp.server.operation/LocalCallerSettingsBuilder.scheme|scheme(kotlin.String;kotlin.String){}[0]
 }
 
+final class com.davils.kapi.mcp.server/LoggingSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.server/LoggingSettings|null[0]
+    final val isEnabled // com.davils.kapi.mcp.server/LoggingSettings.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // com.davils.kapi.mcp.server/LoggingSettings.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+    final val level // com.davils.kapi.mcp.server/LoggingSettings.level|{}level[0]
+        final fun <get-level>(): com.davils.kapi.mcp.core.call/LogLevel? // com.davils.kapi.mcp.server/LoggingSettings.level.<get-level>|<get-level>(){}[0]
+    final val maxEntries // com.davils.kapi.mcp.server/LoggingSettings.maxEntries|{}maxEntries[0]
+        final fun <get-maxEntries>(): kotlin/Int // com.davils.kapi.mcp.server/LoggingSettings.maxEntries.<get-maxEntries>|<get-maxEntries>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kapi.mcp.server/LoggingSettings.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kapi.mcp.server/LoggingSettings.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kapi.mcp.server/LoggingSettings.Companion|null[0]
+        final const val MAX_ENTRIES // com.davils.kapi.mcp.server/LoggingSettings.Companion.MAX_ENTRIES|{}MAX_ENTRIES[0]
+            final fun <get-MAX_ENTRIES>(): kotlin/Int // com.davils.kapi.mcp.server/LoggingSettings.Companion.MAX_ENTRIES.<get-MAX_ENTRIES>|<get-MAX_ENTRIES>(){}[0]
+    }
+}
+
+final class com.davils.kapi.mcp.server/LoggingSettingsBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kapi.mcp.server/LoggingSettings> { // com.davils.kapi.mcp.server/LoggingSettingsBuilder|null[0]
+    final var isEnabled // com.davils.kapi.mcp.server/LoggingSettingsBuilder.isEnabled|{}isEnabled[0]
+        final fun <get-isEnabled>(): kotlin/Boolean // com.davils.kapi.mcp.server/LoggingSettingsBuilder.isEnabled.<get-isEnabled>|<get-isEnabled>(){}[0]
+        final fun <set-isEnabled>(kotlin/Boolean) // com.davils.kapi.mcp.server/LoggingSettingsBuilder.isEnabled.<set-isEnabled>|<set-isEnabled>(kotlin.Boolean){}[0]
+    final var level // com.davils.kapi.mcp.server/LoggingSettingsBuilder.level|{}level[0]
+        final fun <get-level>(): com.davils.kapi.mcp.core.call/LogLevel? // com.davils.kapi.mcp.server/LoggingSettingsBuilder.level.<get-level>|<get-level>(){}[0]
+        final fun <set-level>(com.davils.kapi.mcp.core.call/LogLevel?) // com.davils.kapi.mcp.server/LoggingSettingsBuilder.level.<set-level>|<set-level>(com.davils.kapi.mcp.core.call.LogLevel?){}[0]
+    final var maxEntries // com.davils.kapi.mcp.server/LoggingSettingsBuilder.maxEntries|{}maxEntries[0]
+        final fun <get-maxEntries>(): kotlin/Int // com.davils.kapi.mcp.server/LoggingSettingsBuilder.maxEntries.<get-maxEntries>|<get-maxEntries>(){}[0]
+        final fun <set-maxEntries>(kotlin/Int) // com.davils.kapi.mcp.server/LoggingSettingsBuilder.maxEntries.<set-maxEntries>|<set-maxEntries>(kotlin.Int){}[0]
+}
+
 final class com.davils.kapi.mcp.server/QuestionSettings : com.davils.kore.core.validation/Validatable { // com.davils.kapi.mcp.server/QuestionSettings|null[0]
     final val clock // com.davils.kapi.mcp.server/QuestionSettings.clock|{}clock[0]
         final fun <get-clock>(): kotlin.time/Clock // com.davils.kapi.mcp.server/QuestionSettings.clock.<get-clock>|<get-clock>(){}[0]
@@ -299,6 +328,8 @@ final class com.davils.kapi.mcp.server/ServerProfile : com.davils.kore.core.vali
         final fun <get-instructions>(): kotlin/String? // com.davils.kapi.mcp.server/ServerProfile.instructions.<get-instructions>|<get-instructions>(){}[0]
     final val isShared // com.davils.kapi.mcp.server/ServerProfile.isShared|{}isShared[0]
         final fun <get-isShared>(): kotlin/Boolean // com.davils.kapi.mcp.server/ServerProfile.isShared.<get-isShared>|<get-isShared>(){}[0]
+    final val logging // com.davils.kapi.mcp.server/ServerProfile.logging|{}logging[0]
+        final fun <get-logging>(): com.davils.kapi.mcp.server/LoggingSettings // com.davils.kapi.mcp.server/ServerProfile.logging.<get-logging>|<get-logging>(){}[0]
     final val name // com.davils.kapi.mcp.server/ServerProfile.name|{}name[0]
         final fun <get-name>(): kotlin/String // com.davils.kapi.mcp.server/ServerProfile.name.<get-name>|<get-name>(){}[0]
     final val pageSize // com.davils.kapi.mcp.server/ServerProfile.pageSize|{}pageSize[0]
@@ -346,6 +377,7 @@ final class com.davils.kapi.mcp.server/ServerProfileBuilder : com.davils.kore.co
         final fun <set-title>(kotlin/String?) // com.davils.kapi.mcp.server/ServerProfileBuilder.title.<set-title>|<set-title>(kotlin.String?){}[0]
 
     final fun icon(com.davils.kapi.mcp.core.content/Icon) // com.davils.kapi.mcp.server/ServerProfileBuilder.icon|icon(com.davils.kapi.mcp.core.content.Icon){}[0]
+    final fun logging(kotlin/Function1<com.davils.kapi.mcp.server/LoggingSettingsBuilder, kotlin/Unit> = ...) // com.davils.kapi.mcp.server/ServerProfileBuilder.logging|logging(kotlin.Function1<com.davils.kapi.mcp.server.LoggingSettingsBuilder,kotlin.Unit>){}[0]
     final fun questions(kotlin/Function1<com.davils.kapi.mcp.server/QuestionSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.server/ServerProfileBuilder.questions|questions(kotlin.Function1<com.davils.kapi.mcp.server.QuestionSettingsBuilder,kotlin.Unit>){}[0]
     final fun subscriptions(kotlin/Function1<com.davils.kapi.mcp.server/SubscriptionSettingsBuilder, kotlin/Unit>) // com.davils.kapi.mcp.server/ServerProfileBuilder.subscriptions|subscriptions(kotlin.Function1<com.davils.kapi.mcp.server.SubscriptionSettingsBuilder,kotlin.Unit>){}[0]
     final fun tasks(kotlin/Function1<com.davils.kapi.mcp.server/TaskSettingsBuilder, kotlin/Unit> = ...) // com.davils.kapi.mcp.server/ServerProfileBuilder.tasks|tasks(kotlin.Function1<com.davils.kapi.mcp.server.TaskSettingsBuilder,kotlin.Unit>){}[0]

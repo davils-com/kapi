@@ -1,3 +1,26 @@
+public final class com/davils/kapi/mcp/server/LoggingSettings : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kapi/mcp/server/LoggingSettings$Companion;
+	public static final field MAX_ENTRIES I
+	public final fun getLevel ()Lcom/davils/kapi/mcp/core/call/LogLevel;
+	public final fun getMaxEntries ()I
+	public final fun isEnabled ()Z
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kapi/mcp/server/LoggingSettings$Companion {
+}
+
+public final class com/davils/kapi/mcp/server/LoggingSettingsBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getLevel ()Lcom/davils/kapi/mcp/core/call/LogLevel;
+	public final fun getMaxEntries ()I
+	public final fun isEnabled ()Z
+	public final fun setEnabled (Z)V
+	public final fun setLevel (Lcom/davils/kapi/mcp/core/call/LogLevel;)V
+	public final fun setMaxEntries (I)V
+}
+
 public final class com/davils/kapi/mcp/server/QuestionSettings : com/davils/kore/core/validation/Validatable {
 	public static final field Companion Lcom/davils/kapi/mcp/server/QuestionSettings$Companion;
 	public static final field MAX_ROUNDS I
@@ -30,6 +53,7 @@ public final class com/davils/kapi/mcp/server/ServerProfile : com/davils/kore/co
 	public final fun getHasContributedInstructions ()Z
 	public final fun getIcons ()Ljava/util/List;
 	public final fun getInstructions ()Ljava/lang/String;
+	public final fun getLogging ()Lcom/davils/kapi/mcp/server/LoggingSettings;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getPageSize ()I
 	public final fun getQuestions ()Lcom/davils/kapi/mcp/server/QuestionSettings;
@@ -56,6 +80,8 @@ public final class com/davils/kapi/mcp/server/ServerProfileBuilder : com/davils/
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun icon (Lcom/davils/kapi/mcp/core/content/Icon;)V
 	public final fun isShared ()Z
+	public final fun logging (Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun logging$default (Lcom/davils/kapi/mcp/server/ServerProfileBuilder;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun questions (Lkotlin/jvm/functions/Function1;)V
 	public final fun setHasContributedInstructions (Z)V
 	public final fun setInstructions (Ljava/lang/String;)V

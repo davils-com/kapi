@@ -16,14 +16,17 @@
 
 package com.davils.kapi.mcp.protocol.core
 
+import com.davils.kapi.mcp.core.call.LogLevel
 import com.davils.kapi.mcp.protocol.core.internal.Depth
 import com.davils.kapi.mcp.protocol.core.internal.Members
 import com.davils.kapi.mcp.protocol.core.internal.Rule
 import com.davils.kapi.mcp.protocol.core.internal.textOrNull
+import com.davils.kapi.mcp.protocol.core.json.LogJson
 import com.davils.kapi.mcp.protocol.core.message.MessageReader
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -61,6 +64,13 @@ public class RequestMeta private constructor(meta: JsonObject) {
      * @since 2.3.0
      */
     public val progressToken: JsonPrimitive? = meta[MetaKeys.PROGRESS] as? JsonPrimitive
+
+    /**
+     * The lowest level of what the server says about the request that the client wants to hear, or `null` for nothing.
+     *
+     * @since 2.3.0
+     */
+    public val logLevel: LogLevel? = levelOf(meta[MetaKeys.LOG_LEVEL])
 
     /**
      * How many servers the call has passed through before; at most one more than a call may pass through.
@@ -112,6 +122,10 @@ public class RequestMeta private constructor(meta: JsonObject) {
                 message = "must be a string or an integer",
                 isValid = MessageReader::isId,
             ),
+            Rule.member(
+                name = MetaKeys.LOG_LEVEL,
+                message = "must be a level the protocol has",
+            ) { level -> levelOf(level) != null },
         )
 
         /**
@@ -127,6 +141,8 @@ public class RequestMeta private constructor(meta: JsonObject) {
             return problem?.let { message -> Outcome.Failure(ProtocolFailure.invalidParams(message)) }
                 ?: Outcome.Success(RequestMeta(meta))
         }
+
+        private fun levelOf(value: JsonElement?): LogLevel? = LogJson.levelOrNull(value?.textOrNull())
 
         private fun isForeign(name: String): Boolean = !name.startsWith(MetaKeys.PREFIX) && name !in own
     }

@@ -41,13 +41,13 @@ private const val URL: String = "url"
 private const val SCHEMA: String = "requestedSchema"
 
 /**
- * Writes and reads what a server asks a user, and what the user said.
+ * Writes and reads what a server asks a person, and what the person said.
  *
  * @since 2.3.0
  */
 @DavilsInternal
 public object InputJson {
-    private val refusals: Map<String?, InputAnswer> =
+    private val refusals: Map<String?, InputAnswer.Personal> =
         mapOf("decline" to InputAnswer.Declined, "cancel" to InputAnswer.Cancelled)
 
     private val schemes: List<String> = listOf("https://", "http://")
@@ -59,7 +59,7 @@ public object InputJson {
      * @return the parameters of `elicitation/create`.
      * @since 2.3.0
      */
-    public fun write(request: InputRequest): JsonObject = buildJsonObject {
+    public fun write(request: InputRequest.Personal): JsonObject = buildJsonObject {
         text(name = MODE, value = modeOf(request))
         text(name = Members.MESSAGE, value = request.message)
         when (request) {
@@ -76,7 +76,7 @@ public object InputJson {
      * @return the question, or why it cannot be shown.
      * @since 2.3.0
      */
-    public fun read(key: String, params: JsonObject): Outcome<InputRequest, String> = Reading.of {
+    public fun read(key: String, params: JsonObject): Outcome<InputRequest.Personal, String> = Reading.of {
         val message = Reading.textIn(params, Members.MESSAGE)
         val mode = Reading.textOrNull(params, MODE) ?: FORM
         require(mode == FORM || mode == URL) { "$MODE must be $FORM or $URL" }
@@ -87,14 +87,14 @@ public object InputJson {
     }
 
     /**
-     * Writes what the user said.
+     * Writes what the person said.
      *
      * @param answer the answer.
      * @param isLink whether the question was for a visit, whose answer has no content.
      * @return the result of `elicitation/create`.
      * @since 2.3.0
      */
-    public fun answer(answer: InputAnswer, isLink: Boolean): JsonObject = buildJsonObject {
+    public fun answer(answer: InputAnswer.Personal, isLink: Boolean): JsonObject = buildJsonObject {
         when (answer) {
             is InputAnswer.Accepted -> {
                 text(name = ACTION, value = ACCEPT)
@@ -114,19 +114,19 @@ public object InputJson {
      * @return the member of `elicitation` that names it.
      * @since 2.3.0
      */
-    public fun modeOf(request: InputRequest): String = when (request) {
+    public fun modeOf(request: InputRequest.Personal): String = when (request) {
         is InputRequest.Form -> FORM
         is InputRequest.Link -> URL
     }
 
     /**
-     * Reads what the user said.
+     * Reads what the person said.
      *
      * @param value the result of `elicitation/create`, which may come from an attacker.
      * @return the answer, or `null` if [value] is none.
      * @since 2.3.0
      */
-    public fun answerOrNull(value: JsonElement): InputAnswer? {
+    public fun answerOrNull(value: JsonElement): InputAnswer.Personal? {
         val members = value as? JsonObject
         val action = members?.get(ACTION)?.textOrNull()
         return refusals[action] ?: members?.takeIf { action == ACCEPT }?.let(::accepted)
@@ -142,7 +142,7 @@ public object InputJson {
         return address
     }
 
-    private fun accepted(members: JsonObject): InputAnswer? {
+    private fun accepted(members: JsonObject): InputAnswer.Personal? {
         val content = members[Members.CONTENT] ?: return InputAnswer.Accepted()
         return (content as? JsonObject)?.let(InputAnswer::Accepted)
     }

@@ -23,15 +23,17 @@ import com.davils.kapi.mcp.client.RemoteFailure
 import com.davils.kapi.mcp.client.event.ConnectionEvent
 import com.davils.kapi.mcp.client.question.AnswerSettings
 import com.davils.kapi.mcp.client.question.QuestionHandler
-import com.davils.kapi.mcp.client.question.QuestionKind
-import com.davils.kapi.mcp.client.question.Root
 import com.davils.kapi.mcp.client.question.RootSource
 import com.davils.kapi.mcp.client.question.SamplingHandler
+import com.davils.kapi.mcp.client.question.SamplingRequest
 import com.davils.kapi.mcp.client.question.ServerQuestion
 import com.davils.kapi.mcp.core.reply.InputAnswer
+import com.davils.kapi.mcp.core.reply.InputKind
 import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.json.InputJson
+import com.davils.kapi.mcp.protocol.core.json.RootsJson
+import com.davils.kapi.mcp.protocol.core.json.SamplingJson
 import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kapi.mcp.protocol.core.request.InputQuestion
@@ -43,10 +45,7 @@ import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.outcome.mapFailure
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 
 internal class Answerer(private val settings: ConnectionSettings, private val events: Emitter<ConnectionEvent>) {
     private val answers: AnswerSettings = settings.answers
@@ -99,35 +98,37 @@ internal class Answerer(private val settings: ConnectionSettings, private val ev
         }
     }
 
-    private suspend fun asked(handler: QuestionHandler, request: InputRequest, origin: Origin): JsonObject {
+    private suspend fun asked(handler: QuestionHandler, request: InputRequest.Personal, origin: Origin): JsonObject {
         val question = ServerQuestion(
             server = settings.name,
             request = request,
             subject = origin.subject,
             caller = origin.caller,
         )
-        val kind = when (request) {
-            is InputRequest.Form -> QuestionKind.Form
-            is InputRequest.Link -> QuestionKind.Link
-        }
-        val answer = inTime(kind) { handler.answer(question) }
-        return InputJson.answer(answer ?: InputAnswer.Cancelled, isLink = kind == QuestionKind.Link)
+        val answer = inTime(request.kind) { handler.answer(question) }
+        return InputJson.answer(answer ?: InputAnswer.Cancelled, isLink = request.kind == InputKind.Link)
     }
 
     private suspend fun sampled(handler: SamplingHandler, demand: Demand): Outcome<JsonObject, ProtocolFailure> {
-        val read = SamplingJson.read(settings.name, demand).mapFailure(::invalid)
+        val read = SamplingJson.read(demand.key, demand.params).mapFailure(::invalid)
         return read.flatMap { request ->
-            val result = inTime(QuestionKind.Sampling) { handler.sample(request) }
-            result?.let { found -> Outcome.Success(SamplingJson.write(found)) } ?: Outcome.Failure(REJECTED)
+            val asked = SamplingRequest(
+                server = settings.name,
+                request = request,
+                subject = demand.origin.subject,
+                caller = demand.origin.caller,
+            )
+            val said = inTime(InputKind.Sampling) { handler.sample(asked) }
+            said?.let { found -> Outcome.Success(SamplingJson.answer(found)) } ?: Outcome.Failure(REJECTED)
         }
     }
 
     private suspend fun rooted(source: RootSource): Outcome<JsonObject, ProtocolFailure> {
-        val roots = inTime(QuestionKind.Roots) { source.roots() } ?: return Outcome.Failure(ProtocolFailure.INTERNAL)
-        return Outcome.Success(JsonObject(mapOf("roots" to JsonArray(roots.map(::written)))))
+        val roots = inTime(InputKind.Roots) { source.roots() } ?: return Outcome.Failure(ProtocolFailure.INTERNAL)
+        return Outcome.Success(RootsJson.answer(InputAnswer.Roots(roots)))
     }
 
-    private suspend fun <T : Any> inTime(kind: QuestionKind, ask: suspend () -> T?): T? {
+    private suspend fun <T : Any> inTime(kind: InputKind, ask: suspend () -> T?): T? {
         val answer = attempted { withTimeoutOrNull(answers.timeout) { ask() } }.getOrNull()
         events.emit { ConnectionEvent.Asked(server = settings.name, kind = kind, isAnswered = answer != null) }
         return answer
@@ -149,10 +150,5 @@ internal class Answerer(private val settings: ConnectionSettings, private val ev
         private val unanswered: Set<Int> = setOf(ErrorCodes.INTERNAL, ErrorCodes.REJECTED)
 
         private fun invalid(problem: String): ProtocolFailure = ProtocolFailure.invalidParams(problem)
-
-        private fun written(root: Root): JsonObject = buildJsonObject {
-            put("uri", JsonPrimitive(root.uri))
-            root.name?.let { name -> put("name", JsonPrimitive(name)) }
-        }
     }
 }

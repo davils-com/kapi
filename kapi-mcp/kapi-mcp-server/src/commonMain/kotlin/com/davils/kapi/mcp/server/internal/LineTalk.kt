@@ -61,6 +61,7 @@ internal class LineTalk(
             ?.let { user -> LocalOrigin.Vouched(user, settings.scopes) }
             ?: EmptyCoroutineContext,
         watch = watch,
+        volume = methods.volume(),
     )
 
     private val conversation: Conversation = Conversation(

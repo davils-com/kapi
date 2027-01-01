@@ -19,6 +19,7 @@
 package com.davils.kapi.mcp.protocol.core
 
 import com.davils.kapi.mcp.core.ContributionLimits
+import com.davils.kapi.mcp.core.call.LogLevel
 import com.davils.kapi.mcp.protocol.core.fixture.objectOf
 import com.davils.kapi.mcp.protocol.core.fixture.problem
 import com.davils.kapi.mcp.protocol.core.fixture.value
@@ -53,6 +54,13 @@ class RequestMetaTest : FunSpec({
         meta.progressToken shouldBe JsonPrimitive(TOKEN)
         meta.metadata shouldBe objectOf("""{"traceparent":"00"}""")
         meta.toString() shouldBe "RequestMeta(version=2026-07-28)"
+    }
+
+    test("a request may say what it wants to hear") {
+        val name = "io.modelcontextprotocol/logLevel"
+        metaOf(""""$name":"warning"""").logLevel shouldBe LogLevel.Warning
+        metaOf("").logLevel shouldBe null
+        listOf(""""loud"""", "1").forEach { level -> problemOf(name = name, value = level) shouldContain "logLevel" }
     }
 
     test("a request may say nothing") {

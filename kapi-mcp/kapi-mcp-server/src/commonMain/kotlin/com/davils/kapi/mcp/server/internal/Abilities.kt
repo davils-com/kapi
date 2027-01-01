@@ -18,9 +18,10 @@
 
 package com.davils.kapi.mcp.server.internal
 
+import com.davils.kapi.mcp.core.reply.InputKind
+import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.core.reply.InputRequired
 import com.davils.kapi.mcp.protocol.core.ExtensionNames
-import com.davils.kapi.mcp.protocol.core.json.InputJson
 import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
 import com.davils.kore.core.annotation.DavilsInternal
@@ -33,14 +34,26 @@ private const val EXTENSIONS: String = "extensions"
 internal object Abilities {
     private val EMPTY: JsonObject = JsonObject(emptyMap())
 
+    private val modes: Map<String, InputKind> = mapOf("form" to InputKind.Form, "url" to InputKind.Link)
+
+    private val others: Map<String, InputKind> = mapOf("sampling" to InputKind.Sampling, "roots" to InputKind.Roots)
+
     private val plain: Set<String> = setOf("form")
 
     val tasks: JsonObject = JsonObject(mapOf(ExtensionNames.TASKS to EMPTY))
 
     fun lackingFor(question: InputRequired, capabilities: JsonObject): JsonObject? {
-        val lacking = question.requests.mapTo(mutableSetOf(), InputJson::modeOf) - modesOf(capabilities)
+        val lacking = question.requests.mapTo(mutableSetOf(), InputRequest::kind) - askableOf(capabilities)
         if (lacking.isEmpty()) return null
-        return JsonObject(mapOf(ELICITATION to JsonObject(lacking.associateWith { EMPTY })))
+        val lackingModes = modes.filterValues(lacking::contains).mapValues { EMPTY }
+        val lackingOthers = others.filterValues(lacking::contains).mapValues { EMPTY }
+        val elicitation = mapOf(ELICITATION to JsonObject(lackingModes)).takeUnless { lackingModes.isEmpty() }
+        return JsonObject(elicitation.orEmpty() + lackingOthers)
+    }
+
+    fun askableOf(capabilities: JsonObject): Set<InputKind> {
+        val declared = others.filterKeys { name -> capabilities[name] is JsonObject }
+        return modes.filterKeys(modesOf(capabilities)::contains).values.toSet() + declared.values
     }
 
     fun tasksLackingIn(capabilities: JsonObject): JsonObject? {

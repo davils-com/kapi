@@ -24,6 +24,7 @@ import com.davils.kapi.mcp.client.pin.PinSettings
 import com.davils.kapi.mcp.client.pin.PinSettingsBuilder
 import com.davils.kapi.mcp.client.question.AnswerSettings
 import com.davils.kapi.mcp.client.question.AnswerSettingsBuilder
+import com.davils.kapi.mcp.core.call.LogLevel
 import com.davils.kapi.mcp.core.remote.RemoteEndpoint
 import com.davils.kapi.runtime.client.ClientSettingsBuilder
 import com.davils.kapi.runtime.core.codec.Codecs
@@ -121,6 +122,17 @@ public class ConnectionSettingsBuilder internal constructor(
      * @since 2.3.0
      */
     public var isTrusted: Boolean = false
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [ConnectionSettings.logLevel]; `null` by default.
+     *
+     * @since 2.3.0
+     */
+    public var logLevel: LogLevel? = null
         set(value) {
             checkOpen()
             field = value

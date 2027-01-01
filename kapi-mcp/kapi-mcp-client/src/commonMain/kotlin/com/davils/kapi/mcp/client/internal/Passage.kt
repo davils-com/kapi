@@ -22,6 +22,7 @@ import com.davils.kapi.mcp.client.ConnectionSettings
 import com.davils.kapi.mcp.client.RemoteFailure
 import com.davils.kapi.mcp.core.call.CallContext
 import com.davils.kapi.mcp.core.call.callContext
+import com.davils.kapi.mcp.core.reply.InputAnswer
 import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.core.reply.InputRequired
 import com.davils.kapi.mcp.protocol.core.MethodNames
@@ -67,6 +68,7 @@ internal class Passage(private val settings: ConnectionSettings) {
             depth = inner.depth
             answers = context.answers
             state = context.state
+            askable = context.askable
             if (inner.isProgressWanted) onProgress(inner::progress)
         }
     }
@@ -74,13 +76,16 @@ internal class Passage(private val settings: ConnectionSettings) {
     fun resumptionIn(context: CallContext): Resumption? {
         val state = (context.state as? JsonObject)?.takeIf { isOpen } ?: return null
         val links = (state[LINKS] as? JsonArray).orEmpty()
-        val given = context.answers.mapValues { [key, answer] ->
-            InputJson.answer(answer, isLink = JsonPrimitive(key) in links)
+        val given = buildMap {
+            context.answers.forEach { [key, answer] ->
+                val said = answer as? InputAnswer.Personal ?: return@forEach
+                put(key, InputJson.answer(said, isLink = JsonPrimitive(key) in links))
+            }
         }
         return Resumption(given, state = Replies.textIn(state, STATE), taskId = Replies.textIn(state, TASK))
     }
 
-    private fun requestOf(key: String, question: InputQuestion): InputRequest {
+    private fun requestOf(key: String, question: InputQuestion): InputRequest.Personal {
         val request = InputJson.read(key, question.params).getOrElse { problem -> error(problem) }
         val message = "${settings.name}: ${request.message}"
         return when (request) {

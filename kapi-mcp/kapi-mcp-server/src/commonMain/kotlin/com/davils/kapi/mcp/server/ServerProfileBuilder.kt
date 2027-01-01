@@ -46,6 +46,9 @@ public class ServerProfileBuilder internal constructor(
     internal var tasks: TaskSettings = TaskSettingsBuilder().build()
         private set
 
+    internal var logging: LoggingSettings = LoggingSettingsBuilder().build()
+        private set
+
     /**
      * See [ServerProfile.title]; `null` by default.
      *
@@ -162,6 +165,20 @@ public class ServerProfileBuilder internal constructor(
             block()
         }
         declared?.let { found -> tasks = found }
+    }
+
+    /**
+     * Declares how a client hears what a call says about itself, and turns that on unless [block] says otherwise.
+     *
+     * @param block the settings.
+     * @since 2.3.0
+     */
+    public fun logging(block: LoggingSettingsBuilder.() -> Unit = {}) {
+        val declared = nested(builder = LoggingSettingsBuilder(), property = ServerProfile::logging) {
+            isEnabled = true
+            block()
+        }
+        declared?.let { found -> logging = found }
     }
 
     override fun assemble(): ServerProfile = ServerProfile(this)

@@ -33,6 +33,7 @@ internal class Reception(
     private val answerer: Answerer,
     receipts: Receipts,
     remote: () -> Remote,
+    log: (JsonObject) -> Unit,
     report: (ServerChange) -> Unit,
 ) : Desk {
     private val notices: Map<String, (JsonObject) -> Unit> = mapOf(
@@ -56,6 +57,7 @@ internal class Reception(
             }
         },
         MethodNames.ACKNOWLEDGED to receipts::arrived,
+        MethodNames.LOGGED to log,
     )
 
     override suspend fun answer(request: Message.Request): Outcome<JsonObject, ProtocolFailure> =

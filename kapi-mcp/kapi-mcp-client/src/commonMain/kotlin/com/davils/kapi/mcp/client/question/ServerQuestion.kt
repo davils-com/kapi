@@ -39,7 +39,7 @@ import com.davils.kore.core.text.SafeText
  */
 public class ServerQuestion(
     public val server: String,
-    public val request: InputRequest,
+    public val request: InputRequest.Personal,
     public val subject: String? = null,
     public val caller: Caller? = null,
 ) {

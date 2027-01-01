@@ -21,6 +21,7 @@ import com.davils.kapi.mcp.client.listening.ListeningSettings
 import com.davils.kapi.mcp.client.login.LoginSettings
 import com.davils.kapi.mcp.client.pin.PinSettings
 import com.davils.kapi.mcp.client.question.AnswerSettings
+import com.davils.kapi.mcp.core.call.LogLevel
 import com.davils.kapi.mcp.core.remote.RemoteEndpoint
 import com.davils.kapi.runtime.client.ClientSettingsBuilder
 import com.davils.kapi.runtime.core.codec.Codecs
@@ -156,6 +157,14 @@ public class ConnectionSettings internal constructor(builder: ConnectionSettings
      * @since 2.3.0
      */
     public val listening: ListeningSettings = builder.listening
+
+    /**
+     * The lowest level of what the server says about calls that [Connection.logs] tells, or `null` if the server is
+     * not asked for anything.
+     *
+     * @since 2.3.0
+     */
+    public val logLevel: LogLevel? = builder.logLevel
 
     /**
      * How the connection logs in, or `null` if it does not.

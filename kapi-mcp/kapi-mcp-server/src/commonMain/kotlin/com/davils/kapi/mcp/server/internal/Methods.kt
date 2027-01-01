@@ -34,7 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
-internal class Methods(catalog: Catalog, profile: ServerProfile, scope: CoroutineScope) {
+internal class Methods(catalog: Catalog, private val profile: ServerProfile, scope: CoroutineScope) {
     private val sealed: SealedRounds = SealedRounds(profile.questions)
 
     private val tasks: Tasks? = Tasks(profile.tasks, sealed, scope).takeIf { profile.tasks.isEnabled }
@@ -68,6 +68,8 @@ internal class Methods(catalog: Catalog, profile: ServerProfile, scope: Coroutin
     private val stateless: Map<String, Handler> =
         shared + subscriptions?.handlers.orEmpty() + tasks?.handlers.orEmpty()
 
+    fun volume(): Volume? = Volume(profile.logging.level).takeIf { profile.logging.isEnabled }
+
     fun isKnown(method: String): Boolean = method in stateless || method == MethodNames.DISCOVER
 
     suspend fun serve(
@@ -75,14 +77,20 @@ internal class Methods(catalog: Catalog, profile: ServerProfile, scope: Coroutin
         client: ClientLine,
         flight: Flight,
     ): Outcome<JsonObject, ProtocolFailure> = RequestMeta.of(request.params).flatMap { meta ->
-        val inquiry = Inquiry(request = request, meta = meta, flight = flight, client = client)
+        val inquiry = Inquiry(
+            request = request,
+            meta = meta,
+            flight = flight,
+            client = client,
+            logging = profile.logging,
+        )
         inquiry.watch?.begin(inquiry.caller)
         handlerOf(inquiry)?.let { handler -> withContext(flight.origin) { handler.handle(inquiry) } }
             ?: Outcome.Failure(UNKNOWN)
     }
 
     private fun handlerOf(inquiry: Inquiry): Handler? {
-        val handlers = stateless.takeIf { inquiry.isStateless } ?: (shared + inquiry.watch?.handlers.orEmpty())
+        val handlers = stateless.takeIf { inquiry.isStateless } ?: (shared + inquiry.sessionHandlers)
         return handlers[inquiry.method]
     }
 

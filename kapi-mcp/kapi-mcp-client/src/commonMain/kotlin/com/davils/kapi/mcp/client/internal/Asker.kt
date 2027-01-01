@@ -18,18 +18,24 @@ package com.davils.kapi.mcp.client.internal
 
 import com.davils.kapi.mcp.client.ConnectionSettings
 import com.davils.kapi.mcp.client.RemoteFailure
+import com.davils.kapi.mcp.core.call.LogLevel
+import com.davils.kapi.mcp.protocol.core.ProtocolVersions
 import com.davils.kontinuity.core.backoff.exponential
 import com.davils.kontinuity.core.backoff.jittered
 import com.davils.kontinuity.core.backoff.proportional
 import com.davils.kontinuity.retry.Retry
 import com.davils.kontinuity.retry.retry
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.mapFailure
 import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(DavilsInternal::class)
 internal class Asker(settings: ConnectionSettings, private val host: Host, private val gate: Gate) {
+    private val logLevel: LogLevel? = settings.logLevel
+
     private val repeats: Retry = retry("kapi-mcp-connection") {
         maxAttempts = settings.limits.maxRepeats + 1
         backoff = exponential(initial = 200.milliseconds, maximum = 10.seconds).jittered(proportional())
@@ -55,8 +61,13 @@ internal class Asker(settings: ConnectionSettings, private val host: Host, priva
     }
 
     private suspend fun heard(question: Question): Outcome<JsonObject, Setback> = when (val open = host.opened()) {
-        is Outcome.Success -> over(open.value.talk) { open.value.talk.ask(question) }
+        is Outcome.Success -> over(open.value.talk) { open.value.talk.ask(leveled(question, open.value)) }
         is Outcome.Failure -> open
+    }
+
+    private fun leveled(question: Question, open: Opened): Question {
+        val level = logLevel.takeIf { open.details.protocolVersion == ProtocolVersions.STATELESS }
+        return level?.let { found -> question.copy(params = Params.logging(question.params, found)) } ?: question
     }
 
     suspend fun <T : Any> over(talk: Talk, question: suspend () -> Outcome<T, Setback>): Outcome<T, Setback> {

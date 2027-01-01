@@ -81,6 +81,8 @@ internal class Session(
 
     private val watch: SessionWatch? = methods.subscriptions?.watch(settings.context, pushed::append)
 
+    private val volume: Volume? = methods.volume()
+
     private val conversation = Conversation(
         introduction = introduction,
         service = ::serve,
@@ -174,7 +176,7 @@ internal class Session(
 
     private suspend fun serve(request: Message.Request, client: ClientLine): Outcome<JsonObject, ProtocolFailure> {
         val run = lock.withLock { running[request.id] }
-        return run?.let { found -> methods.serve(request, client, found.flight.copy(watch = watch)) }
+        return run?.let { found -> methods.serve(request, client, found.flight.copy(watch = watch, volume = volume)) }
             ?: Outcome.Failure(ProtocolFailure.INTERNAL)
     }
 

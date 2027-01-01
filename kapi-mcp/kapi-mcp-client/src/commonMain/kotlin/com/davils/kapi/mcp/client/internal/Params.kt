@@ -17,9 +17,11 @@
 package com.davils.kapi.mcp.client.internal
 
 import com.davils.kapi.mcp.core.call.CallContext
+import com.davils.kapi.mcp.core.call.LogLevel
 import com.davils.kapi.mcp.core.catalog.CompletionQuery
 import com.davils.kapi.mcp.core.catalog.CompletionTarget
 import com.davils.kapi.mcp.protocol.core.MetaKeys
+import com.davils.kapi.mcp.protocol.core.json.LogJson
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -28,6 +30,8 @@ import kotlinx.serialization.json.JsonPrimitive
 private const val NAME: String = "name"
 
 private const val ARGUMENTS: String = "arguments"
+
+private const val META: String = "_meta"
 
 @OptIn(DavilsInternal::class)
 internal object Params {
@@ -49,6 +53,12 @@ internal object Params {
         return withDepth(asked + known.orEmpty(), context)
     }
 
+    fun logging(params: JsonObject, level: LogLevel): JsonObject {
+        val meta = (params[META] as? JsonObject).orEmpty()
+        val leveled = meta + (MetaKeys.LOG_LEVEL to JsonPrimitive(LogJson.nameOf(level)))
+        return JsonObject(params + (META to JsonObject(leveled)))
+    }
+
     private fun referenceOf(target: CompletionTarget): JsonObject = when (target) {
         is CompletionTarget.Prompt -> texts(mapOf("type" to "ref/prompt", NAME to target.name))
         is CompletionTarget.Template -> texts(mapOf("type" to "ref/resource", "uri" to target.uriTemplate))
@@ -61,7 +71,7 @@ internal object Params {
 
     private fun withDepth(members: Map<String, JsonElement>, context: CallContext): JsonObject {
         val depth = JsonObject(mapOf(MetaKeys.DEPTH to JsonPrimitive(context.depth)))
-        val meta = mapOf("_meta" to depth).takeIf { context.depth > 0 }
+        val meta = mapOf(META to depth).takeIf { context.depth > 0 }
         return JsonObject(members + meta.orEmpty())
     }
 }

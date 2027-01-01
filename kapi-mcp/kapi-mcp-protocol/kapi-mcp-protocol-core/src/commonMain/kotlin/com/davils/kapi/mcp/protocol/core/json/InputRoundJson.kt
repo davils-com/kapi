@@ -18,8 +18,8 @@ package com.davils.kapi.mcp.protocol.core.json
 
 import com.davils.kapi.mcp.core.ContributionLimits
 import com.davils.kapi.mcp.core.reply.InputAnswer
+import com.davils.kapi.mcp.core.reply.InputKind
 import com.davils.kapi.mcp.core.reply.InputRequest
-import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.internal.Members
 import com.davils.kapi.mcp.protocol.core.internal.Reading
 import com.davils.kapi.mcp.protocol.core.internal.Rpc
@@ -128,14 +128,20 @@ public object InputRoundJson {
      * Reads the answers a client hands back.
      *
      * @param params the parameters of the request, which may come from an attacker.
-     * @param keys the questions that were asked; an answer to any other is passed over.
+     * @param kinds what was asked for, by the keys of the questions; an answer to any other is passed over.
      * @return the answers by the keys of their questions, or what is wrong.
      * @since 2.3.0
      */
-    public fun answersIn(params: JsonObject, keys: Set<String>): Outcome<Map<String, InputAnswer>, ProtocolFailure> {
-        val given = (params[RESPONSES] as? JsonObject).orEmpty().filterKeys(keys::contains)
-        val read = given.mapValues { [_, value] -> InputJson.answerOrNull(value) }
-        val answers = buildMap { read.forEach { [key, answer] -> answer?.let { found -> put(key, found) } } }
+    public fun answersIn(
+        params: JsonObject,
+        kinds: Map<String, InputKind>,
+    ): Outcome<Map<String, InputAnswer>, ProtocolFailure> {
+        val given = (params[RESPONSES] as? JsonObject).orEmpty().filterKeys(kinds::containsKey)
+        val answers = buildMap {
+            given.forEach { [key, value] ->
+                QuestionJson.answerOrNull(value, kinds.getValue(key))?.let { found -> put(key, found) }
+            }
+        }
         if (answers.size == given.size) return Outcome.Success(answers)
         return Outcome.Failure(ProtocolFailure.invalidParams("$RESPONSES has an answer that is none"))
     }
@@ -156,7 +162,8 @@ public object InputRoundJson {
     }
 
     private fun questionOf(request: InputRequest): JsonElement = buildJsonObject {
-        text(name = Rpc.METHOD, value = MethodNames.ELICIT)
-        put(Rpc.PARAMS, InputJson.write(request))
+        val question = QuestionJson.write(request)
+        text(name = Rpc.METHOD, value = question.method)
+        put(Rpc.PARAMS, question.params)
     }
 }

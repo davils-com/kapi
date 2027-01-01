@@ -68,6 +68,13 @@ public object MetaKeys {
     public const val SUBSCRIPTION_ID: String = "${PREFIX}subscriptionId"
 
     /**
+     * The lowest level of what the server says about a request that the client wants to hear.
+     *
+     * @since 2.3.0
+     */
+    public const val LOG_LEVEL: String = "${PREFIX}logLevel"
+
+    /**
      * What a client recognizes the progress of its request by.
      *
      * @since 2.3.0

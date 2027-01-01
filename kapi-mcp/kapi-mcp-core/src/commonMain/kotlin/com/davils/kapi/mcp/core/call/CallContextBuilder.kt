@@ -18,6 +18,7 @@ package com.davils.kapi.mcp.core.call
 
 import com.davils.kapi.mcp.core.internal.JsonSize
 import com.davils.kapi.mcp.core.reply.InputAnswer
+import com.davils.kapi.mcp.core.reply.InputKind
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlinx.serialization.json.JsonElement
@@ -33,6 +34,10 @@ public class CallContextBuilder internal constructor() : ValidatingBuilder<CallC
     override val subject: String get() = "call context"
 
     internal var sink: ProgressSink? = null
+
+    internal var log: LogSink? = null
+
+    internal var logLevel: LogLevel? = null
 
     /**
      * See [CallContext.caller].
@@ -79,6 +84,17 @@ public class CallContextBuilder internal constructor() : ValidatingBuilder<CallC
         }
 
     /**
+     * See [CallContext.askable].
+     *
+     * @since 2.3.0
+     */
+    public var askable: Set<InputKind> = emptySet()
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * See [CallContext.depth].
      *
      * @since 2.3.0
@@ -98,6 +114,19 @@ public class CallContextBuilder internal constructor() : ValidatingBuilder<CallC
     public fun onProgress(sink: ProgressSink) {
         checkOpen()
         this.sink = sink
+    }
+
+    /**
+     * Sets where what the call says about itself goes.
+     *
+     * @param level the lowest level that is wanted.
+     * @param sink takes the entries.
+     * @since 2.3.0
+     */
+    public fun onLog(level: LogLevel, sink: LogSink) {
+        checkOpen()
+        logLevel = level
+        log = sink
     }
 
     override fun assemble(): CallContext = CallContext(this)

@@ -123,6 +123,13 @@ public class ServerProfile internal constructor(builder: ServerProfileBuilder) :
      */
     public val tasks: TaskSettings = builder.tasks
 
+    /**
+     * How a client hears what a call says about itself.
+     *
+     * @since 2.3.0
+     */
+    public val logging: LoggingSettings = builder.logging
+
     override fun ValidationScope.validate() {
         notBlank(::name, name)
         maxLength(::name, name, ContributionLimits.MAX_TITLE_LENGTH)

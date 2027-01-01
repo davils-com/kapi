@@ -18,9 +18,11 @@
 
 package com.davils.kapi.mcp.protocol.server.internal
 
+import com.davils.kapi.mcp.protocol.core.MethodNames
 import com.davils.kapi.mcp.protocol.core.Party
 import com.davils.kapi.mcp.protocol.core.message.Message
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
+import com.davils.kapi.mcp.protocol.core.request.InputQuestion
 import com.davils.kapi.mcp.protocol.server.ClientLine
 import com.davils.kapi.mcp.protocol.server.Outlet
 import com.davils.kore.core.annotation.DavilsInternal
@@ -30,10 +32,14 @@ import io.modelcontextprotocol.kotlin.sdk.server.ServerSession
 import io.modelcontextprotocol.kotlin.sdk.shared.RequestHandlerExtra
 import io.modelcontextprotocol.kotlin.sdk.shared.RequestOptions
 import io.modelcontextprotocol.kotlin.sdk.types.ClientCapabilities
+import io.modelcontextprotocol.kotlin.sdk.types.CreateMessageRequest
+import io.modelcontextprotocol.kotlin.sdk.types.CreateMessageRequestParams
 import io.modelcontextprotocol.kotlin.sdk.types.ElicitRequest
 import io.modelcontextprotocol.kotlin.sdk.types.ElicitRequestParams
+import io.modelcontextprotocol.kotlin.sdk.types.ListRootsRequest
 import io.modelcontextprotocol.kotlin.sdk.types.McpException
 import io.modelcontextprotocol.kotlin.sdk.types.McpJson
+import io.modelcontextprotocol.kotlin.sdk.types.Request
 import io.modelcontextprotocol.kotlin.sdk.types.RequestResult
 import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration
@@ -55,10 +61,10 @@ internal class SdkClientLine(
         outlet.send(Message.Notification(method, params), SdkMessages.idOf(extra.requestId))
     }
 
-    override suspend fun elicit(params: JsonObject, timeout: Duration): Outcome<JsonObject, ProtocolFailure> {
+    override suspend fun ask(question: InputQuestion, timeout: Duration): Outcome<JsonObject, ProtocolFailure> {
         val asked = attempted {
-            val question = ElicitRequest(McpJson.decodeFromJsonElement(ElicitRequestParams.serializer(), params))
-            extra.sendRequest<RequestResult>(question, RequestOptions(timeout = timeout))
+            val request = requests.getValue(question.method)(question.params)
+            extra.sendRequest<RequestResult>(request, RequestOptions(timeout = timeout))
         }
         return asked.fold(
             onSuccess = { result -> Outcome.Success(SdkMessages.resultOf(result)) },
@@ -73,4 +79,16 @@ internal class SdkClientLine(
 
     private fun json(capabilities: ClientCapabilities): JsonObject =
         McpJson.encodeToJsonElement(ClientCapabilities.serializer(), capabilities) as JsonObject
+
+    private companion object {
+        val requests: Map<String, (JsonObject) -> Request> = mapOf(
+            MethodNames.ELICIT to { params ->
+                ElicitRequest(McpJson.decodeFromJsonElement(ElicitRequestParams.serializer(), params))
+            },
+            MethodNames.SAMPLE to { params ->
+                CreateMessageRequest(McpJson.decodeFromJsonElement(CreateMessageRequestParams.serializer(), params))
+            },
+            MethodNames.LIST_ROOTS to { _ -> ListRootsRequest() },
+        )
+    }
 }

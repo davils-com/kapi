@@ -18,6 +18,8 @@
 
 package com.davils.kapi.mcp.server.internal
 
+import com.davils.kapi.mcp.core.call.Identities
+import com.davils.kapi.mcp.core.reply.InputKind
 import com.davils.kapi.mcp.protocol.core.json.CanonicalJson
 import com.davils.kapi.mcp.protocol.core.json.InputRoundJson
 import com.davils.kapi.mcp.server.QuestionSettings
@@ -47,7 +49,7 @@ internal class StateSeal(private val settings: QuestionSettings, private val cry
         val envelope = Envelope(
             expiry = expiry.toEpochMilliseconds(),
             number = round.number,
-            keys = round.keys,
+            kinds = round.kinds,
             state = round.state,
         )
         val box = crypto.aead.seal(
@@ -74,10 +76,10 @@ internal class StateSeal(private val settings: QuestionSettings, private val cry
     private data class Envelope(
         val expiry: Long,
         val number: Int,
-        val keys: Set<String>,
+        val kinds: Map<String, InputKind>,
         val state: JsonElement?,
     ) {
-        fun toRound(): Round = Round(number, keys, state)
+        fun toRound(): Round = Round(number, kinds, state)
     }
 
     companion object {

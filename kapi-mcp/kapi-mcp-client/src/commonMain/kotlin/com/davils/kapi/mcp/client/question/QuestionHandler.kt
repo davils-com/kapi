@@ -32,5 +32,5 @@ public fun interface QuestionHandler {
      * the end of the time count as [InputAnswer.Cancelled].
      * @since 2.3.0
      */
-    public suspend fun answer(question: ServerQuestion): InputAnswer
+    public suspend fun answer(question: ServerQuestion): InputAnswer.Personal
 }

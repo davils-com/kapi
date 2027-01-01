@@ -26,6 +26,7 @@ import com.davils.kapi.mcp.client.listening.ServerChange
 import com.davils.kapi.mcp.core.Contribution
 import com.davils.kapi.mcp.core.ContributionBuilder
 import com.davils.kapi.mcp.core.call.CallContext
+import com.davils.kapi.mcp.core.call.LogEntry
 import com.davils.kapi.mcp.core.catalog.CompletionQuery
 import com.davils.kapi.mcp.core.completion.Completion
 import com.davils.kapi.mcp.core.prompt.Prompt
@@ -83,6 +84,15 @@ public class Connection internal constructor(
      * @since 2.3.0
      */
     public val changes: SharedFlow<DefinitionKind> = wiring.changes.asSharedFlow()
+
+    /**
+     * What the server says about the calls while they run, from [ConnectionSettings.logLevel] on; nothing without one.
+     * It comes from the server: it is shown as plain text and believed like any other input. A collector gets what
+     * arrives while it listens and loses the oldest of what it does not take in time.
+     *
+     * @since 2.3.0
+     */
+    public val logs: SharedFlow<LogEntry> = wiring.logs.asSharedFlow()
 
     /**
      * Opens the connection, if it is not open.
@@ -273,6 +283,9 @@ public class Connection internal constructor(
 
     /**
      * Closes the connection. Every open question fails, and so does every later one. Closing it twice does nothing.
+     *
+     * A connection the application is done with has to be closed: one that answers questions keeps a stream of an older
+     * server open, and opens it again when it breaks, until then.
      *
      * @since 2.3.0
      */

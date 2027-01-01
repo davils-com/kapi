@@ -24,6 +24,8 @@ import com.davils.kapi.mcp.client.fixture.INITIALIZE
 import com.davils.kapi.mcp.client.fixture.LINE
 import com.davils.kapi.mcp.client.fixture.PAGE
 import com.davils.kapi.mcp.client.fixture.Program
+import com.davils.kapi.mcp.client.fixture.Served
+import com.davils.kapi.mcp.client.fixture.Site
 import com.davils.kapi.mcp.client.fixture.accepting
 import com.davils.kapi.mcp.client.fixture.declining
 import com.davils.kapi.mcp.client.fixture.failure
@@ -99,6 +101,41 @@ class OlderQuestionTest : FunSpec({
         answers.await()
         program.said(id = LAST, member = RESULT) shouldBe objectOf("""{"action":"accept","content":{"name":"Ada"}}""")
         connection.close()
+    }
+
+    test("an older server over HTTP asks on the stream of the session, which is open before the first call") {
+        val answers = CompletableDeferred<Unit>()
+        val question = "data: " + requestOf(id = FIRST)
+        val site = Site.older {
+            on("GET") { Served.stream(question).takeIf { count("GET") == 1 } ?: Served(status = 405) }
+            on("POST") {
+                answers.complete(Unit)
+                Served.TAKEN
+            }
+            on(CALL) { asked ->
+                answers.await()
+                asked.result(DONE)
+            }
+        }
+        site.connected({ answers { forms = accepting } }) { connection ->
+            connection.call(ECHO).value() shouldBe ToolResult.text("done")
+            connection.close()
+        }
+        val given = site.last("POST")
+        given.json[RESULT] shouldBe objectOf("""{"action":"accept","content":{"name":"Ada"}}""")
+        given.id shouldBe JsonPrimitive(FIRST)
+    }
+
+    test("an older server without such a stream is used all the same, and one nobody answers is not asked for it") {
+        val table = listOf<Pair<QuestionHandler?, Int>>(accepting to 1, null to 0)
+        table.forEach { [handler, times] ->
+            val site = Site.older { on("GET") { Served(status = 405) } }
+            site.connected({ answers { forms = handler } }) { connection ->
+                connection.call(ECHO).value() shouldBe ToolResult.text("done")
+                connection.close()
+            }
+            site.count("GET") shouldBe times
+        }
     }
 
     test("an older server learns what the application answers") {

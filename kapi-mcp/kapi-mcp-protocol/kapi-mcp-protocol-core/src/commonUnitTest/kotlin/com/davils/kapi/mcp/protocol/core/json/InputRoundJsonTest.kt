@@ -19,6 +19,7 @@
 package com.davils.kapi.mcp.protocol.core.json
 
 import com.davils.kapi.mcp.core.reply.InputAnswer
+import com.davils.kapi.mcp.core.reply.InputKind
 import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.protocol.core.message.ErrorCodes
 import com.davils.kapi.mcp.protocol.core.message.ProtocolFailure
@@ -40,6 +41,8 @@ private const val LINK: String = """{"method":"elicitation/create",""" +
     """"params":{"mode":"url","message":"Sign in","url":"https://example.com/sign-in"}}"""
 
 private fun objectOf(text: String): JsonObject = Json.parseToJsonElement(text).jsonObject
+
+private fun formsOf(vararg keys: String): Map<String, InputKind> = keys.associateWith { InputKind.Form }
 
 private fun codeOf(outcome: Outcome<*, ProtocolFailure>): Int =
     outcome.shouldBeInstanceOf<Outcome.Failure<ProtocolFailure>>().failure.code
@@ -67,11 +70,11 @@ class InputRoundJsonTest : FunSpec({
         )
         val accepted = InputAnswer.Accepted(objectOf("""{"n":1}"""))
 
-        InputRoundJson.answersIn(params, setOf("a")) shouldBe Outcome.Success(mapOf("a" to accepted))
-        InputRoundJson.answersIn(params, setOf("a", "b", "c")) shouldBe
+        InputRoundJson.answersIn(params, formsOf("a")) shouldBe Outcome.Success(mapOf("a" to accepted))
+        InputRoundJson.answersIn(params, formsOf("a", "b", "c")) shouldBe
             Outcome.Success(mapOf("a" to accepted, "b" to InputAnswer.Declined))
-        codeOf(InputRoundJson.answersIn(params, setOf("x"))) shouldBe ErrorCodes.INVALID_PARAMS
-        InputRoundJson.answersIn(objectOf("{}"), setOf("a")) shouldBe Outcome.Success(emptyMap())
+        codeOf(InputRoundJson.answersIn(params, formsOf("x"))) shouldBe ErrorCodes.INVALID_PARAMS
+        InputRoundJson.answersIn(objectOf("{}"), formsOf("a")) shouldBe Outcome.Success(emptyMap())
     }
 
     test("a request and its repetitions are about the same") {
