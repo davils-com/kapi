@@ -62,6 +62,8 @@ private const val EXPIRED: String = "expired"
 
 internal const val NO_SUBJECT: String = "no subject token"
 
+private const val NO_ASSERTION: String = "no assertion"
+
 private const val OK: Int = 200
 
 private const val MOST_DEVICE_SECONDS: Long = 24L * 60 * 60
@@ -110,6 +112,10 @@ internal class Grants(
 
             is Grant.TokenExchange -> {
                 exchanged(url = url, grant = grant, asking = asking)
+            }
+
+            is Grant.JwtBearer -> {
+                asserted(url = url, grant = grant, asking = asking)
             }
         }
     }
@@ -241,6 +247,19 @@ internal class Grants(
     private fun longer(interval: Duration): Duration {
         val doubled = (interval * 2).coerceAtLeast(shortestInterval)
         return doubled.coerceAtMost(maxOf(a = interval, b = longestInterval))
+    }
+
+    private suspend fun asserted(url: String, grant: Grant.JwtBearer, asking: Asking): Answer {
+        val first = Assertions.of(grant) ?: return Answer.Refused(NO_ASSERTION)
+        val answer = presented(url = url, grant = grant, assertion = first, asking = asking)
+        val second = Assertions.after(grant = grant, assertion = first, answer = answer)
+        return second?.let { found -> presented(url = url, grant = grant, assertion = found, asking = asking) }
+            ?: answer
+    }
+
+    private suspend fun presented(url: String, grant: Grant.JwtBearer, assertion: Secret, asking: Asking): Answer {
+        val fields = listOf(GRANT_TYPE to grant.name, "assertion" to assertion.reveal())
+        return endpoint.request(url, fields + scopeOf(asking) + resource)
     }
 
     private suspend fun exchanged(url: String, grant: Grant.TokenExchange, asking: Asking): Answer {

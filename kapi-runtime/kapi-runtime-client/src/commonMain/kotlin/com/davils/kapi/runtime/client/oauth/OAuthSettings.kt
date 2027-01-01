@@ -289,6 +289,10 @@ public class OAuthSettings internal constructor(builder: OAuthSettingsBuilder) :
                 chosen.subjectTokenType.isNotBlank()
             }
 
+            is Grant.JwtBearer -> {
+                true
+            }
+
             is Grant.RefreshToken -> {
                 true
             }

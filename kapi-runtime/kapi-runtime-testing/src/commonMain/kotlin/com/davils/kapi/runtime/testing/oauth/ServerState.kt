@@ -44,6 +44,12 @@ private const val DEVICE: String = "urn:ietf:params:oauth:grant-type:device_code
 
 private const val EXCHANGE: String = "urn:ietf:params:oauth:grant-type:token-exchange"
 
+private const val ASSERTION: String = "urn:ietf:params:oauth:grant-type:jwt-bearer"
+
+private const val NO_ACCESS: String = "N_A"
+
+private const val INVALID_REQUEST: String = "invalid_request"
+
 private val base64Url: Base64 = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
 
 internal class ServerState(private val server: FakeAuthorizationServer, private val crypto: Crypto) {
@@ -71,6 +77,7 @@ internal class ServerState(private val server: FakeAuthorizationServer, private 
         "authorization_code" to { request -> exchangedCode(request) },
         DEVICE to { request -> polled(request) },
         EXCHANGE to { request -> exchanged(request) },
+        ASSERTION to { request -> asserted(request) },
     )
 
     suspend fun token(request: EndpointRequest): ServerReply {
@@ -128,9 +135,10 @@ internal class ServerState(private val server: FakeAuthorizationServer, private 
         val refresh = "refresh-token-$counter".takeIf { server.isRefreshTokenIssued }
         refresh?.let(refreshTokens::add)
         issued.store(issued.load() + access)
+        val isAssertion = issuedTokenType == TokenTypes.ID_JAG
         val body = buildJsonObject {
             put(key = "access_token", value = access)
-            put(key = "token_type", value = server.tokenType)
+            put(key = "token_type", value = NO_ACCESS.takeIf { isAssertion } ?: server.tokenType)
             server.lifetime?.let { lifetime -> put(key = "expires_in", value = lifetime.inWholeSeconds) }
             refresh?.let { token -> put(key = REFRESH_TOKEN, value = token) }
             request.field("scope")?.let { scope -> put(key = "scope", value = scope) }
@@ -167,10 +175,15 @@ internal class ServerState(private val server: FakeAuthorizationServer, private 
         return granted(request)
     }
 
+    private fun asserted(request: EndpointRequest): ServerReply {
+        if (request.field("assertion").isNullOrEmpty()) return ServerReply.error(INVALID_REQUEST)
+        return granted(request)
+    }
+
     private fun exchanged(request: EndpointRequest): ServerReply {
         val subject = request.field("subject_token").orEmpty()
         val type = request.field("subject_token_type").orEmpty()
-        if (subject.isEmpty() || type.isEmpty()) return ServerReply.error("invalid_request")
+        if (subject.isEmpty() || type.isEmpty()) return ServerReply.error(INVALID_REQUEST)
         val requested = request.field("requested_token_type") ?: TokenTypes.ACCESS_TOKEN
         return granted(request = request, issuedTokenType = requested)
     }

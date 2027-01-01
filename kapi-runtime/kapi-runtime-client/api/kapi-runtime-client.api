@@ -974,6 +974,13 @@ public final class com/davils/kapi/runtime/client/oauth/Grant$DeviceCode : com/d
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/runtime/client/oauth/Grant$JwtBearer : com/davils/kapi/runtime/client/oauth/Grant {
+	public fun <init> (Lcom/davils/kapi/runtime/core/security/TokenSource;)V
+	public final fun getAssertion ()Lcom/davils/kapi/runtime/core/security/TokenSource;
+	public fun getName ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kapi/runtime/client/oauth/Grant$RefreshToken : com/davils/kapi/runtime/client/oauth/Grant {
 	public fun <init> (Lcom/davils/kapi/runtime/core/security/Secret;)V
 	public fun equals (Ljava/lang/Object;)Z
@@ -1186,6 +1193,7 @@ public final class com/davils/kapi/runtime/client/oauth/ServerMetadata {
 
 public final class com/davils/kapi/runtime/client/oauth/TokenTypes {
 	public static final field ACCESS_TOKEN Ljava/lang/String;
+	public static final field ID_JAG Ljava/lang/String;
 	public static final field ID_TOKEN Ljava/lang/String;
 	public static final field INSTANCE Lcom/davils/kapi/runtime/client/oauth/TokenTypes;
 	public static final field JWT Ljava/lang/String;

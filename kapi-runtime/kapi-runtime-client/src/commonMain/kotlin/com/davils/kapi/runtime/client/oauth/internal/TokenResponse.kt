@@ -25,6 +25,7 @@ internal class TokenResponse(
     val expiresIn: Long?,
     val refreshToken: Secret?,
     val scopes: Set<String>?,
+    val issuedTokenType: String?,
 ) {
     companion object {
         fun of(text: String): TokenResponse? {
@@ -43,6 +44,7 @@ internal class TokenResponse(
                 expiresIn = OAuthJson.lifetime(json, "expires_in"),
                 refreshToken = refresh?.let(::Secret),
                 scopes = OAuthJson.text(json, "scope")?.let(::scopesOf),
+                issuedTokenType = OAuthJson.text(json, "issued_token_type"),
             )
         }
 

@@ -49,4 +49,12 @@ public object TokenTypes {
      * @since 1.0.0
      */
     public const val JWT: String = "urn:ietf:params:oauth:token-type:jwt"
+
+    /**
+     * An identity assertion JWT authorization grant, with which an identity provider vouches for one of its users at
+     * the authorization server of another application. A [Grant.TokenExchange] gets one, a [Grant.JwtBearer] uses it.
+     *
+     * @since 2.3.0
+     */
+    public const val ID_JAG: String = "urn:ietf:params:oauth:token-type:id-jag"
 }

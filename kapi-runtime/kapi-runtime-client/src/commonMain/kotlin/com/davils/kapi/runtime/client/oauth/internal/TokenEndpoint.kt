@@ -16,7 +16,9 @@
 
 package com.davils.kapi.runtime.client.oauth.internal
 
+import com.davils.kapi.runtime.client.oauth.Grant
 import com.davils.kapi.runtime.client.oauth.OAuthSettings
+import com.davils.kapi.runtime.client.oauth.TokenTypes
 import com.davils.kapi.runtime.core.security.Secret
 import kotlin.time.Duration.Companion.seconds
 
@@ -37,6 +39,8 @@ private const val BEARER: String = "bearer"
 
 private const val DPOP: String = "dpop"
 
+private const val NO_ACCESS: String = "n_a"
+
 private const val MALFORMED: String = "malformed answer"
 
 private const val MOST_LIFETIME: Long = 10L * 365 * 24 * 60 * 60
@@ -49,8 +53,7 @@ internal class TokenEndpoint(private val post: EndpointPost, private val setting
         }
 
     fun held(response: TokenResponse): HeldToken? {
-        val expected = DPOP.takeIf { settings.dpop != null } ?: BEARER
-        val isUsable = response.tokenType.equals(expected, ignoreCase = true) && response.accessToken.isNotEmpty()
+        val isUsable = isExpected(response) && response.accessToken.isNotEmpty()
         val lifetime = OAuthJson.seconds(value = response.expiresIn, most = MOST_LIFETIME)?.seconds
         val now = settings.timeSource.markNow()
         val renewal = lifetime?.let { found -> now + (found - minOf(a = settings.leeway, b = found / 2)) }
@@ -60,6 +63,17 @@ internal class TokenEndpoint(private val post: EndpointPost, private val setting
             expires = lifetime?.let { found -> now + found },
         )
         return token.takeIf { isUsable }
+    }
+
+    private fun isExpected(response: TokenResponse): Boolean {
+        val expected = DPOP.takeIf { settings.dpop != null } ?: BEARER
+        if (response.tokenType.equals(expected, ignoreCase = true)) return true
+        return response.tokenType.equals(NO_ACCESS, ignoreCase = true) && isAskedFor(response.issuedTokenType)
+    }
+
+    private fun isAskedFor(issued: String?): Boolean {
+        val asked = (settings.grant as? Grant.TokenExchange)?.requestedTokenType
+        return issued != null && issued == asked && issued != TokenTypes.ACCESS_TOKEN
     }
 
     private fun answerOf(reply: Reply.Answered): Answer {

@@ -601,6 +601,17 @@ sealed interface com.davils.kapi.runtime.client.oauth/Grant { // com.davils.kapi
         final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/Grant.DeviceCode.toString|toString(){}[0]
     }
 
+    final class JwtBearer : com.davils.kapi.runtime.client.oauth/Grant { // com.davils.kapi.runtime.client.oauth/Grant.JwtBearer|null[0]
+        constructor <init>(com.davils.kapi.runtime.core.security/TokenSource) // com.davils.kapi.runtime.client.oauth/Grant.JwtBearer.<init>|<init>(com.davils.kapi.runtime.core.security.TokenSource){}[0]
+
+        final val assertion // com.davils.kapi.runtime.client.oauth/Grant.JwtBearer.assertion|{}assertion[0]
+            final fun <get-assertion>(): com.davils.kapi.runtime.core.security/TokenSource // com.davils.kapi.runtime.client.oauth/Grant.JwtBearer.assertion.<get-assertion>|<get-assertion>(){}[0]
+        final val name // com.davils.kapi.runtime.client.oauth/Grant.JwtBearer.name|{}name[0]
+            final fun <get-name>(): kotlin/String // com.davils.kapi.runtime.client.oauth/Grant.JwtBearer.name.<get-name>|<get-name>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kapi.runtime.client.oauth/Grant.JwtBearer.toString|toString(){}[0]
+    }
+
     final class RefreshToken : com.davils.kapi.runtime.client.oauth/Grant { // com.davils.kapi.runtime.client.oauth/Grant.RefreshToken|null[0]
         constructor <init>(com.davils.kapi.runtime.core.security/Secret) // com.davils.kapi.runtime.client.oauth/Grant.RefreshToken.<init>|<init>(com.davils.kapi.runtime.core.security.Secret){}[0]
 
@@ -1804,6 +1815,8 @@ final object com.davils.kapi.runtime.client.oauth/OAuthViolationCodes { // com.d
 final object com.davils.kapi.runtime.client.oauth/TokenTypes { // com.davils.kapi.runtime.client.oauth/TokenTypes|null[0]
     final const val ACCESS_TOKEN // com.davils.kapi.runtime.client.oauth/TokenTypes.ACCESS_TOKEN|{}ACCESS_TOKEN[0]
         final fun <get-ACCESS_TOKEN>(): kotlin/String // com.davils.kapi.runtime.client.oauth/TokenTypes.ACCESS_TOKEN.<get-ACCESS_TOKEN>|<get-ACCESS_TOKEN>(){}[0]
+    final const val ID_JAG // com.davils.kapi.runtime.client.oauth/TokenTypes.ID_JAG|{}ID_JAG[0]
+        final fun <get-ID_JAG>(): kotlin/String // com.davils.kapi.runtime.client.oauth/TokenTypes.ID_JAG.<get-ID_JAG>|<get-ID_JAG>(){}[0]
     final const val ID_TOKEN // com.davils.kapi.runtime.client.oauth/TokenTypes.ID_TOKEN|{}ID_TOKEN[0]
         final fun <get-ID_TOKEN>(): kotlin/String // com.davils.kapi.runtime.client.oauth/TokenTypes.ID_TOKEN.<get-ID_TOKEN>|<get-ID_TOKEN>(){}[0]
     final const val JWT // com.davils.kapi.runtime.client.oauth/TokenTypes.JWT|{}JWT[0]

@@ -18,6 +18,7 @@
 
 package com.davils.kapi.runtime.client.oauth
 
+import com.davils.kapi.runtime.core.security.RefreshingTokenSource
 import com.davils.kapi.runtime.core.security.Secret
 import com.davils.kapi.runtime.core.security.TokenSource
 import com.davils.kore.core.annotation.DavilsInternal
@@ -133,5 +134,24 @@ public sealed interface Grant {
         override val name: String get() = "urn:ietf:params:oauth:grant-type:token-exchange"
 
         override fun toString(): String = "TokenExchange(${SafeText.text(subjectTokenType)})"
+    }
+
+    /**
+     * The JWT bearer grant of RFC 7523 §2.1: a JWT that somebody the server trusts has signed, for a token of this
+     * client. It is the identity a platform gives a workload, or the [TokenTypes.ID_JAG] an identity provider issues
+     * for one of its users, which another source gets with a [TokenExchange].
+     *
+     * The source asks [assertion] only when it needs a token, so it stands for one identity: give every identity a
+     * source of its own. When the server refuses the assertion with `invalid_grant` and [assertion] is a
+     * [RefreshingTokenSource] that has another one, the source tries that one once. It may not take long, since a
+     * revocation waits for it.
+     *
+     * @property assertion the source of the JWT.
+     * @since 2.3.0
+     */
+    public class JwtBearer(public val assertion: TokenSource) : Grant {
+        override val name: String get() = "urn:ietf:params:oauth:grant-type:jwt-bearer"
+
+        override fun toString(): String = "JwtBearer"
     }
 }
