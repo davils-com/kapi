@@ -19,14 +19,19 @@ package com.davils.kapi.mcp.client.fixture
 import com.davils.kapi.mcp.client.LineReceiver
 import com.davils.kapi.mcp.client.RemoteFailure
 import com.davils.kapi.mcp.client.ServerLine
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 internal class Silent(private val failure: () -> RemoteFailure?) : ServerLine {
-    val methods: MutableList<String> = mutableListOf()
+    private val sent: MutableStateFlow<List<String>> = MutableStateFlow(emptyList())
+
+    val methods: List<String> get() = sent.value
 
     override suspend fun open(receiver: LineReceiver): RemoteFailure? = null
 
     override suspend fun send(message: String): RemoteFailure? {
-        methods += Asked(verb = LINE, url = "", body = message).method
+        val method = Asked(verb = LINE, url = "", body = message).method
+        sent.update { known -> known + method }
         return failure()
     }
 

@@ -22,12 +22,16 @@ import com.davils.kapi.mcp.client.LineReceiver
 import com.davils.kapi.mcp.client.RemoteFailure
 import com.davils.kapi.mcp.client.ServerLine
 import com.davils.kapi.mcp.client.connection
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonElement
 
 internal const val LINE: String = "line"
 
 internal class Program(private val answers: suspend Program.(Asked) -> String?) : ServerLine {
-    val asked: MutableList<Asked> = mutableListOf()
+    private val calls: MutableStateFlow<List<Asked>> = MutableStateFlow(emptyList())
+
+    val asked: List<Asked> get() = calls.value
 
     var opened: Int = 0
         private set
@@ -47,7 +51,7 @@ internal class Program(private val answers: suspend Program.(Asked) -> String?) 
 
     override suspend fun send(message: String): RemoteFailure? {
         val found = Asked(verb = LINE, url = "", body = message)
-        asked += found
+        calls.update { known -> known + found }
         if (found.method == LINE) heard[found.id]?.invoke()
         answers(found)?.let { answer -> say(answer) }
         return null

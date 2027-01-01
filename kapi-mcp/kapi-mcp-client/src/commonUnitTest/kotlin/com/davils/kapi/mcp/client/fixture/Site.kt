@@ -27,17 +27,21 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 internal const val ADDRESS: String = "https://mcp.example.com/mcp"
 
 internal const val SERVER: String = "notes"
 
 internal class Site(routes: Routes, private val endpoint: RemoteEndpoint) {
-    val asked: MutableList<Asked> = mutableListOf()
+    private val calls: MutableStateFlow<List<Asked>> = MutableStateFlow(emptyList())
+
+    val asked: List<Asked> get() = calls.value
 
     private val engine: MockEngine = MockEngine { request ->
         val found = Asked.of(request)
-        asked += found
+        calls.update { known -> known + found }
         val served = routes.serve(this@Site, found)
         respond(
             content = served.body,
