@@ -16,6 +16,7 @@
 
 package com.davils.kapi.mcp.core.internal
 
+import com.davils.kapi.mcp.core.call.Caller
 import com.davils.kapi.mcp.core.tool.ToolCall
 import kotlin.time.ComparableTimeMark
 
@@ -28,6 +29,8 @@ internal class PendingApproval(
 ) {
     fun isFor(tool: BoundTool, other: ToolCall): Boolean {
         val isSameTool = gate === tool.gate && call.name == other.name
-        return isSameTool && call.arguments == other.arguments && call.context.caller.isSameAs(other.context.caller)
+        return isSameTool && call.arguments == other.arguments && isBy(other.context.caller)
     }
+
+    fun isBy(caller: Caller): Boolean = call.context.caller.isSameAs(caller)
 }

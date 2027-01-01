@@ -14,12 +14,14 @@
  * limitations under the License.
  */
 
-package com.davils.kapi.mcp.server.internal
+package com.davils.kapi.mcp.core.call
 
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+@OptIn(DavilsInternal::class)
 class PlacesTest : FunSpec({
     test("a principal has only so many places, and all together too") {
         val places = Places(total = 3, perPrincipal = 2)
@@ -32,6 +34,14 @@ class PlacesTest : FunSpec({
         places.take(bob) shouldBe true
         places.leave(ada)
         places.take(ada) shouldBe true
+    }
+
+    test("somebody who calls through an agent is another caller") {
+        val places = Places(total = 3, perPrincipal = 1)
+        val ada = principal("ada")
+        val agent = principal("agent") { actingFor(ada) }
+
+        listOf(ada, agent, ada, agent).map(places::take) shouldBe listOf(true, true, false, false)
     }
 
     test("callers nobody knows share all places") {

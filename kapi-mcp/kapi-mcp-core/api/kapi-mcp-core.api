@@ -333,9 +333,11 @@ public final class com/davils/kapi/mcp/core/catalog/CatalogLimits : com/davils/k
 	public final fun getApprovalTimeout-UwyO8pc ()J
 	public final fun getCallTimeout-UwyO8pc ()J
 	public final fun getMaxConcurrentCalls ()I
+	public final fun getMaxConcurrentCallsPerPrincipal ()I
 	public final fun getMaxContributions ()I
 	public final fun getMaxNameLength ()I
 	public final fun getMaxPendingApprovals ()I
+	public final fun getMaxPendingApprovalsPerPrincipal ()I
 	public final fun getMaxPrompts ()I
 	public final fun getMaxResources ()I
 	public final fun getMaxTemplates ()I
@@ -353,9 +355,11 @@ public final class com/davils/kapi/mcp/core/catalog/CatalogLimitsBuilder : com/d
 	public final fun getApprovalTimeout-UwyO8pc ()J
 	public final fun getCallTimeout-UwyO8pc ()J
 	public final fun getMaxConcurrentCalls ()I
+	public final fun getMaxConcurrentCallsPerPrincipal ()I
 	public final fun getMaxContributions ()I
 	public final fun getMaxNameLength ()I
 	public final fun getMaxPendingApprovals ()I
+	public final fun getMaxPendingApprovalsPerPrincipal ()I
 	public final fun getMaxPrompts ()I
 	public final fun getMaxResources ()I
 	public final fun getMaxTemplates ()I
@@ -363,9 +367,11 @@ public final class com/davils/kapi/mcp/core/catalog/CatalogLimitsBuilder : com/d
 	public final fun setApprovalTimeout-LRDsOJo (J)V
 	public final fun setCallTimeout-LRDsOJo (J)V
 	public final fun setMaxConcurrentCalls (I)V
+	public final fun setMaxConcurrentCallsPerPrincipal (I)V
 	public final fun setMaxContributions (I)V
 	public final fun setMaxNameLength (I)V
 	public final fun setMaxPendingApprovals (I)V
+	public final fun setMaxPendingApprovalsPerPrincipal (I)V
 	public final fun setMaxPrompts (I)V
 	public final fun setMaxResources (I)V
 	public final fun setMaxTemplates (I)V

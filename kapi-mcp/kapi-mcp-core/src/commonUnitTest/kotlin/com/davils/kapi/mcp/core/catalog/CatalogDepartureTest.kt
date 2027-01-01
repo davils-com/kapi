@@ -19,7 +19,9 @@ package com.davils.kapi.mcp.core.catalog
 import com.davils.kapi.mcp.core.approval.ApprovalGate
 import com.davils.kapi.mcp.core.call.CallInterceptor
 import com.davils.kapi.mcp.core.call.CallOutcome
+import com.davils.kapi.mcp.core.call.Caller
 import com.davils.kapi.mcp.core.call.Unavailability
+import com.davils.kapi.mcp.core.call.callContext
 import com.davils.kapi.mcp.core.contribution
 import com.davils.kapi.mcp.core.fixture.DELETE
 import com.davils.kapi.mcp.core.fixture.FILES
@@ -29,6 +31,7 @@ import com.davils.kapi.mcp.core.fixture.catalogOf
 import com.davils.kapi.mcp.core.fixture.files
 import com.davils.kapi.mcp.core.fixture.text
 import com.davils.kapi.mcp.core.reply.ToolResult
+import com.davils.kore.core.principal.principal
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -156,6 +159,21 @@ class CatalogDepartureTest : FunSpec({
             running.cancelAndJoin()
             release.complete(Unit)
             catalog.call(READ, arguments()).text() shouldBe DONE
+        }
+    }
+
+    test("nobody takes the places of the others") {
+        runTest {
+            val release = CompletableDeferred<Unit>()
+            val catalog = catalogOf(waitingFor(release)) { limits { maxConcurrentCallsPerPrincipal = 1 } }
+            val [ada, bob] = listOf("ada", "bob").map { name -> callContext { caller = Caller(principal(name)) } }
+            val running = listOf(ada, bob).map { context -> async { catalog.call(READ, arguments(), context) } }
+            runCurrent()
+
+            catalog.call(READ, arguments(), ada) shouldBe overloaded
+            release.complete(Unit)
+            running.map { call -> call.await().text() } shouldBe List(size = 2) { DONE }
+            catalog.call(READ, arguments(), ada).text() shouldBe DONE
         }
     }
 })

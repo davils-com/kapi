@@ -18,6 +18,7 @@
 
 package com.davils.kapi.mcp.core.internal
 
+import com.davils.kapi.mcp.core.call.Caller
 import com.davils.kapi.mcp.core.catalog.CatalogLimits
 import com.davils.kapi.mcp.core.tool.ToolCall
 import com.davils.kore.core.annotation.DavilsInternal
@@ -46,11 +47,16 @@ internal class PendingApprovals(
         )
         val isAdded = guard.locked {
             pending.values.removeAll { waiting -> waiting.expiry <= now }
-            val hasRoom = pending.size < limits.maxPendingApprovals
+            val hasRoom = pending.size < limits.maxPendingApprovals && !isFullFor(call.context.caller)
             if (hasRoom) pending[id] = added
             hasRoom
         }
         return id.takeIf { isAdded }
+    }
+
+    private fun isFullFor(caller: Caller): Boolean {
+        if (caller.principal == null) return false
+        return pending.values.count { waiting -> waiting.isBy(caller) } >= limits.maxPendingApprovalsPerPrincipal
     }
 
     fun take(id: String): PendingApproval? {

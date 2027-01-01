@@ -162,7 +162,8 @@ class ContractTest : FunSpec({
         catalog.settings.toString() shouldBe "CatalogSettings(CatalogNaming(separator=_), hasApprovalGate=true, " +
             "interceptorReach=Own, isAudited=false, $limits)"
         limits.toString() shouldBe
-            "CatalogLimits(maxTools=1024, maxConcurrentCalls=64, callTimeout=1d, approvalTimeout=1ms)"
+            "CatalogLimits(maxTools=1024, maxConcurrentCalls=64, maxConcurrentCallsPerPrincipal=16, " +
+            "callTimeout=1d, approvalTimeout=1ms)"
     }
 })
 

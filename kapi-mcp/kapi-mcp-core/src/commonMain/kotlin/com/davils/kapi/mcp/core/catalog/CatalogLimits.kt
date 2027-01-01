@@ -81,11 +81,27 @@ public class CatalogLimits internal constructor(builder: CatalogLimitsBuilder) :
     public val maxConcurrentCalls: Int = builder.maxConcurrentCalls
 
     /**
+     * The most handlers that run at once for one principal, so that nobody takes the places of the others. A handler
+     * that calls the catalog itself counts twice. Callers nobody authenticated only share [maxConcurrentCalls].
+     *
+     * @since 2.3.0
+     */
+    public val maxConcurrentCallsPerPrincipal: Int = builder.maxConcurrentCallsPerPrincipal
+
+    /**
      * The most calls that wait for an approval at once.
      *
      * @since 2.3.0
      */
     public val maxPendingApprovals: Int = builder.maxPendingApprovals
+
+    /**
+     * The most calls of one principal that wait for an approval at once. Callers nobody authenticated only share
+     * [maxPendingApprovals].
+     *
+     * @since 2.3.0
+     */
+    public val maxPendingApprovalsPerPrincipal: Int = builder.maxPendingApprovalsPerPrincipal
 
     /**
      * How long a handler may run.
@@ -113,8 +129,13 @@ public class CatalogLimits internal constructor(builder: CatalogLimitsBuilder) :
             within(property = property, value = value, ceiling = ContributionLimits.MAX_ENTRIES)
         }
         within(property = ::maxNameLength, value = maxNameLength, ceiling = ContributionLimits.MAX_NAME_LENGTH)
-        within(property = ::maxConcurrentCalls, value = maxConcurrentCalls, ceiling = MAX_CALLS)
-        within(property = ::maxPendingApprovals, value = maxPendingApprovals, ceiling = MAX_CALLS)
+        val calls = listOf(
+            ::maxConcurrentCalls to maxConcurrentCalls,
+            ::maxConcurrentCallsPerPrincipal to maxConcurrentCallsPerPrincipal,
+            ::maxPendingApprovals to maxPendingApprovals,
+            ::maxPendingApprovalsPerPrincipal to maxPendingApprovalsPerPrincipal,
+        )
+        calls.forEach { [property, value] -> within(property = property, value = value, ceiling = MAX_CALLS) }
         within(::callTimeout, callTimeout)
         within(::approvalTimeout, approvalTimeout)
     }
@@ -126,6 +147,7 @@ public class CatalogLimits internal constructor(builder: CatalogLimitsBuilder) :
      * @since 2.3.0
      */
     override fun toString(): String = "CatalogLimits(maxTools=$maxTools, maxConcurrentCalls=$maxConcurrentCalls, " +
+        "maxConcurrentCallsPerPrincipal=$maxConcurrentCallsPerPrincipal, " +
         "callTimeout=$callTimeout, approvalTimeout=$approvalTimeout)"
 
     /**

@@ -23,6 +23,7 @@ import com.davils.kapi.mcp.core.approval.ApprovalGate
 import com.davils.kapi.mcp.core.approval.ApprovalRequest
 import com.davils.kapi.mcp.core.approval.ApprovalRequirement
 import com.davils.kapi.mcp.core.call.CallOutcome
+import com.davils.kapi.mcp.core.call.Places
 import com.davils.kapi.mcp.core.call.Refusal
 import com.davils.kapi.mcp.core.call.Unavailability
 import com.davils.kapi.mcp.core.catalog.CatalogSettings
@@ -35,7 +36,6 @@ import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.identity.UuidV4
 import com.davils.kore.core.text.SafeText
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -47,7 +47,8 @@ internal class Approvals(private val settings: CatalogSettings) {
 
     private val pending: PendingApprovals = PendingApprovals(limits, settings.timeSource)
 
-    private val waiting: Semaphore = Semaphore(limits.maxPendingApprovals)
+    private val waiting: Places =
+        Places(total = limits.maxPendingApprovals, perPrincipal = limits.maxPendingApprovalsPerPrincipal)
 
     suspend fun clear(tool: BoundTool, call: ToolCall, resumption: Resumption): Clearance {
         val requirement = isolated { settings.approvalPolicy.requirementOf(tool.offer, call.context.caller) }
@@ -80,7 +81,7 @@ internal class Approvals(private val settings: CatalogSettings) {
 
     private suspend fun asked(tool: BoundTool, call: ToolCall): Clearance {
         val approver = settings.approvalGate ?: return refused(Refusal.NoApprover)
-        return overloaded().takeUnless { waiting.tryAcquire() } ?: decided(approver, tool, call)
+        return overloaded().takeUnless { waiting.take(call.context.caller.principal) } ?: decided(approver, tool, call)
     }
 
     private suspend fun decided(approver: ApprovalGate, tool: BoundTool, call: ToolCall): Clearance {
@@ -97,7 +98,7 @@ internal class Approvals(private val settings: CatalogSettings) {
                 -> Clearance.Withheld(outcome)
             }
         } finally {
-            waiting.release()
+            waiting.leave(call.context.caller.principal)
         }
     }
 

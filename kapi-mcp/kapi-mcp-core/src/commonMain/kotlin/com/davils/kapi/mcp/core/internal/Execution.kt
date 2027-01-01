@@ -14,26 +14,30 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kapi.mcp.core.internal
 
 import com.davils.kapi.mcp.core.call.CallOutcome
 import com.davils.kapi.mcp.core.call.Caller
+import com.davils.kapi.mcp.core.call.Places
 import com.davils.kapi.mcp.core.call.Unavailability
 import com.davils.kapi.mcp.core.catalog.CatalogLimits
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.principal.withPrincipal
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class Execution(private val limits: CatalogLimits) {
-    private val slots: Semaphore = Semaphore(limits.maxConcurrentCalls)
+    private val places: Places =
+        Places(total = limits.maxConcurrentCalls, perPrincipal = limits.maxConcurrentCallsPerPrincipal)
 
     suspend fun <R : Any> run(gate: CallGate, caller: Caller, block: suspend () -> R): CallOutcome<R> {
-        if (!slots.tryAcquire()) return CallOutcome.Unavailable(Unavailability.Overloaded)
+        if (!places.take(caller.principal)) return CallOutcome.Unavailable(Unavailability.Overloaded)
         try {
             return entered(gate, caller, block)
         } finally {
-            slots.release()
+            places.leave(caller.principal)
         }
     }
 

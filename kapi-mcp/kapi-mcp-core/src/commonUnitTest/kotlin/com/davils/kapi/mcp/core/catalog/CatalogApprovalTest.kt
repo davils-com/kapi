@@ -171,6 +171,20 @@ class CatalogApprovalTest : FunSpec({
             List(others.size) { expired }
     }
 
+    test("a confirmation an agent gets for one person counts for nobody else") {
+        val catalog = catalogOf(files()) { approvalGate = asking }
+        val [ada, bob] = listOf("ada", "bob").map { name ->
+            Caller(principal("agent") { actingFor(principal(name)) })
+        }
+        val outcomes = listOf(bob, ada).map { caller ->
+            val question = catalog.call(DELETE, given, callContext { this.caller = ada }).question()
+            catalog.call(DELETE, given, answering(question, accepted, caller))
+        }
+
+        outcomes.first() shouldBe expired
+        outcomes.last().text() shouldBe DONE
+    }
+
     test("a caller that declines or says nothing gets nothing") {
         val catalog = catalogOf(files()) { approvalGate = asking }
         val answers = listOf(
@@ -263,6 +277,28 @@ class CatalogApprovalTest : FunSpec({
 
         catalog.call(DELETE, given).question()
         catalog.call(DELETE, given) shouldBe overloaded
+    }
+
+    test("nobody takes the places of others that wait for an approval") {
+        runTest {
+            val approver = ApprovalGate { request ->
+                ApprovalDecision.AskCaller.takeIf { request.caller.principal?.id == "ada" } ?: awaitCancellation()
+            }
+            val catalog = catalogOf(files()) {
+                approvalGate = approver
+                limits { maxPendingApprovalsPerPrincipal = 1 }
+            }
+            val [ada, bob, eve] = listOf("ada", "bob", "eve").map { name ->
+                callContext { caller = Caller(principal(name)) }
+            }
+            val waiting = listOf(bob, eve).map { context -> async { catalog.call(DELETE, given, context) } }
+            runCurrent()
+
+            catalog.call(DELETE, given, ada).question()
+            listOf(ada, bob).map { context -> catalog.call(DELETE, given, context) } shouldContainExactly
+                List(size = 2) { overloaded }
+            waiting.map { call -> call.await() } shouldContainExactly List(size = 2) { expired }
+        }
     }
 })
 

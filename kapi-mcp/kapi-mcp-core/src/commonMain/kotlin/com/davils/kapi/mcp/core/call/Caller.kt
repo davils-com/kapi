@@ -39,9 +39,8 @@ public class Caller(
 ) {
     private val fields: List<Any?> get() = listOf(principal, clientName, clientVersion)
 
-    internal fun isSameAs(other: Caller): Boolean = identity() == other.identity()
-
-    private fun identity(): List<Any?> = listOf(principal?.id, principal?.kind, principal?.tenant)
+    @OptIn(DavilsInternal::class)
+    internal fun isSameAs(other: Caller): Boolean = Identities.of(principal) == Identities.of(other.principal)
 
     /**
      * Compares the principal and the claims of the client.
