@@ -39,9 +39,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration
 
 internal class Subscriptions(private val settings: SubscriptionSettings, private val notices: Notices) {
     private val places: Places =
@@ -68,7 +70,8 @@ internal class Subscriptions(private val settings: SubscriptionSettings, private
         val principal = inquiry.caller.principal
         if (!places.take(principal)) return Outcome.Failure(FULL)
         try {
-            listening(wanted, inquiry)
+            val longest = Duration.INFINITE.takeIf { principal == null } ?: settings.maxListening
+            val _ = withTimeoutOrNull(longest) { listening(wanted, inquiry) }
         } finally {
             places.leave(principal)
         }

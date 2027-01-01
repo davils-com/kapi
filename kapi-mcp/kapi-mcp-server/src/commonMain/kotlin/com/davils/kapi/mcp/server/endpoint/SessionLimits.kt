@@ -16,6 +16,7 @@
 
 package com.davils.kapi.mcp.server.endpoint
 
+import com.davils.kapi.mcp.server.internal.lasting
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.atMost
@@ -67,6 +68,15 @@ public class SessionLimits internal constructor(builder: SessionLimitsBuilder) :
      */
     public val maxReplayLength: Int = builder.maxReplayLength
 
+    /**
+     * The longest one request of an authenticated caller listens to the stream of its session. The client has to ask
+     * again then, which shows that its token still holds; without it a stream would outlive the token that opened it.
+     * [Duration.INFINITE] for no end. Callers nobody authenticated listen as long as they like.
+     *
+     * @since 2.3.0
+     */
+    public val maxListening: Duration = builder.maxListening
+
     override fun ValidationScope.validate() {
         inRange(::maxSessions, maxSessions, 1..MAX_SESSIONS)
         inRange(::maxSessionsPerPrincipal, maxSessionsPerPrincipal, 1..MAX_SESSIONS)
@@ -74,6 +84,7 @@ public class SessionLimits internal constructor(builder: SessionLimitsBuilder) :
         atMost(property = ::maxIdle, value = maxIdle, maximum = MAX_IDLE)
         inRange(::maxEvents, maxEvents, 1..MAX_EVENTS)
         inRange(::maxReplayLength, maxReplayLength, 0..MAX_REPLAY_LENGTH)
+        lasting(::maxListening, maxListening)
     }
 
     /**
@@ -84,7 +95,7 @@ public class SessionLimits internal constructor(builder: SessionLimitsBuilder) :
      */
     override fun toString(): String = "SessionLimits(maxSessions=$maxSessions, " +
         "maxSessionsPerPrincipal=$maxSessionsPerPrincipal, maxIdle=$maxIdle, maxEvents=$maxEvents, " +
-        "maxReplayLength=$maxReplayLength)"
+        "maxReplayLength=$maxReplayLength, maxListening=$maxListening)"
 
     /**
      * Holds the ceilings of the limits.

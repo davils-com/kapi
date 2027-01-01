@@ -30,6 +30,7 @@ import com.davils.kapi.mcp.server.endpoint.SessionLimits
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.principal.Principal
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -47,6 +48,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.time.Duration
 import kotlin.time.TimeSource
 
 internal class Session(
@@ -58,6 +60,8 @@ internal class Session(
     private val timeSource: TimeSource.WithComparableMarks,
 ) {
     private val limits: SessionLimits = settings.sessions
+
+    private val longest: Duration = Duration.INFINITE.takeIf { owner == null } ?: limits.maxListening
 
     private val lock = Mutex()
 
@@ -126,9 +130,13 @@ internal class Session(
     private fun heard(own: Int, position: Int): Flow<Outgoing> = flow {
         val pushes = pushed.after(position).onCompletion { cause -> if (cause == null) emit(ENDED) }
         val replaced = listener.filter { newest -> newest != own }.map { ENDED }
+        val expired = flow {
+            delay(longest)
+            emit(ENDED)
+        }
         listeners.update { count -> count + 1 }
         try {
-            emitAll(merge(pushes, replaced).takeWhile { message -> message !== ENDED })
+            emitAll(merge(pushes, replaced, expired).takeWhile { message -> message !== ENDED })
         } finally {
             left()
         }

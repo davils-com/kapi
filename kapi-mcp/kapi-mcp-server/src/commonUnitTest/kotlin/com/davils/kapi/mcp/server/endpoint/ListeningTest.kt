@@ -22,12 +22,16 @@ import com.davils.kapi.mcp.core.reply.PromptResult
 import com.davils.kapi.mcp.core.reply.ToolResult
 import com.davils.kapi.mcp.server.ServerProfile
 import com.davils.kapi.mcp.server.SubscriptionSettingsBuilder
+import com.davils.kapi.mcp.server.fixture.ADA
 import com.davils.kapi.mcp.server.fixture.Board
 import com.davils.kapi.mcp.server.fixture.INVALID_PARAMS
 import com.davils.kapi.mcp.server.fixture.NOTE
 import com.davils.kapi.mcp.server.fixture.Session
 import com.davils.kapi.mcp.server.fixture.Session.Companion.heardIn
+import com.davils.kapi.mcp.server.fixture.TOKENS
 import com.davils.kapi.mcp.server.fixture.Visitor
+import com.davils.kapi.mcp.server.fixture.bearer
+import com.davils.kapi.mcp.server.fixture.by
 import com.davils.kapi.mcp.server.fixture.catalogOf
 import com.davils.kapi.mcp.server.fixture.code
 import com.davils.kapi.mcp.server.fixture.describing
@@ -41,6 +45,7 @@ import com.davils.kapi.mcp.server.fixture.sending
 import com.davils.kapi.mcp.server.fixture.serve
 import com.davils.kapi.mcp.server.fixture.stateless
 import com.davils.kapi.mcp.server.fixture.text
+import com.davils.kapi.mcp.server.fixture.tokens
 import com.davils.kapi.mcp.server.fixture.toolsOf
 import com.davils.kapi.mcp.server.fixture.within
 import com.davils.kapi.mcp.server.serverProfile
@@ -48,11 +53,14 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.utils.io.ByteReadChannel
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val LISTEN: String = "subscriptions/listen"
 
@@ -100,11 +108,16 @@ private fun listening(notifications: String): JsonObject {
     return JsonObject(message + ("id" to id))
 }
 
-private suspend fun Visitor.listen(notifications: String, block: suspend (ByteReadChannel) -> Unit) {
+private suspend fun Visitor.listen(
+    notifications: String,
+    configure: HttpRequestBuilder.() -> Unit = {},
+    block: suspend (ByteReadChannel) -> Unit,
+) {
     val message = listening(notifications)
     val call = preparedPost {
         sending(message.toString())
         describing(message)
+        configure()
     }
     call.execute { response -> block(response.bodyAsChannel()) }
 }
@@ -173,6 +186,30 @@ class ListeningTest : FunSpec({
                 client.listen("{}") { lines ->
                     val _ = heardIn(lines)
                     heardIn(lines).containsKey(RESULT) shouldBe true
+                }
+            }
+        }
+
+        test("asks again after a while, unless nobody knows who it is") {
+            val brief = profileOf { maxListening = 50.milliseconds }
+            serve(
+                catalog = catalogOf(),
+                profile = brief,
+                settings = { security(bearer()) },
+                server = { authorizer(TOKENS, tokens) },
+            ) { client ->
+                client.listen("{}", configure = { by(ADA) }) { lines ->
+                    val _ = heardIn(lines)
+                    heardIn(lines).containsKey(RESULT) shouldBe true
+                }
+            }
+            val catalog = catalogOf()
+            serve(catalog, profile = brief) { client ->
+                client.listen("""{"toolsListChanged":true}""") { lines ->
+                    val _ = heardIn(lines)
+                    delay(100.milliseconds)
+                    val _ = catalog.add(toolIn("late"))
+                    heardIn(lines).text(METHOD) shouldBe TOOLS_CHANGED
                 }
             }
         }

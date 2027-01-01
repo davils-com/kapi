@@ -79,6 +79,7 @@ public final class com/davils/kapi/mcp/server/SubscriptionSettings : com/davils/
 	public final fun getInterval-UwyO8pc ()J
 	public final fun getMaxListeners ()I
 	public final fun getMaxListenersPerPrincipal ()I
+	public final fun getMaxListening-UwyO8pc ()J
 	public final fun getMaxResources ()I
 	public final fun isEnabled ()Z
 	public fun toString ()Ljava/lang/String;
@@ -94,12 +95,14 @@ public final class com/davils/kapi/mcp/server/SubscriptionSettingsBuilder : com/
 	public final fun getInterval-UwyO8pc ()J
 	public final fun getMaxListeners ()I
 	public final fun getMaxListenersPerPrincipal ()I
+	public final fun getMaxListening-UwyO8pc ()J
 	public final fun getMaxResources ()I
 	public final fun isEnabled ()Z
 	public final fun setEnabled (Z)V
 	public final fun setInterval-LRDsOJo (J)V
 	public final fun setMaxListeners (I)V
 	public final fun setMaxListenersPerPrincipal (I)V
+	public final fun setMaxListening-LRDsOJo (J)V
 	public final fun setMaxResources (I)V
 }
 
@@ -239,6 +242,7 @@ public final class com/davils/kapi/mcp/server/endpoint/SessionLimits : com/davil
 	public static final field MAX_SESSIONS I
 	public final fun getMaxEvents ()I
 	public final fun getMaxIdle-UwyO8pc ()J
+	public final fun getMaxListening-UwyO8pc ()J
 	public final fun getMaxReplayLength ()I
 	public final fun getMaxSessions ()I
 	public final fun getMaxSessionsPerPrincipal ()I
@@ -254,11 +258,13 @@ public final class com/davils/kapi/mcp/server/endpoint/SessionLimitsBuilder : co
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun getMaxEvents ()I
 	public final fun getMaxIdle-UwyO8pc ()J
+	public final fun getMaxListening-UwyO8pc ()J
 	public final fun getMaxReplayLength ()I
 	public final fun getMaxSessions ()I
 	public final fun getMaxSessionsPerPrincipal ()I
 	public final fun setMaxEvents (I)V
 	public final fun setMaxIdle-LRDsOJo (J)V
+	public final fun setMaxListening-LRDsOJo (J)V
 	public final fun setMaxReplayLength (I)V
 	public final fun setMaxSessions (I)V
 	public final fun setMaxSessionsPerPrincipal (I)V

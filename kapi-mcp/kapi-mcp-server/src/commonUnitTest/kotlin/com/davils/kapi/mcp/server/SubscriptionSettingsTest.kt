@@ -21,7 +21,9 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val LISTENERS: Int = 1_000
@@ -41,8 +43,9 @@ class SubscriptionSettingsTest : FunSpec({
         settings.maxListenersPerPrincipal shouldBe OWN_LISTENERS
         settings.maxResources shouldBe RESOURCES
         settings.interval shouldBe 100.milliseconds
+        settings.maxListening shouldBe 1.hours
         settings.toString() shouldBe "SubscriptionSettings(isEnabled=true, maxListeners=1000, " +
-            "maxListenersPerPrincipal=32, maxResources=100, interval=100ms)"
+            "maxListenersPerPrincipal=32, maxResources=100, interval=100ms, maxListening=1h)"
     }
 
     test("what is out of range is refused") {
@@ -52,6 +55,7 @@ class SubscriptionSettingsTest : FunSpec({
             "maxResources" to { maxResources = -1 },
             "must be at most" to { interval = 1.days },
             "interval" to { interval = (-1).days },
+            "maxListening" to { maxListening = Duration.ZERO },
         )
         wrong.forEach { [text, block] ->
             shouldThrow<ValidationException> { settingsOf(block) }.message shouldContain text

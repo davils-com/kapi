@@ -70,6 +70,7 @@ import io.ktor.utils.io.readLine
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.JsonArray
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TestTimeSource
 
@@ -352,6 +353,19 @@ class HandshakeTest : FunSpec({
             }
         }
 
+        test("ends after a while, and the client shows its token anew") {
+            serve(
+                settings = {
+                    security(bearer())
+                    sessions { maxListening = 50.milliseconds }
+                },
+                server = { authorizer(TOKENS, tokens) },
+            ) { client ->
+                val session = client.begin { by(ADA) }
+                repeat(2) { client.opened(session, { by(ADA) }) { stream -> stream.bodyAsText() shouldBe "" } }
+            }
+        }
+
         test("ends when the client opens another one") {
             serve { client ->
                 val session = client.begin()
@@ -400,10 +414,15 @@ class HandshakeTest : FunSpec({
 
 private fun waitingCatalog(waiting: Waiting): Catalog = catalogOf(toolsOf(waiting))
 
-private suspend fun Visitor.opened(session: String, block: suspend (HttpResponse) -> Unit) {
+private suspend fun Visitor.opened(
+    session: String,
+    configure: HttpRequestBuilder.() -> Unit = {},
+    block: suspend (HttpResponse) -> Unit,
+) {
     val asked = preparedGet {
         accepting()
         header(key = SESSION, value = session)
+        configure()
     }
     asked.execute { response -> block(response) }
 }

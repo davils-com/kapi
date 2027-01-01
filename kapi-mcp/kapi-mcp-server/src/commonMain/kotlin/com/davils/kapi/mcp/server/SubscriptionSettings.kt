@@ -17,6 +17,7 @@
 package com.davils.kapi.mcp.server
 
 import com.davils.kapi.mcp.core.ContributionLimits
+import com.davils.kapi.mcp.server.internal.lasting
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.atMost
@@ -71,12 +72,22 @@ public class SubscriptionSettings internal constructor(builder: SubscriptionSett
      */
     public val interval: Duration = builder.interval
 
+    /**
+     * The longest one request of an authenticated caller listens. The client has to ask again then, which shows that
+     * its token still holds; without it a stream would outlive the token that opened it. [Duration.INFINITE] for no
+     * end. Callers nobody authenticated, such as a program on the same machine, listen as long as they like.
+     *
+     * @since 2.3.0
+     */
+    public val maxListening: Duration = builder.maxListening
+
     override fun ValidationScope.validate() {
         inRange(::maxListeners, maxListeners, 1..MAX_LISTENERS)
         inRange(::maxListenersPerPrincipal, maxListenersPerPrincipal, 1..MAX_LISTENERS)
         inRange(::maxResources, maxResources, 0..ContributionLimits.MAX_ENTRIES)
         nonNegative(::interval, interval)
         atMost(property = ::interval, value = interval, maximum = MAX_INTERVAL)
+        lasting(::maxListening, maxListening)
     }
 
     /**
@@ -86,7 +97,8 @@ public class SubscriptionSettings internal constructor(builder: SubscriptionSett
      * @since 2.3.0
      */
     override fun toString(): String = "SubscriptionSettings(isEnabled=$isEnabled, maxListeners=$maxListeners, " +
-        "maxListenersPerPrincipal=$maxListenersPerPrincipal, maxResources=$maxResources, interval=$interval)"
+        "maxListenersPerPrincipal=$maxListenersPerPrincipal, maxResources=$maxResources, interval=$interval, " +
+        "maxListening=$maxListening)"
 
     /**
      * Holds the ceilings of the settings.

@@ -19,6 +19,7 @@ package com.davils.kapi.mcp.server.endpoint
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 private const val DEFAULT_SESSIONS: Int = 1_000
@@ -88,6 +89,17 @@ public class SessionLimitsBuilder internal constructor() : ValidatingBuilder<Ses
      * @since 2.3.0
      */
     public var maxReplayLength: Int = DEFAULT_REPLAY_LENGTH
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [SessionLimits.maxListening]; one hour by default.
+     *
+     * @since 2.3.0
+     */
+    public var maxListening: Duration = 1.hours
         set(value) {
             checkOpen()
             field = value

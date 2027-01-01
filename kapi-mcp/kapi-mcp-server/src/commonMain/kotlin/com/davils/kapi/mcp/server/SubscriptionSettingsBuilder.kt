@@ -19,6 +19,7 @@ package com.davils.kapi.mcp.server
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val DEFAULT_LISTENERS: Int = 1_000
@@ -86,6 +87,17 @@ public class SubscriptionSettingsBuilder internal constructor() : ValidatingBuil
      * @since 2.3.0
      */
     public var interval: Duration = 100.milliseconds
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [SubscriptionSettings.maxListening]; one hour by default.
+     *
+     * @since 2.3.0
+     */
+    public var maxListening: Duration = 1.hours
         set(value) {
             checkOpen()
             field = value
