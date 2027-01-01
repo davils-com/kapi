@@ -3,6 +3,11 @@ public final class com/davils/kapi/runtime/server/ApiServer {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kapi/runtime/server/ApiServersKt {
+	public static final fun apiServer (Lkotlin/jvm/functions/Function1;)Lcom/davils/kapi/runtime/server/ApiServer;
+	public static synthetic fun apiServer$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kapi/runtime/server/ApiServer;
+}
+
 public final class com/davils/kapi/runtime/server/Kapi : io/ktor/server/application/BaseApplicationPlugin {
 	public static final field INSTANCE Lcom/davils/kapi/runtime/server/Kapi;
 	public fun getKey ()Lio/ktor/util/AttributeKey;

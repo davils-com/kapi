@@ -22,9 +22,9 @@ import com.davils.kapi.runtime.core.framing.ServerSentEvent
 import com.davils.kapi.runtime.core.negotiation.MediaRange
 import com.davils.kapi.runtime.core.negotiation.MediaType
 import com.davils.kapi.runtime.server.ApiServer
-import com.davils.kapi.runtime.server.ServerSettingsBuilder
 import com.davils.kapi.runtime.server.admission.AdmissionDecision
 import com.davils.kapi.runtime.server.admission.RecordingAdmission
+import com.davils.kapi.runtime.server.apiServer
 import com.davils.kapi.runtime.server.operation.Operation
 import com.davils.kapi.runtime.server.operation.OperationRateLimit
 import com.davils.kapi.runtime.server.operation.Routes
@@ -72,12 +72,6 @@ private const val MANY: Int = 1_000
 private const val ECHO: String = "echo"
 
 private const val SMALL: Int = 16
-
-internal fun apiServer(block: ServerSettingsBuilder.() -> Unit = {}): ApiServer {
-    val builder = ServerSettingsBuilder()
-    builder.block()
-    return ApiServer(builder.build())
-}
 
 internal fun routesOf(vararg served: Operation): Routes = object : Routes {
     override val operations: List<Operation> = served.toList()

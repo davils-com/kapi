@@ -18,6 +18,7 @@
 
 package com.davils.kapi.runtime.server.local
 
+import com.davils.kapi.runtime.server.apiServer
 import com.davils.kapi.runtime.server.operation.CredentialSource
 import com.davils.kapi.runtime.server.operation.Operation
 import com.davils.kapi.runtime.server.operation.SchemeUse

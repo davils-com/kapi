@@ -16,7 +16,7 @@
 
 package com.davils.kapi.runtime.server.internal
 
-import com.davils.kapi.runtime.server.local.apiServer
+import com.davils.kapi.runtime.server.apiServer
 import com.davils.kapi.runtime.server.operation.Operation
 import com.davils.kapi.runtime.server.reply.reply
 import io.kotest.core.spec.style.FunSpec

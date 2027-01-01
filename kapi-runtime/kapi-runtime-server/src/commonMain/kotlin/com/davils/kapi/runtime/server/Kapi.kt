@@ -57,9 +57,7 @@ public object Kapi : BaseApplicationPlugin<Application, ServerSettingsBuilder, A
      * @since 1.0.0
      */
     override fun install(pipeline: Application, configure: ServerSettingsBuilder.() -> Unit): ApiServer {
-        val builder = ServerSettingsBuilder()
-        builder.configure()
-        val server = ApiServer(builder.build())
+        val server = apiServer(configure)
         BrokenQueries.install(pipeline)
         return server
     }
