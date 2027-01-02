@@ -37,9 +37,9 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.toList
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 private const val NOTE: String = "note://a"
 
@@ -152,12 +152,15 @@ class OlderListeningTest : FunSpec({
     }
 
     test("the stream of an older server over HTTP is heard, and opened again") {
-        val site = siteOf(Served.stream(noteOf(TOOLS)))
-        site.connected({ listening { hurry(pause = 1.seconds) } }) { connection ->
+        val end = Job()
+        val site = siteOf(Served.open(noteOf(TOOLS), end), Served.open(noteOf(TOOLS)))
+        site.connected({ listening { hurry() } }) { connection ->
             connection.listen().heard { changes ->
-                val heard = List(4) { changes.receive() }
-                heard.map { change -> change.toString().substringBefore('(') } shouldBe
-                    listOf("Listening", "Definitions", "Interrupted", "Listening")
+                changes.receive() shouldBe ServerChange.Listening
+                changes.receive() shouldBe ServerChange.Definitions(DefinitionKind.Tool)
+                end.complete()
+                changes.receive().shouldBeInstanceOf<ServerChange.Interrupted>()
+                changes.receive() shouldBe ServerChange.Listening
             }
         }
         val stream = site.last("GET")
@@ -179,8 +182,8 @@ class OlderListeningTest : FunSpec({
                 changes.last() shouldBe ServerChange.Ended(failure)
             }
         }
-        siteOf(Served(status = 503, body = ""), Served.stream(noteOf(TOOLS))).connected({
-            listening { hurry(pause = 1.seconds) }
+        siteOf(Served(status = 503, body = ""), Served.open(noteOf(TOOLS))).connected({
+            listening { hurry() }
         }) { connection ->
             connection.listen().heard { changes ->
                 changes.receive() shouldBe ServerChange.Interrupted(RemoteFailure.Rejected(status = 503))
@@ -190,8 +193,8 @@ class OlderListeningTest : FunSpec({
     }
 
     test("a session the server forgot is opened again for who listens") {
-        val site = siteOf(Served(status = 404, body = ""), Served.stream(noteOf(TOOLS)))
-        site.connected({ listening { hurry(pause = 1.seconds) } }) { connection ->
+        val site = siteOf(Served(status = 404, body = ""), Served.open(noteOf(TOOLS)))
+        site.connected({ listening { hurry() } }) { connection ->
             connection.open().value()
             connection.listen().heard { changes ->
                 changes.receive().shouldBeInstanceOf<ServerChange.Interrupted>()

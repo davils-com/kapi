@@ -86,8 +86,8 @@ internal class Herald(
     }
 }
 
-internal fun ListeningSettingsBuilder.hurry(pause: Duration = 1.milliseconds) {
+internal fun ListeningSettingsBuilder.hurry() {
     settle = Duration.ZERO
-    minPause = pause
-    maxPause = pause
+    minPause = 1.milliseconds
+    maxPause = 1.milliseconds
 }

@@ -27,8 +27,14 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headers
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.writeStringUtf8
+import io.ktor.utils.io.writer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlin.coroutines.EmptyCoroutineContext
 
 internal const val ADDRESS: String = "https://mcp.example.com/mcp"
 
@@ -39,12 +45,14 @@ internal class Site(routes: Routes, private val endpoint: RemoteEndpoint) {
 
     val asked: List<Asked> get() = calls.value
 
+    private val open: CoroutineScope = CoroutineScope(EmptyCoroutineContext)
+
     private val engine: MockEngine = MockEngine { request ->
         val found = Asked.of(request)
         calls.update { known -> known + found }
         val served = routes.serve(this@Site, found)
         respond(
-            content = served.body,
+            content = contentOf(served),
             status = HttpStatusCode.fromValue(served.status),
             headers = headers {
                 served.type?.let { type -> append(name = HttpHeaders.ContentType, value = type) }
@@ -70,7 +78,21 @@ internal class Site(routes: Routes, private val endpoint: RemoteEndpoint) {
             waitLong()
             configure()
         }
-        block(connection)
+        try {
+            block(connection)
+        } finally {
+            open.coroutineContext.cancelChildren()
+        }
+    }
+
+    private fun contentOf(served: Served): ByteReadChannel {
+        val end = served.end ?: return ByteReadChannel(served.body)
+        val writing = open.writer {
+            channel.writeStringUtf8(served.body)
+            channel.flush()
+            end.join()
+        }
+        return writing.channel
     }
 
     companion object {
