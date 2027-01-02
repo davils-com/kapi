@@ -31,7 +31,9 @@ import com.davils.kore.core.principal.Principal
 public object Identities {
     /**
      * Returns what makes [principal] the caller it is: its id, its kind and its tenant, followed by those of everybody
-     * it acts for. Somebody who calls through an agent is another caller than somebody who calls themselves.
+     * it acts for. Somebody who calls through an agent is another caller than somebody who calls themselves. An
+     * application that takes tokens of several issuers names the issuer in the id or the tenant, because two issuers
+     * may give the same id to different people.
      *
      * @param principal the principal, or `null` for a caller nobody authenticated.
      * @return the identity, empty for a caller nobody authenticated.

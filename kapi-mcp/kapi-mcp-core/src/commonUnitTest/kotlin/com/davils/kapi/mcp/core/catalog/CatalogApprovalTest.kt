@@ -65,6 +65,7 @@ private const val DONE: String = "done"
 private const val PATH: String = "path"
 private const val CONFIRMATION: String = "kapi.approval"
 private const val NAME: String = "name"
+private const val SHOWN: Int = 900
 
 private val given = arguments(PATH to "a.txt")
 private val accepted: Map<String, InputAnswer> = mapOf(CONFIRMATION to InputAnswer.Accepted(arguments()))
@@ -106,6 +107,15 @@ class CatalogApprovalTest : FunSpec({
         request.tool.name shouldBe DELETE
         listOf(request.arguments, request.caller, request.timeout) shouldContainExactly listOf(given, caller, 7.seconds)
         request.toString() shouldContain request.id
+    }
+
+    test("a call whose arguments a person would not see whole is refused") {
+        val catalog = catalogOf(files()) { approvalGate = asking }
+        val long = arguments(PATH to "a".repeat(SHOWN))
+
+        catalog.call(DELETE, long) shouldBe
+            CallOutcome.Refused(Refusal.NotApproved, "The arguments are too long to show them to a person")
+        (catalog.call(DELETE, given) is CallOutcome.Answered) shouldBe true
     }
 
     test("a refusal, a failure and silence keep the tool from running") {

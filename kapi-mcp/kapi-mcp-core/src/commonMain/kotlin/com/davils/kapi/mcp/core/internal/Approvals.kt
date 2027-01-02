@@ -31,6 +31,7 @@ import com.davils.kapi.mcp.core.reply.InputAnswer
 import com.davils.kapi.mcp.core.reply.InputRequest
 import com.davils.kapi.mcp.core.reply.InputRequired
 import com.davils.kapi.mcp.core.tool.ToolCall
+import com.davils.kore.core.Limits
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.failure.isolated
@@ -41,6 +42,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 private const val SHOWN_ARGUMENTS: Int = 900
+
+private const val UNSHOWN: String = "The arguments are too long to show them to a person"
 
 internal class Approvals(private val settings: CatalogSettings) {
     private val limits = settings.limits
@@ -125,8 +128,12 @@ internal class Approvals(private val settings: CatalogSettings) {
     }
 
     private fun confirmation(tool: BoundTool, call: ToolCall): Clearance {
-        val id = pending.put(tool, call, clearance = null) ?: return overloaded()
-        val shown = SafeText.text(call.arguments.toString(), SHOWN_ARGUMENTS)
+        val shown = SafeText.text(call.arguments.toString(), Limits.MAX_MESSAGE_LENGTH)
+        if (shown.length > SHOWN_ARGUMENTS) return refused(Refusal.NotApproved, UNSHOWN)
+        return pending.put(tool, call, clearance = null)?.let { id -> questioned(call, id, shown) } ?: overloaded()
+    }
+
+    private fun questioned(call: ToolCall, id: String, shown: String): Clearance {
         val question = InputRequest.Form(
             key = Resumption.CONFIRMATION_KEY,
             message = "Allow the tool ${call.name} to run with these arguments? $shown",

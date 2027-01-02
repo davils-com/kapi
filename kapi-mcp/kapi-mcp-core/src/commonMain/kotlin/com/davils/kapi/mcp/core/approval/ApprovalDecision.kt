@@ -58,7 +58,9 @@ public sealed interface ApprovalDecision {
      * The person at the client decides. The call ends with a question, and the client calls again with the answer.
      *
      * This is no independent approval: the client shows the question and sends the answer, so a client that wants to
-     * can approve its own calls. It protects a person from a model, not a system from a client.
+     * can approve its own calls. It protects a person from a model, not a system from a client. The question shows all
+     * arguments; a call whose arguments have more than 900 characters is refused, because nobody approves what they do
+     * not see.
      *
      * @since 2.3.0
      */
