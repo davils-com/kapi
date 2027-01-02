@@ -76,7 +76,7 @@ internal class Guard(
         loaded.exceptionOrNull()?.let(::storeFailed)
         val book = unsaved ?: loaded.getOrNull() ?: EMPTY
         val changes = changesOf(kind, definitions, book)
-        val trusted = changes.takeIf { loaded.isSuccess }.orEmpty().filter { change -> isTrusted(change, book) }
+        val trusted = changes.filter { change -> loaded.isSuccess && isTrusted(change, book) }
         val approved = trusted + reviewed(changes - trusted.toSet())
         val isChanged = approved.isNotEmpty() || kind !in book.seen || unsaved != null
         if (loaded.isSuccess && isChanged) keep(kind, book, approved)

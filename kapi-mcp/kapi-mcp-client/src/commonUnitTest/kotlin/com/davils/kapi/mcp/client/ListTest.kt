@@ -44,6 +44,8 @@ private const val LONG: Int = 10_000
 
 private const val CURSOR: String = "cursor"
 
+private fun nameOf(kind: String, number: Int): String = kind + number
+
 class ListTest : FunSpec({
     test("the pages of a list are put together and kept as long as the server allows") {
         val time = TestTimeSource()
@@ -69,7 +71,10 @@ class ListTest : FunSpec({
 
     test("a list ends where the limits say") {
         val site = Site.modern {
-            on(LIST) { asked -> asked.result(toolsOf(toolOf("t${count(LIST)}"), next = "p${count(LIST)}")) }
+            on(LIST) { asked ->
+                val number = count(LIST)
+                asked.result(toolsOf(toolOf(nameOf("t", number)), next = nameOf("p", number)))
+            }
         }
         site.connected({ limits { maxPages = PAGES } }) { connection -> connection.toolNames().size shouldBe PAGES }
         site.connected({ limits { maxEntries = 2 } }) { connection -> connection.toolNames().size shouldBe 2 }
@@ -79,7 +84,7 @@ class ListTest : FunSpec({
         val site = Site.modern {
             on(LIST) { asked ->
                 val next = "p".repeat(LONG) + count(LIST)
-                asked.result(toolsOf(toolOf("t${count(LIST)}"), next = next))
+                asked.result(toolsOf(toolOf(nameOf("t", count(LIST))), next = next))
             }
         }
         site.connected({ limits { maxListLength = LONG * 2 } }) { connection -> connection.toolNames() }
@@ -131,7 +136,10 @@ class ListTest : FunSpec({
 
     test("a list ends where the limits say how long it is") {
         val site = Site.modern {
-            on(LIST) { asked -> asked.result(toolsOf(toolOf("t${count(LIST)}"), next = "p${count(LIST)}")) }
+            on(LIST) { asked ->
+                val number = count(LIST)
+                asked.result(toolsOf(toolOf(nameOf("t", number)), next = nameOf("p", number)))
+            }
         }
         val length = JsonLengths.of(objectOf(toolOf("t1"))).toInt() + "p1".length
         listOf(length * 2 to 2, length * 2 - 1 to 1, 1 to 0).forEach { [limit, size] ->
