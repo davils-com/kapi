@@ -55,6 +55,10 @@ class SdkLoggingTest : FunSpec({
         silent.toSet() shouldBe packagelessLoggers
     }
 
+    test("a logger without a name is silent only where the SDK creates it") {
+        SelectiveLoggerFactory(others).logger("") shouldBeSameInstanceAs other
+    }
+
     test("it is silenced once") {
         SdkLogging.silence()
         val factory = KotlinLoggingConfiguration.loggerFactory

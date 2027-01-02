@@ -19,9 +19,11 @@ package com.davils.kapi.mcp.protocol.core.internal
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KLoggerFactory
 
-private const val SDK: String = "io.modelcontextprotocol."
+internal const val SDK: String = "io.modelcontextprotocol."
 
 internal class SelectiveLoggerFactory(private val others: KLoggerFactory) : KLoggerFactory {
-    override fun logger(name: String): KLogger =
-        SilentLogger(name).takeIf { name.startsWith(SDK) || name in packagelessLoggers } ?: others.logger(name)
+    override fun logger(name: String): KLogger = SilentLogger(name).takeIf { isOfSdk(name) } ?: others.logger(name)
+
+    private fun isOfSdk(name: String): Boolean =
+        name.startsWith(SDK) || name in packagelessLoggers || (name.isEmpty() && isNamelessOfSdk())
 }

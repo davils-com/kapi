@@ -37,6 +37,9 @@ public object SdkLogging {
      * On WebAssembly a logger carries the name of its file without the package, so there a logger of any file named
      * `Protocol.kt`, `Client.kt` or `serializers.kt` that is created afterwards is silent too.
      *
+     * On macOS a logger has no name, so there the function that creates it tells whether it belongs to the SDK. In a
+     * program whose symbols were stripped nothing tells it, and every logger without a name is silent.
+     *
      * @since 2.3.0
      */
     public fun silence() {
