@@ -39,6 +39,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.flow.toList
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val NOTE: String = "note://a"
 
@@ -152,7 +153,7 @@ class OlderListeningTest : FunSpec({
 
     test("the stream of an older server over HTTP is heard, and opened again") {
         val site = siteOf(Served.stream(noteOf(TOOLS)))
-        site.connected({ listening { hurry() } }) { connection ->
+        site.connected({ listening { hurry(pause = 1.seconds) } }) { connection ->
             connection.listen().heard { changes ->
                 val heard = List(4) { changes.receive() }
                 heard.map { change -> change.toString().substringBefore('(') } shouldBe
@@ -179,7 +180,7 @@ class OlderListeningTest : FunSpec({
             }
         }
         siteOf(Served(status = 503, body = ""), Served.stream(noteOf(TOOLS))).connected({
-            listening { hurry() }
+            listening { hurry(pause = 1.seconds) }
         }) { connection ->
             connection.listen().heard { changes ->
                 changes.receive() shouldBe ServerChange.Interrupted(RemoteFailure.Rejected(status = 503))
@@ -190,7 +191,7 @@ class OlderListeningTest : FunSpec({
 
     test("a session the server forgot is opened again for who listens") {
         val site = siteOf(Served(status = 404, body = ""), Served.stream(noteOf(TOOLS)))
-        site.connected({ listening { hurry() } }) { connection ->
+        site.connected({ listening { hurry(pause = 1.seconds) } }) { connection ->
             connection.open().value()
             connection.listen().heard { changes ->
                 changes.receive().shouldBeInstanceOf<ServerChange.Interrupted>()
