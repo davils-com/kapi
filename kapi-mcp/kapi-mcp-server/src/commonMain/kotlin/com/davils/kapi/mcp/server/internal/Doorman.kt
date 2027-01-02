@@ -21,13 +21,16 @@ package com.davils.kapi.mcp.server.internal
 import com.davils.kapi.mcp.server.endpoint.EndpointSettings
 import com.davils.kapi.runtime.core.response.HttpStatus
 import com.davils.kapi.runtime.server.local.RequestOrigins
+import com.davils.kapi.runtime.server.operation.SchemeUse
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.annotation.DavilsInternal
 
 internal class Doorman(settings: EndpointSettings) {
     private val origins: Set<String> = settings.origins
 
-    private val hosts: Set<String>? = (settings.hosts ?: LOCAL.takeIf { settings.security.isEmpty() })
+    private val isOpen: Boolean = settings.security.isEmpty() || settings.security.any(List<SchemeUse>::isEmpty)
+
+    private val hosts: Set<String>? = (settings.hosts ?: LOCAL.takeIf { isOpen })
         ?.mapTo(mutableSetOf(), String::lowercase)
 
     fun refusalOf(request: Request): Refusal? {

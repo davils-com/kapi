@@ -40,6 +40,13 @@ class DoormanTest : FunSpec({
         }
     }
 
+    test("an endpoint that lets callers in without a credential too answers for the machine alone") {
+        statusFor("tools.example") {
+            security(bearer())
+            security()
+        } shouldBe FORBIDDEN
+    }
+
     test("a secured endpoint answers for every host unless it names some") {
         statusFor("tools.example") { security(bearer()) } shouldBe null
         statusFor("tools.example") {
