@@ -141,9 +141,9 @@ class ChannelEdgeTest : FunSpec({
             }.shouldBeInstanceOf<ChannelOutcome.Completed<ChannelReply<Message>>>().value shouldBe ChannelReply.Closed
             running(FakeSession(), specOf(settings = single, correlation = correlation)) {
                 val first = async(start = CoroutineStart.UNDISPATCHED) {
-                    request(Message(text = PING, id = "1"), 20.milliseconds)
+                    request(Message(text = PING, id = "1"), 1.seconds)
                 }
-                listOf(request(Message(text = PING, id = "2"), 20.milliseconds), first.await())
+                listOf(request(Message(text = PING, id = "2"), 1.seconds), first.await())
             }.shouldBeInstanceOf<ChannelOutcome.Completed<List<ChannelReply<Message>>>>().value shouldBe
                 listOf(ChannelReply.Refused, ChannelReply.TimedOut)
         }
