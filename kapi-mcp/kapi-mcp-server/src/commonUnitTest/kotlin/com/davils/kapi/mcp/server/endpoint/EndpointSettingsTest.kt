@@ -87,6 +87,7 @@ class EndpointSettingsTest : FunSpec({
                 sessions {
                     maxSessions = FEW
                     maxSessionsPerPrincipal = 2
+                    maxRequests = FEW
                     maxIdle = 1.minutes
                     maxEvents = FEW
                     maxReplayLength = 0
@@ -105,7 +106,7 @@ class EndpointSettingsTest : FunSpec({
                 .single()
                 .scheme shouldBe TOKENS
             settings.sessions.toString() shouldBe "SessionLimits(maxSessions=7, maxSessionsPerPrincipal=2, " +
-                "maxIdle=1m, maxEvents=7, maxReplayLength=0, maxListening=Infinity)"
+                "maxRequests=7, maxIdle=1m, maxEvents=7, maxReplayLength=0, maxListening=Infinity)"
         }
 
         test("shows its settings") {
@@ -121,6 +122,8 @@ class EndpointSettingsTest : FunSpec({
         test("has bounds for its sessions") {
             refused { sessions { maxSessions = 0 } }
             refused { sessions { maxSessionsPerPrincipal = SessionLimits.MAX_SESSIONS + 1 } }
+            refused { sessions { maxRequests = 0 } }
+            refused { sessions { maxRequests = SessionLimits.MAX_REQUESTS + 1 } }
             refused { sessions { maxIdle = Duration.ZERO } }
             refused { sessions { maxIdle = SessionLimits.MAX_IDLE + 1.days } }
             refused { sessions { maxListening = Duration.ZERO } }

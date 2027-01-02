@@ -26,6 +26,8 @@ private const val DEFAULT_SESSIONS: Int = 1_000
 
 private const val DEFAULT_SESSIONS_PER_PRINCIPAL: Int = 32
 
+private const val DEFAULT_REQUESTS: Int = 64
+
 private const val DEFAULT_EVENTS: Int = 256
 
 private const val DEFAULT_REPLAY_LENGTH: Int = 1_024 * 1_024
@@ -56,6 +58,17 @@ public class SessionLimitsBuilder internal constructor() : ValidatingBuilder<Ses
      * @since 2.3.0
      */
     public var maxSessionsPerPrincipal: Int = DEFAULT_SESSIONS_PER_PRINCIPAL
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [SessionLimits.maxRequests]; 64 by default.
+     *
+     * @since 2.3.0
+     */
+    public var maxRequests: Int = DEFAULT_REQUESTS
         set(value) {
             checkOpen()
             field = value

@@ -265,11 +265,13 @@ public final class com/davils/kapi/mcp/server/endpoint/SessionLimits : com/davil
 	public static final field Companion Lcom/davils/kapi/mcp/server/endpoint/SessionLimits$Companion;
 	public static final field MAX_EVENTS I
 	public static final field MAX_REPLAY_LENGTH I
+	public static final field MAX_REQUESTS I
 	public static final field MAX_SESSIONS I
 	public final fun getMaxEvents ()I
 	public final fun getMaxIdle-UwyO8pc ()J
 	public final fun getMaxListening-UwyO8pc ()J
 	public final fun getMaxReplayLength ()I
+	public final fun getMaxRequests ()I
 	public final fun getMaxSessions ()I
 	public final fun getMaxSessionsPerPrincipal ()I
 	public fun toString ()Ljava/lang/String;
@@ -286,12 +288,14 @@ public final class com/davils/kapi/mcp/server/endpoint/SessionLimitsBuilder : co
 	public final fun getMaxIdle-UwyO8pc ()J
 	public final fun getMaxListening-UwyO8pc ()J
 	public final fun getMaxReplayLength ()I
+	public final fun getMaxRequests ()I
 	public final fun getMaxSessions ()I
 	public final fun getMaxSessionsPerPrincipal ()I
 	public final fun setMaxEvents (I)V
 	public final fun setMaxIdle-LRDsOJo (J)V
 	public final fun setMaxListening-LRDsOJo (J)V
 	public final fun setMaxReplayLength (I)V
+	public final fun setMaxRequests (I)V
 	public final fun setMaxSessions (I)V
 	public final fun setMaxSessionsPerPrincipal (I)V
 }

@@ -27,6 +27,7 @@ import com.davils.kapi.mcp.protocol.server.Conversation
 import com.davils.kapi.mcp.protocol.server.Introduction
 import com.davils.kapi.mcp.server.endpoint.EndpointSettings
 import com.davils.kapi.mcp.server.endpoint.SessionLimits
+import com.davils.kapi.runtime.core.response.HttpStatus
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.principal.Principal
@@ -107,16 +108,10 @@ internal class Session(
         isQuiet && used.load().elapsedNow() > limits.maxIdle
     }
 
-    suspend fun ask(message: Message.Request, flight: Flight): EventStream? {
-        val stream = lock.withLock {
-            if (message.id in running) return null
-            opened += 1
-            val created = EventStream(number = opened, maxEvents = limits.maxEvents)
-            running[message.id] = Run(flight, created)
-            created
-        }
-        conversation.receive(message)
-        return stream
+    suspend fun ask(message: Message.Request, flight: Flight): Outcome<EventStream, Refusal> {
+        val begun = lock.withLock { begun(message, flight) }
+        if (begun is Outcome.Success) conversation.receive(message)
+        return begun
     }
 
     suspend fun tell(message: Message) {
@@ -166,6 +161,15 @@ internal class Session(
         }
     }
 
+    private fun begun(message: Message.Request, flight: Flight): Outcome<EventStream, Refusal> {
+        val refusal = REPEATED.takeIf { message.id in running } ?: BUSY.takeIf { running.size >= limits.maxRequests }
+        if (refusal != null) return Outcome.Failure(refusal)
+        opened += 1
+        val created = EventStream(number = opened, maxEvents = limits.maxEvents)
+        running[message.id] = Run(flight, created)
+        return Outcome.Success(created)
+    }
+
     private fun left() {
         listeners.update { count -> count - 1 }
         touch()
@@ -191,7 +195,7 @@ internal class Session(
         lock.withLock {
             val run = running.remove(id) ?: return
             run.stream.end()
-            finished += run.stream
+            if (run.stream.length > 0) finished += run.stream
             while (finished.sumOf(EventStream::length) > limits.maxReplayLength) finished.removeFirst()
         }
         touch()
@@ -203,5 +207,13 @@ internal class Session(
 
     private companion object {
         val ENDED: Outgoing = Outgoing(text = "")
+
+        val REPEATED: Refusal = Refusal.request("A request with this id runs already")
+
+        val BUSY: Refusal = Refusal.request(
+            message = "The session has too many open requests",
+            status = HttpStatus.SERVICE_UNAVAILABLE,
+            headers = listOf("Retry-After" to "60"),
+        )
     }
 }

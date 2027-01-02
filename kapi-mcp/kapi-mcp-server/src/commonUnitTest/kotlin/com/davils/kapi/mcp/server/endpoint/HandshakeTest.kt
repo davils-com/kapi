@@ -313,6 +313,19 @@ class HandshakeTest : FunSpec({
             }
         }
 
+        test("is refused once the session has too many open requests") {
+            val waiting = Waiting()
+            serve(waitingCatalog(waiting), settings = { sessions { maxRequests = 1 } }) { client ->
+                val session = client.begin()
+                client.firstEvent(session)
+                waiting.started.await()
+                val refused = client.tell(message(LIST, id = "2"), session)
+                refused.status.value shouldBe UNAVAILABLE
+                refused.headers["Retry-After"] shouldBe "60"
+                client.tell(message(LIST, id = "3"), client.begin()).status.value shouldBe OK
+            }
+        }
+
         test("ends when the client cancels it") {
             val waiting = Waiting()
             serve(waitingCatalog(waiting)) { client ->

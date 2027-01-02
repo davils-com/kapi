@@ -83,8 +83,8 @@ public class EndpointSettings internal constructor(builder: EndpointSettingsBuil
     public val origins: Set<String> = builder.origins.immutableSet()
 
     /**
-     * The hosts the endpoint answers for, or `null` for the default: any for a secured endpoint, else only the names
-     * of the machine itself, so that no web page reaches it under a name of its own.
+     * The hosts the endpoint answers for, or `null` for the default: any for an endpoint that demands a credential of
+     * everyone, else only the names of the machine itself, so that no web page reaches it under a name of its own.
      *
      * @since 2.3.0
      */

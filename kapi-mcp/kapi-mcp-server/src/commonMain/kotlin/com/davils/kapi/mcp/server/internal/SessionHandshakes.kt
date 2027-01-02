@@ -27,6 +27,8 @@ import com.davils.kapi.runtime.server.reply.Reply
 import com.davils.kapi.runtime.server.reply.reply
 import com.davils.kapi.runtime.server.request.Request
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.getOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onStart
 
@@ -39,8 +41,8 @@ internal class SessionHandshakes(
         if (message.method == MethodNames.INITIALIZE) return begun(request, message, flight)
         return within(request) { session ->
             when (val stream = session.ask(message, flight)) {
-                null -> replies.refused(REPEATED, message.id)
-                is EventStream -> replies.answering(message.method, opened(session, stream))
+                is Outcome.Success -> replies.answering(message.method, opened(session, stream.value))
+                is Outcome.Failure -> replies.refused(stream.failure, message.id)
             }
         }
     }
@@ -73,7 +75,8 @@ internal class SessionHandshakes(
 
     private suspend fun greeted(session: Session, message: Message.Request, flight: Flight): Reply {
         session.open()
-        val messages = checkNotNull(session.ask(message, flight)) { "A new session has no request" }.after(0)
+        val stream = checkNotNull(session.ask(message, flight).getOrNull()) { "A new session has no request" }
+        val messages = stream.after(0)
         val reply = replies.answering(message.method, messages, listOf(HeaderNames.SESSION to session.id))
         if (session.version != null) return reply
         sessions.end(session)
@@ -108,8 +111,6 @@ internal class SessionHandshakes(
         val GONE: Refusal = Refusal.request("The session is unknown or has ended", HttpStatus.NOT_FOUND)
 
         val BEGUN: Refusal = Refusal.request("The session has begun already")
-
-        val REPEATED: Refusal = Refusal.request("A request with this id runs already")
 
         val FORGOTTEN: Refusal = Refusal.request("The event is no longer known")
 

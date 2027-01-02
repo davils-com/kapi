@@ -47,6 +47,14 @@ public class SessionLimits internal constructor(builder: SessionLimitsBuilder) :
     public val maxSessionsPerPrincipal: Int = builder.maxSessionsPerPrincipal
 
     /**
+     * The most requests of one session that are open at once, those that wait for an answer of the user included. A
+     * request past it is refused.
+     *
+     * @since 2.3.0
+     */
+    public val maxRequests: Int = builder.maxRequests
+
+    /**
      * How long a session without any request, running call or open stream is kept.
      *
      * @since 2.3.0
@@ -80,6 +88,7 @@ public class SessionLimits internal constructor(builder: SessionLimitsBuilder) :
     override fun ValidationScope.validate() {
         inRange(::maxSessions, maxSessions, 1..MAX_SESSIONS)
         inRange(::maxSessionsPerPrincipal, maxSessionsPerPrincipal, 1..MAX_SESSIONS)
+        inRange(::maxRequests, maxRequests, 1..MAX_REQUESTS)
         positive(::maxIdle, maxIdle)
         atMost(property = ::maxIdle, value = maxIdle, maximum = MAX_IDLE)
         inRange(::maxEvents, maxEvents, 1..MAX_EVENTS)
@@ -94,8 +103,8 @@ public class SessionLimits internal constructor(builder: SessionLimitsBuilder) :
      * @since 2.3.0
      */
     override fun toString(): String = "SessionLimits(maxSessions=$maxSessions, " +
-        "maxSessionsPerPrincipal=$maxSessionsPerPrincipal, maxIdle=$maxIdle, maxEvents=$maxEvents, " +
-        "maxReplayLength=$maxReplayLength, maxListening=$maxListening)"
+        "maxSessionsPerPrincipal=$maxSessionsPerPrincipal, maxRequests=$maxRequests, maxIdle=$maxIdle, " +
+        "maxEvents=$maxEvents, maxReplayLength=$maxReplayLength, maxListening=$maxListening)"
 
     /**
      * Holds the ceilings of the limits.
@@ -109,6 +118,13 @@ public class SessionLimits internal constructor(builder: SessionLimitsBuilder) :
          * @since 2.3.0
          */
         public const val MAX_SESSIONS: Int = 1_000_000
+
+        /**
+         * The most open requests of one session, whatever is configured.
+         *
+         * @since 2.3.0
+         */
+        public const val MAX_REQUESTS: Int = 10_000
 
         /**
          * The most messages of one answer, whatever is configured.
