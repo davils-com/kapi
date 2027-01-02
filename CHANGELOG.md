@@ -89,7 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **kapi builds on knot 4.1.0**, which `kapi-mcp-client-process` starts programs with.
-- Cookies follow RFC 10025, which replaces RFC 6265. What kapi reads and writes stays the same.
+- Cookies follow RFC 10025, the current standard for them. What kapi reads and writes stays the same.
 
 ### Security
 
