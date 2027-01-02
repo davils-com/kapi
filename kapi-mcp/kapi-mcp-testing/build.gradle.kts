@@ -40,5 +40,7 @@ configurations.matching { configuration -> configuration.name == "jvmAndNativeMa
 }
 
 configurations.matching { configuration -> configuration.name == "jvmAndNativeMainImplementation" }.configureEach {
+    exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-debug")
+    exclude(group = "org.fusesource.jansi", module = "jansi")
     dependencies.add(project.dependencies.create(libs.ktor.server.test.host.get()))
 }
