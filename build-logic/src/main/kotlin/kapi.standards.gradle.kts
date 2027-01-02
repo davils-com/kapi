@@ -250,9 +250,6 @@ kreate {
             rfc(5952) {
                 note = "The text of IPv6 addresses: how the destination policy shows addresses."
             }
-            rfc(6265) {
-                note = "Cookies: the cookie parameters of the client and the server runtime."
-            }
             rfc(6454) {
                 note = "The web origin: credentials and redirects stay on their origin."
             }
@@ -287,6 +284,9 @@ kreate {
             rfc(9728) {
                 note = "OAuth 2.0 protected resource metadata: the document an endpoint of kapi-mcp-server publishes, " +
                     "the resource_metadata parameter of its challenges, and how kapi-mcp-client reads both."
+            }
+            rfc(10025) {
+                note = "Cookies: the cookie parameters of the client and the server runtime."
             }
             document("Model Context Protocol 2026-07-28") {
                 note = "The protocol of kapi-mcp, with the versions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05 " +

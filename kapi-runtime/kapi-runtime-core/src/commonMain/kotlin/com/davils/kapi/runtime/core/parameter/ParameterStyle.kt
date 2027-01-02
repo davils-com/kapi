@@ -73,7 +73,7 @@ public enum class ParameterStyle {
 
     /**
      * `cookie` of OpenAPI 3.2, such as `color=blue; size=2`: like [Form], with the pairs of a `Cookie` field of
-     * RFC 6265 and without percent-encoding.
+     * RFC 10025 and without percent-encoding.
      *
      * @since 1.0.0
      */

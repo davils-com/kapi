@@ -126,7 +126,7 @@ public fun ParameterFormat.headerTextOrNull(value: ParameterValue): String? {
  * Writes [value] as the pairs of a `Cookie` field, such as `color=blue; size=2`.
  *
  * In the [ParameterStyle.Cookie] style of OpenAPI 3.2 the values are written as they are and must already consist of
- * the cookie octets of RFC 6265; in every other style they are percent-encoded like a form, a comma inside a part of a
+ * the cookie octets of RFC 10025; in every other style they are percent-encoded like a form, a comma inside a part of a
  * list or an object that is not exploded, too.
  *
  * @param value the value.
