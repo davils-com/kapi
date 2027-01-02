@@ -6,8 +6,8 @@ Security fixes are released for the latest minor version of the current major re
 
 | Version | Supported |
 |---------|-----------|
-| 2.0.x   | Yes       |
-| < 2.0   | No        |
+| 2.3.x   | Yes       |
+| < 2.3   | No        |
 
 ## Reporting a Vulnerability
 
@@ -69,10 +69,11 @@ generated server receives and every response, event and frame a generated client
   `ApprovalGate`, but it cannot tell whether a permitted call is what the user wanted. Offer a model the tools it needs,
   under a principal that may do no more, and treat the result of a tool as untrusted text. `CatalogLimits` keeps one
   principal from taking the places of the others; callers nobody authenticated share them. An `ApprovalGate` that hands
-  the question back to the client of the call is not independent of it.
+  the question back to the client of the call is not independent of it. An approval lasts for
+  `CatalogLimits.approvalTimeout`, also while an approved call asks its user something.
 - **Sessions of the Model Context Protocol.** Versions before 2026-07-28 begin with a handshake and keep a session in the
-  memory of one process. An endpoint binds it to its principal, limits how many there are and how long they last, and
-  keeps answers for a client that comes back; without `security` every caller is the same, and whoever knows the id of
+  memory of one process. An endpoint binds it to its principal, limits how many there are, how many requests each
+  has open and how long they last, and keeps answers for a client that comes back; without `security` every caller is the same, and whoever knows the id of
   a session can use it. `HandshakeMode.Stateless` and `HandshakeMode.Refused` keep none.
 - **Questions to the user of a client.** What a user is asked and answers passes through the client, which may answer by
   itself: an answer is input of the caller, never a proof that a person agreed. A form is no place for a password or a
@@ -105,7 +106,8 @@ generated server receives and every response, event and frame a generated client
 - **Logins of a workload.** A foreign server names the authorization server the connection asks for tokens. Where a
   person logs in, they see whose page it is; an assertion, a token to exchange or a refresh token would just be sent.
   A connection therefore hands those only to an issuer the application named in `LoginSettings.clients`, never to one
-  that was found.
+  that was found. The foreign server does name the scopes it wants besides those of `LoginSettings`, so give a workload
+  only the scopes it may use at the authorization server, and use one that binds a token to the `resource` it is for.
 - **What a foreign server makes a connection hold.** `ConnectionLimits` bounds a message, a list with all its pages, the
   contents that are kept and an entry of `Connection.logs`. Lower them where many connections share little memory.
 - **Questions of a foreign server.** A server writes the text of a form and the address of a page itself, so a handler
