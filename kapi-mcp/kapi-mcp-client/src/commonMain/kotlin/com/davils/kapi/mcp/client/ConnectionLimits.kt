@@ -52,7 +52,8 @@ public class ConnectionLimits internal constructor(builder: ConnectionLimitsBuil
     public val maxEntries: Int = builder.maxEntries
 
     /**
-     * The longest list, in characters of all its pages together; each value counts for 16 more than its text has.
+     * The longest list, in characters of all its pages and of what names them; each value counts for 16 more than its
+     * text has.
      * Everything past it is left out.
      *
      * @since 2.3.0

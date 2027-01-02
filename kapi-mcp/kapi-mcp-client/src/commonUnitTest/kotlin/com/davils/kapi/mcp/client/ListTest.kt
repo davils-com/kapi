@@ -40,6 +40,8 @@ private const val HALF: Int = MINUTE / 2
 
 private const val PAGES: Int = 3
 
+private const val LONG: Int = 10_000
+
 private const val CURSOR: String = "cursor"
 
 class ListTest : FunSpec({
@@ -71,6 +73,17 @@ class ListTest : FunSpec({
         }
         site.connected({ limits { maxPages = PAGES } }) { connection -> connection.toolNames().size shouldBe PAGES }
         site.connected({ limits { maxEntries = 2 } }) { connection -> connection.toolNames().size shouldBe 2 }
+    }
+
+    test("the names of the pages count for the length of a list") {
+        val site = Site.modern {
+            on(LIST) { asked ->
+                val next = "p".repeat(LONG) + count(LIST)
+                asked.result(toolsOf(toolOf("t${count(LIST)}"), next = next))
+            }
+        }
+        site.connected({ limits { maxListLength = LONG * 2 } }) { connection -> connection.toolNames() }
+        site.count(LIST) shouldBe 2
     }
 
     test("a list that names a page twice is not read") {
@@ -120,7 +133,7 @@ class ListTest : FunSpec({
         val site = Site.modern {
             on(LIST) { asked -> asked.result(toolsOf(toolOf("t${count(LIST)}"), next = "p${count(LIST)}")) }
         }
-        val length = JsonLengths.of(objectOf(toolOf("t1"))).toInt()
+        val length = JsonLengths.of(objectOf(toolOf("t1"))).toInt() + "p1".length
         listOf(length * 2 to 2, length * 2 - 1 to 1, 1 to 0).forEach { [limit, size] ->
             site.connected({ limits { maxListLength = limit } }) { connection ->
                 connection.toolNames().size shouldBe size

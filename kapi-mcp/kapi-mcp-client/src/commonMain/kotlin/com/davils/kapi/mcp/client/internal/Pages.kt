@@ -39,7 +39,7 @@ internal data class Pages(
 @OptIn(DavilsInternal::class)
 internal fun Pages.with(page: ListPage, limits: ConnectionLimits): Outcome<Pages, RemoteFailure> {
     if (page.next in seen) return Outcome.Failure(RemoteFailure.Malformed(REPEATED))
-    var reached = length
+    var reached = length + (page.next?.length ?: 0)
     val fitting = page.entries.take(limits.maxEntries - entries.size).takeWhile { entry ->
         reached += JsonLengths.of(entry)
         reached <= limits.maxListLength
@@ -49,7 +49,7 @@ internal fun Pages.with(page: ListPage, limits: ConnectionLimits): Outcome<Pages
         entries = all,
         timeToLive = timeToLive.coerceAtMost(page.freshness.timeToLive),
         next = page.next,
-        isDone = page.next == null || all.size == limits.maxEntries || fitting.size < page.entries.size,
+        isDone = page.next == null || all.size == limits.maxEntries || reached > limits.maxListLength,
         seen = seen + listOfNotNull(page.next),
         length = reached,
     )
