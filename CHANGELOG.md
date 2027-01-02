@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 2.3.0 - 2027-01-02
 
 ### Added
 
@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `updates` does: over `subscriptions/listen` in the version 2026-07-28, and in older ones over the session with
   `resources/subscribe`. `subscriptions` of a `ServerProfile` limits the listeners, their resources and how often they
   are told, and `maxListening` there and in `SessionLimits` how long an authenticated client listens before it shows its
-  token again. `Catalog.updatesOf` stays with a URI whose contribution is replaced or comes back.
+  token again. `SessionLimits.maxRequests` bounds the requests a session has open at once. `Catalog.updatesOf` stays with a URI whose contribution is replaced or comes back.
 - A call that takes long goes on as a task (extension `io.modelcontextprotocol/tasks`) where a `ServerProfile` declares
   `tasks()`. The client asks for its result, answers its questions, cancels it or listens for its changes; it belongs to
   the principal that began it, and the server limits how many there are and how long it keeps them.
@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   version 2026-07-28 and in those that begin with a handshake, and `Connection.contribution` offers them in a catalog.
   It logs in with OAuth 2.0 and finds what it needs for that by itself, for a person or for a workload, keeps a
   fingerprint of every definition and refuses what a server changed until it is approved. `ConnectionLimits` bounds what
-  a server can make it hold. `ServerLine` carries the same over a line of the application.
+  a server can make it hold, pins included. `ServerLine` carries the same over a line of the application.
 - A connection answers what a server asks before it goes on: `answers { }` takes a `QuestionHandler` for forms and one
   for links, a `SamplingHandler` for the model of the application and a `RootSource`. A server learns only of those the
   application sets. With `isPassingOn` a question goes to whoever made the call instead, as `InputRequired`.
@@ -72,7 +72,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   more scopes.
 - `Grant.JwtBearer` trades a signed JWT for an access token (RFC 7523), such as the one a cloud gives a workload, and
   `TokenTypes.ID_JAG` lets a token exchange ask an identity provider for an assertion another authorization server
-  takes. A `when` over `Grant` without an `else` needs the new case.
+  takes. A `when` over `Grant` without an `else` needs the new case, and so does one over `Discovery` for
+  `Discovery.Any`.
 - `kapi-mcp-protocol-core`, `kapi-mcp-protocol-server` and `kapi-mcp-protocol-client`, the internal seam to the official
   Kotlin SDK of the protocol.
 - **`kapi-mcp-operation`**: `contribution("pets") { operations(PetstoreTools.tools, api) }` turns such descriptions into
@@ -84,6 +85,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Operation.withResourceMetadata(url)` names the metadata of a protected resource in the challenges of an operation.
 - The comparison of two documents reports `tool-removed`, `tool-added`, `tool-renamed`, `tool-address-changed`,
   `tool-effects-changed`, `tool-argument-hidden`, `tool-argument-opened` and `tool-argument-changed`.
+
+### Changed
+
+- **kapi builds on knot 4.1.0**, which `kapi-mcp-client-process` starts programs with.
 
 ### Security
 

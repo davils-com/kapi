@@ -148,7 +148,7 @@ kotlin {
 plugins {
     kotlin("jvm") version "2.5.0"
     kotlin("plugin.serialization") version "2.5.0"
-    id("com.davils.kapi") version "2.2.0"
+    id("com.davils.kapi") version "2.3.0"
 }
 
 kapi {
