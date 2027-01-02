@@ -238,7 +238,7 @@ class LineServerTest : FunSpec({
                 drainTimeout = 50.milliseconds
             }
             answers.shouldBeEmpty()
-            waiting.cancelled.await()
+            waiting.awaitEnd()
         }
     }
 
@@ -250,7 +250,7 @@ class LineServerTest : FunSpec({
             val server = lineServer(catalogOf(toolsOf(waiting)), held)
             val answers = written("$call\n".encodeToByteArray(), server)
             answers.single().toString() shouldContain "\"taskId\""
-            waiting.cancelled.await()
+            waiting.awaitEnd()
         }
 
         test("that is no task yet ends when the client cancels it") {

@@ -23,6 +23,8 @@ import com.davils.kapi.runtime.server.request.Request
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
+private const val HOST: String = "tools.example"
+
 private fun statusFor(authority: String, block: EndpointSettingsBuilder.() -> Unit = {}): Int? {
     val builder = EndpointSettingsBuilder()
     builder.block()
@@ -41,15 +43,15 @@ class DoormanTest : FunSpec({
     }
 
     test("an endpoint that lets callers in without a credential too answers for the machine alone") {
-        statusFor("tools.example") {
+        statusFor(HOST) {
             security(bearer())
             security()
         } shouldBe FORBIDDEN
     }
 
     test("a secured endpoint answers for every host unless it names some") {
-        statusFor("tools.example") { security(bearer()) } shouldBe null
-        statusFor("tools.example") {
+        statusFor(HOST) { security(bearer()) } shouldBe null
+        statusFor(HOST) {
             security(bearer())
             hosts = setOf("other.example")
         } shouldBe FORBIDDEN

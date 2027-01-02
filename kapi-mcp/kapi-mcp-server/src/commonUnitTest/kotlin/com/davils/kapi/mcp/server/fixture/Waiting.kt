@@ -42,4 +42,8 @@ internal class Waiting {
         started.complete(Unit)
         awaitCancellation()
     }
+
+    suspend fun awaitEnd() {
+        if (started.isCompleted) cancelled.await()
+    }
 }
