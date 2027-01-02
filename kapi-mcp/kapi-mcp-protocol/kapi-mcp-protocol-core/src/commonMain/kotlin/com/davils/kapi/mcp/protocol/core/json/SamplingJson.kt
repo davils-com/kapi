@@ -40,7 +40,7 @@ import kotlinx.serialization.json.doubleOrNull
 
 private const val MESSAGES: String = "messages"
 
-private const val MAX_TOKENS: String = "maxTokens"
+private const val LONGEST: String = "maxTokens"
 
 private const val SYSTEM_PROMPT: String = "systemPrompt"
 
@@ -70,7 +70,7 @@ public object SamplingJson {
      */
     public fun write(request: InputRequest.Sampling): JsonObject = buildJsonObject {
         put(MESSAGES, ReplyJson.prompt(PromptResult(request.messages)).getValue(MESSAGES))
-        put(MAX_TOKENS, JsonPrimitive(request.maxTokens))
+        put(LONGEST, JsonPrimitive(request.maxTokens))
         text(name = SYSTEM_PROMPT, value = request.systemPrompt)
         request.temperature?.let { value -> put(TEMPERATURE, JsonPrimitive(value)) }
         if (request.stopSequences.isNotEmpty()) {
@@ -88,12 +88,12 @@ public object SamplingJson {
      * @since 2.3.0
      */
     public fun read(key: String, params: JsonObject): Outcome<InputRequest.Sampling, String> = Reading.of {
-        val tokens = Reading.countIn(params, MAX_TOKENS)?.takeIf { count -> count in 1..Int.MAX_VALUE }
+        val tokens = Reading.countIn(params, LONGEST)?.takeIf { count -> count in 1..Int.MAX_VALUE }
         require("tools" !in params) { "tools are not supported" }
         InputRequest.Sampling(
             key = key,
             messages = messagesIn(params),
-            maxTokens = requireNotNull(tokens) { "$MAX_TOKENS must be a number above zero" }.toInt(),
+            maxTokens = requireNotNull(tokens) { "$LONGEST must be a number above zero" }.toInt(),
             systemPrompt = Reading.textOrNull(params, SYSTEM_PROMPT),
             temperature = (params[TEMPERATURE] as? JsonPrimitive)?.doubleOrNull,
             stopSequences = (params[STOP_SEQUENCES] as? JsonArray).orEmpty().mapNotNull { text -> text.textOrNull() },
