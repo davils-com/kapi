@@ -34,6 +34,8 @@ import kotlinx.serialization.json.JsonPrimitive
 
 private const val INSTRUCTIONS: String = "instructions"
 
+private const val SPARE: Int = 4
+
 private val EMPTY: PinBook = PinBook(seen = emptySet(), pins = emptyList())
 
 internal class Guard(
@@ -48,6 +50,10 @@ internal class Guard(
     private val declined: LinkedHashSet<String> = LinkedHashSet()
 
     private val mostDeclined: Int = settings.limits.maxEntries * DefinitionKind.entries.size
+
+    private val mostTrusted: Int = settings.limits.maxEntries * SPARE
+
+    private var unsaved: PinBook? = null
 
     suspend fun instructions(text: String): String? {
         val definition = JsonObject(mapOf(INSTRUCTIONS to JsonPrimitive(text)))
@@ -68,12 +74,11 @@ internal class Guard(
     private suspend fun held(kind: DefinitionKind, definitions: Map<String, JsonObject>): Set<String> {
         val loaded = attempted { pins.store.load(settings.name) }
         loaded.exceptionOrNull()?.let(::storeFailed)
-        val book = loaded.getOrNull() ?: EMPTY
+        val book = unsaved ?: loaded.getOrNull() ?: EMPTY
         val changes = changesOf(kind, definitions, book)
-        val isKnown = loaded.isFailure || kind in book.seen
-        val trusted = changes.filter { change -> isTrusted(change, isKnown) }
+        val trusted = changes.takeIf { loaded.isSuccess }.orEmpty().filter { change -> isTrusted(change, book) }
         val approved = trusted + reviewed(changes - trusted.toSet())
-        val isChanged = approved.isNotEmpty() || kind !in book.seen
+        val isChanged = approved.isNotEmpty() || kind !in book.seen || unsaved != null
         if (loaded.isSuccess && isChanged) keep(kind, book, approved)
         val refused = changes - approved.toSet()
         refused.forEach(::block)
@@ -98,9 +103,11 @@ internal class Guard(
         return changed.map { pin -> DefinitionChange(offered = pin, approved = known[pin.name]) }
     }
 
-    private fun isTrusted(change: DefinitionChange, isKnown: Boolean): Boolean {
-        val needed = PinTrust.Additions.takeIf { isKnown } ?: PinTrust.FirstUse
-        return change.approved == null && pins.trust >= needed
+    private fun isTrusted(change: DefinitionChange, book: PinBook): Boolean {
+        val kind = change.offered.kind
+        val needed = PinTrust.Additions.takeIf { kind in book.seen } ?: PinTrust.FirstUse
+        val isRoomLeft = book.pins.count { pin -> pin.kind == kind } < mostTrusted
+        return isRoomLeft && change.approved == null && pins.trust >= needed
     }
 
     private suspend fun reviewed(changes: List<DefinitionChange>): List<DefinitionChange> {
@@ -121,7 +128,9 @@ internal class Guard(
         val added = approved.map(DefinitionChange::offered)
         val names = added.map(Pin::name).toSet()
         val kept = book.pins.filterNot { pin -> pin.kind == kind && pin.name in names }
-        val saved = attempted { pins.store.save(settings.name, PinBook(book.seen + kind, kept + added)) }
+        val next = PinBook(book.seen + kind, kept + added)
+        val saved = attempted { pins.store.save(settings.name, next) }
+        unsaved = next.takeIf { saved.isFailure }
         saved.exceptionOrNull()?.let(::storeFailed)
     }
 

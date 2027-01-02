@@ -38,7 +38,8 @@ public enum class PinTrust {
     FirstUse,
 
     /**
-     * Everything new, whenever it comes. Only changes are reviewed.
+     * Everything new, whenever it comes. Only changes are reviewed, and everything new as well once a server has named
+     * four times as many definitions of a kind as `ConnectionLimits.maxEntries` allows in one list.
      *
      * @since 2.3.0
      */

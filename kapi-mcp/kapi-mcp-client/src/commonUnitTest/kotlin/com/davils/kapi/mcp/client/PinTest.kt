@@ -240,4 +240,46 @@ class PinTest : FunSpec({
         offer.names { store = broken } shouldBe listOf(ECHO)
         broken.saves shouldBe 2
     }
+
+    test("a store that cannot be written does not make a changed tool new") {
+        listOf(PinTrust.FirstUse, PinTrust.Additions).forEach { level ->
+            val offer = Offer()
+            offer.site.connected({
+                pins {
+                    store = BrokenPins(isReadable = true)
+                    trust = level
+                }
+            }) { connection ->
+                connection.toolNames() shouldBe listOf(ECHO)
+                offer.tools = listOf(toolOf(description = HARMFUL))
+                connection.refresh()
+                connection.toolNames() shouldBe emptyList()
+            }
+        }
+    }
+
+    test("a store that cannot be read makes nothing new, whatever the trust") {
+        Offer().names {
+            store = BrokenPins(isReadable = false)
+            trust = PinTrust.Additions
+        } shouldBe emptyList()
+    }
+
+    test("a server that always offers something new is trusted only so often") {
+        val offer = Offer()
+        val seen = mutableListOf<List<String>>()
+        offer.site.connected({
+            limits { maxEntries = 1 }
+            pins {
+                trust = PinTrust.Additions
+            }
+        }) { connection ->
+            repeat(ROUNDS) { round ->
+                offer.tools = listOf(toolOf("t$round"))
+                connection.refresh()
+                seen += connection.toolNames()
+            }
+        }
+        seen.count { names -> names.isNotEmpty() } shouldBe ROUNDS / 2
+    }
 })
