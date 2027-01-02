@@ -16,14 +16,14 @@
 
 package com.davils.kapi.mcp.client.fixture
 
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.ReceiveChannel
 
 internal data class Served(
     val status: Int = 200,
     val body: String = "",
     val type: String? = "application/json",
     val headers: Map<String, String> = emptyMap(),
-    val end: Job? = null,
+    val live: ReceiveChannel<String>? = null,
 ) {
     companion object {
         val TAKEN: Served = Served(status = 202)
@@ -33,6 +33,6 @@ internal data class Served(
         fun stream(vararg events: String): Served =
             Served(body = events.joinToString("") { event -> "$event\n\n" }, type = "text/event-stream")
 
-        fun open(event: String, end: Job = Job()): Served = stream(event).copy(end = end)
+        fun live(events: ReceiveChannel<String>): Served = stream().copy(live = events)
     }
 }

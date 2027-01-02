@@ -86,11 +86,12 @@ internal class Site(routes: Routes, private val endpoint: RemoteEndpoint) {
     }
 
     private fun contentOf(served: Served): ByteReadChannel {
-        val end = served.end ?: return ByteReadChannel(served.body)
+        val events = served.live ?: return ByteReadChannel(served.body)
         val writing = open.writer {
-            channel.writeStringUtf8(served.body)
-            channel.flush()
-            end.join()
+            for (event in events) {
+                channel.writeStringUtf8("$event\n\n")
+                channel.flush()
+            }
         }
         return writing.channel
     }

@@ -37,7 +37,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.toList
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -152,13 +152,14 @@ class OlderListeningTest : FunSpec({
     }
 
     test("the stream of an older server over HTTP is heard, and opened again") {
-        val end = Job()
-        val site = siteOf(Served.open(noteOf(TOOLS), end), Served.open(noteOf(TOOLS)))
+        val events = Channel<String>()
+        val site = siteOf(Served.live(events), Served.live(Channel()))
         site.connected({ listening { hurry() } }) { connection ->
             connection.listen().heard { changes ->
                 changes.receive() shouldBe ServerChange.Listening
+                events.send(noteOf(TOOLS))
                 changes.receive() shouldBe ServerChange.Definitions(DefinitionKind.Tool)
-                end.complete()
+                events.close()
                 changes.receive().shouldBeInstanceOf<ServerChange.Interrupted>()
                 changes.receive() shouldBe ServerChange.Listening
             }
@@ -182,7 +183,7 @@ class OlderListeningTest : FunSpec({
                 changes.last() shouldBe ServerChange.Ended(failure)
             }
         }
-        siteOf(Served(status = 503, body = ""), Served.open(noteOf(TOOLS))).connected({
+        siteOf(Served(status = 503, body = ""), Served.live(Channel())).connected({
             listening { hurry() }
         }) { connection ->
             connection.listen().heard { changes ->
@@ -193,7 +194,7 @@ class OlderListeningTest : FunSpec({
     }
 
     test("a session the server forgot is opened again for who listens") {
-        val site = siteOf(Served(status = 404, body = ""), Served.open(noteOf(TOOLS)))
+        val site = siteOf(Served(status = 404, body = ""), Served.live(Channel()))
         site.connected({ listening { hurry() } }) { connection ->
             connection.open().value()
             connection.listen().heard { changes ->
